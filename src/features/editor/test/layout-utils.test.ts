@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import type { LayoutFieldProps, TextAlign } from '../types.ts';
+import type { LayoutFieldProps, SpacingValue, TextAlign } from '../types.ts';
 import {
   DEFAULT_BLOCK_ALIGNMENT,
   DEFAULT_BLOCK_WIDTH_PERCENT,
@@ -9,7 +9,9 @@ import {
   calculateResizedWidthPercent,
   clampWidthPercent,
   resolveBlockAlignment,
+  resolveBlockLayoutStyle,
   resolveBlockWidthStyle,
+  resolveLayoutProps,
 } from '../utils/layout-utils.ts';
 
 void describe('layout-utils', () => {
@@ -359,6 +361,172 @@ void describe('layout-utils', () => {
           edge: 'left',
         }),
         90
+      );
+    });
+  });
+
+  void describe('resolveLayoutProps', () => {
+    void it('omits widthPercent and align when neither layout nor fallbackLayout specifies them', () => {
+      const fallback: LayoutFieldProps = { padding: '64px' };
+
+      assert.deepStrictEqual(resolveLayoutProps(undefined, fallback), { padding: '64px' });
+      assert.deepStrictEqual(resolveLayoutProps({}, fallback), { padding: '64px' });
+    });
+
+    void it('preserves explicit valid padding, widthPercent, and align', () => {
+      const fallback: LayoutFieldProps = { padding: '64px', widthPercent: 100, align: 'center' };
+
+      assert.deepStrictEqual(
+        resolveLayoutProps({ padding: '32px', widthPercent: 75, align: 'left' }, fallback),
+        {
+          padding: '32px',
+          widthPercent: 75,
+          align: 'left',
+        }
+      );
+    });
+
+    void it('falls back blank or undefined padding to fallbackLayout.padding', () => {
+      const fallback: LayoutFieldProps = { padding: '48px' };
+
+      assert.deepStrictEqual(
+        resolveLayoutProps({ padding: '' as unknown as SpacingValue }, fallback),
+        { padding: '48px' }
+      );
+      assert.deepStrictEqual(
+        resolveLayoutProps({ padding: '   ' as unknown as SpacingValue }, fallback),
+        { padding: '48px' }
+      );
+      assert.deepStrictEqual(resolveLayoutProps({ widthPercent: 80 }, fallback), {
+        padding: '48px',
+        widthPercent: 80,
+      });
+    });
+
+    void it('clamps and normalizes invalid runtime widthPercent and align values', () => {
+      const fallback: LayoutFieldProps = { padding: '64px' };
+
+      assert.deepStrictEqual(
+        resolveLayoutProps(
+          {
+            widthPercent: 150,
+            align: 'justify' as unknown as TextAlign,
+          },
+          fallback
+        ),
+        {
+          padding: '64px',
+          widthPercent: 100,
+          align: 'center',
+        }
+      );
+
+      assert.deepStrictEqual(resolveLayoutProps({ widthPercent: 4 }, fallback), {
+        padding: '64px',
+        widthPercent: 10,
+      });
+
+      assert.deepStrictEqual(resolveLayoutProps({ widthPercent: Number.NaN }, fallback), {
+        padding: '64px',
+        widthPercent: 100,
+      });
+    });
+
+    void it('inherits widthPercent and align from fallbackLayout when defined', () => {
+      const fallback: LayoutFieldProps = {
+        padding: '24px',
+        widthPercent: 100,
+        align: 'center',
+      };
+
+      assert.deepStrictEqual(resolveLayoutProps(undefined, fallback), {
+        padding: '24px',
+        widthPercent: 100,
+        align: 'center',
+      });
+
+      assert.deepStrictEqual(resolveLayoutProps({ padding: '16px' }, fallback), {
+        padding: '16px',
+        widthPercent: 100,
+        align: 'center',
+      });
+    });
+  });
+
+  void describe('resolveBlockLayoutStyle', () => {
+    void it('defaults undefined layout to 0px vertical padding and 100% width', () => {
+      assert.deepStrictEqual(resolveBlockLayoutStyle(undefined), {
+        paddingTop: '0px',
+        paddingBottom: '0px',
+        width: '100%',
+      });
+
+      assert.deepStrictEqual(
+        resolveBlockLayoutStyle({ padding: '   ' as unknown as SpacingValue }),
+        {
+          paddingTop: '0px',
+          paddingBottom: '0px',
+          width: '100%',
+        }
+      );
+    });
+
+    void it('applies paddingTop, paddingBottom, and 100% width without margin overrides at widthPercent 100', () => {
+      assert.deepStrictEqual(
+        resolveBlockLayoutStyle({ padding: '32px', widthPercent: 100, align: 'left' }),
+        {
+          paddingTop: '32px',
+          paddingBottom: '32px',
+          width: '100%',
+        }
+      );
+    });
+
+    void it('applies percentage width and alignment margins when widthPercent is below 100', () => {
+      assert.deepStrictEqual(
+        resolveBlockLayoutStyle({ padding: '24px', widthPercent: 60, align: 'left' }),
+        {
+          paddingTop: '24px',
+          paddingBottom: '24px',
+          width: '60%',
+          marginLeft: 0,
+          marginRight: 'auto',
+        }
+      );
+
+      assert.deepStrictEqual(
+        resolveBlockLayoutStyle({ padding: '24px', widthPercent: 60, align: 'center' }),
+        {
+          paddingTop: '24px',
+          paddingBottom: '24px',
+          width: '60%',
+          marginLeft: 'auto',
+          marginRight: 'auto',
+        }
+      );
+
+      assert.deepStrictEqual(
+        resolveBlockLayoutStyle({ padding: '24px', widthPercent: 60, align: 'right' }),
+        {
+          paddingTop: '24px',
+          paddingBottom: '24px',
+          width: '60%',
+          marginLeft: 'auto',
+          marginRight: 0,
+        }
+      );
+    });
+
+    void it('omits width and alignment properties when applyWidth is false', () => {
+      assert.deepStrictEqual(
+        resolveBlockLayoutStyle(
+          { padding: '48px', widthPercent: 50, align: 'right' },
+          { applyWidth: false }
+        ),
+        {
+          paddingTop: '48px',
+          paddingBottom: '48px',
+        }
       );
     });
   });

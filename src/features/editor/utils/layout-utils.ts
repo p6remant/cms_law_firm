@@ -22,6 +22,10 @@ export interface CalculateResizedWidthPercentParams {
   edge: ResizeEdge;
 }
 
+export interface ResolveBlockLayoutStyleOptions {
+  applyWidth?: boolean;
+}
+
 const HORIZONTAL_ALIGN_MARGINS: Record<
   TextAlign,
   Pick<CSSProperties, 'marginLeft' | 'marginRight'>
@@ -125,4 +129,63 @@ export function calculateResizedWidthPercent({
   const nextWidth = baseWidth + (signedDelta / containerWidth) * 100;
 
   return clampWidthPercent(nextWidth);
+}
+
+/**
+ * Resolves layout props against a fallback layout while preserving absence of optional
+ * widthPercent and align keys when neither input specifies them.
+ */
+export function resolveLayoutProps(
+  layout: Partial<LayoutFieldProps> | undefined,
+  fallbackLayout: LayoutFieldProps
+): LayoutFieldProps {
+  const padding =
+    typeof layout?.padding === 'string' && layout.padding.trim().length > 0
+      ? layout.padding
+      : fallbackLayout.padding;
+
+  const resolved: LayoutFieldProps = { padding };
+
+  if (layout?.widthPercent !== undefined) {
+    resolved.widthPercent = clampWidthPercent(layout.widthPercent);
+  } else if (fallbackLayout.widthPercent !== undefined) {
+    resolved.widthPercent = clampWidthPercent(fallbackLayout.widthPercent);
+  }
+
+  if (layout?.align !== undefined) {
+    resolved.align = resolveBlockAlignment(layout.align);
+  } else if (fallbackLayout.align !== undefined) {
+    resolved.align = resolveBlockAlignment(fallbackLayout.align);
+  }
+
+  return resolved;
+}
+
+/**
+ * Resolves container CSSProperties for vertical padding and optional percentage width/alignment.
+ */
+export function resolveBlockLayoutStyle(
+  layout?: Partial<LayoutFieldProps>,
+  options?: ResolveBlockLayoutStyleOptions
+): CSSProperties {
+  const padding =
+    typeof layout?.padding === 'string' && layout.padding.trim().length > 0
+      ? layout.padding
+      : '0px';
+  const applyWidth = options?.applyWidth ?? true;
+
+  if (!applyWidth) {
+    return {
+      paddingTop: padding,
+      paddingBottom: padding,
+    };
+  }
+
+  const { style: widthStyle } = resolveBlockWidthStyle(layout);
+
+  return {
+    paddingTop: padding,
+    paddingBottom: padding,
+    ...widthStyle,
+  };
 }
