@@ -20,6 +20,7 @@ import type {
   LayoutFieldProps,
 } from '../types.ts';
 import { getCTAButtonClasses, resolveCTAButton, type ResolvedCTAButton } from './cta-utils.ts';
+import { resolveLayoutProps } from './layout-utils.ts';
 
 export interface FeatureThemeClasses {
   wrapper: string;
@@ -406,10 +407,7 @@ function resolveFeatureBaseProps(
 ) {
   const theme = resolveFeatureTheme(props.theme, defaults.theme);
   const themeClasses = getFeatureThemeClasses(theme);
-  const layout: LayoutFieldProps =
-    typeof props.layout?.padding === 'string' && props.layout.padding.length > 0
-      ? { padding: props.layout.padding }
-      : { ...defaults.layout };
+  const layout = resolveLayoutProps(props.layout, defaults.layout);
   const heading = normalizeOptionalText(props.heading) ?? defaults.heading;
   const description =
     props.description === undefined
