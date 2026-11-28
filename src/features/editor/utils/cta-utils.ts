@@ -7,6 +7,7 @@ import type {
   CTAFeatureItem,
   LayoutFieldProps,
 } from '../types.ts';
+import { resolveLayoutProps } from './layout-utils.ts';
 
 export interface CTAThemeClasses {
   wrapper: string;
@@ -325,9 +326,7 @@ function resolveOptionalCTAButton(
 export function resolveCTA1Props(props: Partial<CTA1Props>): ResolvedCTA1Props {
   const theme = resolveCTATheme(props.theme, DEFAULT_CTA1_DATA.theme);
   const themeClasses = getCTAThemeClasses(theme);
-  const layout: LayoutFieldProps = props.layout?.padding
-    ? { padding: props.layout.padding }
-    : { ...DEFAULT_CTA1_DATA.layout };
+  const layout = resolveLayoutProps(props.layout, DEFAULT_CTA1_DATA.layout);
   const actionType = resolveCTAActionType(props.actionType);
   const eyebrow =
     props.eyebrow === undefined ? DEFAULT_CTA1_DATA.eyebrow : normalizeOptionalText(props.eyebrow);
@@ -418,9 +417,7 @@ export function resolveCTA2Props(
 ): ResolvedCTA2Props {
   const theme = resolveCTATheme(props.theme, DEFAULT_CTA2_DATA.theme);
   const themeClasses = getCTAThemeClasses(theme);
-  const layout: LayoutFieldProps = props.layout?.padding
-    ? { padding: props.layout.padding }
-    : { ...DEFAULT_CTA2_DATA.layout };
+  const layout = resolveLayoutProps(props.layout, DEFAULT_CTA2_DATA.layout);
   const badge =
     props.badge === undefined ? DEFAULT_CTA2_DATA.badge : normalizeOptionalText(props.badge);
   const heading = normalizeOptionalText(props.heading) ?? DEFAULT_CTA2_DATA.heading;

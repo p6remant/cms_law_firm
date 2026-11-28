@@ -8,6 +8,7 @@ import type {
   LayoutFieldProps,
 } from '../types.ts';
 import { getCTAButtonClasses, resolveCTAButton } from './cta-utils.ts';
+import { resolveLayoutProps } from './layout-utils.ts';
 
 export interface FAQThemeClasses {
   wrapper: string;
@@ -310,9 +311,7 @@ function resolveFAQBaseProps(
 ) {
   const theme = resolveFAQTheme(props.theme, defaults.theme);
   const themeClasses = getFAQThemeClasses(theme);
-  const layout: LayoutFieldProps = props.layout?.padding
-    ? { padding: props.layout.padding }
-    : { ...defaults.layout };
+  const layout = resolveLayoutProps(props.layout, defaults.layout);
   const heading = normalizeOptionalText(props.heading) ?? defaults.heading;
   const description =
     props.description === undefined
