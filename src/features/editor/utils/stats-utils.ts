@@ -1,4 +1,5 @@
 import type { LayoutFieldProps, StatItem, Stats1Props, Stats2Props } from '../types.ts';
+import { resolveLayoutProps } from './layout-utils.ts';
 
 export interface StatsThemeClasses {
   wrapper: string;
@@ -174,9 +175,7 @@ function resolveStatsProps(
 ): ResolvedStats1Props {
   const theme = resolveStatsTheme(props.theme, defaults.theme);
   const themeClasses = getStatsThemeClasses(theme);
-  const layout: LayoutFieldProps = props.layout?.padding
-    ? { padding: props.layout.padding }
-    : { ...defaults.layout };
+  const layout = resolveLayoutProps(props.layout, defaults.layout);
   const items = resolveStatItems(props.items === undefined ? defaults.items : props.items);
 
   return {
