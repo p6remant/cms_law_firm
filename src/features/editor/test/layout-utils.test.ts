@@ -6,12 +6,17 @@ import {
   DEFAULT_BLOCK_WIDTH_PERCENT,
   MAX_BLOCK_WIDTH_PERCENT,
   MIN_BLOCK_WIDTH_PERCENT,
+  type ResizableComponentData,
+  buildComponentDataWithWidthPercent,
   calculateResizedWidthPercent,
   clampWidthPercent,
+  getComponentWidthPercent,
+  isLayoutResizableComponent,
   resolveBlockAlignment,
   resolveBlockLayoutStyle,
   resolveBlockWidthStyle,
   resolveLayoutProps,
+  withLayoutWidthPercent,
 } from '../utils/layout-utils.ts';
 
 void describe('layout-utils', () => {
@@ -528,6 +533,197 @@ void describe('layout-utils', () => {
           paddingBottom: '48px',
         }
       );
+    });
+  });
+
+  void describe('isLayoutResizableComponent', () => {
+    void it('returns true when component fields define layout even if item.props omits layout', () => {
+      const item: ResizableComponentData = {
+        type: 'Hero',
+        props: { id: 'Hero-1', heading: 'Trusted Counsel' },
+      };
+
+      assert.strictEqual(isLayoutResizableComponent({ layout: { type: 'object' } }, item), true);
+      assert.strictEqual(isLayoutResizableComponent({ layout: { type: 'object' } }, null), true);
+    });
+
+    void it('returns true when item.props defines layout even without fields metadata', () => {
+      const item: ResizableComponentData = {
+        type: 'CTA1',
+        props: { id: 'CTA1-1', layout: { padding: '24px', widthPercent: 80 } },
+      };
+
+      assert.strictEqual(isLayoutResizableComponent(undefined, item), true);
+      assert.strictEqual(isLayoutResizableComponent(null, item), true);
+    });
+
+    void it('returns false for non-layout components such as Space and nullish inputs', () => {
+      const spaceItem: ResizableComponentData = {
+        type: 'Space',
+        props: { id: 'Space-1', size: '24px', direction: 'vertical' },
+      };
+
+      assert.strictEqual(
+        isLayoutResizableComponent(
+          { size: { type: 'select' }, direction: { type: 'radio' } },
+          spaceItem
+        ),
+        false
+      );
+      assert.strictEqual(isLayoutResizableComponent(undefined, undefined), false);
+      assert.strictEqual(isLayoutResizableComponent(null, null), false);
+    });
+  });
+
+  void describe('getComponentWidthPercent', () => {
+    void it('defaults to 100 for nullish items, missing layout, or invalid layout shapes', () => {
+      assert.strictEqual(getComponentWidthPercent(undefined), 100);
+      assert.strictEqual(getComponentWidthPercent(null), 100);
+      assert.strictEqual(getComponentWidthPercent({ type: 'Hero', props: { id: 'Hero-1' } }), 100);
+      assert.strictEqual(
+        getComponentWidthPercent({ type: 'Hero', props: { id: 'Hero-1', layout: null } }),
+        100
+      );
+      assert.strictEqual(
+        getComponentWidthPercent({ type: 'Hero', props: { id: 'Hero-1', layout: ['80%'] } }),
+        100
+      );
+      assert.strictEqual(
+        getComponentWidthPercent({ type: 'Hero', props: { id: 'Hero-1', layout: 'invalid' } }),
+        100
+      );
+    });
+
+    void it('returns clamped and rounded widthPercent when layout specifies a numeric value', () => {
+      assert.strictEqual(
+        getComponentWidthPercent({
+          type: 'Hero',
+          props: { id: 'Hero-1', layout: { padding: '32px', widthPercent: 72.4 } },
+        }),
+        72
+      );
+      assert.strictEqual(
+        getComponentWidthPercent({
+          type: 'Hero',
+          props: { id: 'Hero-1', layout: { padding: '32px', widthPercent: 4 } },
+        }),
+        10
+      );
+      assert.strictEqual(
+        getComponentWidthPercent({
+          type: 'Hero',
+          props: { id: 'Hero-1', layout: { padding: '32px', widthPercent: 140 } },
+        }),
+        100
+      );
+    });
+  });
+
+  void describe('withLayoutWidthPercent', () => {
+    void it('preserves valid padding including 0px and omits align when previously absent', () => {
+      const original = { padding: '0px', widthPercent: 100 } as const;
+      const updated = withLayoutWidthPercent(original, 75);
+
+      assert.deepStrictEqual(updated, { padding: '0px', widthPercent: 75 });
+      assert.strictEqual('align' in updated, false);
+      assert.strictEqual(original.widthPercent, 100);
+    });
+
+    void it('preserves valid align, clamps widthPercent, and normalizes invalid fields without mutating input', () => {
+      const original: Record<string, unknown> = {
+        padding: '   ',
+        widthPercent: 50,
+        align: 'justify',
+      };
+
+      const updated = withLayoutWidthPercent(original, 150);
+
+      assert.deepStrictEqual(updated, {
+        padding: '0px',
+        widthPercent: 100,
+        align: 'center',
+      });
+      assert.strictEqual(original.padding, '   ');
+      assert.strictEqual(original.widthPercent, 50);
+      assert.strictEqual(original.align, 'justify');
+
+      assert.deepStrictEqual(withLayoutWidthPercent({ padding: '48px', align: 'left' }, 4), {
+        padding: '48px',
+        widthPercent: 10,
+        align: 'left',
+      });
+      assert.deepStrictEqual(withLayoutWidthPercent(null, 65.6), {
+        padding: '0px',
+        widthPercent: 66,
+      });
+    });
+  });
+
+  void describe('buildComponentDataWithWidthPercent', () => {
+    void it('returns an immutable updated component preserving unrelated props, nested slots, readOnly, and layout metadata', () => {
+      const nestedItem = { type: 'Text', props: { id: 'Text-1', content: 'Nested' } };
+      const originalLayout: LayoutFieldProps = {
+        padding: '48px',
+        widthPercent: 100,
+        align: 'right',
+      };
+      const originalItem: ResizableComponentData = {
+        type: 'Grid',
+        readOnly: { columns: true },
+        props: {
+          id: 'Grid-1',
+          heading: 'Practice Areas',
+          theme: 'dark',
+          items: [nestedItem],
+          layout: originalLayout,
+        },
+      };
+
+      const nextItem = buildComponentDataWithWidthPercent(originalItem, 64.6);
+
+      assert.notStrictEqual(nextItem, originalItem);
+      assert.notStrictEqual(nextItem.props, originalItem.props);
+      assert.notStrictEqual(nextItem.props.layout, originalLayout);
+      assert.strictEqual(nextItem.type, 'Grid');
+      assert.deepStrictEqual(nextItem.readOnly, { columns: true });
+      assert.strictEqual(nextItem.props.id, 'Grid-1');
+      assert.strictEqual(nextItem.props.heading, 'Practice Areas');
+      assert.strictEqual(nextItem.props.theme, 'dark');
+      assert.strictEqual(nextItem.props.items, originalItem.props.items);
+      assert.deepStrictEqual(nextItem.props.layout, {
+        padding: '48px',
+        widthPercent: 65,
+        align: 'right',
+      });
+
+      assert.strictEqual(originalLayout.widthPercent, 100);
+      assert.strictEqual(originalLayout.align, 'right');
+      assert.strictEqual(originalLayout.padding, '48px');
+    });
+
+    void it('handles missing or malformed props.layout cleanly', () => {
+      const itemWithoutLayout: ResizableComponentData = {
+        type: 'Hero',
+        props: { id: 'Hero-1', heading: 'Firm Overview' },
+      };
+
+      const nextFromMissing = buildComponentDataWithWidthPercent(itemWithoutLayout, 80);
+      assert.deepStrictEqual(nextFromMissing.props.layout, {
+        padding: '0px',
+        widthPercent: 80,
+      });
+      assert.strictEqual('layout' in itemWithoutLayout.props, false);
+
+      const itemWithMalformedLayout: ResizableComponentData = {
+        type: 'Hero',
+        props: { id: 'Hero-2', layout: 'broken' },
+      };
+      const nextFromMalformed = buildComponentDataWithWidthPercent(itemWithMalformedLayout, 45);
+      assert.deepStrictEqual(nextFromMalformed.props.layout, {
+        padding: '0px',
+        widthPercent: 45,
+      });
+      assert.strictEqual(itemWithMalformedLayout.props.layout, 'broken');
     });
   });
 });

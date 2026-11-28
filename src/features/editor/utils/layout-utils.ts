@@ -26,6 +26,24 @@ export interface ResolveBlockLayoutStyleOptions {
   applyWidth?: boolean;
 }
 
+export interface ResizableComponentData {
+  type: string;
+  props: {
+    id: string;
+    layout?: unknown;
+    [key: string]: unknown;
+  };
+  readOnly?: Partial<Record<string | number, boolean>>;
+}
+
+export interface ResizedComponentData extends ResizableComponentData {
+  props: {
+    id: string;
+    layout: LayoutFieldProps;
+    [key: string]: unknown;
+  };
+}
+
 const HORIZONTAL_ALIGN_MARGINS: Record<
   TextAlign,
   Pick<CSSProperties, 'marginLeft' | 'marginRight'>
@@ -187,5 +205,73 @@ export function resolveBlockLayoutStyle(
     paddingTop: padding,
     paddingBottom: padding,
     ...widthStyle,
+  };
+}
+
+function isLayoutRecord(value: unknown): value is Partial<LayoutFieldProps> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Returns true when a component config or instance defines a layout field or prop,
+ * excluding non-layout blocks such as Space.
+ */
+export function isLayoutResizableComponent(
+  fields?: Record<string, unknown> | null,
+  item?: ResizableComponentData | null
+): boolean {
+  return Boolean((fields && 'layout' in fields) || (item && 'layout' in item.props));
+}
+
+/**
+ * Reads and normalizes the current widthPercent from a component item's layout props,
+ * defaulting to 100 when layout or widthPercent is missing or invalid.
+ */
+export function getComponentWidthPercent(item?: ResizableComponentData | null): number {
+  const rawLayout = item?.props.layout;
+  if (!isLayoutRecord(rawLayout)) {
+    return DEFAULT_BLOCK_WIDTH_PERCENT;
+  }
+
+  return clampWidthPercent(rawLayout.widthPercent);
+}
+
+/**
+ * Returns a new LayoutFieldProps object with widthPercent updated and existing valid
+ * padding/alignment preserved without mutating the input layout value.
+ */
+export function withLayoutWidthPercent(layout: unknown, widthPercent: number): LayoutFieldProps {
+  const rawLayout = isLayoutRecord(layout) ? layout : undefined;
+  const padding =
+    typeof rawLayout?.padding === 'string' && rawLayout.padding.trim().length > 0
+      ? rawLayout.padding
+      : '0px';
+
+  const nextLayout: LayoutFieldProps = {
+    padding,
+    widthPercent: clampWidthPercent(widthPercent),
+  };
+
+  if (rawLayout?.align !== undefined) {
+    nextLayout.align = resolveBlockAlignment(rawLayout.align);
+  }
+
+  return nextLayout;
+}
+
+/**
+ * Returns an immutable copy of a Puck component item with its props.layout.widthPercent
+ * updated for safe dispatch without mutating existing history snapshots.
+ */
+export function buildComponentDataWithWidthPercent(
+  item: ResizableComponentData,
+  widthPercent: number
+): ResizedComponentData {
+  return {
+    ...item,
+    props: {
+      ...item.props,
+      layout: withLayoutWidthPercent(item.props.layout, widthPercent),
+    },
   };
 }
