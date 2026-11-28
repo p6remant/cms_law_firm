@@ -4,6 +4,8 @@ export type SpacingValue = '0px' | '8px' | '16px' | '24px' | '32px' | '48px' | '
 
 export type LayoutFieldProps = {
   padding: SpacingValue;
+  widthPercent?: number;
+  align?: TextAlign;
 };
 
 export type WithLayout<T> = T & {
