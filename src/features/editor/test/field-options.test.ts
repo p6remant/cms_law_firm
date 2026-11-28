@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ALIGN_OPTIONS,
+  DEFAULT_LAYOUT,
   IMAGE_ASPECT_RATIO_OPTIONS,
   IMAGE_COLUMNS_OPTIONS,
   MAP_ASPECT_RATIO_OPTIONS,
@@ -12,8 +14,12 @@ import {
   SCROLL_DIRECTION_OPTIONS,
   TEAM_IMAGE_SHAPE_OPTIONS,
   VIDEO_ASPECT_RATIO_OPTIONS,
+  blockAlignField,
   getMapContainerClass,
   getTeamImageShapeClass,
+  layoutField,
+  verticalPaddingField,
+  widthPercentField,
 } from '../config/field-options.ts';
 
 void describe('field-options map configurations', () => {
@@ -116,5 +122,29 @@ void describe('field-options map configurations', () => {
       );
       */
     });
+  });
+});
+
+void describe('DEFAULT_LAYOUT and layoutField', () => {
+  void it('defaults DEFAULT_LAYOUT to 0px padding, 100% width, and center alignment', () => {
+    assert.deepStrictEqual(DEFAULT_LAYOUT, {
+      padding: '0px',
+      widthPercent: 100,
+      align: 'center',
+    });
+  });
+
+  void it('wires padding, widthPercent, and align fields into layoutField.objectFields', () => {
+    assert.strictEqual(layoutField.objectFields.padding, verticalPaddingField);
+    assert.strictEqual(layoutField.objectFields.widthPercent, widthPercentField);
+    assert.strictEqual(layoutField.objectFields.align, blockAlignField);
+
+    assert.strictEqual(widthPercentField.type, 'number');
+    assert.strictEqual(widthPercentField.min, 10);
+    assert.strictEqual(widthPercentField.max, 100);
+    assert.strictEqual(widthPercentField.step, 1);
+
+    assert.strictEqual(blockAlignField.type, 'radio');
+    assert.strictEqual(blockAlignField.options, ALIGN_OPTIONS);
   });
 });
