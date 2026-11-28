@@ -1,5 +1,6 @@
 import type { Contact1Props, Contact2Props, LayoutFieldProps } from '../types.ts';
 import { validateEmail } from './form-utils.ts';
+import { resolveLayoutProps } from './layout-utils.ts';
 
 export interface ContactThemeClasses {
   wrapper: string;
@@ -219,10 +220,7 @@ type ContactBaseProps = Pick<
 function resolveContactBaseProps(props: Partial<ContactBaseProps>, defaults: ContactBaseProps) {
   const theme = resolveContactTheme(props.theme, defaults.theme);
   const themeClasses = getContactThemeClasses(theme);
-  const layout: LayoutFieldProps =
-    typeof props.layout?.padding === 'string' && props.layout.padding.trim().length > 0
-      ? { padding: props.layout.padding }
-      : { ...defaults.layout };
+  const layout = resolveLayoutProps(props.layout, defaults.layout);
   const heading = resolveRequiredText(props.heading, defaults.heading, defaults.heading);
   const description = resolveOptionalCopy(props.description, defaults.description);
   const nameLabel = resolveRequiredText(
