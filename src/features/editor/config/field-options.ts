@@ -1,4 +1,4 @@
-import type { ObjectField, SelectField } from '@puckeditor/core';
+import type { NumberField, ObjectField, RadioField, SelectField } from '@puckeditor/core';
 import type {
   ImageAspectRatio,
   ImageObjectFit,
@@ -15,6 +15,12 @@ import type {
   TextAlign,
   VideoAspectRatio,
 } from '../types.ts';
+import {
+  DEFAULT_BLOCK_ALIGNMENT,
+  DEFAULT_BLOCK_WIDTH_PERCENT,
+  MAX_BLOCK_WIDTH_PERCENT,
+  MIN_BLOCK_WIDTH_PERCENT,
+} from '../utils/layout-utils.ts';
 
 export const SPACING_OPTIONS: { label: string; value: SpacingValue }[] = [
   { label: '0px', value: '0px' },
@@ -165,12 +171,28 @@ export function getTeamImageShapeClass(shape: TeamImageShape): string {
 
 export const DEFAULT_LAYOUT: LayoutFieldProps = {
   padding: '0px',
+  widthPercent: DEFAULT_BLOCK_WIDTH_PERCENT,
+  align: DEFAULT_BLOCK_ALIGNMENT,
 };
 
 export const verticalPaddingField: SelectField = {
   type: 'select',
   label: 'Vertical padding',
   options: SPACING_OPTIONS,
+};
+
+export const widthPercentField: NumberField = {
+  type: 'number',
+  label: 'Width (%)',
+  min: MIN_BLOCK_WIDTH_PERCENT,
+  max: MAX_BLOCK_WIDTH_PERCENT,
+  step: 1,
+};
+
+export const blockAlignField: RadioField = {
+  type: 'radio',
+  label: 'Block Alignment',
+  options: ALIGN_OPTIONS,
 };
 
 export const layoutField: ObjectField<LayoutFieldProps> = {
@@ -181,6 +203,8 @@ export const layoutField: ObjectField<LayoutFieldProps> = {
   variant: 'flush',
   objectFields: {
     padding: verticalPaddingField,
+    widthPercent: widthPercentField,
+    align: blockAlignField,
   },
 };
 
