@@ -1,5 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { SignInForm } from '@/features/auth/components/SignInForm';
+import { isAuthenticated } from '@/lib/api-client';
 
 function LoginPage() {
   return (
@@ -14,5 +15,11 @@ function LoginPage() {
 }
 
 export const Route = createFileRoute('/login')({
+  beforeLoad: () => {
+    if (isAuthenticated()) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw redirect({ to: '/dashboard' });
+    }
+  },
   component: LoginPage,
 });
