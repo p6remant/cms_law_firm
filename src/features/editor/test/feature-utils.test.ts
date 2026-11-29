@@ -31,6 +31,7 @@ import type {
   Feature2Props,
   FeatureIconName,
   FeatureItem,
+  TextAlign,
 } from '../types.ts';
 
 const FEATURE_THEME_CLASS_KEYS = [
@@ -545,6 +546,39 @@ void describe('feature-utils', () => {
       assert.strictEqual('eyebrow' in resolved, false);
       assert.strictEqual('description' in resolved, false);
     });
+
+    void it('preserves valid widthPercent/align and normalizes invalid runtime layout values', () => {
+      const preserved = resolveFeature1Props({
+        layout: { padding: '32px', widthPercent: 60, align: 'left' },
+      });
+      assert.deepStrictEqual(preserved.layout, {
+        padding: '32px',
+        widthPercent: 60,
+        align: 'left',
+      });
+
+      const clampedLow = resolveFeature1Props({
+        layout: {
+          padding: '64px',
+          widthPercent: 4,
+          align: 'justify' as unknown as TextAlign,
+        },
+      });
+      assert.deepStrictEqual(clampedLow.layout, {
+        padding: '64px',
+        widthPercent: 10,
+        align: 'center',
+      });
+
+      const clampedHigh = resolveFeature1Props({
+        layout: { padding: '48px', widthPercent: 140, align: 'right' },
+      });
+      assert.deepStrictEqual(clampedHigh.layout, {
+        padding: '48px',
+        widthPercent: 100,
+        align: 'right',
+      });
+    });
   });
 
   void describe('resolveFeature2Props', () => {
@@ -656,6 +690,39 @@ void describe('feature-utils', () => {
         variant: 'primary',
       });
       assert.strictEqual(resolved.ctaButtonClasses, getFeatureButtonClasses('primary', 'light'));
+    });
+
+    void it('preserves valid widthPercent/align and normalizes invalid runtime layout values', () => {
+      const preserved = resolveFeature2Props({
+        layout: { padding: '32px', widthPercent: 60, align: 'left' },
+      });
+      assert.deepStrictEqual(preserved.layout, {
+        padding: '32px',
+        widthPercent: 60,
+        align: 'left',
+      });
+
+      const clampedLow = resolveFeature2Props({
+        layout: {
+          padding: '64px',
+          widthPercent: 4,
+          align: 'justify' as unknown as TextAlign,
+        },
+      });
+      assert.deepStrictEqual(clampedLow.layout, {
+        padding: '64px',
+        widthPercent: 10,
+        align: 'center',
+      });
+
+      const clampedHigh = resolveFeature2Props({
+        layout: { padding: '48px', widthPercent: 140, align: 'right' },
+      });
+      assert.deepStrictEqual(clampedHigh.layout, {
+        padding: '48px',
+        widthPercent: 100,
+        align: 'right',
+      });
     });
   });
 });
