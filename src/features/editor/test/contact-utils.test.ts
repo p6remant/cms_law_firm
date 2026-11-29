@@ -11,7 +11,7 @@ import {
   validateContactSubmission,
   type ContactSubmissionInput,
 } from '../utils/contact-utils.ts';
-import type { Contact1Props, Contact2Props } from '../types.ts';
+import type { Contact1Props, Contact2Props, TextAlign } from '../types.ts';
 
 const CONTACT_THEME_CLASS_KEYS = [
   'wrapper',
@@ -361,6 +361,39 @@ void describe('contact-utils', () => {
       assert.strictEqual(resolved.successMessage, DEFAULT_CONTACT1_DATA.successMessage);
       assert.strictEqual(resolved.errorMessage, DEFAULT_CONTACT1_DATA.errorMessage);
     });
+
+    void it('preserves valid widthPercent/align and normalizes invalid runtime layout values', () => {
+      const preserved = resolveContact1Props({
+        layout: { padding: '32px', widthPercent: 60, align: 'left' },
+      });
+      assert.deepStrictEqual(preserved.layout, {
+        padding: '32px',
+        widthPercent: 60,
+        align: 'left',
+      });
+
+      const clampedLow = resolveContact1Props({
+        layout: {
+          padding: '64px',
+          widthPercent: 4,
+          align: 'justify' as unknown as TextAlign,
+        },
+      });
+      assert.deepStrictEqual(clampedLow.layout, {
+        padding: '64px',
+        widthPercent: 10,
+        align: 'center',
+      });
+
+      const clampedHigh = resolveContact1Props({
+        layout: { padding: '48px', widthPercent: 140, align: 'right' },
+      });
+      assert.deepStrictEqual(clampedHigh.layout, {
+        padding: '48px',
+        widthPercent: 100,
+        align: 'right',
+      });
+    });
   });
 
   void describe('resolveContact2Props', () => {
@@ -474,6 +507,39 @@ void describe('contact-utils', () => {
       assert.strictEqual('emailHref' in resolved, false);
       assert.strictEqual(resolved.phone, 'Ext. only');
       assert.strictEqual('phoneHref' in resolved, false);
+    });
+
+    void it('preserves valid widthPercent/align and normalizes invalid runtime layout values', () => {
+      const preserved = resolveContact2Props({
+        layout: { padding: '32px', widthPercent: 60, align: 'left' },
+      });
+      assert.deepStrictEqual(preserved.layout, {
+        padding: '32px',
+        widthPercent: 60,
+        align: 'left',
+      });
+
+      const clampedLow = resolveContact2Props({
+        layout: {
+          padding: '64px',
+          widthPercent: 4,
+          align: 'justify' as unknown as TextAlign,
+        },
+      });
+      assert.deepStrictEqual(clampedLow.layout, {
+        padding: '64px',
+        widthPercent: 10,
+        align: 'center',
+      });
+
+      const clampedHigh = resolveContact2Props({
+        layout: { padding: '48px', widthPercent: 140, align: 'right' },
+      });
+      assert.deepStrictEqual(clampedHigh.layout, {
+        padding: '48px',
+        widthPercent: 100,
+        align: 'right',
+      });
     });
   });
 

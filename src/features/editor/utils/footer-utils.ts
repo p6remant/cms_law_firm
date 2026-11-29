@@ -9,6 +9,7 @@ import type {
   SocialLinkItem,
   SocialPlatform,
 } from '../types';
+import { resolveLayoutProps } from './layout-utils.ts';
 
 export { Globe, type LucideIcon };
 
@@ -519,7 +520,7 @@ function resolveSocialLinks(items?: SocialLinkItem[]): ResolvedSocialLink[] {
 export function resolveFooterSimpleProps(props: Partial<FooterSimpleProps>): ResolvedFooterSimple {
   const theme: 'dark' | 'light' = props.theme === 'light' ? 'light' : 'dark';
   const themeClasses = getFooterThemeClasses(theme);
-  const layout = props.layout ?? DEFAULT_FOOTER_SIMPLE_DATA.layout;
+  const layout = resolveLayoutProps(props.layout, DEFAULT_FOOTER_SIMPLE_DATA.layout);
   const logoText =
     props.logoText?.trim() ||
     props.brandName?.trim() ||
@@ -585,7 +586,7 @@ export function resolveFooterSimpleProps(props: Partial<FooterSimpleProps>): Res
 export function resolveFooter2Props(props: Partial<Footer2Props>): ResolvedFooter2 {
   const theme: 'dark' | 'light' = props.theme === 'light' ? 'light' : 'dark';
   const themeClasses = getFooterThemeClasses(theme);
-  const layout = props.layout ?? DEFAULT_FOOTER_2_DATA.layout;
+  const layout = resolveLayoutProps(props.layout, DEFAULT_FOOTER_2_DATA.layout);
   const logoText =
     normalizeOptionalText(props.logoText) ?? DEFAULT_FOOTER_2_DATA.logoText ?? 'LOGO';
 
