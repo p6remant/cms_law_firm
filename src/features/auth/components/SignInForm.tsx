@@ -1,5 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useForm } from '@tanstack/react-form';
+import { toast } from 'react-toastify';
+import { loginAdmin } from '@/features/auth/api/auth-api';
 import { type LoginFormValues, loginSchema } from '@/features/auth/schemas';
 
 const defaultValues: LoginFormValues = {
@@ -15,9 +17,16 @@ export function SignInForm() {
     validators: {
       onSubmit: loginSchema,
     },
-    onSubmit: ({ value }) => {
-      console.log('Sign in form submitted:', value);
-      void navigate({ to: '/dashboard' });
+    onSubmit: async ({ value }) => {
+      try {
+        const response = await loginAdmin(value);
+        toast.success(response.message || 'Logged in successfully.');
+        await navigate({ to: '/dashboard' });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Unable to sign in. Please check your credentials.';
+        toast.error(message);
+      }
     },
   });
 
@@ -41,12 +50,13 @@ export function SignInForm() {
               id={field.name}
               name={field.name}
               type="email"
+              autoComplete="email"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => {
                 field.handleChange(e.target.value);
               }}
-              placeholder="you@example.com"
+              placeholder="admin@gmail.com"
               className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
             />
             {field.state.meta.errors.map((error, index) => (
@@ -68,6 +78,7 @@ export function SignInForm() {
               id={field.name}
               name={field.name}
               type="password"
+              autoComplete="current-password"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => {
@@ -90,7 +101,7 @@ export function SignInForm() {
           <button
             type="submit"
             disabled={!canSubmit || isSubmitting}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full cursor-pointer rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? 'Signing in...' : 'Sign In'}
           </button>

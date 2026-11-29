@@ -1,18 +1,191 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api';
+import { getCookie, getJwtMaxAgeSeconds, removeCookie, setSecureCookie } from '@/lib/cookies';
+import type { RefreshTokenResponse } from '@/features/auth/types';
 
-export async function apiClient<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const headers = new Headers(options?.headers);
-  if (!headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
+export const API_BASE_URL = (
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
+  'https://legalfirm.pythonanywhere.com'
+).replace(/\/+$/, '');
+
+export const AUTH_COOKIE_KEYS = {
+  ACCESS_TOKEN: 'cms_access_token',
+  REFRESH_TOKEN: 'cms_refresh_token',
+} as const;
+
+export const AUTH_ENDPOINTS = {
+  LOGIN: '/api/v1.1/admin_user/accounts/auth/login/',
+  LOGOUT: '/api/v1.1/admin_user/accounts/auth/logout/',
+  REFRESH: '/api/v1.1/admin_user/accounts/auth/refresh/',
+  PROFILE_DETAIL: '/api/v1.1/admin_user/accounts/profile/detail/',
+} as const;
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
   }
+}
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
+export function getAccessToken(): string | null {
+  return getCookie(AUTH_COOKIE_KEYS.ACCESS_TOKEN);
+}
+
+export function getRefreshToken(): string | null {
+  return getCookie(AUTH_COOKIE_KEYS.REFRESH_TOKEN);
+}
+
+export function setAuthTokens(params: { accessToken: string; refreshToken?: string }): void {
+  const accessMaxAge = getJwtMaxAgeSeconds(params.accessToken);
+  setSecureCookie(AUTH_COOKIE_KEYS.ACCESS_TOKEN, params.accessToken, {
+    maxAgeSeconds: accessMaxAge,
   });
 
+  if (params.refreshToken) {
+    const refreshMaxAge = getJwtMaxAgeSeconds(params.refreshToken);
+    setSecureCookie(AUTH_COOKIE_KEYS.REFRESH_TOKEN, params.refreshToken, {
+      maxAgeSeconds: refreshMaxAge,
+    });
+  }
+}
+
+export function clearAuthTokens(): void {
+  removeCookie(AUTH_COOKIE_KEYS.ACCESS_TOKEN);
+  removeCookie(AUTH_COOKIE_KEYS.REFRESH_TOKEN);
+}
+
+export function isAuthenticated(): boolean {
+  return Boolean(getAccessToken());
+}
+
+let activeRefreshPromise: Promise<string | null> | null = null;
+
+async function parseErrorMessage(response: Response): Promise<string> {
+  try {
+    const payload = (await response.json()) as {
+      message?: unknown;
+      detail?: unknown;
+      error?: unknown;
+    };
+    if (typeof payload.message === 'string' && payload.message.trim()) {
+      return payload.message;
+    }
+    if (typeof payload.detail === 'string' && payload.detail.trim()) {
+      return payload.detail;
+    }
+    if (typeof payload.error === 'string' && payload.error.trim()) {
+      return payload.error;
+    }
+  } catch {
+    // Ignore non-JSON error responses
+  }
+
+  return `Request failed with status ${String(response.status)}`;
+}
+
+export async function refreshAccessToken(): Promise<string | null> {
+  if (activeRefreshPromise) {
+    return activeRefreshPromise;
+  }
+
+  activeRefreshPromise = (async () => {
+    const currentAccessToken = getAccessToken();
+    const currentRefreshToken = getRefreshToken() ?? 'string';
+
+    const headers = new Headers({
+      accept: '*/*',
+      'Content-Type': 'application/json',
+    });
+
+    if (currentAccessToken) {
+      headers.set('Authorization', `Bearer ${currentAccessToken}`);
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}${AUTH_ENDPOINTS.REFRESH}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          refresh_token: currentRefreshToken,
+        }),
+      });
+
+      if (!response.ok) {
+        clearAuthTokens();
+        return null;
+      }
+
+      const result = (await response.json()) as RefreshTokenResponse;
+      const newAccessToken = result.data.access_token;
+
+      if (!newAccessToken) {
+        clearAuthTokens();
+        return null;
+      }
+
+      setAuthTokens({
+        accessToken: newAccessToken,
+        refreshToken: result.data.refresh_token,
+      });
+
+      return newAccessToken;
+    } catch {
+      clearAuthTokens();
+      return null;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+}
+
+export interface ApiRequestOptions extends RequestInit {
+  skipAuth?: boolean;
+  skipAuthRefresh?: boolean;
+}
+
+export async function apiClient<T>(endpoint: string, options?: ApiRequestOptions): Promise<T> {
+  const { skipAuth = false, skipAuthRefresh = false, ...fetchOptions } = options ?? {};
+
+  const buildHeaders = (tokenOverride?: string | null): Headers => {
+    const headers = new Headers(fetchOptions.headers);
+    if (!headers.has('accept')) {
+      headers.set('accept', '*/*');
+    }
+    if (!headers.has('Content-Type') && fetchOptions.body !== undefined) {
+      headers.set('Content-Type', 'application/json');
+    }
+
+    if (!skipAuth) {
+      const token = tokenOverride ?? getAccessToken();
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+    }
+
+    return headers;
+  };
+
+  let response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...fetchOptions,
+    headers: buildHeaders(),
+  });
+
+  if (response.status === 401 && !skipAuth && !skipAuthRefresh) {
+    const refreshedToken = await refreshAccessToken();
+    if (refreshedToken) {
+      response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...fetchOptions,
+        headers: buildHeaders(refreshedToken),
+      });
+    }
+  }
+
   if (!response.ok) {
-    throw new Error(`API request failed with status ${String(response.status)}`);
+    const message = await parseErrorMessage(response);
+    throw new ApiError(message, response.status);
   }
 
   return (await response.json()) as T;
