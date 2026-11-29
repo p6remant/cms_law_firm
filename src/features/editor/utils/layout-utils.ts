@@ -25,6 +25,7 @@ export interface CalculateResizedWidthPercentParams {
   deltaX: number;
   containerWidth: number;
   edge: ResizeEdge;
+  align?: TextAlign;
 }
 
 export interface CalculateResizedHeightPxParams {
@@ -111,6 +112,20 @@ export function resolveBlockAlignment(align: unknown): TextAlign {
 }
 
 /**
+ * Rounds and clamps an unknown margin percentage value between 0 and 90,
+ * returning 0 for invalid, missing, or negative values.
+ */
+export function clampMarginPercent(value: unknown): number {
+  const numeric = toFiniteNumber(value);
+  if (numeric === null || numeric <= 0) {
+    return 0;
+  }
+
+  const rounded = Math.round(numeric);
+  return Math.min(90, Math.max(0, rounded));
+}
+
+/**
  * Computes normalized width percentage, alignment, resized flag, and CSSProperties
  * for a block layout configuration.
  */
@@ -120,6 +135,20 @@ export function resolveBlockWidthStyle(
   const widthPercent = clampWidthPercent(layout?.widthPercent);
   const align = resolveBlockAlignment(layout?.align);
   const isResized = widthPercent < MAX_BLOCK_WIDTH_PERCENT;
+
+  if (layout?.marginLeftPercent !== undefined && typeof layout.marginLeftPercent === 'number') {
+    const marginLeft = clampMarginPercent(layout.marginLeftPercent);
+    return {
+      widthPercent,
+      align,
+      isResized: true,
+      style: {
+        width: `${String(widthPercent)}%`,
+        marginLeft: `${String(marginLeft)}%`,
+        marginRight: 'auto',
+      },
+    };
+  }
 
   if (!isResized) {
     return {
@@ -150,6 +179,7 @@ export function calculateResizedWidthPercent({
   deltaX,
   containerWidth,
   edge,
+  align,
 }: CalculateResizedWidthPercentParams): number {
   const baseWidth = clampWidthPercent(startWidthPercent);
 
@@ -157,7 +187,8 @@ export function calculateResizedWidthPercent({
     return baseWidth;
   }
 
-  const signedDelta = edge === 'left' ? -deltaX : deltaX;
+  const factor = align === 'center' ? 2 : 1;
+  const signedDelta = edge === 'left' ? -deltaX * factor : deltaX * factor;
   const nextWidth = baseWidth + (signedDelta / containerWidth) * 100;
 
   return clampWidthPercent(nextWidth);
@@ -214,12 +245,15 @@ export function calculateResizedHeightPx({
 
 /**
  * Returns a new LayoutFieldProps object with both widthPercent and minHeightPx updated,
- * preserving existing valid padding/alignment without mutating the input.
+ * preserving existing valid padding/alignment (or applying an explicit align override)
+ * without mutating the input.
  */
 export function withLayoutDimensions(
   layout: unknown,
   widthPercent: number,
-  minHeightPx: number
+  minHeightPx: number,
+  align?: TextAlign,
+  marginLeftPercent?: number
 ): LayoutFieldProps {
   const rawLayout = isLayoutRecord(layout) ? layout : undefined;
   const padding =
@@ -237,7 +271,15 @@ export function withLayoutDimensions(
     delete nextLayout.minHeightPx;
   }
 
-  if (rawLayout?.align !== undefined) {
+  if (marginLeftPercent !== undefined) {
+    nextLayout.marginLeftPercent = clampMarginPercent(marginLeftPercent);
+  } else if (typeof rawLayout?.marginLeftPercent === 'number') {
+    nextLayout.marginLeftPercent = clampMarginPercent(rawLayout.marginLeftPercent);
+  }
+
+  if (align !== undefined) {
+    nextLayout.align = resolveBlockAlignment(align);
+  } else if (rawLayout?.align !== undefined) {
     nextLayout.align = resolveBlockAlignment(rawLayout.align);
   }
 
@@ -246,18 +288,26 @@ export function withLayoutDimensions(
 
 /**
  * Returns an immutable copy of a Puck component item with its props.layout
- * updated with new width and height dimensions for safe dispatch.
+ * updated with new width, height, and optional alignment dimensions for safe dispatch.
  */
 export function buildComponentDataWithDimensions(
   item: ResizableComponentData,
   widthPercent: number,
-  minHeightPx: number
+  minHeightPx: number,
+  align?: TextAlign,
+  marginLeftPercent?: number
 ): ResizedComponentData {
   return {
     ...item,
     props: {
       ...item.props,
-      layout: withLayoutDimensions(item.props.layout, widthPercent, minHeightPx),
+      layout: withLayoutDimensions(
+        item.props.layout,
+        widthPercent,
+        minHeightPx,
+        align,
+        marginLeftPercent
+      ),
     },
   };
 }
@@ -289,6 +339,12 @@ export function resolveLayoutProps(
   } else if (fallbackLayout.minHeightPx !== undefined) {
     const h = clampMinHeightPx(fallbackLayout.minHeightPx);
     if (h > DEFAULT_BLOCK_MIN_HEIGHT_PX) resolved.minHeightPx = h;
+  }
+
+  if (layout?.marginLeftPercent !== undefined) {
+    resolved.marginLeftPercent = clampMarginPercent(layout.marginLeftPercent);
+  } else if (fallbackLayout.marginLeftPercent !== undefined) {
+    resolved.marginLeftPercent = clampMarginPercent(fallbackLayout.marginLeftPercent);
   }
 
   if (layout?.align !== undefined) {
@@ -357,6 +413,32 @@ export function getComponentWidthPercent(item?: ResizableComponentData | null): 
   }
 
   return clampWidthPercent(rawLayout.widthPercent);
+}
+
+/**
+ * Reads and normalizes the current align from a component item's layout props,
+ * defaulting to 'center' when layout or align is missing or invalid.
+ */
+export function getComponentAlign(item?: ResizableComponentData | null): TextAlign {
+  const rawLayout = item?.props.layout;
+  if (!isLayoutRecord(rawLayout)) {
+    return DEFAULT_BLOCK_ALIGNMENT;
+  }
+
+  return resolveBlockAlignment(rawLayout.align);
+}
+
+/**
+ * Reads and normalizes the current marginLeftPercent from a component item's layout props,
+ * returning 0 when layout or marginLeftPercent is missing or invalid.
+ */
+export function getComponentMarginLeftPercent(item?: ResizableComponentData | null): number {
+  const rawLayout = item?.props.layout;
+  if (!isLayoutRecord(rawLayout)) {
+    return 0;
+  }
+
+  return clampMarginPercent(rawLayout.marginLeftPercent);
 }
 
 /**
