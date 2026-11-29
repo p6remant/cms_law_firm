@@ -65,6 +65,7 @@ import {
   type SocialLinkItem,
   type StatItem,
 } from '@/features/editor/types';
+import { DEFAULT_PAGE_DATA } from '../utils/editor-storage';
 import { DEFAULT_FOOTER_2_DATA, DEFAULT_FOOTER_SIMPLE_DATA } from '../utils/footer-utils';
 import { DEFAULT_CTA1_DATA, DEFAULT_CTA2_DATA } from '../utils/cta-utils';
 import { DEFAULT_FAQ1_DATA, DEFAULT_FAQ2_DATA } from '../utils/faq-utils';
@@ -2137,13 +2138,14 @@ const puckComponents: PuckConfig['components'] = {
 export const puckConfig: PuckConfig = {
   categories: puckCategories,
   components: wrapPuckComponents(puckComponents),
-};
-
-export const initialPageData: PuckPageData = {
   root: {
-    props: {
-      title: 'Puck Example',
+    fields: {
+      title: {
+        type: 'text',
+        label: 'Page Title',
+      },
     },
   },
-  content: [],
 };
+
+export const initialPageData: PuckPageData = DEFAULT_PAGE_DATA;
