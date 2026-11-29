@@ -4,7 +4,7 @@ import {
   ApiError,
   getAccessToken,
   WEBSITE_ENDPOINTS,
-} from '@/lib/api-client';
+} from '../../../lib/api-client.ts';
 import type {
   CreateWebsiteRequest,
   UpdateWebsiteRequest,
@@ -13,7 +13,7 @@ import type {
   WebsiteDetailResponse,
   WebsiteListResponse,
   WebsiteUpdateResponse,
-} from '@/features/editor/types';
+} from '../types.ts';
 
 export async function listWebsites(): Promise<Website[]> {
   const response = await apiClient<WebsiteListResponse>(WEBSITE_ENDPOINTS.LIST, {
