@@ -1,27 +1,25 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { SignInForm } from '@/features/auth/components/SignInForm';
+import { isAuthenticated } from '@/lib/api-client';
 
-function HomePage() {
+function DefaultLoginPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 px-6 text-center">
-      <h1 className="text-4xl font-bold tracking-tight text-slate-900">CMS Law</h1>
-      <div className="flex items-center gap-4">
-        <Link
-          to="/dashboard"
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
-        >
-          Go to Dashboard
-        </Link>
-        <Link
-          to="/login"
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-        >
-          Sign In
-        </Link>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <h1 className="text-2xl font-semibold text-slate-900">Sign In</h1>
+        <p className="mt-1 text-sm text-slate-600">Sign in to access the CMS workspace.</p>
+        <SignInForm />
       </div>
     </main>
   );
 }
 
 export const Route = createFileRoute('/')({
-  component: HomePage,
+  beforeLoad: () => {
+    if (isAuthenticated()) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw redirect({ to: '/dashboard' });
+    }
+  },
+  component: DefaultLoginPage,
 });
