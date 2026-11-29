@@ -512,3 +512,55 @@ export type PuckConfig = Omit<Config<EditorComponentProps>, 'components'> & {
   components: Partial<Config<EditorComponentProps>['components']>;
 };
 export type PuckPageData = Data<EditorComponentProps>;
+
+// --- Website API Types ---
+
+export interface Website {
+  id: string;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  content: PuckPageData;
+  status: string;
+  version: number;
+  updated_at: string;
+  firm: string;
+  created_by: string;
+  template: string | null;
+}
+
+export interface CreateWebsiteRequest {
+  content?: PuckPageData;
+  status?: string;
+  version?: number;
+  template?: string | null;
+  is_deleted?: boolean;
+  deleted_at?: string | null;
+}
+
+export interface UpdateWebsiteRequest {
+  content?: PuckPageData;
+  status?: string;
+  version?: number;
+  template?: string | null;
+  is_deleted?: boolean;
+  deleted_at?: string | null;
+}
+
+export interface WebsiteListResponse {
+  data: Website[];
+}
+
+export interface WebsiteDetailResponse {
+  data: Website;
+}
+
+export interface WebsiteCreateResponse {
+  data: Website;
+  message?: string;
+}
+
+export interface WebsiteUpdateResponse {
+  data: Website;
+  message?: string;
+}
