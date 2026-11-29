@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b \u0026\u0026 vite build",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc -b",
-    "test": "node --test src/features/editor/test/*.test.ts",
+    "test": "node --import ./test-loader.mjs --test src/features/editor/test/*.test.ts",
     "commit": "cz",
     "validate-branch": "validate-branch-name",
     "prepare": "husky",
@@ -31,7 +31,7 @@
   },
   "validate-branch-name": {
     "pattern": "^(main|develop|staging)$|^(feature|bug|release|setup|hotfix|refactor)\\/[0-9]+-[a-z0-9]+(_[a-z0-9]+)*$",
-    "errorMsg": "Branch name must match: <feature|bug|release|setup|hotfix|refactor>/<ticket-id>-<short_description> (lower-case words separated by underscores). Example: feature/123-add_login_page"
+    "errorMsg": "Branch name must match: \u003cfeature|bug|release|setup|hotfix|refactor\u003e/\u003cticket-id\u003e-\u003cshort_description\u003e (lower-case words separated by underscores). Example: feature/123-add_login_page"
   },
   "dependencies": {
     "@puckeditor/core": "^0.24.1",
