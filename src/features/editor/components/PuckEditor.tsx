@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Button, Puck } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
+import { BlockResizeOverlay } from '@/features/editor/components/BlockResizeOverlay';
 import { initialPageData, puckConfig } from '@/features/editor/config/puck-config';
 
 export function PuckEditor() {
@@ -16,6 +17,7 @@ export function PuckEditor() {
         height="100dvh"
         _experimentalFullScreenCanvas
         overrides={{
+          componentOverlay: BlockResizeOverlay,
           headerActions: ({ children }) => (
             <>
               <Button
