@@ -6,6 +6,7 @@ export type LayoutFieldProps = {
   padding: SpacingValue;
   widthPercent?: number;
   minHeightPx?: number;
+  marginLeftPercent?: number;
   align?: TextAlign;
 };
 

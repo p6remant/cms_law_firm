@@ -3,19 +3,28 @@ import assert from 'node:assert/strict';
 import type { LayoutFieldProps, SpacingValue, TextAlign } from '../types.ts';
 import {
   DEFAULT_BLOCK_ALIGNMENT,
+  DEFAULT_BLOCK_MIN_HEIGHT_PX,
   DEFAULT_BLOCK_WIDTH_PERCENT,
+  MAX_BLOCK_HEIGHT_PX,
   MAX_BLOCK_WIDTH_PERCENT,
+  MIN_BLOCK_HEIGHT_PX,
   MIN_BLOCK_WIDTH_PERCENT,
   type ResizableComponentData,
+  buildComponentDataWithDimensions,
   buildComponentDataWithWidthPercent,
+  calculateResizedHeightPx,
   calculateResizedWidthPercent,
+  clampMinHeightPx,
   clampWidthPercent,
+  getComponentAlign,
+  getComponentMinHeightPx,
   getComponentWidthPercent,
   isLayoutResizableComponent,
   resolveBlockAlignment,
   resolveBlockLayoutStyle,
   resolveBlockWidthStyle,
   resolveLayoutProps,
+  withLayoutDimensions,
   withLayoutWidthPercent,
 } from '../utils/layout-utils.ts';
 
@@ -149,6 +158,22 @@ void describe('layout-utils', () => {
       });
     });
 
+    void it('applies fixed marginLeftPercent when defined', () => {
+      assert.deepStrictEqual(resolveBlockWidthStyle({ widthPercent: 80, marginLeftPercent: 0 }), {
+        widthPercent: 80,
+        align: 'center',
+        isResized: true,
+        style: { width: '80%', marginLeft: '0%', marginRight: 'auto' },
+      });
+
+      assert.deepStrictEqual(resolveBlockWidthStyle({ widthPercent: 60, marginLeftPercent: 20 }), {
+        widthPercent: 60,
+        align: 'center',
+        isResized: true,
+        style: { width: '60%', marginLeft: '20%', marginRight: 'auto' },
+      });
+    });
+
     void it('safely normalizes invalid runtime layout props', () => {
       assert.deepStrictEqual(
         resolveBlockWidthStyle({
@@ -220,6 +245,41 @@ void describe('layout-utils', () => {
           edge: 'left',
         }),
         40
+      );
+    });
+
+    void it('scales delta by 2 for centered blocks so dragged edge follows cursor', () => {
+      assert.strictEqual(
+        calculateResizedWidthPercent({
+          startWidthPercent: 50,
+          deltaX: 100,
+          containerWidth: 1000,
+          edge: 'right',
+          align: 'center',
+        }),
+        70
+      );
+
+      assert.strictEqual(
+        calculateResizedWidthPercent({
+          startWidthPercent: 50,
+          deltaX: -100,
+          containerWidth: 1000,
+          edge: 'right',
+          align: 'center',
+        }),
+        30
+      );
+
+      assert.strictEqual(
+        calculateResizedWidthPercent({
+          startWidthPercent: 50,
+          deltaX: -100,
+          containerWidth: 1000,
+          edge: 'left',
+          align: 'center',
+        }),
+        70
       );
     });
 
@@ -724,6 +784,105 @@ void describe('layout-utils', () => {
         widthPercent: 45,
       });
       assert.strictEqual(itemWithMalformedLayout.props.layout, 'broken');
+    });
+  });
+
+  void describe('clampMinHeightPx', () => {
+    void it('clamps values between MIN_BLOCK_HEIGHT_PX and MAX_BLOCK_HEIGHT_PX', () => {
+      assert.strictEqual(clampMinHeightPx(100), 100);
+      assert.strictEqual(clampMinHeightPx(MIN_BLOCK_HEIGHT_PX), MIN_BLOCK_HEIGHT_PX);
+      assert.strictEqual(clampMinHeightPx(MAX_BLOCK_HEIGHT_PX), MAX_BLOCK_HEIGHT_PX);
+      assert.strictEqual(clampMinHeightPx(30), MIN_BLOCK_HEIGHT_PX);
+      assert.strictEqual(clampMinHeightPx(2500), MAX_BLOCK_HEIGHT_PX);
+      assert.strictEqual(clampMinHeightPx(0), DEFAULT_BLOCK_MIN_HEIGHT_PX);
+      assert.strictEqual(clampMinHeightPx(-50), DEFAULT_BLOCK_MIN_HEIGHT_PX);
+      assert.strictEqual(clampMinHeightPx(null), DEFAULT_BLOCK_MIN_HEIGHT_PX);
+      assert.strictEqual(clampMinHeightPx('invalid'), DEFAULT_BLOCK_MIN_HEIGHT_PX);
+    });
+  });
+
+  void describe('getComponentMinHeightPx', () => {
+    void it('reads clamped minHeightPx or defaults to 0', () => {
+      assert.strictEqual(getComponentMinHeightPx(null), DEFAULT_BLOCK_MIN_HEIGHT_PX);
+      assert.strictEqual(
+        getComponentMinHeightPx({ type: 'Hero', props: { id: 'h1' } }),
+        DEFAULT_BLOCK_MIN_HEIGHT_PX
+      );
+      assert.strictEqual(
+        getComponentMinHeightPx({
+          type: 'Hero',
+          props: { id: 'h1', layout: { padding: '0px', minHeightPx: 350 } },
+        }),
+        350
+      );
+    });
+  });
+
+  void describe('calculateResizedHeightPx', () => {
+    void it('calculates next height from startHeightPx and deltaY', () => {
+      assert.strictEqual(calculateResizedHeightPx({ startHeightPx: 300, deltaY: 50 }), 350);
+      assert.strictEqual(calculateResizedHeightPx({ startHeightPx: 300, deltaY: -50 }), 250);
+      assert.strictEqual(
+        calculateResizedHeightPx({ startHeightPx: 300, deltaY: -280 }),
+        DEFAULT_BLOCK_MIN_HEIGHT_PX
+      );
+    });
+  });
+
+  void describe('getComponentAlign', () => {
+    void it('reads alignment or defaults to center', () => {
+      assert.strictEqual(getComponentAlign(null), 'center');
+      assert.strictEqual(getComponentAlign({ type: 'Hero', props: { id: 'h1' } }), 'center');
+      assert.strictEqual(
+        getComponentAlign({
+          type: 'Hero',
+          props: { id: 'h1', layout: { padding: '0px', align: 'left' } },
+        }),
+        'left'
+      );
+      assert.strictEqual(
+        getComponentAlign({
+          type: 'Hero',
+          props: { id: 'h1', layout: { padding: '0px', align: 'right' } },
+        }),
+        'right'
+      );
+    });
+  });
+
+  void describe('withLayoutDimensions and buildComponentDataWithDimensions', () => {
+    void it('creates updated layout props preserving padding and supporting align override', () => {
+      const layout = withLayoutDimensions({ padding: '32px', align: 'center' }, 80, 400, 'left');
+      assert.deepStrictEqual(layout, {
+        padding: '32px',
+        widthPercent: 80,
+        minHeightPx: 400,
+        align: 'left',
+      });
+    });
+
+    void it('omits minHeightPx when 0', () => {
+      const layout = withLayoutDimensions({ padding: '16px' }, 90, 0);
+      assert.deepStrictEqual(layout, {
+        padding: '16px',
+        widthPercent: 90,
+      });
+    });
+
+    void it('returns immutable updated component item with new dimensions', () => {
+      const item: ResizableComponentData = {
+        type: 'CTA',
+        props: { id: 'cta-1', title: 'Contact Us', layout: { padding: '24px' } },
+      };
+      const updated = buildComponentDataWithDimensions(item, 75, 500, 'right');
+      assert.notStrictEqual(updated, item);
+      assert.notStrictEqual(updated.props, item.props);
+      assert.deepStrictEqual(updated.props.layout, {
+        padding: '24px',
+        widthPercent: 75,
+        minHeightPx: 500,
+        align: 'right',
+      });
     });
   });
 });
