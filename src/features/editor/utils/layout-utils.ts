@@ -6,7 +6,12 @@ export const MAX_BLOCK_WIDTH_PERCENT = 100;
 export const DEFAULT_BLOCK_WIDTH_PERCENT = 100;
 export const DEFAULT_BLOCK_ALIGNMENT: TextAlign = 'center';
 
+export const MIN_BLOCK_HEIGHT_PX = 40;
+export const MAX_BLOCK_HEIGHT_PX = 2000;
+export const DEFAULT_BLOCK_MIN_HEIGHT_PX = 0;
+
 export type ResizeEdge = 'left' | 'right';
+export type ResizeAxis = 'horizontal' | 'vertical' | 'both';
 
 export interface ResolvedBlockWidthStyle {
   widthPercent: number;
@@ -20,6 +25,11 @@ export interface CalculateResizedWidthPercentParams {
   deltaX: number;
   containerWidth: number;
   edge: ResizeEdge;
+}
+
+export interface CalculateResizedHeightPxParams {
+  startHeightPx: number;
+  deltaY: number;
 }
 
 export interface ResolveBlockLayoutStyleOptions {
@@ -68,6 +78,10 @@ function toFiniteNumber(value: unknown): number | null {
   }
 
   return null;
+}
+
+function isLayoutRecord(value: unknown): value is Partial<LayoutFieldProps> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -150,6 +164,105 @@ export function calculateResizedWidthPercent({
 }
 
 /**
+ * Rounds and clamps an unknown minHeight value into the supported 40-2000px range,
+ * returning 0 (no min-height) for invalid or missing values.
+ */
+export function clampMinHeightPx(value: unknown): number {
+  const numeric = toFiniteNumber(value);
+  if (numeric === null || numeric <= 0) {
+    return DEFAULT_BLOCK_MIN_HEIGHT_PX;
+  }
+
+  const rounded = Math.round(numeric);
+  return Math.min(MAX_BLOCK_HEIGHT_PX, Math.max(MIN_BLOCK_HEIGHT_PX, rounded));
+}
+
+/**
+ * Reads and normalizes the current minHeightPx from a component item's layout props,
+ * defaulting to 0 when layout or minHeightPx is missing or invalid.
+ */
+export function getComponentMinHeightPx(item?: ResizableComponentData | null): number {
+  const rawLayout = item?.props.layout;
+  if (!isLayoutRecord(rawLayout)) {
+    return DEFAULT_BLOCK_MIN_HEIGHT_PX;
+  }
+
+  return clampMinHeightPx(rawLayout.minHeightPx);
+}
+
+/**
+ * Computes the next clamped integer minHeight (px) from a vertical drag delta.
+ */
+export function calculateResizedHeightPx({
+  startHeightPx,
+  deltaY,
+}: CalculateResizedHeightPxParams): number {
+  const base = clampMinHeightPx(startHeightPx === 0 ? MIN_BLOCK_HEIGHT_PX : startHeightPx);
+
+  if (!Number.isFinite(deltaY)) {
+    return base;
+  }
+
+  const next = base + deltaY;
+
+  if (next < MIN_BLOCK_HEIGHT_PX) {
+    return DEFAULT_BLOCK_MIN_HEIGHT_PX;
+  }
+
+  return clampMinHeightPx(next);
+}
+
+/**
+ * Returns a new LayoutFieldProps object with both widthPercent and minHeightPx updated,
+ * preserving existing valid padding/alignment without mutating the input.
+ */
+export function withLayoutDimensions(
+  layout: unknown,
+  widthPercent: number,
+  minHeightPx: number
+): LayoutFieldProps {
+  const rawLayout = isLayoutRecord(layout) ? layout : undefined;
+  const padding =
+    typeof rawLayout?.padding === 'string' && rawLayout.padding.trim().length > 0
+      ? rawLayout.padding
+      : '0px';
+
+  const nextLayout: LayoutFieldProps = {
+    padding,
+    widthPercent: clampWidthPercent(widthPercent),
+    minHeightPx: clampMinHeightPx(minHeightPx),
+  };
+
+  if (nextLayout.minHeightPx === DEFAULT_BLOCK_MIN_HEIGHT_PX) {
+    delete nextLayout.minHeightPx;
+  }
+
+  if (rawLayout?.align !== undefined) {
+    nextLayout.align = resolveBlockAlignment(rawLayout.align);
+  }
+
+  return nextLayout;
+}
+
+/**
+ * Returns an immutable copy of a Puck component item with its props.layout
+ * updated with new width and height dimensions for safe dispatch.
+ */
+export function buildComponentDataWithDimensions(
+  item: ResizableComponentData,
+  widthPercent: number,
+  minHeightPx: number
+): ResizedComponentData {
+  return {
+    ...item,
+    props: {
+      ...item.props,
+      layout: withLayoutDimensions(item.props.layout, widthPercent, minHeightPx),
+    },
+  };
+}
+
+/**
  * Resolves layout props against a fallback layout while preserving absence of optional
  * widthPercent and align keys when neither input specifies them.
  */
@@ -168,6 +281,14 @@ export function resolveLayoutProps(
     resolved.widthPercent = clampWidthPercent(layout.widthPercent);
   } else if (fallbackLayout.widthPercent !== undefined) {
     resolved.widthPercent = clampWidthPercent(fallbackLayout.widthPercent);
+  }
+
+  if (layout?.minHeightPx !== undefined) {
+    const h = clampMinHeightPx(layout.minHeightPx);
+    if (h > DEFAULT_BLOCK_MIN_HEIGHT_PX) resolved.minHeightPx = h;
+  } else if (fallbackLayout.minHeightPx !== undefined) {
+    const h = clampMinHeightPx(fallbackLayout.minHeightPx);
+    if (h > DEFAULT_BLOCK_MIN_HEIGHT_PX) resolved.minHeightPx = h;
   }
 
   if (layout?.align !== undefined) {
@@ -192,10 +313,15 @@ export function resolveBlockLayoutStyle(
       : '0px';
   const applyWidth = options?.applyWidth ?? true;
 
+  const minHeightPx = clampMinHeightPx(layout?.minHeightPx);
+  const minHeightStyle: CSSProperties =
+    minHeightPx > DEFAULT_BLOCK_MIN_HEIGHT_PX ? { minHeight: `${String(minHeightPx)}px` } : {};
+
   if (!applyWidth) {
     return {
       paddingTop: padding,
       paddingBottom: padding,
+      ...minHeightStyle,
     };
   }
 
@@ -205,11 +331,8 @@ export function resolveBlockLayoutStyle(
     paddingTop: padding,
     paddingBottom: padding,
     ...widthStyle,
+    ...minHeightStyle,
   };
-}
-
-function isLayoutRecord(value: unknown): value is Partial<LayoutFieldProps> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -238,7 +361,7 @@ export function getComponentWidthPercent(item?: ResizableComponentData | null): 
 
 /**
  * Returns a new LayoutFieldProps object with widthPercent updated and existing valid
- * padding/alignment preserved without mutating the input layout value.
+ * padding/alignment/minHeightPx preserved without mutating the input layout value.
  */
 export function withLayoutWidthPercent(layout: unknown, widthPercent: number): LayoutFieldProps {
   const rawLayout = isLayoutRecord(layout) ? layout : undefined;
@@ -251,6 +374,11 @@ export function withLayoutWidthPercent(layout: unknown, widthPercent: number): L
     padding,
     widthPercent: clampWidthPercent(widthPercent),
   };
+
+  const existingHeight = clampMinHeightPx(rawLayout?.minHeightPx);
+  if (existingHeight > DEFAULT_BLOCK_MIN_HEIGHT_PX) {
+    nextLayout.minHeightPx = existingHeight;
+  }
 
   if (rawLayout?.align !== undefined) {
     nextLayout.align = resolveBlockAlignment(rawLayout.align);

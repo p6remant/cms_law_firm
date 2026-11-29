@@ -1,7 +1,11 @@
 import { type ReactNode } from 'react';
 import { BlockWidthAppliedContext } from '@/features/editor/components/block-width-context';
 import { type LayoutFieldProps } from '@/features/editor/types';
-import { resolveBlockWidthStyle } from '@/features/editor/utils/layout-utils';
+import {
+  DEFAULT_BLOCK_MIN_HEIGHT_PX,
+  clampMinHeightPx,
+  resolveBlockWidthStyle,
+} from '@/features/editor/utils/layout-utils';
 import { cn } from '@/lib/utils';
 
 type BlockWidthWrapperProps = {
@@ -12,8 +16,8 @@ type BlockWidthWrapperProps = {
 };
 
 /**
- * Applies percentage width and horizontal alignment at the block render boundary while
- * forwarding Puck's dragRef and marking width as already applied for inner BlockLayouts.
+ * Applies percentage width, horizontal alignment, and optional minHeight at the block render
+ * boundary while forwarding Puck's dragRef and marking width as already applied for inner BlockLayouts.
  */
 export function BlockWidthWrapper({
   layout,
@@ -22,11 +26,14 @@ export function BlockWidthWrapper({
   children,
 }: BlockWidthWrapperProps) {
   const { isResized, style } = resolveBlockWidthStyle(layout);
+  const minHeightPx = clampMinHeightPx(layout?.minHeightPx);
+  const heightStyle =
+    minHeightPx > DEFAULT_BLOCK_MIN_HEIGHT_PX ? { minHeight: `${String(minHeightPx)}px` } : {};
 
   return (
     <div
       ref={dragRef ?? undefined}
-      style={style}
+      style={{ ...style, ...heightStyle }}
       className={cn(!isResized && 'w-full', 'min-w-0', className)}
     >
       <BlockWidthAppliedContext.Provider value={true}>{children}</BlockWidthAppliedContext.Provider>
