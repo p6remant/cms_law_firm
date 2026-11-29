@@ -24,7 +24,7 @@ export function PuckPageRenderer() {
     if (typeof pageTitle === 'string' && pageTitle.trim()) {
       document.title = pageTitle;
     } else {
-      document.title = 'CMS Law Firm';
+      document.title = 'Untitled document';
     }
   }, [data]);
 
@@ -34,7 +34,7 @@ export function PuckPageRenderer() {
     return (
       <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white px-4 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
-          {data.root.props?.title || 'CMS Law Firm'}
+          {data.root.props?.title || 'Untitled document'}
         </h1>
         <p className="mt-2 text-sm text-neutral-500">
           This page does not have any content yet. Add components in the editor and click Save.
