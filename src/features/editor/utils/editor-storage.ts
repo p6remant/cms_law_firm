@@ -8,7 +8,7 @@ export const EDITOR_STORAGE_KEYS = {
 export const DEFAULT_PAGE_DATA: PuckPageData = {
   root: {
     props: {
-      title: 'CMS Law Firm',
+      title: '',
     },
   },
   content: [],

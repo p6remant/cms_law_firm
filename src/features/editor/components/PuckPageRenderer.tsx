@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Render } from '@puckeditor/core';
+import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import { getWebsite } from '@/features/editor/api/website-api';
 import type { PuckPageData } from '@/features/editor/types';
@@ -9,6 +9,11 @@ import {
   EDITOR_STORAGE_KEYS,
   loadSavedPageData,
 } from '@/features/editor/utils/editor-storage';
+
+function getPageTitle(data: PuckPageData): string {
+  const title = data.root.props?.title;
+  return typeof title === 'string' && title.trim() ? title.trim() : 'Untitled';
+}
 
 export function PuckPageRenderer({ websiteId }: { websiteId?: string }) {
   const [data, setData] = useState<PuckPageData>(() =>
@@ -62,12 +67,7 @@ export function PuckPageRenderer({ websiteId }: { websiteId?: string }) {
   }, [websiteId]);
 
   useEffect(() => {
-    const pageTitle = data.root.props?.title;
-    if (typeof pageTitle === 'string' && pageTitle.trim()) {
-      document.title = pageTitle;
-    } else {
-      document.title = 'Untitled document';
-    }
+    document.title = getPageTitle(data);
   }, [data]);
 
   if (isLoading) {
@@ -103,7 +103,7 @@ export function PuckPageRenderer({ websiteId }: { websiteId?: string }) {
     return (
       <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white px-4 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
-          {data.root.props?.title || 'Untitled document'}
+          {getPageTitle(data)}
         </h1>
         <p className="mt-2 text-sm text-neutral-500">
           This page does not have any content yet. Add components in the editor and click Save.
@@ -114,7 +114,7 @@ export function PuckPageRenderer({ websiteId }: { websiteId?: string }) {
 
   return (
     <div className="min-h-screen w-full bg-white">
-      <Render config={puckConfig} data={data} />
+      <Render config={puckConfig as PuckCoreConfig} data={data} />
     </div>
   );
 }
