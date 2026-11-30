@@ -1,0 +1,48 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { DashboardShell } from '@/app/components/layout/DashboardShell';
+import { TemplateCard } from '@/features/editor/components/TemplateCard';
+import { useTemplates } from '@/features/editor/hooks/useTemplates';
+
+function TemplatesPage() {
+  const { templates, isLoading, error, refetch } = useTemplates();
+
+  return (
+    <DashboardShell activeSection="templates">
+      <section>
+        <div className="mb-7">
+          <h1 className="text-xl font-semibold text-slate-900">Templates</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Browse the available website templates for your workspace.
+          </p>
+        </div>
+
+        {isLoading && <p className="text-sm text-slate-500">Loading templates...</p>}
+        {error && (
+          <div className="flex flex-col items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+            <p>{error}</p>
+            <button
+              type="button"
+              onClick={() => {
+                void refetch();
+              }}
+              className="font-medium underline underline-offset-2"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+        {!isLoading && !error && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {templates.map((template) => (
+              <TemplateCard key={template.id} template={template} />
+            ))}
+          </div>
+        )}
+      </section>
+    </DashboardShell>
+  );
+}
+
+export const Route = createFileRoute('/_authenticated/templates')({
+  component: TemplatesPage,
+});

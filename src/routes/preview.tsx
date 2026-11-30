@@ -1,14 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PuckPageRenderer } from '@/features/editor/components/PuckPageRenderer';
-
-function PreviewPage() {
-  return (
-    <main className="min-h-screen w-full bg-white antialiased">
-      <PuckPageRenderer />
-    </main>
-  );
-}
+import { createFileRoute, Outlet } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/preview')({
-  component: PreviewPage,
+  component: Outlet,
 });

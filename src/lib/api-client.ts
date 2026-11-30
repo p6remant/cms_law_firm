@@ -18,6 +18,11 @@ export const AUTH_ENDPOINTS = {
   PROFILE_DETAIL: '/api/v1.1/admin_user/accounts/profile/detail/',
 } as const;
 
+export const WEBSITE_ENDPOINTS = {
+  LIST: '/api/v1.1/admin_user/website/website/',
+  DETAIL: (id: string) => `/api/v1.1/admin_user/website/website/${id}/`,
+} as const;
+
 export class ApiError extends Error {
   readonly status: number;
 

@@ -508,7 +508,149 @@ export type EditorComponentProps = {
   Contact1: Contact1Props;
 };
 
-export type PuckConfig = Omit<Config<EditorComponentProps>, 'components'> & {
-  components: Partial<Config<EditorComponentProps>['components']>;
+export type TemplateNodeProps = {
+  id?: string;
+  className?: string;
+  content?: unknown[];
+  as?: string;
+  anchorId?: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  ariaHidden?: boolean;
+  style?: Record<string, string | number>;
+  styles?: {
+    vars?: Record<string, string>;
+    classes?: Record<string, string>;
+  };
 };
-export type PuckPageData = Data<EditorComponentProps>;
+
+export type TemplateNavigationLink = {
+  id?: string;
+  label: string;
+  href: string;
+};
+
+export type TemplatePracticeArea = {
+  id?: string;
+  number?: string;
+  label: string;
+  href?: string;
+};
+
+export type TemplatePracticeDetail = {
+  id?: string;
+  number?: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  secondaryDescription?: string;
+  detailHeading?: string;
+  metaLabel?: string;
+  metaText?: string;
+  sideMetaLabel?: string;
+  sideMetaValue?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  bullets?: Array<string | { id?: string; text?: string; label?: string }>;
+};
+
+export type TemplateFAQCategory = {
+  id: string;
+  label: string;
+  description?: string;
+};
+
+export type TemplateFAQItem = {
+  id?: string;
+  categoryId: string;
+  title: string;
+  body: string;
+  metaLabel?: string;
+  metaValue?: string;
+};
+
+export type TemplateComponentProps = {
+  NavHeader: TemplateNodeProps & {
+    brandTitle?: string;
+    brandSubtitle?: string;
+    brandSecondarySubtitle?: string;
+    brandHref?: string;
+    brandAriaLabel?: string;
+    links?: TemplateNavigationLink[];
+    ctaLabel?: string;
+    ctaHref?: string;
+  };
+  Container: TemplateNodeProps;
+  TextNode: TemplateNodeProps & { tag?: string; text?: string };
+  LinkNode: TemplateNodeProps & { href?: string; text?: string };
+  ImageNode: TemplateNodeProps & {
+    src?: string;
+    alt?: string;
+    imageClassName?: string;
+    wrapperClassName?: string;
+  };
+  OrbitalShowcase: TemplateNodeProps & {
+    centerTopLabel?: string;
+    centerMainLabel?: string;
+    items?: TemplatePracticeArea[];
+    slots?: Array<{ positionClass?: string; floatDelay?: string; floatDuration?: string }>;
+  };
+  AccordionList: TemplateNodeProps & {
+    defaultExpandedId?: string;
+    items?: TemplatePracticeDetail[];
+  };
+  TabbedAccordion: TemplateNodeProps & {
+    filterHeading?: string;
+    scopeHeading?: string;
+    categories?: TemplateFAQCategory[];
+    items?: TemplateFAQItem[];
+    noticeStrongText?: string;
+    noticeBodyText?: string;
+  };
+};
+
+export type CmsEditorComponentProps = EditorComponentProps & TemplateComponentProps;
+
+export type PuckConfig = Omit<Config<CmsEditorComponentProps>, 'components'> & {
+  components: Partial<Config<CmsEditorComponentProps>['components']>;
+};
+export type PuckPageData = Data<CmsEditorComponentProps>;
+
+// --- Website API Types ---
+
+export interface Website {
+  id: string;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  content: unknown;
+  status: string;
+  version: number;
+  updated_at: string;
+  firm: string;
+  created_by: string;
+  template: string | null;
+}
+
+export interface CreateWebsiteRequest {
+  content?: PuckPageData;
+  status?: string;
+  version?: number;
+  template?: string | null;
+  is_deleted?: boolean;
+  deleted_at?: string | null;
+}
+
+export interface UpdateWebsiteRequest {
+  content?: PuckPageData;
+  status?: string;
+  version?: number;
+  template?: string | null;
+  is_deleted?: boolean;
+  deleted_at?: string | null;
+}
+
+export type WebsiteListResponse = Website[] | { data: Website[] };
+export type WebsiteDetailResponse = Website | { data: Website };
+export type WebsiteCreateResponse = Website | { data: Website; message?: string };
+export type WebsiteUpdateResponse = Website | { data: Website; message?: string };

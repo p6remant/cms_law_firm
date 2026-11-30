@@ -1,13 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Puck, usePuck } from '@puckeditor/core';
+import { Puck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
-import { Check, Loader2, Pencil, Save } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, Pencil, Save } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { toast } from 'react-toastify';
 import { BlockResizeOverlay } from '@/features/editor/components/BlockResizeOverlay';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import type { PuckPageData } from '@/features/editor/types';
+import { getWebsite, patchWebsite } from '@/features/editor/api/website-api';
+import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
+  DEFAULT_PAGE_DATA,
   loadAutoSavePreference,
-  loadSavedPageData,
   saveAutoSavePreference,
   savePageData,
 } from '@/features/editor/utils/editor-storage';
@@ -20,7 +24,7 @@ function EditorHeaderTitle({ className }: { className?: string }) {
     typeof appState.data.root.props?.title === 'string' ? appState.data.root.props.title : '';
   const hasTitle = rawTitle.trim().length > 0;
   const currentTitle = hasTitle ? rawTitle : '';
-  const displayTitle = hasTitle ? rawTitle : 'Untitled document';
+  const displayTitle = hasTitle ? rawTitle : 'Untitled';
 
   const [isEditing, setIsEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
@@ -86,7 +90,7 @@ function EditorHeaderTitle({ className }: { className?: string }) {
             fieldSizing: 'content',
           }}
           className="h-7 min-w-[140px] max-w-[260px] rounded border-0 bg-transparent px-1 py-0.5 text-xs font-semibold !text-neutral-900 shadow-none outline-none ring-0 transition-colors placeholder:text-neutral-400 focus:border-0 focus:bg-transparent focus:outline-none focus:ring-0 sm:max-w-[400px] sm:text-sm"
-          placeholder="Untitled document"
+          placeholder="Untitled"
           aria-label="Document Title"
         />
       ) : (
@@ -198,18 +202,59 @@ function EditorHeaderActions({
   );
 }
 
-export function PuckEditor() {
-  const [initialData] = useState<PuckPageData>(() => loadSavedPageData());
+export function PuckEditor({ websiteId }: { websiteId: string }) {
+  const navigate = useNavigate();
+  const [initialData, setInitialData] = useState<PuckPageData>(DEFAULT_PAGE_DATA);
   const [autoSave, setAutoSave] = useState(() => loadAutoSavePreference());
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
+  const [isLoadingWebsite, setIsLoadingWebsite] = useState(true);
+  const [websiteLoadError, setWebsiteLoadError] = useState<string | null>(null);
 
   const latestDataRef = useRef<PuckPageData>(initialData);
   const autoSaveRef = useRef(autoSave);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const websiteStatusRef = useRef('draft');
+  const saveQueueRef = useRef<Promise<boolean>>(Promise.resolve(true));
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     autoSaveRef.current = autoSave;
   }, [autoSave]);
+
+  useEffect(() => {
+    const id = websiteId.trim();
+    if (!id) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    void getWebsite(id)
+      .then((website) => {
+        if (isCancelled) {
+          return;
+        }
+        const pageData = normalizeWebsiteContent(website.content);
+        websiteStatusRef.current = website.status || 'draft';
+        latestDataRef.current = pageData;
+        setInitialData(pageData);
+        setSaveStatus('saved');
+      })
+      .catch((err: unknown) => {
+        if (!isCancelled) {
+          setWebsiteLoadError(err instanceof Error ? err.message : 'Failed to load website');
+        }
+      })
+      .finally(() => {
+        if (!isCancelled) {
+          setIsLoadingWebsite(false);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [websiteId, loadAttempt]);
 
   useEffect(() => {
     return () => {
@@ -219,13 +264,32 @@ export function PuckEditor() {
     };
   }, []);
 
-  const handleSave = useCallback(() => {
+  const handleSave = useCallback((): Promise<boolean> => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
     setSaveStatus('saving');
-    savePageData(latestDataRef.current);
-    setTimeout(() => {
-      setSaveStatus('saved');
-    }, 250);
-  }, []);
+    const pageData = latestDataRef.current;
+    savePageData(pageData);
+
+    const savePromise = saveQueueRef.current.then(async () => {
+      try {
+        const savedWebsite = await patchWebsite(websiteId, {
+          content: pageData,
+          status: websiteStatusRef.current,
+        });
+        websiteStatusRef.current = savedWebsite.status || 'draft';
+        setSaveStatus(latestDataRef.current === pageData ? 'saved' : 'unsaved');
+        return true;
+      } catch (err: unknown) {
+        setSaveStatus('unsaved');
+        toast.error(err instanceof Error ? err.message : 'Failed to save website');
+        return false;
+      }
+    });
+    saveQueueRef.current = savePromise;
+    return savePromise;
+  }, [websiteId]);
 
   const handleAutoSaveToggle = useCallback(
     (enabled: boolean) => {
@@ -233,40 +297,81 @@ export function PuckEditor() {
       autoSaveRef.current = enabled;
       saveAutoSavePreference(enabled);
       if (enabled) {
-        handleSave();
+        void handleSave();
       }
     },
     [handleSave]
   );
 
-  const handlePuckChange = useCallback((data: unknown) => {
-    const pageData = data as PuckPageData;
-    latestDataRef.current = pageData;
-    setSaveStatus('unsaved');
+  const handlePuckChange = useCallback(
+    (data: unknown) => {
+      latestDataRef.current = data as PuckPageData;
+      setSaveStatus('unsaved');
 
-    if (autoSaveRef.current) {
-      if (autoSaveTimerRef.current) {
-        clearTimeout(autoSaveTimerRef.current);
+      if (autoSaveRef.current) {
+        if (autoSaveTimerRef.current) {
+          clearTimeout(autoSaveTimerRef.current);
+        }
+        autoSaveTimerRef.current = setTimeout(() => {
+          void handleSave();
+        }, 1000);
       }
-      autoSaveTimerRef.current = setTimeout(() => {
-        setSaveStatus('saving');
-        savePageData(pageData);
-        setTimeout(() => {
-          setSaveStatus('saved');
-        }, 200);
-      }, 1000);
-    }
-  }, []);
+    },
+    [handleSave]
+  );
 
-  const handlePreview = useCallback(() => {
-    savePageData(latestDataRef.current);
-    window.open('/preview', '_blank', 'noopener,noreferrer');
-  }, []);
+  const handlePreview = useCallback(async () => {
+    if (await handleSave()) {
+      await navigate({
+        to: '/preview/$id',
+        params: { id: websiteId },
+      });
+    }
+  }, [handleSave, navigate, websiteId]);
+
+  if (isLoadingWebsite) {
+    return (
+      <div className="flex h-dvh items-center justify-center bg-slate-50 text-sm text-slate-600">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        Loading website...
+      </div>
+    );
+  }
+
+  if (websiteLoadError) {
+    return (
+      <div className="flex h-dvh flex-col items-center justify-center gap-3 bg-slate-50 px-6 text-center">
+        <p className="text-sm text-red-700">{websiteLoadError}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setWebsiteLoadError(null);
+            setIsLoadingWebsite(true);
+            setLoadAttempt((attempt) => attempt + 1);
+          }}
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="h-dvh w-full">
+    <div className="relative h-dvh w-full">
+      <button
+        type="button"
+        aria-label="Back to workspace"
+        title="Back to workspace"
+        onClick={() => {
+          void navigate({ to: '/dashboard' });
+        }}
+        className="absolute left-3 top-1.5 z-50 flex h-7 w-7 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      >
+        <ArrowLeft className="h-4 w-4" />
+      </button>
       <Puck
-        config={puckConfig}
+        config={puckConfig as PuckCoreConfig}
         data={initialData}
         height="100dvh"
         _experimentalFullScreenCanvas
@@ -340,8 +445,12 @@ export function PuckEditor() {
               autoSave={autoSave}
               saveStatus={saveStatus}
               onToggleAutoSave={handleAutoSaveToggle}
-              onSave={handleSave}
-              onPreview={handlePreview}
+              onSave={() => {
+                void handleSave();
+              }}
+              onPreview={() => {
+                void handlePreview();
+              }}
             />
           ),
         }}
