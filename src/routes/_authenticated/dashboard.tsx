@@ -78,7 +78,7 @@ function DashboardPage() {
             </>
           )}
           {!isLoading && !error && websites.length === 0 && (
-            <div className="fixed inset-0 flex items-center justify-center px-6 pl-[240px]">
+            <div className="col-span-full flex min-h-[calc(100vh-220px)] items-center justify-center px-6">
               <div className="flex flex-col items-center text-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
                   <FolderKanban className="h-5 w-5" />
@@ -87,13 +87,6 @@ function DashboardPage() {
                 <p className="mt-1 text-xs leading-relaxed text-slate-500">
                   Create your first website to start building.
                 </p>
-                <Link
-                  to="/editor"
-                  className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-semibold text-white transition hover:bg-slate-800"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Create Website
-                </Link>
               </div>
             </div>
           )}
