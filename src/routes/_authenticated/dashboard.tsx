@@ -1,83 +1,102 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { FolderKanban, Loader2, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { DashboardShell } from '@/app/components/layout/DashboardShell';
 import { useWebsites } from '@/features/editor/hooks/useWebsites';
 import { getWebsiteTitle } from '@/features/editor/utils/website-upsert';
+import { WebsiteCard } from '@/features/editor/components/WebsiteCard';
 
 function DashboardPage() {
   const { websites, isLoading, error, deletingId, refetch, removeWebsite } = useWebsites();
+  const [websiteToDelete, setWebsiteToDelete] = useState<{ id: string; title: string } | null>(
+    null
+  );
+
+  const handleConfirmDelete = async () => {
+    if (!websiteToDelete || deletingId) {
+      return;
+    }
+    const deleted = await removeWebsite(websiteToDelete.id);
+    if (deleted) {
+      setWebsiteToDelete(null);
+    }
+  };
 
   return (
     <DashboardShell activeSection="workspace">
       <section>
-        <div className="mb-6">
-          <h1 className="text-xl font-semibold text-slate-900">Workspace</h1>
-          <p className="mt-1 text-sm text-slate-500">Create and manage your websites.</p>
+        <div className="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-semibold text-slate-900">Workspace</h1>
+            <p className="mt-1 text-sm text-slate-500">Create and manage your websites.</p>
+          </div>
+          <Link
+            to="/editor"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800"
+          >
+            <Plus className="h-4 w-4" />
+            Create Website
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <Link
-            to="/editor"
-            className="group flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white p-6 text-center transition hover:border-slate-900 hover:bg-slate-50/60"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition group-hover:bg-slate-900 group-hover:text-white">
-              <Plus className="h-6 w-6" />
-            </div>
-            <h2 className="mt-4 text-base font-semibold text-slate-900">Create Website</h2>
-            <p className="mt-1 text-xs text-slate-500">Start from scratch with the visual editor</p>
-          </Link>
-
           {websites.map((website) => (
-            <article
+            <WebsiteCard
               key={website.id}
-              className="flex min-h-56 flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-400 hover:shadow-sm"
-            >
-              <Link to="/editor/$id" params={{ id: website.id }} className="block flex-1">
-                <div>
-                  <div className="mb-3 flex items-start justify-between gap-3">
-                    <h2 className="truncate text-base font-semibold text-slate-900">
-                      {getWebsiteTitle(website)}
-                    </h2>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium capitalize text-slate-600">
-                      {website.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    Updated {new Date(website.updated_at).toLocaleDateString()}
-                  </p>
-                </div>
-              </Link>
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                <Link
-                  to="/editor/$id"
-                  params={{ id: website.id }}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-slate-700"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                  Edit website
-                </Link>
-                <button
-                  type="button"
-                  aria-label={`Delete ${getWebsiteTitle(website)}`}
-                  disabled={deletingId === website.id}
-                  onClick={() => {
-                    if (window.confirm(`Delete "${getWebsiteTitle(website)}"?`)) {
-                      void removeWebsite(website.id);
-                    }
-                  }}
-                  className="rounded-md p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {deletingId === website.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Trash2 className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </article>
+              website={website}
+              deleting={deletingId === website.id}
+              onDelete={() => {
+                setWebsiteToDelete({
+                  id: website.id,
+                  title: getWebsiteTitle(website),
+                });
+              }}
+            />
           ))}
 
-          {isLoading && <p className="self-center text-sm text-slate-500">Loading websites...</p>}
+          {isLoading && (
+            <>
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  aria-label="Loading website"
+                  className="aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-lg border border-slate-200 bg-white"
+                >
+                  <div className="h-full animate-pulse">
+                    <div className="h-[68%] border-b border-slate-100 bg-slate-100" />
+                    <div className="p-5">
+                      <div className="h-5 w-2/3 rounded bg-slate-200" />
+                      <div className="mt-3 h-3 w-1/3 rounded bg-slate-100" />
+                      <div className="mt-6 flex gap-2.5">
+                        <div className="h-10 w-10 rounded-md bg-slate-100" />
+                        <div className="h-10 flex-1 rounded-md bg-slate-200" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+          {!isLoading && !error && websites.length === 0 && (
+            <div className="fixed inset-0 flex items-center justify-center px-6 pl-[240px]">
+              <div className="flex flex-col items-center text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+                  <FolderKanban className="h-5 w-5" />
+                </div>
+                <h2 className="mt-4 text-sm font-semibold text-slate-900">No websites yet</h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                  Create your first website to start building.
+                </p>
+                <Link
+                  to="/editor"
+                  className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-semibold text-white transition hover:bg-slate-800"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Create Website
+                </Link>
+              </div>
+            </div>
+          )}
           {error && (
             <div className="flex flex-col items-start justify-center gap-2 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
               <p>{error}</p>
@@ -93,6 +112,71 @@ function DashboardPage() {
             </div>
           )}
         </div>
+
+        {websiteToDelete && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
+            onClick={() => {
+              if (!deletingId) {
+                setWebsiteToDelete(null);
+              }
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-website-modal-title"
+              className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-lg"
+              onClick={(event) => {
+                event.stopPropagation();
+              }}
+            >
+              <div className="flex flex-col items-center text-center">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                  <Trash2 className="h-5 w-5" />
+                </div>
+                <div className="mt-3">
+                  <h2
+                    id="delete-website-modal-title"
+                    className="text-base font-semibold text-slate-900"
+                  >
+                    Delete website?
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    Are you sure you want to permanently delete &quot;{websiteToDelete.title}&quot;?
+                    This action cannot be undone.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={Boolean(deletingId)}
+                  onClick={() => {
+                    setWebsiteToDelete(null);
+                  }}
+                  className="cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(deletingId)}
+                  onClick={() => {
+                    void handleConfirmDelete();
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {deletingId === websiteToDelete.id && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  )}
+                  {deletingId === websiteToDelete.id ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     </DashboardShell>
   );
