@@ -87,6 +87,12 @@ void describe('website-api', () => {
       assert.strictEqual(first.status, 'draft');
     });
 
+    void it('accepts a raw website array response', async () => {
+      globalThis.fetch = () => Promise.resolve(jsonResponse([websiteFixture]));
+      const result = await listWebsites();
+      assert.strictEqual(result[0]?.id, 'abc-123');
+    });
+
     void it('throws ApiError with status 401 on unauthorized response', async () => {
       globalThis.fetch = () => Promise.resolve(jsonResponse({ detail: 'Unauthorized' }, 401));
       await assert.rejects(
@@ -126,6 +132,12 @@ void describe('website-api', () => {
       assert.strictEqual(result.version, 1);
     });
 
+    void it('accepts a raw website detail response', async () => {
+      globalThis.fetch = () => Promise.resolve(jsonResponse(websiteFixture));
+      const result = await getWebsite('abc-123');
+      assert.strictEqual(result.id, 'abc-123');
+    });
+
     void it('includes the id in the request URL', async () => {
       let capturedUrl = '';
       globalThis.fetch = (input) => {
@@ -154,6 +166,17 @@ void describe('website-api', () => {
       assert.strictEqual(result.id, 'abc-123');
       assert.strictEqual(capturedMethod, 'POST');
       assert.ok(capturedBody.includes('draft'), 'Body should contain the status value');
+    });
+
+    void it('accepts a raw response and validates that it contains an id', async () => {
+      globalThis.fetch = () => Promise.resolve(jsonResponse(websiteFixture, 201));
+      const result = await createWebsite({ status: 'draft' });
+      assert.strictEqual(result.id, 'abc-123');
+
+      globalThis.fetch = () => Promise.resolve(jsonResponse({ status: 'draft' }, 201));
+      await assert.rejects(() => createWebsite({ status: 'draft' }), {
+        message: 'Website API returned an invalid website response.',
+      });
     });
   });
 

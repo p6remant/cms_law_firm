@@ -4,16 +4,20 @@ import {
   Eye,
   FolderKanban,
   LayoutTemplate,
+  Loader2,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   Pencil,
   Plus,
+  Trash2,
   User,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { fetchAdminProfile, logoutAdmin } from '@/features/auth/api/auth-api';
 import type { AdminUserProfile } from '@/features/auth/types';
+import { useWebsites } from '@/features/editor/hooks/useWebsites';
+import { getWebsiteTitle } from '@/features/editor/utils/website-upsert';
 import { ApiError } from '@/lib/api-client';
 
 type DashboardSection = 'workspace' | 'templates';
@@ -44,6 +48,14 @@ function DashboardPage() {
   const [profile, setProfile] = useState<AdminUserProfile | null>(null);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const {
+    websites,
+    isLoading: isLoadingWebsites,
+    error: websitesError,
+    deletingId,
+    refetch,
+    removeWebsite,
+  } = useWebsites();
 
   useEffect(() => {
     let isMounted = true;
@@ -214,6 +226,74 @@ function DashboardPage() {
                       Start from scratch with the visual editor
                     </p>
                   </Link>
+
+                  {websites.map((website) => (
+                    <article
+                      key={website.id}
+                      className="flex min-h-56 flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-400 hover:shadow-sm"
+                    >
+                      <Link to="/editor/$id" params={{ id: website.id }} className="block flex-1">
+                        <div>
+                          <div className="mb-3 flex items-start justify-between gap-3">
+                            <h2 className="truncate text-base font-semibold text-slate-900">
+                              {getWebsiteTitle(website)}
+                            </h2>
+                            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium capitalize text-slate-600">
+                              {website.status}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            Updated {new Date(website.updated_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </Link>
+                      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                        <Link
+                          to="/editor/$id"
+                          params={{ id: website.id }}
+                          className="inline-flex items-center gap-2 text-sm font-medium text-slate-700"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit website
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${getWebsiteTitle(website)}`}
+                          disabled={deletingId === website.id}
+                          onClick={() => {
+                            if (window.confirm(`Delete "${getWebsiteTitle(website)}"?`)) {
+                              void removeWebsite(website.id);
+                            }
+                          }}
+                          className="rounded-md p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {deletingId === website.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+
+                  {isLoadingWebsites && (
+                    <p className="self-center text-sm text-slate-500">Loading websites...</p>
+                  )}
+                  {websitesError && (
+                    <div className="flex flex-col items-start justify-center gap-2 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+                      <p>{websitesError}</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void refetch();
+                        }}
+                        className="font-medium underline underline-offset-2"
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
                 </div>
               </section>
             ) : (

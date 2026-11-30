@@ -520,7 +520,7 @@ export interface Website {
   is_deleted: boolean;
   deleted_at: string | null;
   created_at: string;
-  content: PuckPageData;
+  content: unknown;
   status: string;
   version: number;
   updated_at: string;
@@ -547,20 +547,7 @@ export interface UpdateWebsiteRequest {
   deleted_at?: string | null;
 }
 
-export interface WebsiteListResponse {
-  data: Website[];
-}
-
-export interface WebsiteDetailResponse {
-  data: Website;
-}
-
-export interface WebsiteCreateResponse {
-  data: Website;
-  message?: string;
-}
-
-export interface WebsiteUpdateResponse {
-  data: Website;
-  message?: string;
-}
+export type WebsiteListResponse = Website[] | { data: Website[] };
+export type WebsiteDetailResponse = Website | { data: Website };
+export type WebsiteCreateResponse = Website | { data: Website; message?: string };
+export type WebsiteUpdateResponse = Website | { data: Website; message?: string };
