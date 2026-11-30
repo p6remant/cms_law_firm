@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
+  ChevronUp,
   FolderKanban,
   LayoutTemplate,
   LogOut,
@@ -25,6 +26,7 @@ export function DashboardShell({
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [profile, setProfile] = useState<AdminUserProfile | null>(null);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -76,53 +78,52 @@ export function DashboardShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-3.5 sm:px-6">
-        <div className="flex items-center">
-          <button
-            type="button"
-            onClick={() => {
-              setIsSidebarOpen((prev) => !prev);
-            }}
-            aria-label={isSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-          >
-            {isSidebarOpen ? (
-              <PanelLeftClose className="h-4 w-4" />
-            ) : (
-              <PanelLeftOpen className="h-4 w-4" />
-            )}
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2.5 px-2 py-1.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700">
-            <User className="h-4 w-4" />
-          </div>
-          <div className="text-left">
-            <p className="text-xs leading-none font-medium text-slate-900">{displayName}</p>
-            {displayEmail && (
-              <p className="mt-0.5 text-[11px] leading-none text-slate-500">{displayEmail}</p>
-            )}
-          </div>
-        </div>
-      </header>
-
-      <div className="flex flex-1">
+      <div className="flex min-h-screen flex-1">
         <aside
-          className={`flex shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-3 transition-all duration-200 ${
+          className={`flex shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200 ${
             isSidebarOpen ? 'w-60' : 'w-16'
           }`}
         >
-          <nav className="space-y-1">
+          <div
+            className={`flex h-16 items-center ${
+              isSidebarOpen ? 'justify-between px-4' : 'justify-center'
+            }`}
+          >
+            {isSidebarOpen && (
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800 text-base font-bold text-white">
+                  C
+                </div>
+                <span className="text-lg font-bold tracking-tight text-slate-900">CMS</span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setIsSidebarOpen((prev) => !prev);
+                setIsProfileOpen(false);
+              }}
+              aria-label={isSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            >
+              {isSidebarOpen ? (
+                <PanelLeftClose className="h-4 w-4" />
+              ) : (
+                <PanelLeftOpen className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+
+          <nav className="mt-5 space-y-1 px-3">
             <Link
               to="/dashboard"
               title="Workspace"
-              className={`flex h-10 w-full items-center rounded-lg text-sm font-medium transition ${
+              className={`flex h-9 w-full items-center rounded-md text-xs font-normal transition ${
                 isSidebarOpen ? 'gap-3 px-3' : 'justify-center px-0'
               } ${
                 activeSection === 'workspace'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <FolderKanban className="h-4 w-4 shrink-0" />
@@ -132,12 +133,12 @@ export function DashboardShell({
             <Link
               to="/templates"
               title="Templates"
-              className={`flex h-10 w-full items-center rounded-lg text-sm font-medium transition ${
+              className={`flex h-9 w-full items-center rounded-md text-xs font-normal transition ${
                 isSidebarOpen ? 'gap-3 px-3' : 'justify-center px-0'
               } ${
                 activeSection === 'templates'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <LayoutTemplate className="h-4 w-4 shrink-0" />
@@ -145,20 +146,65 @@ export function DashboardShell({
             </Link>
           </nav>
 
-          <div className="border-t border-slate-200 pt-3">
+          <div className="relative mt-auto border-t border-slate-100 p-3">
+            {isProfileOpen && (
+              <div
+                className={`absolute bottom-full z-30 mb-2 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg ${
+                  isSidebarOpen ? 'left-0 w-full' : 'left-12 w-52'
+                }`}
+              >
+                {isSidebarOpen && (
+                  <div className="border-b border-slate-100 px-3 py-2">
+                    <p className="truncate text-xs font-medium text-slate-900">{displayName}</p>
+                    {displayEmail && (
+                      <p className="mt-0.5 truncate text-[11px] text-slate-500">{displayEmail}</p>
+                    )}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  title="Logout"
+                  disabled={isLoggingOut}
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                    setIsLogoutModalOpen(true);
+                  }}
+                  className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <LogOut className="h-4 w-4 shrink-0" />
+                  <span>Logout</span>
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
-              title="Logout"
-              disabled={isLoggingOut}
+              aria-expanded={isProfileOpen}
               onClick={() => {
-                setIsLogoutModalOpen(true);
+                setIsProfileOpen((prev) => !prev);
               }}
-              className={`flex h-10 w-full cursor-pointer items-center rounded-lg text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 ${
-                isSidebarOpen ? 'gap-3 px-3' : 'justify-center px-0'
+              className={`flex h-11 w-full cursor-pointer items-center rounded-lg text-slate-700 transition hover:bg-slate-100 ${
+                isSidebarOpen ? 'gap-2.5 px-2' : 'justify-center px-0'
               }`}
             >
-              <LogOut className="h-4 w-4 shrink-0" />
-              {isSidebarOpen && <span className="truncate">Logout</span>}
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+                <User className="h-4 w-4" />
+              </div>
+              {isSidebarOpen && (
+                <>
+                  <div className="min-w-0 flex-1 text-left">
+                    <p className="truncate text-xs font-medium text-slate-900">{displayName}</p>
+                    {displayEmail && (
+                      <p className="mt-0.5 truncate text-[11px] text-slate-500">{displayEmail}</p>
+                    )}
+                  </div>
+                  <ChevronUp
+                    className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${
+                      isProfileOpen ? '' : 'rotate-180'
+                    }`}
+                  />
+                </>
+              )}
             </button>
           </div>
         </aside>
