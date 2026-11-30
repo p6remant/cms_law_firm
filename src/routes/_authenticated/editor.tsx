@@ -1,6 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PuckEditor } from '@/features/editor/components/PuckEditor';
+import { createFileRoute, Outlet } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/_authenticated/editor')({
-  component: PuckEditor,
+  component: Outlet,
 });

@@ -1,13 +1,55 @@
 import { useEffect, useState } from 'react';
 import { Render } from '@puckeditor/core';
 import { puckConfig } from '@/features/editor/config/puck-config';
+import { getWebsite } from '@/features/editor/api/website-api';
 import type { PuckPageData } from '@/features/editor/types';
-import { EDITOR_STORAGE_KEYS, loadSavedPageData } from '@/features/editor/utils/editor-storage';
+import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
+import {
+  DEFAULT_PAGE_DATA,
+  EDITOR_STORAGE_KEYS,
+  loadSavedPageData,
+} from '@/features/editor/utils/editor-storage';
 
-export function PuckPageRenderer() {
-  const [data, setData] = useState<PuckPageData>(() => loadSavedPageData());
+export function PuckPageRenderer({ websiteId }: { websiteId?: string }) {
+  const [data, setData] = useState<PuckPageData>(() =>
+    websiteId ? DEFAULT_PAGE_DATA : loadSavedPageData()
+  );
+  const [isLoading, setIsLoading] = useState(Boolean(websiteId));
+  const [error, setError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
+    if (!websiteId) {
+      return;
+    }
+
+    let isCancelled = false;
+    void getWebsite(websiteId)
+      .then((website) => {
+        if (!isCancelled) {
+          setData(normalizeWebsiteContent(website.content));
+        }
+      })
+      .catch((err: unknown) => {
+        if (!isCancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load website preview');
+        }
+      })
+      .finally(() => {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [websiteId, loadAttempt]);
+
+  useEffect(() => {
+    if (websiteId) {
+      return;
+    }
     const handleStorage = (e: StorageEvent) => {
       if (e.key === EDITOR_STORAGE_KEYS.PAGE_DATA) {
         setData(loadSavedPageData());
@@ -17,7 +59,7 @@ export function PuckPageRenderer() {
     return () => {
       window.removeEventListener('storage', handleStorage);
     };
-  }, []);
+  }, [websiteId]);
 
   useEffect(() => {
     const pageTitle = data.root.props?.title;
@@ -27,6 +69,33 @@ export function PuckPageRenderer() {
       document.title = 'Untitled document';
     }
   }, [data]);
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-600">
+        Loading website preview...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white px-6 text-center">
+        <p className="text-sm text-red-700">{error}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setIsLoading(true);
+            setLoadAttempt((attempt) => attempt + 1);
+          }}
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   const isEmpty = !Array.isArray(data.content) || data.content.length === 0;
 
