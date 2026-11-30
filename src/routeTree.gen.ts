@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEditorRouteImport } from './routes/_authenticated/editor'
+import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authenticated/templates'
 import { Route as PreviewIndexRouteImport } from './routes/preview.index'
 import { Route as PreviewIdRouteImport } from './routes/preview.$id'
 import { Route as AuthenticatedEditorIndexRouteImport } from './routes/_authenticated/editor.index'
@@ -49,6 +50,11 @@ const AuthenticatedEditorRoute = AuthenticatedEditorRouteImport.update({
   path: '/editor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTemplatesRoute = AuthenticatedTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const PreviewIndexRoute = PreviewIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/preview': typeof PreviewRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/editor': typeof AuthenticatedEditorRouteWithChildren
+  '/templates': typeof AuthenticatedTemplatesRoute
   '/preview/$id': typeof PreviewIdRoute
   '/preview/': typeof PreviewIndexRoute
   '/editor/$id': typeof AuthenticatedEditorIdRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/templates': typeof AuthenticatedTemplatesRoute
   '/preview/$id': typeof PreviewIdRoute
   '/preview': typeof PreviewIndexRoute
   '/editor/$id': typeof AuthenticatedEditorIdRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   '/preview': typeof PreviewRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/editor': typeof AuthenticatedEditorRouteWithChildren
+  '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
   '/preview/$id': typeof PreviewIdRoute
   '/preview/': typeof PreviewIndexRoute
   '/_authenticated/editor/$id': typeof AuthenticatedEditorIdRoute
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
     | '/preview'
     | '/dashboard'
     | '/editor'
+    | '/templates'
     | '/preview/$id'
     | '/preview/'
     | '/editor/$id'
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/dashboard'
+    | '/templates'
     | '/preview/$id'
     | '/preview'
     | '/editor/$id'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/preview'
     | '/_authenticated/dashboard'
     | '/_authenticated/editor'
+    | '/_authenticated/templates'
     | '/preview/$id'
     | '/preview/'
     | '/_authenticated/editor/$id'
@@ -190,6 +202,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEditorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/templates': {
+      id: '/_authenticated/templates'
+      path: '/templates'
+      fullPath: '/templates'
+      preLoaderRoute: typeof AuthenticatedTemplatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/preview/': {
       id: '/preview/'
       path: '/'
@@ -237,11 +256,13 @@ const AuthenticatedEditorRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEditorRoute: typeof AuthenticatedEditorRouteWithChildren
+  AuthenticatedTemplatesRoute: typeof AuthenticatedTemplatesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEditorRoute: AuthenticatedEditorRouteWithChildren,
+  AuthenticatedTemplatesRoute: AuthenticatedTemplatesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
