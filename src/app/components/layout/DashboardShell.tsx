@@ -4,6 +4,7 @@ import {
   ChevronUp,
   FolderKanban,
   LayoutTemplate,
+  Loader2,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
@@ -149,8 +150,8 @@ export function DashboardShell({
           <div className="relative mt-auto border-t border-slate-100 p-3">
             {isProfileOpen && (
               <div
-                className={`absolute bottom-full z-30 mb-2 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg ${
-                  isSidebarOpen ? 'left-0 w-full' : 'left-12 w-52'
+                className={`absolute bottom-full z-30 mb-2 rounded-lg border border-slate-200 bg-white p-1.5 shadow-md ${
+                  isSidebarOpen ? 'left-3 right-3' : 'left-12 w-48'
                 }`}
               >
                 {isSidebarOpen && (
@@ -230,15 +231,15 @@ export function DashboardShell({
               event.stopPropagation();
             }}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col items-center text-center">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
                 <LogOut className="h-5 w-5" />
               </div>
-              <div>
+              <div className="mt-3">
                 <h2 id="logout-modal-title" className="text-base font-semibold text-slate-900">
                   Confirm Logout
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
                   Are you sure you want to log out of your account?
                 </p>
               </div>
@@ -261,8 +262,9 @@ export function DashboardShell({
                 onClick={() => {
                   void handleConfirmLogout();
                 }}
-                className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
+                {isLoggingOut && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {isLoggingOut ? 'Logging out...' : 'Logout'}
               </button>
             </div>
