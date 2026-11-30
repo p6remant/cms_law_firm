@@ -15,6 +15,11 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEditorRouteImport } from './routes/_authenticated/editor'
+import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authenticated/templates'
+import { Route as PreviewIndexRouteImport } from './routes/preview.index'
+import { Route as PreviewIdRouteImport } from './routes/preview.$id'
+import { Route as AuthenticatedEditorIndexRouteImport } from './routes/_authenticated/editor.index'
+import { Route as AuthenticatedEditorIdRouteImport } from './routes/_authenticated/editor.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,35 +50,92 @@ const AuthenticatedEditorRoute = AuthenticatedEditorRouteImport.update({
   path: '/editor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTemplatesRoute = AuthenticatedTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const PreviewIndexRoute = PreviewIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PreviewRoute,
+} as any)
+const PreviewIdRoute = PreviewIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => PreviewRoute,
+} as any)
+const AuthenticatedEditorIndexRoute =
+  AuthenticatedEditorIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedEditorRoute,
+  } as any)
+const AuthenticatedEditorIdRoute = AuthenticatedEditorIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AuthenticatedEditorRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/preview': typeof PreviewRoute
+  '/preview': typeof PreviewRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/editor': typeof AuthenticatedEditorRoute
+  '/editor': typeof AuthenticatedEditorRouteWithChildren
+  '/templates': typeof AuthenticatedTemplatesRoute
+  '/preview/$id': typeof PreviewIdRoute
+  '/preview/': typeof PreviewIndexRoute
+  '/editor/$id': typeof AuthenticatedEditorIdRoute
+  '/editor/': typeof AuthenticatedEditorIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/preview': typeof PreviewRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/editor': typeof AuthenticatedEditorRoute
+  '/templates': typeof AuthenticatedTemplatesRoute
+  '/preview/$id': typeof PreviewIdRoute
+  '/preview': typeof PreviewIndexRoute
+  '/editor/$id': typeof AuthenticatedEditorIdRoute
+  '/editor': typeof AuthenticatedEditorIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/login': typeof LoginRoute
-  '/preview': typeof PreviewRoute
+  '/preview': typeof PreviewRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/editor': typeof AuthenticatedEditorRoute
+  '/_authenticated/editor': typeof AuthenticatedEditorRouteWithChildren
+  '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
+  '/preview/$id': typeof PreviewIdRoute
+  '/preview/': typeof PreviewIndexRoute
+  '/_authenticated/editor/$id': typeof AuthenticatedEditorIdRoute
+  '/_authenticated/editor/': typeof AuthenticatedEditorIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/preview' | '/dashboard' | '/editor'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/preview'
+    | '/dashboard'
+    | '/editor'
+    | '/templates'
+    | '/preview/$id'
+    | '/preview/'
+    | '/editor/$id'
+    | '/editor/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/preview' | '/dashboard' | '/editor'
+  to:
+    | '/'
+    | '/login'
+    | '/dashboard'
+    | '/templates'
+    | '/preview/$id'
+    | '/preview'
+    | '/editor/$id'
+    | '/editor'
   id:
     | '__root__'
     | '/'
@@ -82,13 +144,18 @@ export interface FileRouteTypes {
     | '/preview'
     | '/_authenticated/dashboard'
     | '/_authenticated/editor'
+    | '/_authenticated/templates'
+    | '/preview/$id'
+    | '/preview/'
+    | '/_authenticated/editor/$id'
+    | '/_authenticated/editor/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   LoginRoute: typeof LoginRoute
-  PreviewRoute: typeof PreviewRoute
+  PreviewRoute: typeof PreviewRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -135,27 +202,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEditorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/templates': {
+      id: '/_authenticated/templates'
+      path: '/templates'
+      fullPath: '/templates'
+      preLoaderRoute: typeof AuthenticatedTemplatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/preview/': {
+      id: '/preview/'
+      path: '/'
+      fullPath: '/preview/'
+      preLoaderRoute: typeof PreviewIndexRouteImport
+      parentRoute: typeof PreviewRoute
+    }
+    '/preview/$id': {
+      id: '/preview/$id'
+      path: '/$id'
+      fullPath: '/preview/$id'
+      preLoaderRoute: typeof PreviewIdRouteImport
+      parentRoute: typeof PreviewRoute
+    }
+    '/_authenticated/editor/': {
+      id: '/_authenticated/editor/'
+      path: '/'
+      fullPath: '/editor/'
+      preLoaderRoute: typeof AuthenticatedEditorIndexRouteImport
+      parentRoute: typeof AuthenticatedEditorRoute
+    }
+    '/_authenticated/editor/$id': {
+      id: '/_authenticated/editor/$id'
+      path: '/$id'
+      fullPath: '/editor/$id'
+      preLoaderRoute: typeof AuthenticatedEditorIdRouteImport
+      parentRoute: typeof AuthenticatedEditorRoute
+    }
   }
 }
 
+interface AuthenticatedEditorRouteChildren {
+  AuthenticatedEditorIdRoute: typeof AuthenticatedEditorIdRoute
+  AuthenticatedEditorIndexRoute: typeof AuthenticatedEditorIndexRoute
+}
+
+const AuthenticatedEditorRouteChildren: AuthenticatedEditorRouteChildren = {
+  AuthenticatedEditorIdRoute: AuthenticatedEditorIdRoute,
+  AuthenticatedEditorIndexRoute: AuthenticatedEditorIndexRoute,
+}
+
+const AuthenticatedEditorRouteWithChildren =
+  AuthenticatedEditorRoute._addFileChildren(AuthenticatedEditorRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedEditorRoute: typeof AuthenticatedEditorRoute
+  AuthenticatedEditorRoute: typeof AuthenticatedEditorRouteWithChildren
+  AuthenticatedTemplatesRoute: typeof AuthenticatedTemplatesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedEditorRoute: AuthenticatedEditorRoute,
+  AuthenticatedEditorRoute: AuthenticatedEditorRouteWithChildren,
+  AuthenticatedTemplatesRoute: AuthenticatedTemplatesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface PreviewRouteChildren {
+  PreviewIdRoute: typeof PreviewIdRoute
+  PreviewIndexRoute: typeof PreviewIndexRoute
+}
+
+const PreviewRouteChildren: PreviewRouteChildren = {
+  PreviewIdRoute: PreviewIdRoute,
+  PreviewIndexRoute: PreviewIndexRoute,
+}
+
+const PreviewRouteWithChildren =
+  PreviewRoute._addFileChildren(PreviewRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   LoginRoute: LoginRoute,
-  PreviewRoute: PreviewRoute,
+  PreviewRoute: PreviewRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
