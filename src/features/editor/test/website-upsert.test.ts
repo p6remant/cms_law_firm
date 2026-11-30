@@ -214,7 +214,7 @@ void describe('website-upsert', () => {
       assert.strictEqual(title, 'Apex Legal Partners');
     });
 
-    void it('falls back to Untitled Website or custom fallback when title is missing or blank', () => {
+    void it('falls back to Untitled or custom fallback when title is missing or blank', () => {
       const emptyContent = {} as PuckPageData;
       const whitespaceTitle: PuckPageData = {
         root: { props: { title: '   ' } },
@@ -226,9 +226,9 @@ void describe('website-upsert', () => {
       } as unknown as PuckPageData;
       const nullContent = null as unknown as PuckPageData;
 
-      assert.strictEqual(getWebsiteTitle({ content: emptyContent }), 'Untitled Website');
-      assert.strictEqual(getWebsiteTitle({ content: whitespaceTitle }), 'Untitled Website');
-      assert.strictEqual(getWebsiteTitle({ content: nonStringTitle }), 'Untitled Website');
+      assert.strictEqual(getWebsiteTitle({ content: emptyContent }), 'Untitled');
+      assert.strictEqual(getWebsiteTitle({ content: whitespaceTitle }), 'Untitled');
+      assert.strictEqual(getWebsiteTitle({ content: nonStringTitle }), 'Untitled');
       assert.strictEqual(getWebsiteTitle({ content: nullContent }, 'Custom Title'), 'Custom Title');
     });
   });

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Puck, usePuck } from '@puckeditor/core';
+import { Puck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
 import { ArrowLeft, Check, Loader2, Pencil, Save } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
@@ -24,7 +24,7 @@ function EditorHeaderTitle({ className }: { className?: string }) {
     typeof appState.data.root.props?.title === 'string' ? appState.data.root.props.title : '';
   const hasTitle = rawTitle.trim().length > 0;
   const currentTitle = hasTitle ? rawTitle : '';
-  const displayTitle = hasTitle ? rawTitle : 'Untitled document';
+  const displayTitle = hasTitle ? rawTitle : 'Untitled';
 
   const [isEditing, setIsEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
@@ -90,7 +90,7 @@ function EditorHeaderTitle({ className }: { className?: string }) {
             fieldSizing: 'content',
           }}
           className="h-7 min-w-[140px] max-w-[260px] rounded border-0 bg-transparent px-1 py-0.5 text-xs font-semibold !text-neutral-900 shadow-none outline-none ring-0 transition-colors placeholder:text-neutral-400 focus:border-0 focus:bg-transparent focus:outline-none focus:ring-0 sm:max-w-[400px] sm:text-sm"
-          placeholder="Untitled document"
+          placeholder="Untitled"
           aria-label="Document Title"
         />
       ) : (
@@ -371,7 +371,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
         <ArrowLeft className="h-4 w-4" />
       </button>
       <Puck
-        config={puckConfig}
+        config={puckConfig as PuckCoreConfig}
         data={initialData}
         height="100dvh"
         _experimentalFullScreenCanvas

@@ -6,8 +6,8 @@ import { DEFAULT_PAGE_DATA } from '@/features/editor/utils/editor-storage';
 
 export function CreateWebsiteRedirect() {
   const navigate = useNavigate();
-  const websiteIdRef = useRef<string | null>(null);
   const isRequestInFlightRef = useRef(false);
+  const isMountedRef = useRef(false);
   const [isCreating, setIsCreating] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,57 +16,43 @@ export function CreateWebsiteRedirect() {
       return;
     }
     isRequestInFlightRef.current = true;
+    setIsCreating(true);
+    setError(null);
 
     try {
-      let websiteId = websiteIdRef.current;
-      if (!websiteId) {
-        const website = await createWebsite({
-          content: DEFAULT_PAGE_DATA,
-          status: 'draft',
-        });
-        websiteId = website.id;
-        websiteIdRef.current = websiteId;
+      const website = await createWebsite({
+        content: DEFAULT_PAGE_DATA,
+        status: 'draft',
+      });
+
+      if (!isMountedRef.current) {
+        return;
       }
 
       await navigate({
         to: '/editor/$id',
-        params: { id: websiteId },
+        params: { id: website.id },
         replace: true,
       });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to create website');
-      setIsCreating(false);
+      if (isMountedRef.current) {
+        setError(err instanceof Error ? err.message : 'Failed to create website');
+      }
     } finally {
       isRequestInFlightRef.current = false;
+      if (isMountedRef.current) {
+        setIsCreating(false);
+      }
     }
   }, [navigate]);
 
   useEffect(() => {
-    if (isRequestInFlightRef.current) {
-      return;
-    }
-    isRequestInFlightRef.current = true;
-
-    void createWebsite({
-      content: DEFAULT_PAGE_DATA,
-      status: 'draft',
-    })
-      .then((website) => {
-        websiteIdRef.current = website.id;
-        return navigate({
-          to: '/editor/$id',
-          params: { id: website.id },
-          replace: true,
-        });
-      })
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Failed to create website');
-        setIsCreating(false);
-      })
-      .finally(() => {
-        isRequestInFlightRef.current = false;
-      });
-  }, [navigate]);
+    isMountedRef.current = true;
+    void createAndOpenEditor();
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, [createAndOpenEditor]);
 
   if (error) {
     return (
@@ -75,8 +61,6 @@ export function CreateWebsiteRedirect() {
         <button
           type="button"
           onClick={() => {
-            setError(null);
-            setIsCreating(true);
             void createAndOpenEditor();
           }}
           className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"

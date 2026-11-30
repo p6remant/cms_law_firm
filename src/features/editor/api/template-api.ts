@@ -1,4 +1,5 @@
 import templateAUrl from '../templates/template-a.json?url';
+import type { PuckPageData } from '../types';
 
 export interface EditorTemplate {
   id: string;
@@ -12,14 +13,38 @@ export interface EditorTemplate {
   themeStyles: {
     vars: Record<string, string>;
   };
-  puckData: {
-    root: Record<string, unknown>;
-    content: unknown[];
-  };
+  puckData: PuckPageData;
 }
+
+const templateNodeTypes = new Set([
+  'NavHeader',
+  'Container',
+  'TextNode',
+  'LinkNode',
+  'ImageNode',
+  'OrbitalShowcase',
+  'AccordionList',
+  'TabbedAccordion',
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isTemplatePuckData(value: unknown): value is PuckPageData {
+  return (
+    isRecord(value) &&
+    isRecord(value.root) &&
+    isRecord(value.root.props) &&
+    Array.isArray(value.content) &&
+    value.content.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.type === 'string' &&
+        templateNodeTypes.has(item.type) &&
+        isRecord(item.props)
+    )
+  );
 }
 
 function isStringRecord(value: unknown): value is Record<string, string> {
@@ -27,7 +52,7 @@ function isStringRecord(value: unknown): value is Record<string, string> {
 }
 
 function isEditorTemplate(value: unknown): value is EditorTemplate {
-  if (!isRecord(value) || !isRecord(value.themeStyles) || !isRecord(value.puckData)) {
+  if (!isRecord(value) || !isRecord(value.themeStyles)) {
     return false;
   }
 
@@ -42,8 +67,7 @@ function isEditorTemplate(value: unknown): value is EditorTemplate {
     Array.isArray(value.highlights) &&
     value.highlights.every((item) => typeof item === 'string') &&
     isStringRecord(value.themeStyles.vars) &&
-    isRecord(value.puckData.root) &&
-    Array.isArray(value.puckData.content)
+    isTemplatePuckData(value.puckData)
   );
 }
 

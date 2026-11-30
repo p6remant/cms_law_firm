@@ -18,6 +18,7 @@ import {
 } from '@/features/editor/components/blocks';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
 import { MediaUploadInput } from '@/features/editor/components/MediaUploadField';
+import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
 import { Footer2, FooterSimple } from '@/features/editor/components/footer';
 import { MapBlock } from '@/features/editor/components/MapBlock';
 import { Stats1, Stats2 } from '@/features/editor/components/stats';
@@ -64,6 +65,11 @@ import {
   type PuckPageData,
   type SocialLinkItem,
   type StatItem,
+  type TemplateFAQCategory,
+  type TemplateFAQItem,
+  type TemplateNavigationLink,
+  type TemplatePracticeArea,
+  type TemplatePracticeDetail,
 } from '@/features/editor/types';
 import { DEFAULT_PAGE_DATA } from '../utils/editor-storage';
 import { DEFAULT_FOOTER_2_DATA, DEFAULT_FOOTER_SIMPLE_DATA } from '../utils/footer-utils';
@@ -400,6 +406,19 @@ const puckCategories: PuckConfig['categories'] = {
   footer: {
     title: 'Footer',
     components: ['FooterSimple', 'Footer2'],
+  },
+  suppliedTemplate: {
+    title: 'Supplied Template',
+    components: [
+      'NavHeader',
+      'Container',
+      'TextNode',
+      'LinkNode',
+      'ImageNode',
+      'OrbitalShowcase',
+      'AccordionList',
+      'TabbedAccordion',
+    ],
   },
 };
 
@@ -2135,9 +2154,205 @@ const puckComponents: PuckConfig['components'] = {
   },
 };
 
+const templateNavigationLinksField: ArrayField<TemplateNavigationLink[]> = {
+  type: 'array',
+  label: 'Navigation Links',
+  getItemSummary: (item) => item.label || 'Link',
+  defaultItemProps: { id: 'new-link', label: 'New Link', href: '#' },
+  arrayFields: {
+    label: { type: 'text', label: 'Label' },
+    href: { type: 'text', label: 'Link' },
+  },
+};
+
+const templatePracticeAreasField: ArrayField<TemplatePracticeArea[]> = {
+  type: 'array',
+  label: 'Practice Areas',
+  getItemSummary: (item) => item.label || 'Practice Area',
+  defaultItemProps: { id: 'new-practice', number: '01', label: 'Practice Area', href: '#' },
+  arrayFields: {
+    number: { type: 'text', label: 'Number' },
+    label: { type: 'text', label: 'Label', contentEditable: true },
+    href: { type: 'text', label: 'Link' },
+  },
+};
+
+const templatePracticeDetailsField: ArrayField<TemplatePracticeDetail[]> = {
+  type: 'array',
+  label: 'Practice Details',
+  getItemSummary: (item) => item.title || 'Practice Area',
+  defaultItemProps: { id: 'new-practice', number: '01', title: 'Practice Area' },
+  arrayFields: {
+    number: { type: 'text', label: 'Number' },
+    title: { type: 'text', label: 'Title', contentEditable: true },
+    subtitle: { type: 'text', label: 'Subtitle' },
+    description: { type: 'textarea', label: 'Description', contentEditable: true },
+    secondaryDescription: {
+      type: 'textarea',
+      label: 'Additional Description',
+      contentEditable: true,
+    },
+    detailHeading: { type: 'text', label: 'Details Heading' },
+    metaLabel: { type: 'text', label: 'Metadata Label' },
+    metaText: { type: 'textarea', label: 'Metadata' },
+    sideMetaLabel: { type: 'text', label: 'Side Metadata Label' },
+    sideMetaValue: { type: 'text', label: 'Side Metadata' },
+    actionLabel: { type: 'text', label: 'Action Label' },
+    actionHref: { type: 'text', label: 'Action Link' },
+  },
+};
+
+const templateFaqCategoriesField: ArrayField<TemplateFAQCategory[]> = {
+  type: 'array',
+  label: 'Categories',
+  getItemSummary: (item) => item.label || 'Category',
+  defaultItemProps: { id: 'new-category', label: 'New Category', description: '' },
+  arrayFields: {
+    id: { type: 'text', label: 'Category ID' },
+    label: { type: 'text', label: 'Label', contentEditable: true },
+    description: { type: 'textarea', label: 'Description', contentEditable: true },
+  },
+};
+
+const templateFaqItemsField: ArrayField<TemplateFAQItem[]> = {
+  type: 'array',
+  label: 'Questions',
+  getItemSummary: (item) => item.title || 'Question',
+  defaultItemProps: { id: 'new-question', categoryId: '', title: 'Question', body: 'Answer' },
+  arrayFields: {
+    categoryId: { type: 'text', label: 'Category ID' },
+    title: { type: 'text', label: 'Question', contentEditable: true },
+    body: { type: 'textarea', label: 'Answer', contentEditable: true },
+    metaLabel: { type: 'text', label: 'Reference Label' },
+    metaValue: { type: 'text', label: 'Reference' },
+  },
+};
+
+const templateNodeComponents: PuckConfig['components'] = {
+  NavHeader: {
+    label: 'Template Navigation',
+    fields: {
+      brandTitle: { type: 'text', label: 'Brand' },
+      brandSubtitle: { type: 'text', label: 'Subtitle' },
+      brandSecondarySubtitle: { type: 'text', label: 'Secondary Subtitle' },
+      links: templateNavigationLinksField,
+      ctaLabel: { type: 'text', label: 'CTA Label' },
+      ctaHref: { type: 'text', label: 'CTA Link' },
+    },
+    defaultProps: {},
+    render: (props) => <TemplateNodeView node={{ type: 'NavHeader', props }} />,
+  },
+  Container: {
+    label: 'Template Section',
+    fields: {
+      as: {
+        type: 'select',
+        label: 'HTML Element',
+        options: [
+          { label: 'Section', value: 'section' },
+          { label: 'Article', value: 'article' },
+          { label: 'Blockquote', value: 'blockquote' },
+          { label: 'Description', value: 'dd' },
+          { label: 'Description List', value: 'dl' },
+          { label: 'Div', value: 'div' },
+          { label: 'Header', value: 'header' },
+          { label: 'Footer', value: 'footer' },
+          { label: 'Main', value: 'main' },
+          { label: 'List Item', value: 'li' },
+          { label: 'Ordered List', value: 'ol' },
+          { label: 'Unordered List', value: 'ul' },
+          { label: 'Term', value: 'dt' },
+        ],
+      },
+      anchorId: { type: 'text', label: 'Anchor ID' },
+      ariaLabel: { type: 'text', label: 'Accessible Label' },
+      className: { type: 'text', label: 'CSS Classes' },
+    },
+    defaultProps: {},
+    render: (props) => <TemplateNodeView node={{ type: 'Container', props }} />,
+  },
+  TextNode: {
+    label: 'Template Text',
+    fields: {
+      tag: {
+        type: 'select',
+        label: 'HTML Element',
+        options: [
+          { label: 'Paragraph', value: 'p' },
+          { label: 'Heading 1', value: 'h1' },
+          { label: 'Heading 2', value: 'h2' },
+          { label: 'Heading 3', value: 'h3' },
+          { label: 'Heading 4', value: 'h4' },
+          { label: 'Span', value: 'span' },
+          { label: 'Div', value: 'div' },
+          { label: 'List Item', value: 'li' },
+          { label: 'Description', value: 'dd' },
+          { label: 'Term', value: 'dt' },
+        ],
+      },
+      text: { type: 'textarea', label: 'Text', contentEditable: true },
+      className: { type: 'text', label: 'CSS Classes' },
+    },
+    defaultProps: {},
+    render: (props) => <TemplateNodeView node={{ type: 'TextNode', props }} />,
+  },
+  LinkNode: {
+    label: 'Template Link',
+    fields: {
+      text: { type: 'text', label: 'Label', contentEditable: true },
+      href: { type: 'text', label: 'Link' },
+      className: { type: 'text', label: 'CSS Classes' },
+    },
+    defaultProps: {},
+    render: (props) => <TemplateNodeView node={{ type: 'LinkNode', props }} />,
+  },
+  ImageNode: {
+    label: 'Template Image',
+    fields: {
+      src: { type: 'text', label: 'Image URL' },
+      alt: { type: 'text', label: 'Alt Text' },
+      imageClassName: { type: 'text', label: 'Image CSS Classes' },
+      wrapperClassName: { type: 'text', label: 'Wrapper CSS Classes' },
+    },
+    defaultProps: {},
+    render: (props) => <TemplateNodeView node={{ type: 'ImageNode', props }} />,
+  },
+  OrbitalShowcase: {
+    label: 'Template Practice Areas',
+    fields: {
+      centerTopLabel: { type: 'text', label: 'Center Label' },
+      centerMainLabel: { type: 'text', label: 'Center Heading', contentEditable: true },
+      items: templatePracticeAreasField,
+    },
+    defaultProps: {},
+    render: (props) => <TemplateNodeView node={{ type: 'OrbitalShowcase', props }} />,
+  },
+  AccordionList: {
+    label: 'Template Practice Details',
+    fields: {
+      items: templatePracticeDetailsField,
+    },
+    defaultProps: {},
+    render: (props) => <TemplateNodeView node={{ type: 'AccordionList', props }} />,
+  },
+  TabbedAccordion: {
+    label: 'Template FAQs',
+    fields: {
+      filterHeading: { type: 'text', label: 'Filter Heading' },
+      scopeHeading: { type: 'text', label: 'Scope Heading' },
+      categories: templateFaqCategoriesField,
+      items: templateFaqItemsField,
+      noticeStrongText: { type: 'text', label: 'Notice Heading' },
+      noticeBodyText: { type: 'textarea', label: 'Notice' },
+    },
+    defaultProps: {},
+    render: (props) => <TemplateNodeView node={{ type: 'TabbedAccordion', props }} />,
+  },
+};
+
 export const puckConfig: PuckConfig = {
   categories: puckCategories,
-  components: wrapPuckComponents(puckComponents),
+  components: wrapPuckComponents({ ...puckComponents, ...templateNodeComponents }),
   root: {
     fields: {
       title: {
