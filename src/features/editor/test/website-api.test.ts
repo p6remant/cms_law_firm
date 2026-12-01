@@ -20,7 +20,7 @@ const websiteFixture = {
   deleted_at: null,
   created_at: '2026-01-01T00:00:00Z',
   content: { root: { props: { title: 'Test Site' } }, content: [] },
-  status: 'draft',
+  status: 'DRAFT',
   version: 1,
   updated_at: '2026-01-01T00:00:00Z',
   firm: 'firm-id',
@@ -84,7 +84,7 @@ void describe('website-api', () => {
       const first = result[0];
       assert.ok(first !== undefined);
       assert.strictEqual(first.id, 'abc-123');
-      assert.strictEqual(first.status, 'draft');
+      assert.strictEqual(first.status, 'DRAFT');
     });
 
     void it('accepts a raw website array response', async () => {
@@ -128,7 +128,7 @@ void describe('website-api', () => {
       globalThis.fetch = () => Promise.resolve(jsonResponse({ data: websiteFixture }));
       const result = await getWebsite('abc-123');
       assert.strictEqual(result.id, 'abc-123');
-      assert.strictEqual(result.status, 'draft');
+      assert.strictEqual(result.status, 'DRAFT');
       assert.strictEqual(result.version, 1);
     });
 
@@ -162,19 +162,19 @@ void describe('website-api', () => {
         capturedBody = bodyOf(init);
         return Promise.resolve(jsonResponse({ data: websiteFixture }, 201));
       };
-      const result = await createWebsite({ status: 'draft' });
+      const result = await createWebsite({ status: 'DRAFT' });
       assert.strictEqual(result.id, 'abc-123');
       assert.strictEqual(capturedMethod, 'POST');
-      assert.ok(capturedBody.includes('draft'), 'Body should contain the status value');
+      assert.ok(capturedBody.includes('DRAFT'), 'Body should contain the status value');
     });
 
     void it('accepts a raw response and validates that it contains an id', async () => {
       globalThis.fetch = () => Promise.resolve(jsonResponse(websiteFixture, 201));
-      const result = await createWebsite({ status: 'draft' });
+      const result = await createWebsite({ status: 'DRAFT' });
       assert.strictEqual(result.id, 'abc-123');
 
-      globalThis.fetch = () => Promise.resolve(jsonResponse({ status: 'draft' }, 201));
-      await assert.rejects(() => createWebsite({ status: 'draft' }), {
+      globalThis.fetch = () => Promise.resolve(jsonResponse({ status: 'DRAFT' }, 201));
+      await assert.rejects(() => createWebsite({ status: 'DRAFT' }), {
         message: 'Website API returned an invalid website response.',
       });
     });
@@ -189,11 +189,11 @@ void describe('website-api', () => {
       let capturedMethod = '';
       globalThis.fetch = (_input, init) => {
         capturedMethod = methodOf(init);
-        return Promise.resolve(jsonResponse({ data: { ...websiteFixture, status: 'published' } }));
+        return Promise.resolve(jsonResponse({ data: { ...websiteFixture, status: 'PUBLISHED' } }));
       };
-      const result = await updateWebsite('abc-123', { status: 'published' });
+      const result = await updateWebsite('abc-123', { status: 'PUBLISHED' });
       assert.strictEqual(capturedMethod, 'PUT');
-      assert.strictEqual(result.status, 'published');
+      assert.strictEqual(result.status, 'PUBLISHED');
     });
 
     void it('includes the id in the request URL', async () => {
@@ -214,13 +214,17 @@ void describe('website-api', () => {
   void describe('patchWebsite', () => {
     void it('sends PATCH and returns patched website', async () => {
       let capturedMethod = '';
+      let capturedBody = '';
       globalThis.fetch = (_input, init) => {
         capturedMethod = methodOf(init);
+        capturedBody = bodyOf(init);
         return Promise.resolve(jsonResponse({ data: websiteFixture }));
       };
-      const result = await patchWebsite('abc-123', { status: 'published' });
+      const result = await patchWebsite('abc-123', { status: 'Draft' });
       assert.strictEqual(capturedMethod, 'PATCH');
+      assert.ok(capturedBody.includes('"status":"DRAFT"'));
       assert.strictEqual(result.id, 'abc-123');
+      assert.strictEqual(result.status, 'DRAFT');
     });
   });
 
