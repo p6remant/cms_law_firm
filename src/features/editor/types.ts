@@ -511,7 +511,7 @@ export type EditorComponentProps = {
 export type TemplateNodeProps = {
   id?: string;
   className?: string;
-  content?: unknown[];
+  content?: Slot | unknown[];
   as?: string;
   anchorId?: string;
   ariaLabel?: string;
@@ -539,6 +539,7 @@ export type TemplatePracticeArea = {
 
 export type TemplatePracticeDetail = {
   id?: string;
+  anchorId?: string;
   number?: string;
   title: string;
   subtitle?: string;
@@ -551,7 +552,7 @@ export type TemplatePracticeDetail = {
   sideMetaValue?: string;
   actionLabel?: string;
   actionHref?: string;
-  bullets?: Array<string | { id?: string; text?: string; label?: string }>;
+  bullets?: (string | { id?: string; text?: string; label?: string })[];
 };
 
 export type TemplateFAQCategory = {
@@ -577,26 +578,49 @@ export type TemplateComponentProps = {
     brandHref?: string;
     brandAriaLabel?: string;
     links?: TemplateNavigationLink[];
+    trackedSectionIds?: string[];
     ctaLabel?: string;
     ctaHref?: string;
+    mobileCtaLabel?: string;
+    mobileFooterLine1?: string;
+    mobileFooterLine2?: string;
   };
   Container: TemplateNodeProps;
   TextNode: TemplateNodeProps & { tag?: string; text?: string };
-  LinkNode: TemplateNodeProps & { href?: string; text?: string };
+  LinkNode: TemplateNodeProps & {
+    href?: string;
+    text?: string;
+    arrow?: string;
+    arrowClassName?: string;
+    external?: boolean;
+    target?: string;
+  };
   ImageNode: TemplateNodeProps & {
     src?: string;
     alt?: string;
+    fill?: boolean;
+    priority?: boolean;
+    sizes?: string;
     imageClassName?: string;
     wrapperClassName?: string;
+    overlayClassName?: string;
+    overlayStyle?: Record<string, string | number>;
   };
   OrbitalShowcase: TemplateNodeProps & {
     centerTopLabel?: string;
     centerMainLabel?: string;
+    centerHref?: string;
+    mobileViewAllLabel?: string;
+    initialStartIndex?: number;
+    rotateIntervalMs?: number;
     items?: TemplatePracticeArea[];
-    slots?: Array<{ positionClass?: string; floatDelay?: string; floatDuration?: string }>;
+    slots?: { positionClass?: string; floatDelay?: string; floatDuration?: string }[];
   };
   AccordionList: TemplateNodeProps & {
     defaultExpandedId?: string;
+    expandLabel?: string;
+    collapseLabel?: string;
+    inlineSidePrefix?: string;
     items?: TemplatePracticeDetail[];
   };
   TabbedAccordion: TemplateNodeProps & {
