@@ -55,6 +55,64 @@ export function getWebsiteTitle(website: Pick<Website, 'content'>, fallback = 'U
 }
 
 /**
+ * Formats an ISO timestamp into a concise CMS-style relative or short date label
+ * (e.g., "just now", "12m ago", "today", "yesterday", "Dec 1", or "Dec 1, 2025").
+ */
+export function formatUpdatedDate(isoDate: string, now: Date = new Date()): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) {
+    return 'recently';
+  }
+
+  const isSameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+  if (isSameDay(date, now)) {
+    const diffMs = now.getTime() - date.getTime();
+    if (diffMs >= 0 && diffMs < 60_000) {
+      return 'just now';
+    }
+    if (diffMs >= 0 && diffMs < 3_600_000) {
+      return `${String(Math.floor(diffMs / 60_000))}m ago`;
+    }
+    return 'today';
+  }
+
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (isSameDay(date, yesterday)) {
+    return 'yesterday';
+  }
+
+  if (date.getFullYear() === now.getFullYear()) {
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/**
+ * Returns a normalized copy of `content` with `root.props.title` updated to `nextTitle`.
+ */
+export function buildRenamedWebsiteContent(content: unknown, nextTitle: string): PuckPageData {
+  const normalized = normalizeWebsiteContent(content);
+  const trimmedTitle = nextTitle.trim();
+  const currentProps = normalized.root.props ?? {};
+
+  return {
+    ...normalized,
+    root: {
+      ...normalized.root,
+      props: {
+        ...currentProps,
+        title: trimmedTitle,
+      },
+    },
+  };
+}
+
+/**
  * Validates and normalizes unknown API website content into valid PuckPageData,
  * returning `fallback` when the value is missing or malformed.
  */
