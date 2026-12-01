@@ -511,7 +511,7 @@ export type EditorComponentProps = {
 export type TemplateNodeProps = {
   id?: string;
   className?: string;
-  content?: unknown[];
+  content?: Slot | unknown[];
   as?: string;
   anchorId?: string;
   ariaLabel?: string;
@@ -582,7 +582,13 @@ export type TemplateComponentProps = {
   };
   Container: TemplateNodeProps;
   TextNode: TemplateNodeProps & { tag?: string; text?: string };
-  LinkNode: TemplateNodeProps & { href?: string; text?: string };
+  LinkNode: TemplateNodeProps & {
+    href?: string;
+    text?: string;
+    arrow?: string;
+    target?: string;
+    external?: boolean;
+  };
   ImageNode: TemplateNodeProps & {
     src?: string;
     alt?: string;
@@ -592,11 +598,15 @@ export type TemplateComponentProps = {
   OrbitalShowcase: TemplateNodeProps & {
     centerTopLabel?: string;
     centerMainLabel?: string;
+    centerHref?: string;
+    mobileViewAllLabel?: string;
     items?: TemplatePracticeArea[];
     slots?: Array<{ positionClass?: string; floatDelay?: string; floatDuration?: string }>;
   };
   AccordionList: TemplateNodeProps & {
     defaultExpandedId?: string;
+    expandLabel?: string;
+    collapseLabel?: string;
     items?: TemplatePracticeDetail[];
   };
   TabbedAccordion: TemplateNodeProps & {
