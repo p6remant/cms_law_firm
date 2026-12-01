@@ -21,6 +21,7 @@ export const AUTH_ENDPOINTS = {
 export const WEBSITE_ENDPOINTS = {
   LIST: '/api/v1.1/admin_user/website/website/',
   DETAIL: (id: string) => `/api/v1.1/admin_user/website/website/${id}/`,
+  PUBLISH: (id: string) => `/api/v1.1/admin_user/website/website/${id}/publish/`,
 } as const;
 
 export class ApiError extends Error {
