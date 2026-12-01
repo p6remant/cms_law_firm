@@ -385,6 +385,16 @@ void describe('website-api', () => {
       assert.strictEqual(fetchCalled, false);
     });
 
+    void it('accepts message-only or partial 200 OK publish responses', async () => {
+      globalThis.fetch = () =>
+        Promise.resolve(jsonResponse({ detail: 'Website published successfully.' }, 200));
+
+      const result = await publishWebsite('abc-123', { status: 'PUBLISHED', version: 2 });
+      assert.strictEqual(result.id, 'abc-123');
+      assert.strictEqual(result.status, 'PUBLISHED');
+      assert.strictEqual(result.version, 2);
+    });
+
     void it('propagates ApiError on 401, 404, and 500 error responses', async () => {
       const cases = [
         { status: 401, body: { detail: 'Unauthorized' } },

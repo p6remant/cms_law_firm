@@ -66,7 +66,7 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
 
   return (
     <article
-      className="relative isolate aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-lg border bg-slate-950"
+      className="relative isolate aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-lg border bg-slate-950"
       style={{ borderColor: colors['--color-line'] ?? '#dcd9d1' }}
     >
       <div
@@ -76,7 +76,7 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
       >
         <div className="absolute inset-0 overflow-hidden">
           <div className="origin-top-left" style={{ width: '278%', transform: 'scale(0.36)' }}>
-            {template.puckData.content.slice(0, 2).map((node, index) => (
+            {template.puckData.content.slice(0, 6).map((node, index) => (
               <TemplateNodeView key={`${node.type}-${String(index)}`} node={node} preview />
             ))}
           </div>
@@ -88,7 +88,15 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.12) 56%, rgba(0, 0, 0, 0.48) 78%, rgba(0, 0, 0, 0.72) 100%)',
+            'linear-gradient(to bottom, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, 0.45) 52%, rgba(0, 0, 0, 0.85) 76%, rgba(0, 0, 0, 0.96) 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] backdrop-blur-[3px]"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent 0%, black 35%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 35%)',
         }}
       />
 
