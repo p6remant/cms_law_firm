@@ -5,10 +5,13 @@ import type {
   FooterLinkItem,
   FooterSimpleProps,
   FooterSplitProps,
+  FormActionType,
+  FormSubmitMode,
   LayoutFieldProps,
   SocialLinkItem,
   SocialPlatform,
-} from '../types';
+} from '../types.ts';
+import { resolveFormButtonAction } from './form-utils.ts';
 import { resolveLayoutProps } from './layout-utils.ts';
 
 export { Globe, type LucideIcon };
@@ -284,6 +287,9 @@ export const DEFAULT_FOOTER_2_DATA: Footer2Props = {
   newsletterDescription: 'Stay up to date with the latest updates, insights, and announcements.',
   newsletterPlaceholder: 'Enter your email',
   newsletterButtonText: 'Subscribe',
+  submitMode: 'action',
+  actionType: 'subscribe',
+  redirectUrl: '',
   linkColumns: [
     {
       title: 'Product',
@@ -385,6 +391,9 @@ export interface ResolvedFooter2 {
   newsletterDescription?: string;
   newsletterPlaceholder: string;
   newsletterButtonText: string;
+  submitMode: FormSubmitMode;
+  actionType: FormActionType;
+  redirectUrl?: string;
   linkColumns: ResolvedFooterColumn[];
   contactTitle?: string;
   addressLines: string[];
@@ -624,6 +633,10 @@ export function resolveFooter2Props(props: Partial<Footer2Props>): ResolvedFoote
   const copyrightNotice = normalizeOptionalText(props.copyrightNotice);
   const bottomLinks = resolveFooterLinks(props.bottomLinks);
   const showBackToTop = props.showBackToTop ?? DEFAULT_FOOTER_2_DATA.showBackToTop ?? true;
+  const buttonAction = resolveFormButtonAction(props, {
+    submitMode: 'action',
+    actionType: 'subscribe',
+  });
 
   const resolved: ResolvedFooter2 = {
     theme,
@@ -633,6 +646,8 @@ export function resolveFooter2Props(props: Partial<Footer2Props>): ResolvedFoote
     showNewsletter,
     newsletterPlaceholder,
     newsletterButtonText,
+    submitMode: buttonAction.submitMode,
+    actionType: buttonAction.actionType,
     linkColumns,
     addressLines,
     phoneHref,
@@ -656,6 +671,9 @@ export function resolveFooter2Props(props: Partial<Footer2Props>): ResolvedFoote
   }
   if (newsletterDescription !== undefined) {
     resolved.newsletterDescription = newsletterDescription;
+  }
+  if (buttonAction.redirectUrl !== undefined) {
+    resolved.redirectUrl = buttonAction.redirectUrl;
   }
   if (contactTitle !== undefined) {
     resolved.contactTitle = contactTitle;
