@@ -5,7 +5,13 @@ import {
   getAccessToken,
   WEBSITE_ENDPOINTS,
 } from '../../../lib/api-client.ts';
-import type { CreateWebsiteRequest, Website, UpdateWebsiteRequest } from '../types.ts';
+import { publishWebsiteSchema } from '../schemas.ts';
+import type {
+  CreateWebsiteRequest,
+  PublishWebsiteRequest,
+  UpdateWebsiteRequest,
+  Website,
+} from '../types.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -82,6 +88,23 @@ export async function patchWebsite(
   const response = await apiClient<unknown>(WEBSITE_ENDPOINTS.DETAIL(id), {
     method: 'PATCH',
     body: JSON.stringify(payload),
+  });
+  return parseWebsite(response);
+}
+
+export async function publishWebsite(
+  id: string,
+  payload: PublishWebsiteRequest = {}
+): Promise<Website> {
+  const trimmedId = id.trim();
+  if (!trimmedId) {
+    throw new Error('Website ID is required to publish a website.');
+  }
+
+  const validatedPayload = publishWebsiteSchema.parse(payload);
+  const response = await apiClient<unknown>(WEBSITE_ENDPOINTS.PUBLISH(trimmedId), {
+    method: 'POST',
+    body: JSON.stringify(validatedPayload),
   });
   return parseWebsite(response);
 }
