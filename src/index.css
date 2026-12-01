@@ -1,4 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap');
 @import 'tailwindcss';
+@source './features/editor/templates/template-a.json';
+
+@theme {
+  --color-paper: #f7f6f2;
+  --color-paper-alt: #efece6;
+  --color-surface: #ffffff;
+  --color-dark: #20211f;
+  --color-dark-alt: #181917;
+  --color-ink: #191919;
+  --color-muted: #66645f;
+  --color-accent: #1b633e;
+  --color-accent-dark: #144d30;
+  --color-line: #dcd9d1;
+  --color-line-dark: #343532;
+  --font-serif: 'Cormorant Garamond', 'Georgia', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-devanagari: 'Noto Sans Devanagari', 'Noto Serif Devanagari', 'Mangal', sans-serif;
+  --animate-hero-float: hero-card-float 6s ease-in-out infinite;
+  --animate-marquee: marquee-scroll 38s linear infinite;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes hero-card-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-hero-float {
+  animation: hero-card-float 6s ease-in-out infinite;
+}
 
 @layer base {
   button:not(:disabled),
@@ -6,4 +60,31 @@
   a {
     cursor: pointer;
   }
+}
+
+[data-puck-dropzone][data-puck-component]:not([data-puck-dropzone='root:default-zone']) {
+  width: revert-layer;
+  height: revert-layer;
+}
+
+[data-puck-dropzone][data-puck-component]:not([data-puck-dropzone='root:default-zone']):empty {
+  min-height: 0;
+  background: revert-layer;
+  outline: none;
+}
+
+[data-puck-dropzone].contents {
+  display: contents !important;
+}
+
+[data-puck-component].absolute {
+  position: absolute !important;
+}
+
+[data-puck-component].sticky {
+  position: sticky !important;
+}
+
+[data-puck-component].fixed {
+  position: fixed !important;
 }
