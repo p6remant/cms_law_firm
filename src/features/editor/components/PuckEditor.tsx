@@ -18,6 +18,41 @@ import {
 
 type SaveStatus = 'saved' | 'unsaved' | 'saving';
 
+function PuckIframeGuard({
+  children,
+  iframeDocument,
+  onReady,
+}: {
+  children: React.ReactNode;
+  iframeDocument?: Document;
+  onReady: () => void;
+}) {
+  useEffect(() => {
+    if (!iframeDocument) {
+      return;
+    }
+
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('a')) {
+        event.preventDefault();
+      }
+    };
+
+    iframeDocument.addEventListener('click', handleClick);
+    const frameId = window.requestAnimationFrame(() => {
+      onReady();
+    });
+
+    return () => {
+      iframeDocument.removeEventListener('click', handleClick);
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [iframeDocument, onReady]);
+
+  return <>{children}</>;
+}
+
 function EditorHeaderTitle({ className }: { className?: string }) {
   const { appState, dispatch } = usePuck();
   const rawTitle =
@@ -208,12 +243,13 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
   const [autoSave, setAutoSave] = useState(() => loadAutoSavePreference());
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
   const [isLoadingWebsite, setIsLoadingWebsite] = useState(true);
+  const [isCanvasReady, setIsCanvasReady] = useState(false);
   const [websiteLoadError, setWebsiteLoadError] = useState<string | null>(null);
 
   const latestDataRef = useRef<PuckPageData>(initialData);
   const autoSaveRef = useRef(autoSave);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const websiteStatusRef = useRef('draft');
+  const websiteStatusRef = useRef('DRAFT');
   const saveQueueRef = useRef<Promise<boolean>>(Promise.resolve(true));
   const [loadAttempt, setLoadAttempt] = useState(0);
 
@@ -235,9 +271,10 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
           return;
         }
         const pageData = normalizeWebsiteContent(website.content);
-        websiteStatusRef.current = website.status || 'draft';
+        websiteStatusRef.current = (website.status || 'DRAFT').toUpperCase();
         latestDataRef.current = pageData;
         setInitialData(pageData);
+        setIsCanvasReady(false);
         setSaveStatus('saved');
       })
       .catch((err: unknown) => {
@@ -257,11 +294,27 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
   }, [websiteId, loadAttempt]);
 
   useEffect(() => {
+    if (isLoadingWebsite || isCanvasReady) {
+      return;
+    }
+    const fallbackTimer = setTimeout(() => {
+      setIsCanvasReady(true);
+    }, 2500);
+    return () => {
+      clearTimeout(fallbackTimer);
+    };
+  }, [isLoadingWebsite, isCanvasReady]);
+
+  useEffect(() => {
     return () => {
       if (autoSaveTimerRef.current) {
         clearTimeout(autoSaveTimerRef.current);
       }
     };
+  }, []);
+
+  const handleCanvasReady = useCallback(() => {
+    setIsCanvasReady(true);
   }, []);
 
   const handleSave = useCallback((): Promise<boolean> => {
@@ -276,9 +329,9 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
       try {
         const savedWebsite = await patchWebsite(websiteId, {
           content: pageData,
-          status: websiteStatusRef.current,
+          status: (websiteStatusRef.current || 'DRAFT').toUpperCase(),
         });
-        websiteStatusRef.current = savedWebsite.status || 'draft';
+        websiteStatusRef.current = (savedWebsite.status || 'DRAFT').toUpperCase();
         setSaveStatus(latestDataRef.current === pageData ? 'saved' : 'unsaved');
         return true;
       } catch (err: unknown) {
@@ -331,9 +384,20 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
 
   if (isLoadingWebsite) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-slate-50 text-sm text-slate-600">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        Loading website...
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex h-dvh flex-col items-center justify-center gap-3 bg-slate-50 px-6 text-center"
+      >
+        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white shadow-xs">
+          <Loader2 className="h-6 w-6 animate-spin text-slate-900" />
+        </div>
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-slate-900">Loading template in editor...</p>
+          <p className="text-xs text-slate-500">
+            Fetching template layout and preparing editable blocks
+          </p>
+        </div>
       </div>
     );
   }
@@ -347,6 +411,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
           onClick={() => {
             setWebsiteLoadError(null);
             setIsLoadingWebsite(true);
+            setIsCanvasReady(false);
             setLoadAttempt((attempt) => attempt + 1);
           }}
           className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
@@ -359,6 +424,21 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
 
   return (
     <div className="relative h-dvh w-full">
+      {!isCanvasReady && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-100 flex flex-col items-center justify-center gap-3 bg-slate-50/95 px-6 text-center backdrop-blur-xs"
+        >
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white shadow-xs">
+            <Loader2 className="h-6 w-6 animate-spin text-slate-900" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-slate-900">Preparing Puck Editor...</p>
+            <p className="text-xs text-slate-500">Rendering template sections and styles</p>
+          </div>
+        </div>
+      )}
       <button
         type="button"
         aria-label="Back to workspace"
@@ -378,6 +458,11 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
         onChange={handlePuckChange}
         overrides={{
           componentOverlay: BlockResizeOverlay,
+          iframe: ({ children, document: iframeDocument }) => (
+            <PuckIframeGuard iframeDocument={iframeDocument} onReady={handleCanvasReady}>
+              {children}
+            </PuckIframeGuard>
+          ),
           header: ({ children }) => {
             if (React.isValidElement(children)) {
               const inner = (children.props as { children?: React.ReactNode }).children;
