@@ -1,5 +1,98 @@
+import type { FormActionType, FormSubmitMode } from '../types.ts';
+
 export type FormFieldWidth = 'full' | 'half';
 export type SelectOption = { label: string; value: string };
+
+export interface ResolvedFormButtonAction {
+  submitMode: FormSubmitMode;
+  actionType: FormActionType;
+  redirectUrl?: string;
+}
+
+const UNSAFE_REDIRECT_SCHEME_PATTERN = /^(?:javascript|data|vbscript):/i;
+
+/**
+ * Resolves a form submit mode value, returning 'action' or 'redirect' if valid, else fallback.
+ */
+export function resolveFormSubmitMode(
+  mode: unknown,
+  fallback: FormSubmitMode = 'action'
+): FormSubmitMode {
+  if (mode === 'action' || mode === 'redirect') {
+    return mode;
+  }
+  return fallback;
+}
+
+/**
+ * Resolves a form action type value, returning 'contact' or 'subscribe' if valid, else fallback.
+ */
+export function resolveFormActionType(
+  actionType: unknown,
+  fallback: FormActionType
+): FormActionType {
+  if (actionType === 'contact' || actionType === 'subscribe') {
+    return actionType;
+  }
+  return fallback;
+}
+
+/**
+ * Trims and sanitizes a redirect URL, rejecting blank strings and unsafe URI schemes.
+ */
+export function sanitizeRedirectUrl(rawUrl?: string | null): string | undefined {
+  if (typeof rawUrl !== 'string') {
+    return undefined;
+  }
+
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+
+  const schemeCheckTarget = Array.from(trimmed)
+    .filter((char) => {
+      const code = char.charCodeAt(0);
+      return code > 0x1f && code !== 0x7f && !/\s/.test(char);
+    })
+    .join('');
+
+  if (UNSAFE_REDIRECT_SCHEME_PATTERN.test(schemeCheckTarget)) {
+    return undefined;
+  }
+
+  return trimmed;
+}
+
+/**
+ * Resolves button action configuration (submitMode, actionType, and sanitized optional redirectUrl).
+ */
+export function resolveFormButtonAction(
+  input: {
+    submitMode?: unknown;
+    actionType?: unknown;
+    redirectUrl?: string | null;
+  },
+  defaults: {
+    submitMode: FormSubmitMode;
+    actionType: FormActionType;
+  }
+): ResolvedFormButtonAction {
+  const submitMode = resolveFormSubmitMode(input.submitMode, defaults.submitMode);
+  const actionType = resolveFormActionType(input.actionType, defaults.actionType);
+  const redirectUrl = sanitizeRedirectUrl(input.redirectUrl);
+
+  const resolved: ResolvedFormButtonAction = {
+    submitMode,
+    actionType,
+  };
+
+  if (redirectUrl !== undefined) {
+    resolved.redirectUrl = redirectUrl;
+  }
+
+  return resolved;
+}
 
 /**
  * Parses raw option strings or arrays into a structured SelectOption array.
