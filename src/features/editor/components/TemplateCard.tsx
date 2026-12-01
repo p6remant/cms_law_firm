@@ -33,7 +33,7 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
     try {
       const website = await createWebsite({
         content: template.puckData,
-        status: 'draft',
+        status: 'DRAFT',
       });
       if (lifecycleRef.current !== lifecycle) {
         return;
