@@ -1,32 +1,95 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { deleteWebsite, listWebsites } from '../api/website-api.ts';
-import type { Website } from '../types.ts';
+import {
+  deleteWebsite,
+  listWebsites,
+  publishWebsite as publishWebsiteApi,
+} from '../api/website-api.ts';
+import type { PublishWebsiteRequest, Website } from '../types.ts';
 
 export interface UseWebsitesReturn {
   websites: Website[];
   isLoading: boolean;
   error: string | null;
   deletingId: string | null;
+  publishingId: string | null;
+  publishError: string | null;
   refetch: () => Promise<void>;
   removeWebsite: (id: string) => Promise<boolean>;
+  publishWebsite: (website: Website) => Promise<Website | null>;
+  clearPublishError: () => void;
 }
 
-async function fetchActiveWebsites(): Promise<Website[]> {
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export async function fetchActiveWebsites(): Promise<Website[]> {
   const data = await listWebsites();
   return data.filter((site) => !site.is_deleted);
 }
 
+export function buildPublishWebsitePayload(website: Website): PublishWebsiteRequest {
+  const payload: PublishWebsiteRequest = {
+    status: 'PUBLISHED',
+    template: website.template,
+    is_deleted: website.is_deleted,
+    deleted_at: website.deleted_at,
+  };
+
+  if (Number.isInteger(website.version)) {
+    payload.version = website.version;
+  }
+
+  if (isPlainRecord(website.content)) {
+    payload.content = website.content;
+  }
+
+  return payload;
+}
+
+export function applyPublishedWebsiteFallback(
+  websites: Website[],
+  publishedWebsite: Website
+): Website[] {
+  return websites.map((site) => {
+    if (site.id === publishedWebsite.id) {
+      return publishedWebsite;
+    }
+    if (site.status.trim().toUpperCase() === 'PUBLISHED') {
+      return { ...site, status: 'DRAFT' };
+    }
+    return site;
+  });
+}
+
+export async function publishAndRefreshWebsites(website: Website): Promise<{
+  publishedWebsite: Website;
+  websites: Website[] | null;
+}> {
+  const publishedWebsite = await publishWebsiteApi(website.id, buildPublishWebsitePayload(website));
+
+  try {
+    const websites = await fetchActiveWebsites();
+    return { publishedWebsite, websites };
+  } catch {
+    return { publishedWebsite, websites: null };
+  }
+}
+
 /**
- * Queries the admin website list and provides refetch and delete operations.
+ * Queries the admin website list and provides refetch, publish, and delete operations.
  */
 export function useWebsites(): UseWebsitesReturn {
   const [websites, setWebsites] = useState<Website[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
 
   const isMountedRef = useRef(true);
   const requestIdRef = useRef(0);
+  const publishingIdRef = useRef<string | null>(null);
 
   const fetchWebsites = useCallback(async () => {
     const requestId = ++requestIdRef.current;
@@ -105,12 +168,57 @@ export function useWebsites(): UseWebsitesReturn {
     }
   }, []);
 
+  const clearPublishError = useCallback(() => {
+    setPublishError(null);
+  }, []);
+
+  const publishWebsite = useCallback(async (website: Website): Promise<Website | null> => {
+    if (publishingIdRef.current !== null) {
+      return null;
+    }
+
+    publishingIdRef.current = website.id;
+    setPublishingId(website.id);
+    setPublishError(null);
+
+    const refreshRequestId = ++requestIdRef.current;
+
+    try {
+      const { publishedWebsite, websites: refreshedWebsites } =
+        await publishAndRefreshWebsites(website);
+
+      if (isMountedRef.current) {
+        if (refreshedWebsites !== null && refreshRequestId === requestIdRef.current) {
+          setWebsites(refreshedWebsites);
+        } else {
+          setWebsites((prev) => applyPublishedWebsiteFallback(prev, publishedWebsite));
+        }
+      }
+
+      return publishedWebsite;
+    } catch (err: unknown) {
+      if (isMountedRef.current) {
+        setPublishError(err instanceof Error ? err.message : 'Failed to publish website');
+      }
+      return null;
+    } finally {
+      publishingIdRef.current = null;
+      if (isMountedRef.current) {
+        setPublishingId(null);
+      }
+    }
+  }, []);
+
   return {
     websites,
     isLoading,
     error,
     deletingId,
+    publishingId,
+    publishError,
     refetch: fetchWebsites,
     removeWebsite,
+    publishWebsite,
+    clearPublishError,
   };
 }
