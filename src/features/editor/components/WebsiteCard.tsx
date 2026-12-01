@@ -10,7 +10,11 @@ import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
 import { Eye, Globe, Loader2, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import type { PuckPageData, Website } from '@/features/editor/types';
-import { getWebsiteTitle, normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
+import {
+  formatUpdatedDate,
+  getWebsiteTitle,
+  normalizeWebsiteContent,
+} from '@/features/editor/utils/website-upsert';
 
 export interface WebsiteCardProps {
   website: Website;
@@ -211,8 +215,11 @@ export function WebsiteCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="truncate font-serif text-2xl font-medium sm:text-3xl">{title}</h2>
-            <p className="mt-1 text-xs text-white/80 sm:text-sm">
-              Updated {new Date(website.updated_at).toLocaleDateString()}
+            <p
+              className="mt-1 text-xs text-white/80 sm:text-sm"
+              title={new Date(website.updated_at).toLocaleString()}
+            >
+              Updated {formatUpdatedDate(website.updated_at)}
             </p>
           </div>
           <span
