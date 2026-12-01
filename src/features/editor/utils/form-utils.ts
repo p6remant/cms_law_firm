@@ -9,7 +9,95 @@ export interface ResolvedFormButtonAction {
   redirectUrl?: string;
 }
 
+export interface FormPreviewGuardContext {
+  puck?: {
+    isEditing?: boolean;
+    metadata?: Record<string, unknown>;
+  };
+  isPreview?: boolean;
+  pathname?: string;
+}
+
 const UNSAFE_REDIRECT_SCHEME_PATTERN = /^(?:javascript|data|vbscript):/i;
+const CMS_NON_LIVE_PATH_PATTERN = /^\/(?:preview|editor|dashboard|templates)(?:\/|$)/i;
+
+function readSafeBrowserPathnames(): string[] {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+
+  const pathnames: string[] = [];
+
+  try {
+    const currentPath: unknown = window.location.pathname;
+    if (typeof currentPath === 'string') {
+      pathnames.push(currentPath);
+    }
+  } catch {
+    // Ignore inaccessible or partially mocked window.location
+  }
+
+  try {
+    if (window.parent !== window) {
+      const parentPath: unknown = window.parent.location.pathname;
+      if (typeof parentPath === 'string') {
+        pathnames.push(parentPath);
+      }
+    }
+  } catch {
+    // Ignore cross-origin SecurityError or partially mocked window.parent
+  }
+
+  return pathnames;
+}
+
+/**
+ * Returns true when rendering inside Puck editor, CMS preview, or CMS admin routes.
+ */
+export function isPreviewOrEditorContext(context?: FormPreviewGuardContext): boolean {
+  if (
+    context?.isPreview === true ||
+    context?.puck?.isEditing === true ||
+    context?.puck?.metadata?.isPreview === true ||
+    context?.puck?.metadata?.isCmsEditor === true
+  ) {
+    return true;
+  }
+
+  if (typeof context?.pathname === 'string') {
+    return CMS_NON_LIVE_PATH_PATTERN.test(context.pathname.trim());
+  }
+
+  return readSafeBrowserPathnames().some((path) => CMS_NON_LIVE_PATH_PATTERN.test(path.trim()));
+}
+
+/**
+ * Resolves the target website ID from explicit props or Puck runtime metadata.
+ */
+export function resolveFormWebsiteId(context?: {
+  websiteId?: unknown;
+  puck?: {
+    metadata?: Record<string, unknown>;
+  };
+}): string {
+  const directWebsiteId = context?.websiteId;
+  if (typeof directWebsiteId === 'string') {
+    const trimmed = directWebsiteId.trim();
+    if (trimmed.length > 0) {
+      return trimmed;
+    }
+  }
+
+  const metadataWebsiteId = context?.puck?.metadata?.websiteId;
+  if (typeof metadataWebsiteId === 'string') {
+    const trimmed = metadataWebsiteId.trim();
+    if (trimmed.length > 0) {
+      return trimmed;
+    }
+  }
+
+  return '';
+}
 
 /**
  * Resolves a form submit mode value, returning 'action' or 'redirect' if valid, else fallback.
