@@ -103,7 +103,7 @@ void describe('website-api', () => {
       const first = result[0];
       assert.ok(first !== undefined);
       assert.strictEqual(first.id, 'abc-123');
-      assert.strictEqual(first.status, 'draft');
+      assert.strictEqual(first.status, 'DRAFT');
     });
 
     void it('accepts a raw website array response', async () => {
@@ -147,7 +147,7 @@ void describe('website-api', () => {
       globalThis.fetch = () => Promise.resolve(jsonResponse({ data: websiteFixture }));
       const result = await getWebsite('abc-123');
       assert.strictEqual(result.id, 'abc-123');
-      assert.strictEqual(result.status, 'draft');
+      assert.strictEqual(result.status, 'DRAFT');
       assert.strictEqual(result.version, 1);
     });
 
@@ -184,7 +184,10 @@ void describe('website-api', () => {
       const result = await createWebsite({ status: 'draft' });
       assert.strictEqual(result.id, 'abc-123');
       assert.strictEqual(capturedMethod, 'POST');
-      assert.ok(capturedBody.includes('draft'), 'Body should contain the status value');
+      assert.ok(
+        capturedBody.includes('DRAFT'),
+        'Body should contain the normalized uppercase status value'
+      );
     });
 
     void it('accepts a raw response and validates that it contains an id', async () => {
@@ -212,7 +215,7 @@ void describe('website-api', () => {
       };
       const result = await updateWebsite('abc-123', { status: 'published' });
       assert.strictEqual(capturedMethod, 'PUT');
-      assert.strictEqual(result.status, 'published');
+      assert.strictEqual(result.status, 'PUBLISHED');
     });
 
     void it('includes the id in the request URL', async () => {
@@ -231,6 +234,20 @@ void describe('website-api', () => {
   // -------------------------------------------------------------------------
 
   void describe('patchWebsite', () => {
+    void it('normalizes lowercase status to uppercase on createWebsite and preserves status on patchWebsite', async () => {
+      const capturedBodies: Array<Record<string, unknown>> = [];
+      globalThis.fetch = (_input, init) => {
+        capturedBodies.push(JSON.parse(bodyOf(init)) as Record<string, unknown>);
+        return Promise.resolve(jsonResponse({ data: websiteFixture }, 200));
+      };
+
+      await createWebsite({ content: websiteFixture.content, status: 'draft' });
+      await patchWebsite('abc-123', { status: 'published' });
+
+      assert.strictEqual(capturedBodies[0]?.status, 'DRAFT');
+      assert.strictEqual(capturedBodies[1]?.status, 'PUBLISHED');
+    });
+
     void it('sends PATCH and returns patched website', async () => {
       let capturedMethod = '';
       globalThis.fetch = (_input, init) => {

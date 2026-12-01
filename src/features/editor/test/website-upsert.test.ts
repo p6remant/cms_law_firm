@@ -154,8 +154,8 @@ void describe('website-upsert', () => {
         capturedUrl.endsWith('/api/v1.1/admin_user/website/website/site-42/'),
         `Expected detail PATCH URL, got: ${capturedUrl}`
       );
-      assert.ok(capturedBody.includes('published'));
-      assert.strictEqual(result.status, 'published');
+      assert.ok(capturedBody.includes('PUBLISHED'));
+      assert.strictEqual(result.status, 'PUBLISHED');
     });
 
     void it('trims whitespace around a non-empty websiteId before calling PATCH', async () => {
