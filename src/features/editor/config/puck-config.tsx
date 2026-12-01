@@ -28,6 +28,8 @@ import {
   BOOLEAN_RADIO_OPTIONS,
   CLIENT_COLUMNS_OPTIONS,
   DEFAULT_LAYOUT,
+  FORM_ACTION_TYPE_OPTIONS,
+  FORM_SUBMIT_MODE_OPTIONS,
   MAP_THEME_OPTIONS,
   getGridColumnsClass,
   getTextAlignClass,
@@ -82,6 +84,7 @@ import {
   FEATURE_ICON_NAMES,
 } from '../utils/feature-utils';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
+import { resolveFormSubmitMode } from '../utils/form-utils';
 
 function createMediaUploadField<T extends string | undefined = string>(options: {
   label: string;
@@ -339,6 +342,53 @@ const featureItemsField: ArrayField<FeatureItem[]> = {
     description: { type: 'textarea', label: 'Description' },
   },
 };
+
+const FORM_BUTTON_ACTION_FIELD_KEYS = new Set(['submitMode', 'actionType', 'redirectUrl']);
+
+/**
+ * Creates shared Puck inspector field definitions for form submit mode, action type, and redirect link.
+ */
+function createFormButtonActionFields() {
+  return {
+    submitMode: {
+      type: 'radio' as const,
+      label: 'Submit Mode',
+      options: FORM_SUBMIT_MODE_OPTIONS,
+    },
+    actionType: {
+      type: 'select' as const,
+      label: 'Action Type',
+      options: FORM_ACTION_TYPE_OPTIONS,
+    },
+    redirectUrl: {
+      type: 'text' as const,
+      label: 'Custom Redirect Link',
+      placeholder: 'https://example.com/thank-you or /thank-you',
+    },
+  };
+}
+
+/**
+ * Filters form button action fields in Puck resolveFields based on visibility and active submit mode.
+ */
+function resolveFormButtonActionFields<TFields extends Record<string, unknown>>(
+  fields: TFields,
+  submitMode: unknown,
+  showControls = true
+): TFields {
+  if (!showControls) {
+    return Object.fromEntries(
+      Object.entries(fields).filter(([key]) => !FORM_BUTTON_ACTION_FIELD_KEYS.has(key))
+    ) as TFields;
+  }
+
+  const mode = resolveFormSubmitMode(submitMode);
+  const hiddenFieldKey = mode === 'redirect' ? 'actionType' : 'redirectUrl';
+
+  return Object.fromEntries(
+    Object.entries(fields).filter(([key]) => key !== hiddenFieldKey)
+  ) as TFields;
+}
 
 type ResizableRenderProps = {
   id: string;
@@ -1746,6 +1796,7 @@ const puckComponents: PuckConfig['components'] = {
       newsletterDescription: { type: 'textarea', label: 'Newsletter Description' },
       newsletterPlaceholder: { type: 'text', label: 'Email Placeholder' },
       newsletterButtonText: { type: 'text', label: 'Button Label' },
+      ...createFormButtonActionFields(),
       linkColumns: footerLinkColumnsField,
       contactTitle: { type: 'text', label: 'Contact Heading' },
       address: { type: 'textarea', label: 'Address' },
@@ -1777,6 +1828,12 @@ const puckComponents: PuckConfig['components'] = {
       },
       layout: layoutField,
     },
+    resolveFields: (data, { fields }) =>
+      resolveFormButtonActionFields(
+        fields,
+        data.props.submitMode,
+        data.props.showNewsletter !== false
+      ),
     renderFields: ({ fields }) => (
       <FieldTabs
         content={
@@ -1789,6 +1846,9 @@ const puckComponents: PuckConfig['components'] = {
             {fields.newsletterDescription}
             {fields.newsletterPlaceholder}
             {fields.newsletterButtonText}
+            {fields.submitMode}
+            {fields.actionType}
+            {fields.redirectUrl}
             {fields.linkColumns}
             {fields.contactTitle}
             {fields.address}
@@ -2122,10 +2182,13 @@ const puckComponents: PuckConfig['components'] = {
       emailLabel: { type: 'text', label: 'Email Label' },
       messageLabel: { type: 'text', label: 'Message Label' },
       submitLabel: { type: 'text', label: 'Submit Label' },
+      ...createFormButtonActionFields(),
       successMessage: { type: 'textarea', label: 'Success Message' },
       errorMessage: { type: 'textarea', label: 'Error Message' },
       layout: layoutField,
     },
+    resolveFields: (data, { fields }) =>
+      resolveFormButtonActionFields(fields, data.props.submitMode),
     renderFields: ({ fields }) => (
       <FieldTabs
         content={
@@ -2137,6 +2200,9 @@ const puckComponents: PuckConfig['components'] = {
             {fields.emailLabel}
             {fields.messageLabel}
             {fields.submitLabel}
+            {fields.submitMode}
+            {fields.actionType}
+            {fields.redirectUrl}
             {fields.successMessage}
             {fields.errorMessage}
           </>
