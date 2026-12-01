@@ -2157,10 +2157,10 @@ const puckComponents: PuckConfig['components'] = {
 const templateNavigationLinksField: ArrayField<TemplateNavigationLink[]> = {
   type: 'array',
   label: 'Navigation Links',
-  getItemSummary: (item) => item.label || 'Link',
+  getItemSummary: (item) => (typeof item.label === 'string' && item.label) || 'Link',
   defaultItemProps: { id: 'new-link', label: 'New Link', href: '#' },
   arrayFields: {
-    label: { type: 'text', label: 'Label' },
+    label: { type: 'text', label: 'Label', contentEditable: true },
     href: { type: 'text', label: 'Link' },
   },
 };
@@ -2168,36 +2168,66 @@ const templateNavigationLinksField: ArrayField<TemplateNavigationLink[]> = {
 const templatePracticeAreasField: ArrayField<TemplatePracticeArea[]> = {
   type: 'array',
   label: 'Practice Areas',
-  getItemSummary: (item) => item.label || 'Practice Area',
+  getItemSummary: (item) => (typeof item.label === 'string' && item.label) || 'Practice Area',
   defaultItemProps: { id: 'new-practice', number: '01', label: 'Practice Area', href: '#' },
   arrayFields: {
-    number: { type: 'text', label: 'Number' },
+    number: { type: 'text', label: 'Number', contentEditable: true },
     label: { type: 'text', label: 'Label', contentEditable: true },
     href: { type: 'text', label: 'Link' },
+  },
+};
+
+const templatePracticeBulletsField: CustomField<
+  Array<string | { id?: string; text?: string; label?: string }> | undefined
+> = {
+  type: 'custom',
+  label: 'Scope Bullets (one per line)',
+  render: ({ value, onChange, readOnly }) => {
+    const lines = Array.isArray(value)
+      ? value.map((entry) =>
+          typeof entry === 'string' ? entry : (entry.text ?? entry.label ?? '')
+        )
+      : [];
+
+    return (
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs font-medium text-neutral-700">Scope Bullets (one per line)</span>
+        <textarea
+          rows={4}
+          readOnly={readOnly}
+          value={lines.join('\n')}
+          onChange={(e) => {
+            onChange(e.target.value.split('\n'));
+          }}
+          className="w-full rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-xs text-neutral-900 focus:border-blue-500 focus:outline-none"
+        />
+      </div>
+    );
   },
 };
 
 const templatePracticeDetailsField: ArrayField<TemplatePracticeDetail[]> = {
   type: 'array',
   label: 'Practice Details',
-  getItemSummary: (item) => item.title || 'Practice Area',
+  getItemSummary: (item) => (typeof item.title === 'string' && item.title) || 'Practice Area',
   defaultItemProps: { id: 'new-practice', number: '01', title: 'Practice Area' },
   arrayFields: {
-    number: { type: 'text', label: 'Number' },
+    number: { type: 'text', label: 'Number', contentEditable: true },
     title: { type: 'text', label: 'Title', contentEditable: true },
-    subtitle: { type: 'text', label: 'Subtitle' },
+    subtitle: { type: 'text', label: 'Subtitle', contentEditable: true },
     description: { type: 'textarea', label: 'Description', contentEditable: true },
     secondaryDescription: {
       type: 'textarea',
       label: 'Additional Description',
       contentEditable: true,
     },
-    detailHeading: { type: 'text', label: 'Details Heading' },
-    metaLabel: { type: 'text', label: 'Metadata Label' },
-    metaText: { type: 'textarea', label: 'Metadata' },
-    sideMetaLabel: { type: 'text', label: 'Side Metadata Label' },
-    sideMetaValue: { type: 'text', label: 'Side Metadata' },
-    actionLabel: { type: 'text', label: 'Action Label' },
+    detailHeading: { type: 'text', label: 'Details Heading', contentEditable: true },
+    bullets: templatePracticeBulletsField,
+    metaLabel: { type: 'text', label: 'Metadata Label', contentEditable: true },
+    metaText: { type: 'textarea', label: 'Metadata', contentEditable: true },
+    sideMetaLabel: { type: 'text', label: 'Side Metadata Label', contentEditable: true },
+    sideMetaValue: { type: 'text', label: 'Side Metadata', contentEditable: true },
+    actionLabel: { type: 'text', label: 'Action Label', contentEditable: true },
     actionHref: { type: 'text', label: 'Action Link' },
   },
 };
@@ -2205,7 +2235,7 @@ const templatePracticeDetailsField: ArrayField<TemplatePracticeDetail[]> = {
 const templateFaqCategoriesField: ArrayField<TemplateFAQCategory[]> = {
   type: 'array',
   label: 'Categories',
-  getItemSummary: (item) => item.label || 'Category',
+  getItemSummary: (item) => (typeof item.label === 'string' && item.label) || 'Category',
   defaultItemProps: { id: 'new-category', label: 'New Category', description: '' },
   arrayFields: {
     id: { type: 'text', label: 'Category ID' },
@@ -2217,26 +2247,32 @@ const templateFaqCategoriesField: ArrayField<TemplateFAQCategory[]> = {
 const templateFaqItemsField: ArrayField<TemplateFAQItem[]> = {
   type: 'array',
   label: 'Questions',
-  getItemSummary: (item) => item.title || 'Question',
+  getItemSummary: (item) => (typeof item.title === 'string' && item.title) || 'Question',
   defaultItemProps: { id: 'new-question', categoryId: '', title: 'Question', body: 'Answer' },
   arrayFields: {
     categoryId: { type: 'text', label: 'Category ID' },
     title: { type: 'text', label: 'Question', contentEditable: true },
     body: { type: 'textarea', label: 'Answer', contentEditable: true },
-    metaLabel: { type: 'text', label: 'Reference Label' },
-    metaValue: { type: 'text', label: 'Reference' },
+    metaLabel: { type: 'text', label: 'Reference Label', contentEditable: true },
+    metaValue: { type: 'text', label: 'Reference', contentEditable: true },
   },
 };
 
 const templateNodeComponents: PuckConfig['components'] = {
   NavHeader: {
     label: 'Template Navigation',
+    inline: true,
     fields: {
-      brandTitle: { type: 'text', label: 'Brand' },
-      brandSubtitle: { type: 'text', label: 'Subtitle' },
-      brandSecondarySubtitle: { type: 'text', label: 'Secondary Subtitle' },
+      brandTitle: { type: 'text', label: 'Brand', contentEditable: true },
+      brandSubtitle: { type: 'text', label: 'Subtitle', contentEditable: true },
+      brandSecondarySubtitle: {
+        type: 'text',
+        label: 'Secondary Subtitle',
+        contentEditable: true,
+      },
+      brandHref: { type: 'text', label: 'Brand Link' },
       links: templateNavigationLinksField,
-      ctaLabel: { type: 'text', label: 'CTA Label' },
+      ctaLabel: { type: 'text', label: 'CTA Label', contentEditable: true },
       ctaHref: { type: 'text', label: 'CTA Link' },
     },
     defaultProps: {},
@@ -2244,7 +2280,11 @@ const templateNodeComponents: PuckConfig['components'] = {
   },
   Container: {
     label: 'Template Section',
+    inline: true,
     fields: {
+      content: {
+        type: 'slot',
+      },
       as: {
         type: 'select',
         label: 'HTML Element',
@@ -2268,12 +2308,17 @@ const templateNodeComponents: PuckConfig['components'] = {
       ariaLabel: { type: 'text', label: 'Accessible Label' },
       className: { type: 'text', label: 'CSS Classes' },
     },
-    defaultProps: {},
+    defaultProps: {
+      as: 'div',
+      content: [],
+    },
     render: (props) => <TemplateNodeView node={{ type: 'Container', props }} />,
   },
   TextNode: {
     label: 'Template Text',
+    inline: true,
     fields: {
+      text: { type: 'textarea', label: 'Text', contentEditable: true },
       tag: {
         type: 'select',
         label: 'HTML Element',
@@ -2290,38 +2335,114 @@ const templateNodeComponents: PuckConfig['components'] = {
           { label: 'Term', value: 'dt' },
         ],
       },
-      text: { type: 'textarea', label: 'Text', contentEditable: true },
+      anchorId: { type: 'text', label: 'Anchor ID' },
       className: { type: 'text', label: 'CSS Classes' },
+      content: {
+        type: 'slot',
+      },
     },
-    defaultProps: {},
+    resolveFields: (data, { fields }) => {
+      const hasSlotChildren =
+        typeof data.props.text !== 'string' &&
+        Array.isArray(data.props.content) &&
+        data.props.content.length > 0;
+      if (hasSlotChildren) {
+        return {
+          tag: fields.tag,
+          anchorId: fields.anchorId,
+          className: fields.className,
+          content: fields.content,
+        };
+      }
+      return {
+        text: fields.text,
+        tag: fields.tag,
+        anchorId: fields.anchorId,
+        className: fields.className,
+      };
+    },
+    defaultProps: {
+      tag: 'p',
+    },
     render: (props) => <TemplateNodeView node={{ type: 'TextNode', props }} />,
   },
   LinkNode: {
     label: 'Template Link',
+    inline: true,
     fields: {
       text: { type: 'text', label: 'Label', contentEditable: true },
       href: { type: 'text', label: 'Link' },
+      arrow: { type: 'text', label: 'Arrow Symbol' },
+      target: {
+        type: 'select',
+        label: 'Open In',
+        options: [
+          { label: 'Same Tab', value: '' },
+          { label: 'New Tab (_blank)', value: '_blank' },
+        ],
+      },
       className: { type: 'text', label: 'CSS Classes' },
+      content: {
+        type: 'slot',
+      },
     },
-    defaultProps: {},
+    resolveFields: (data, { fields }) => {
+      const hasSlotChildren =
+        typeof data.props.text !== 'string' &&
+        Array.isArray(data.props.content) &&
+        data.props.content.length > 0;
+      if (hasSlotChildren) {
+        return {
+          href: fields.href,
+          target: fields.target,
+          className: fields.className,
+          content: fields.content,
+        };
+      }
+      return {
+        text: fields.text,
+        href: fields.href,
+        arrow: fields.arrow,
+        target: fields.target,
+        className: fields.className,
+      };
+    },
+    defaultProps: {
+      href: '#',
+    },
     render: (props) => <TemplateNodeView node={{ type: 'LinkNode', props }} />,
   },
   ImageNode: {
     label: 'Template Image',
+    inline: true,
     fields: {
-      src: { type: 'text', label: 'Image URL' },
+      src: createMediaUploadField({
+        label: 'Image',
+        mediaType: 'image',
+        placeholder: '/images/banner.jpeg',
+      }),
       alt: { type: 'text', label: 'Alt Text' },
       imageClassName: { type: 'text', label: 'Image CSS Classes' },
       wrapperClassName: { type: 'text', label: 'Wrapper CSS Classes' },
     },
-    defaultProps: {},
+    defaultProps: {
+      src: '/images/banner.jpeg',
+      alt: 'Image',
+    },
     render: (props) => <TemplateNodeView node={{ type: 'ImageNode', props }} />,
   },
   OrbitalShowcase: {
     label: 'Template Practice Areas',
+    inline: true,
     fields: {
-      centerTopLabel: { type: 'text', label: 'Center Label' },
-      centerMainLabel: { type: 'text', label: 'Center Heading', contentEditable: true },
+      centerTopLabel: { type: 'text', label: 'Center Label', contentEditable: true },
+      centerMainLabel: { type: 'textarea', label: 'Center Heading', contentEditable: true },
+      centerHref: { type: 'text', label: 'Center Link' },
+      mobileViewAllLabel: {
+        type: 'text',
+        label: 'Mobile View All Label',
+        contentEditable: true,
+      },
       items: templatePracticeAreasField,
     },
     defaultProps: {},
@@ -2329,7 +2450,10 @@ const templateNodeComponents: PuckConfig['components'] = {
   },
   AccordionList: {
     label: 'Template Practice Details',
+    inline: true,
     fields: {
+      expandLabel: { type: 'text', label: 'Expand Button Label' },
+      collapseLabel: { type: 'text', label: 'Collapse Button Label' },
       items: templatePracticeDetailsField,
     },
     defaultProps: {},
@@ -2337,13 +2461,14 @@ const templateNodeComponents: PuckConfig['components'] = {
   },
   TabbedAccordion: {
     label: 'Template FAQs',
+    inline: true,
     fields: {
-      filterHeading: { type: 'text', label: 'Filter Heading' },
-      scopeHeading: { type: 'text', label: 'Scope Heading' },
+      filterHeading: { type: 'text', label: 'Filter Heading', contentEditable: true },
+      scopeHeading: { type: 'text', label: 'Scope Heading', contentEditable: true },
       categories: templateFaqCategoriesField,
       items: templateFaqItemsField,
-      noticeStrongText: { type: 'text', label: 'Notice Heading' },
-      noticeBodyText: { type: 'textarea', label: 'Notice' },
+      noticeStrongText: { type: 'text', label: 'Notice Heading', contentEditable: true },
+      noticeBodyText: { type: 'textarea', label: 'Notice', contentEditable: true },
     },
     defaultProps: {},
     render: (props) => <TemplateNodeView node={{ type: 'TabbedAccordion', props }} />,
