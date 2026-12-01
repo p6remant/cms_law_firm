@@ -22,7 +22,7 @@ export function CreateWebsiteRedirect() {
     try {
       const website = await createWebsite({
         content: DEFAULT_PAGE_DATA,
-        status: 'draft',
+        status: 'DRAFT',
       });
 
       if (!isMountedRef.current) {

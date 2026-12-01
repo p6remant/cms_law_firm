@@ -1,16 +1,73 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { FolderKanban, Loader2, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { toast } from 'react-toastify';
 import { DashboardShell } from '@/app/components/layout/DashboardShell';
-import { useWebsites } from '@/features/editor/hooks/useWebsites';
-import { getWebsiteTitle } from '@/features/editor/utils/website-upsert';
+import { PublishWebsiteModal } from '@/features/editor/components/PublishWebsiteModal';
 import { WebsiteCard } from '@/features/editor/components/WebsiteCard';
+import { useWebsites } from '@/features/editor/hooks/useWebsites';
+import type { Website } from '@/features/editor/types';
+import { getWebsiteTitle } from '@/features/editor/utils/website-upsert';
 
 function DashboardPage() {
-  const { websites, isLoading, error, deletingId, refetch, removeWebsite } = useWebsites();
+  const {
+    websites,
+    isLoading,
+    error,
+    deletingId,
+    publishingId,
+    renamingId,
+    publishError,
+    refetch,
+    removeWebsite,
+    publishWebsite,
+    renameWebsite,
+    clearPublishError,
+  } = useWebsites();
   const [websiteToDelete, setWebsiteToDelete] = useState<{ id: string; title: string } | null>(
     null
   );
+  const [websiteToPublish, setWebsiteToPublish] = useState<Website | null>(null);
+
+  const currentlyPublishedWebsite = websiteToPublish
+    ? (websites.find(
+        (site) =>
+          site.id !== websiteToPublish.id && site.status.trim().toUpperCase() === 'PUBLISHED'
+      ) ?? null)
+    : null;
+
+  const handleOpenPublishModal = (website: Website) => {
+    clearPublishError();
+    setWebsiteToPublish(website);
+  };
+
+  const handleClosePublishModal = useCallback(() => {
+    if (!publishingId) {
+      clearPublishError();
+      setWebsiteToPublish(null);
+    }
+  }, [publishingId, clearPublishError]);
+
+  const handleConfirmPublish = async () => {
+    if (!websiteToPublish || publishingId) {
+      return;
+    }
+    const published = await publishWebsite(websiteToPublish);
+    if (published) {
+      toast.success(`"${getWebsiteTitle(published)}" is now published.`);
+      setWebsiteToPublish(null);
+    }
+  };
+
+  const handleRenameWebsite = async (website: Website, nextTitle: string): Promise<boolean> => {
+    const updated = await renameWebsite(website, nextTitle);
+    if (updated) {
+      toast.success(`Renamed website to "${getWebsiteTitle(updated)}".`);
+      return true;
+    }
+    toast.error('Failed to rename website. Please try again.');
+    return false;
+  };
 
   const handleConfirmDelete = async () => {
     if (!websiteToDelete || deletingId) {
@@ -45,6 +102,12 @@ function DashboardPage() {
               key={website.id}
               website={website}
               deleting={deletingId === website.id}
+              publishing={publishingId === website.id}
+              renaming={renamingId === website.id}
+              onRename={(nextTitle) => handleRenameWebsite(website, nextTitle)}
+              onPublish={() => {
+                handleOpenPublishModal(website);
+              }}
               onDelete={() => {
                 setWebsiteToDelete({
                   id: website.id,
@@ -60,7 +123,7 @@ function DashboardPage() {
                 <div
                   key={item}
                   aria-label="Loading website"
-                  className="aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-lg border border-slate-200 bg-white"
+                  className="aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-lg border border-slate-200 bg-white"
                 >
                   <div className="h-full animate-pulse">
                     <div className="h-[68%] border-b border-slate-100 bg-slate-100" />
@@ -170,6 +233,17 @@ function DashboardPage() {
             </div>
           </div>
         )}
+
+        <PublishWebsiteModal
+          website={websiteToPublish}
+          currentlyPublishedWebsite={currentlyPublishedWebsite}
+          isPublishing={websiteToPublish !== null && publishingId === websiteToPublish.id}
+          error={publishError}
+          onCancel={handleClosePublishModal}
+          onConfirm={() => {
+            void handleConfirmPublish();
+          }}
+        />
       </section>
     </DashboardShell>
   );
