@@ -5,7 +5,13 @@ import {
   getAccessToken,
   WEBSITE_ENDPOINTS,
 } from '../../../lib/api-client.ts';
-import type { CreateWebsiteRequest, Website, UpdateWebsiteRequest } from '../types.ts';
+import { publishWebsiteSchema } from '../schemas.ts';
+import type {
+  CreateWebsiteRequest,
+  PublishWebsiteRequest,
+  UpdateWebsiteRequest,
+  Website,
+} from '../types.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -84,6 +90,72 @@ export async function patchWebsite(
     body: JSON.stringify(payload),
   });
   return parseWebsite(response);
+}
+
+function normalizeWebsiteStatus(status: string): string {
+  const trimmed = status.trim();
+  return trimmed ? trimmed.toUpperCase() : 'DRAFT';
+}
+
+function parsePublishResponse(
+  id: string,
+  payload: PublishWebsiteRequest,
+  response: unknown
+): Website {
+  const unwrapped = unwrapData(response);
+  const candidate = isRecord(unwrapped) && 'website' in unwrapped ? unwrapped.website : unwrapped;
+
+  if (isWebsite(candidate)) {
+    return {
+      ...candidate,
+      status: normalizeWebsiteStatus(candidate.status),
+    };
+  }
+
+  const record = isRecord(candidate) ? candidate : isRecord(unwrapped) ? unwrapped : {};
+  const nowIso = new Date().toISOString();
+
+  return {
+    id: typeof record.id === 'string' && record.id.trim() ? record.id : id,
+    is_deleted:
+      typeof record.is_deleted === 'boolean' ? record.is_deleted : (payload.is_deleted ?? false),
+    deleted_at:
+      record.deleted_at === null || typeof record.deleted_at === 'string'
+        ? record.deleted_at
+        : (payload.deleted_at ?? null),
+    created_at: typeof record.created_at === 'string' ? record.created_at : nowIso,
+    content:
+      'content' in record && isRecord(record.content) ? record.content : (payload.content ?? {}),
+    status:
+      typeof record.status === 'string' && record.status.trim()
+        ? normalizeWebsiteStatus(record.status)
+        : 'PUBLISHED',
+    version: typeof record.version === 'number' ? record.version : (payload.version ?? 1),
+    updated_at: typeof record.updated_at === 'string' ? record.updated_at : nowIso,
+    firm: typeof record.firm === 'string' ? record.firm : '',
+    created_by: typeof record.created_by === 'string' ? record.created_by : '',
+    template:
+      record.template === null || typeof record.template === 'string'
+        ? record.template
+        : (payload.template ?? null),
+  };
+}
+
+export async function publishWebsite(
+  id: string,
+  payload: PublishWebsiteRequest = {}
+): Promise<Website> {
+  const trimmedId = id.trim();
+  if (!trimmedId) {
+    throw new Error('Website ID is required to publish a website.');
+  }
+
+  const validatedPayload = publishWebsiteSchema.parse(payload);
+  const response = await apiClient<unknown>(WEBSITE_ENDPOINTS.PUBLISH(trimmedId), {
+    method: 'POST',
+    body: JSON.stringify(validatedPayload),
+  });
+  return parsePublishResponse(trimmedId, validatedPayload, response);
 }
 
 /**
