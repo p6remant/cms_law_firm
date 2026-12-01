@@ -4,6 +4,7 @@ import { ApiError } from '../../../lib/api-client.ts';
 import type { PuckPageData, Website } from '../types.ts';
 import { DEFAULT_PAGE_DATA } from '../utils/editor-storage.ts';
 import {
+  formatUpdatedDate,
   getWebsiteTitle,
   normalizeWebsiteContent,
   upsertWebsite,
@@ -280,6 +281,24 @@ void describe('website-upsert', () => {
         DEFAULT_PAGE_DATA
       );
       assert.strictEqual(normalizeWebsiteContent({}, customFallback), customFallback);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // formatUpdatedDate
+  // -------------------------------------------------------------------------
+
+  void describe('formatUpdatedDate', () => {
+    void it('formats relative times for today, yesterday, current year, and past years', () => {
+      const now = new Date('2026-12-01T15:00:00Z');
+
+      assert.strictEqual(formatUpdatedDate('2026-12-01T14:59:30Z', now), 'just now');
+      assert.strictEqual(formatUpdatedDate('2026-12-01T14:45:00Z', now), '15m ago');
+      assert.strictEqual(formatUpdatedDate('2026-12-01T10:00:00Z', now), 'today');
+      assert.strictEqual(formatUpdatedDate('2026-11-30T15:00:00Z', now), 'yesterday');
+      assert.strictEqual(formatUpdatedDate('2026-10-05T12:00:00Z', now), 'Oct 5');
+      assert.strictEqual(formatUpdatedDate('2025-12-01T12:00:00Z', now), 'Dec 1, 2025');
+      assert.strictEqual(formatUpdatedDate('not-a-date', now), 'recently');
     });
   });
 });
