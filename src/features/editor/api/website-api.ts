@@ -39,12 +39,39 @@ function isWebsite(value: unknown): value is Website {
   );
 }
 
+function normalizeWebsiteStatus(status: string): string {
+  const trimmed = status.trim();
+  return trimmed ? trimmed.toUpperCase() : 'DRAFT';
+}
+
+function normalizeWebsitePayload<T extends { status?: string }>(
+  payload: T,
+  defaultToDraft = false
+): T {
+  if (typeof payload.status === 'string') {
+    return {
+      ...payload,
+      status: normalizeWebsiteStatus(payload.status),
+    };
+  }
+  if (defaultToDraft) {
+    return {
+      ...payload,
+      status: 'DRAFT',
+    };
+  }
+  return payload;
+}
+
 function parseWebsite(response: unknown): Website {
   const website = unwrapData(response);
   if (!isWebsite(website)) {
     throw new Error('Website API returned an invalid website response.');
   }
-  return website;
+  return {
+    ...website,
+    status: normalizeWebsiteStatus(website.status),
+  };
 }
 
 export async function listWebsites(): Promise<Website[]> {
@@ -68,7 +95,7 @@ export async function getWebsite(id: string): Promise<Website> {
 export async function createWebsite(payload: CreateWebsiteRequest): Promise<Website> {
   const response = await apiClient<unknown>(WEBSITE_ENDPOINTS.LIST, {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(normalizeWebsitePayload(payload, true)),
   });
   return parseWebsite(response);
 }
@@ -76,7 +103,7 @@ export async function createWebsite(payload: CreateWebsiteRequest): Promise<Webs
 export async function updateWebsite(id: string, payload: UpdateWebsiteRequest): Promise<Website> {
   const response = await apiClient<unknown>(WEBSITE_ENDPOINTS.DETAIL(id), {
     method: 'PUT',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(normalizeWebsitePayload(payload)),
   });
   return parseWebsite(response);
 }
@@ -87,14 +114,9 @@ export async function patchWebsite(
 ): Promise<Website> {
   const response = await apiClient<unknown>(WEBSITE_ENDPOINTS.DETAIL(id), {
     method: 'PATCH',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(normalizeWebsitePayload(payload)),
   });
   return parseWebsite(response);
-}
-
-function normalizeWebsiteStatus(status: string): string {
-  const trimmed = status.trim();
-  return trimmed ? trimmed.toUpperCase() : 'DRAFT';
 }
 
 function parsePublishResponse(
