@@ -34,8 +34,7 @@ export const WEBSITE_ENDPOINTS = {
  * and omit CMS admin `Authorization` headers.
  */
 export const PUBLIC_FORM_ENDPOINTS = {
-  // TODO: Replace dummy endpoint once backend public contact route is finalized.
-  CONTACT: '/api/v1.1/public/forms/contact/',
+  CONTACT: '/api/v1.1/public_user/contact-us/',
   // TODO: Replace dummy endpoint once backend public subscribe route is finalized.
   SUBSCRIBE: '/api/v1.1/public/forms/subscribe/',
 } as const;
