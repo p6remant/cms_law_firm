@@ -81,7 +81,7 @@ export function DashboardShell({
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <div className="flex min-h-screen flex-1">
         <aside
-          className={`flex shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200 ${
+          className={`sticky top-0 z-30 flex h-screen shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200 ${
             isSidebarOpen ? 'w-60' : 'w-16'
           }`}
         >
