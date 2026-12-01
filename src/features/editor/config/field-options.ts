@@ -1,5 +1,7 @@
 import type { NumberField, ObjectField, RadioField, SelectField } from '@puckeditor/core';
 import type {
+  FormActionType,
+  FormSubmitMode,
   ImageAspectRatio,
   ImageObjectFit,
   LayoutFieldProps,
@@ -66,6 +68,16 @@ export const MAP_THEME_OPTIONS: { label: string; value: 'dark' | 'light' }[] = [
 export const FORM_THEME_OPTIONS: { label: string; value: 'light' | 'dark' }[] = [
   { label: 'Light', value: 'light' },
   { label: 'Dark', value: 'dark' },
+];
+
+export const FORM_SUBMIT_MODE_OPTIONS: { label: string; value: FormSubmitMode }[] = [
+  { label: 'Action', value: 'action' },
+  { label: 'Redirect', value: 'redirect' },
+];
+
+export const FORM_ACTION_TYPE_OPTIONS: { label: string; value: FormActionType }[] = [
+  { label: 'Contact Us', value: 'contact' },
+  { label: 'Subscribe to Newsletter', value: 'subscribe' },
 ];
 
 export const FOOTER_THEME_OPTIONS: { label: string; value: 'light' | 'dark' }[] = [
