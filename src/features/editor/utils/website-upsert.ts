@@ -93,6 +93,26 @@ export function formatUpdatedDate(isoDate: string, now: Date = new Date()): stri
 }
 
 /**
+ * Returns a normalized copy of `content` with `root.props.title` updated to `nextTitle`.
+ */
+export function buildRenamedWebsiteContent(content: unknown, nextTitle: string): PuckPageData {
+  const normalized = normalizeWebsiteContent(content);
+  const trimmedTitle = nextTitle.trim();
+  const currentProps = normalized.root.props ?? {};
+
+  return {
+    ...normalized,
+    root: {
+      ...normalized.root,
+      props: {
+        ...currentProps,
+        title: trimmedTitle,
+      },
+    },
+  };
+}
+
+/**
  * Validates and normalizes unknown API website content into valid PuckPageData,
  * returning `fallback` when the value is missing or malformed.
  */

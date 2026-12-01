@@ -4,6 +4,7 @@ import { ApiError } from '../../../lib/api-client.ts';
 import type { PuckPageData, Website } from '../types.ts';
 import { DEFAULT_PAGE_DATA } from '../utils/editor-storage.ts';
 import {
+  buildRenamedWebsiteContent,
   formatUpdatedDate,
   getWebsiteTitle,
   normalizeWebsiteContent,
@@ -299,6 +300,35 @@ void describe('website-upsert', () => {
       assert.strictEqual(formatUpdatedDate('2026-10-05T12:00:00Z', now), 'Oct 5');
       assert.strictEqual(formatUpdatedDate('2025-12-01T12:00:00Z', now), 'Dec 1, 2025');
       assert.strictEqual(formatUpdatedDate('not-a-date', now), 'recently');
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // buildRenamedWebsiteContent
+  // -------------------------------------------------------------------------
+
+  void describe('buildRenamedWebsiteContent', () => {
+    void it('updates root.props.title while preserving existing blocks and root props', () => {
+      const original: PuckPageData = {
+        root: { props: { title: 'Old Name' } },
+        content: [
+          {
+            type: 'Heading',
+            props: {
+              id: 'h-1',
+              title: 'Hello',
+              level: 'h1',
+              align: 'left',
+              layout: { padding: '0px' },
+            },
+          },
+        ],
+      };
+
+      const renamed = buildRenamedWebsiteContent(original, '  Apex Law Partners  ');
+      assert.ok(renamed.root.props);
+      assert.strictEqual(renamed.root.props.title, 'Apex Law Partners');
+      assert.deepStrictEqual(renamed.content, original.content);
     });
   });
 });
