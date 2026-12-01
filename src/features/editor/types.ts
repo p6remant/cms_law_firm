@@ -618,6 +618,8 @@ export type PuckPageData = Data<CmsEditorComponentProps>;
 
 // --- Website API Types ---
 
+export type WebsiteStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+
 export interface Website {
   id: string;
   is_deleted: boolean;
@@ -650,7 +652,17 @@ export interface UpdateWebsiteRequest {
   deleted_at?: string | null;
 }
 
+export interface PublishWebsiteRequest {
+  status?: WebsiteStatus;
+  content?: PuckPageData | Record<string, unknown>;
+  version?: number;
+  template?: string | null;
+  is_deleted?: boolean;
+  deleted_at?: string | null;
+}
+
 export type WebsiteListResponse = Website[] | { data: Website[] };
 export type WebsiteDetailResponse = Website | { data: Website };
 export type WebsiteCreateResponse = Website | { data: Website; message?: string };
 export type WebsiteUpdateResponse = Website | { data: Website; message?: string };
+export type WebsitePublishResponse = Website | { data: Website; message?: string };
