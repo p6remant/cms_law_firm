@@ -20,8 +20,10 @@ export interface WebsiteCardProps {
   website: Website;
   deleting: boolean;
   publishing: boolean;
+  renaming?: boolean;
   onPublish: () => void;
   onDelete: () => void;
+  onRename?: (nextTitle: string) => Promise<boolean> | boolean;
 }
 
 function formatWebsiteStatus(status: string): string {
@@ -36,19 +38,59 @@ export function WebsiteCard({
   website,
   deleting,
   publishing,
+  renaming = false,
   onPublish,
   onDelete,
+  onRename,
 }: WebsiteCardProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [draftTitle, setDraftTitle] = useState('');
   const menuId = useId();
   const menuContainerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const firstMenuItemRef = useRef<HTMLButtonElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   const title = getWebsiteTitle(website);
-  const isBusy = deleting || publishing;
+  const isBusy = deleting || publishing || renaming;
   const showMenu = isMenuOpen && !isBusy;
   const isPublished = website.status.trim().toUpperCase() === 'PUBLISHED';
+
+  useEffect(() => {
+    if (isEditingTitle) {
+      titleInputRef.current?.focus();
+      titleInputRef.current?.select();
+    }
+  }, [isEditingTitle]);
+
+  const handleStartEditTitle = () => {
+    if (!onRename || isBusy) {
+      return;
+    }
+    setDraftTitle(title);
+    setIsEditingTitle(true);
+  };
+
+  const handleCancelEditTitle = () => {
+    setIsEditingTitle(false);
+    setDraftTitle('');
+  };
+
+  const handleCommitEditTitle = async () => {
+    if (!isEditingTitle || renaming) {
+      return;
+    }
+    const trimmed = draftTitle.trim();
+    if (!trimmed || trimmed === title || !onRename) {
+      handleCancelEditTitle();
+      return;
+    }
+    const saved = await onRename(trimmed);
+    if (saved) {
+      setIsEditingTitle(false);
+    }
+  };
 
   useEffect(() => {
     if (!showMenu) {
@@ -213,8 +255,56 @@ export function WebsiteCard({
 
       <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white sm:p-6">
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="truncate font-serif text-2xl font-medium sm:text-3xl">{title}</h2>
+          <div className="min-w-0 flex-1">
+            {isEditingTitle ? (
+              <div className="flex items-center gap-1.5">
+                <input
+                  ref={titleInputRef}
+                  type="text"
+                  value={draftTitle}
+                  disabled={renaming}
+                  aria-label="Website title"
+                  onChange={(event) => {
+                    setDraftTitle(event.target.value);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      void handleCommitEditTitle();
+                    } else if (event.key === 'Escape') {
+                      event.preventDefault();
+                      handleCancelEditTitle();
+                    }
+                  }}
+                  onBlur={() => {
+                    void handleCommitEditTitle();
+                  }}
+                  className="w-full min-w-0 border-0 border-b border-dotted border-white/70 bg-transparent p-0 font-serif text-2xl font-medium text-white outline-none placeholder:text-white/50 disabled:opacity-60 sm:text-3xl"
+                />
+                {renaming && (
+                  <Loader2
+                    className="h-3.5 w-3.5 shrink-0 animate-spin text-white/80"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+            ) : onRename ? (
+              <button
+                type="button"
+                onClick={handleStartEditTitle}
+                disabled={isBusy}
+                title="Click to rename website"
+                className="group/title flex max-w-full cursor-pointer items-center gap-1.5 border-0 border-b border-dotted border-transparent bg-transparent p-0 text-left transition-colors hover:border-white/70 focus-visible:border-white/70 focus-visible:outline-none disabled:cursor-default"
+              >
+                <h2 className="truncate font-serif text-2xl font-medium sm:text-3xl">{title}</h2>
+                <Pencil
+                  className="h-3.5 w-3.5 shrink-0 text-white/75 opacity-0 transition-opacity group-hover/title:opacity-100 group-focus-visible/title:opacity-100"
+                  aria-hidden="true"
+                />
+              </button>
+            ) : (
+              <h2 className="truncate font-serif text-2xl font-medium sm:text-3xl">{title}</h2>
+            )}
             <p
               className="mt-1 text-xs text-white/80 sm:text-sm"
               title={new Date(website.updated_at).toLocaleString()}

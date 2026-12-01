@@ -16,10 +16,12 @@ function DashboardPage() {
     error,
     deletingId,
     publishingId,
+    renamingId,
     publishError,
     refetch,
     removeWebsite,
     publishWebsite,
+    renameWebsite,
     clearPublishError,
   } = useWebsites();
   const [websiteToDelete, setWebsiteToDelete] = useState<{ id: string; title: string } | null>(
@@ -57,6 +59,16 @@ function DashboardPage() {
     }
   };
 
+  const handleRenameWebsite = async (website: Website, nextTitle: string): Promise<boolean> => {
+    const updated = await renameWebsite(website, nextTitle);
+    if (updated) {
+      toast.success(`Renamed website to "${getWebsiteTitle(updated)}".`);
+      return true;
+    }
+    toast.error('Failed to rename website. Please try again.');
+    return false;
+  };
+
   const handleConfirmDelete = async () => {
     if (!websiteToDelete || deletingId) {
       return;
@@ -91,6 +103,8 @@ function DashboardPage() {
               website={website}
               deleting={deletingId === website.id}
               publishing={publishingId === website.id}
+              renaming={renamingId === website.id}
+              onRename={(nextTitle) => handleRenameWebsite(website, nextTitle)}
               onPublish={() => {
                 handleOpenPublishModal(website);
               }}

@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   deleteWebsite,
   listWebsites,
+  patchWebsite,
   publishWebsite as publishWebsiteApi,
 } from '../api/website-api.ts';
 import type { PublishWebsiteRequest, Website } from '../types.ts';
+import { buildRenamedWebsiteContent } from '../utils/website-upsert.ts';
 
 export interface UseWebsitesReturn {
   websites: Website[];
@@ -12,10 +14,12 @@ export interface UseWebsitesReturn {
   error: string | null;
   deletingId: string | null;
   publishingId: string | null;
+  renamingId: string | null;
   publishError: string | null;
   refetch: () => Promise<void>;
   removeWebsite: (id: string) => Promise<boolean>;
   publishWebsite: (website: Website) => Promise<Website | null>;
+  renameWebsite: (website: Website, nextTitle: string) => Promise<Website | null>;
   clearPublishError: () => void;
 }
 
@@ -85,6 +89,7 @@ export function useWebsites(): UseWebsitesReturn {
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
 
   const isMountedRef = useRef(true);
@@ -172,6 +177,38 @@ export function useWebsites(): UseWebsitesReturn {
     setPublishError(null);
   }, []);
 
+  const renameWebsite = useCallback(
+    async (website: Website, nextTitle: string): Promise<Website | null> => {
+      const trimmedTitle = nextTitle.trim();
+      if (!trimmedTitle) {
+        return null;
+      }
+
+      setRenamingId(website.id);
+      setError(null);
+
+      try {
+        const updated = await patchWebsite(website.id, {
+          content: buildRenamedWebsiteContent(website.content, trimmedTitle),
+        });
+        if (isMountedRef.current) {
+          setWebsites((prev) => prev.map((site) => (site.id === updated.id ? updated : site)));
+        }
+        return updated;
+      } catch (err: unknown) {
+        if (isMountedRef.current) {
+          setError(err instanceof Error ? err.message : 'Failed to rename website');
+        }
+        return null;
+      } finally {
+        if (isMountedRef.current) {
+          setRenamingId(null);
+        }
+      }
+    },
+    []
+  );
+
   const publishWebsite = useCallback(async (website: Website): Promise<Website | null> => {
     if (publishingIdRef.current !== null) {
       return null;
@@ -215,10 +252,12 @@ export function useWebsites(): UseWebsitesReturn {
     error,
     deletingId,
     publishingId,
+    renamingId,
     publishError,
     refetch: fetchWebsites,
     removeWebsite,
     publishWebsite,
+    renameWebsite,
     clearPublishError,
   };
 }
