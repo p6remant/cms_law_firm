@@ -24,7 +24,7 @@ const websiteFixture: Website = {
   deleted_at: null,
   created_at: '2026-01-01T00:00:00Z',
   content: samplePageData,
-  status: 'draft',
+  status: 'DRAFT',
   version: 1,
   updated_at: '2026-01-01T00:00:00Z',
   firm: 'firm-id',
@@ -97,7 +97,7 @@ void describe('website-upsert', () => {
 
       const result = await upsertWebsite(null, {
         content: samplePageData,
-        status: 'draft',
+        status: 'DRAFT',
       });
 
       assert.strictEqual(capturedMethod, 'POST');
@@ -119,9 +119,9 @@ void describe('website-upsert', () => {
         return Promise.resolve(jsonResponse({ data: websiteFixture }, 201));
       };
 
-      await upsertWebsite(undefined, { status: 'draft' });
-      await upsertWebsite('', { status: 'draft' });
-      await upsertWebsite('   ', { status: 'draft' });
+      await upsertWebsite(undefined, { status: 'DRAFT' });
+      await upsertWebsite('', { status: 'DRAFT' });
+      await upsertWebsite('   ', { status: 'DRAFT' });
 
       assert.deepStrictEqual(capturedMethods, ['POST', 'POST', 'POST']);
       for (const url of capturedUrls) {
@@ -136,7 +136,7 @@ void describe('website-upsert', () => {
       let capturedUrl = '';
       let capturedMethod = '';
       let capturedBody = '';
-      const updatedSite: Website = { ...websiteFixture, status: 'published' };
+      const updatedSite: Website = { ...websiteFixture, status: 'PUBLISHED' };
 
       globalThis.fetch = (input, init) => {
         capturedUrl = urlOf(input);
@@ -145,15 +145,15 @@ void describe('website-upsert', () => {
         return Promise.resolve(jsonResponse({ data: updatedSite }));
       };
 
-      const result = await upsertWebsite('site-42', { status: 'published' });
+      const result = await upsertWebsite('site-42', { status: 'PUBLISHED' });
 
       assert.strictEqual(capturedMethod, 'PATCH');
       assert.ok(
         capturedUrl.endsWith('/api/v1.1/admin_user/website/website/site-42/'),
         `Expected detail PATCH URL, got: ${capturedUrl}`
       );
-      assert.ok(capturedBody.includes('published'));
-      assert.strictEqual(result.status, 'published');
+      assert.ok(capturedBody.includes('PUBLISHED'));
+      assert.strictEqual(result.status, 'PUBLISHED');
     });
 
     void it('trims whitespace around a non-empty websiteId before calling PATCH', async () => {
@@ -166,7 +166,7 @@ void describe('website-upsert', () => {
         return Promise.resolve(jsonResponse({ data: websiteFixture }));
       };
 
-      await upsertWebsite('  site-42  ', { status: 'draft' });
+      await upsertWebsite('  site-42  ', { status: 'DRAFT' });
 
       assert.strictEqual(capturedMethod, 'PATCH');
       assert.ok(
@@ -178,7 +178,7 @@ void describe('website-upsert', () => {
     void it('propagates ApiError on 401 and 500 responses', async () => {
       globalThis.fetch = () => Promise.resolve(jsonResponse({ detail: 'Unauthorized' }, 401));
       await assert.rejects(
-        () => upsertWebsite(null, { status: 'draft' }),
+        () => upsertWebsite(null, { status: 'DRAFT' }),
         (err: unknown) => {
           assert.ok(err instanceof ApiError, 'Expected ApiError for 401');
           assert.strictEqual(err.status, 401);
@@ -257,6 +257,56 @@ void describe('website-upsert', () => {
 
       const normalized = normalizeWebsiteContent(validData);
       assert.strictEqual(normalized, validData);
+    });
+
+    void it('strips bogus default text on container TextNode and LinkNode items and restores banner.jpeg', () => {
+      const legacySavedData: PuckPageData = {
+        root: { props: { title: 'Law Chambers' } },
+        content: [
+          {
+            type: 'TextNode',
+            props: {
+              id: 'h1-9',
+              tag: 'h1',
+              text: 'Text',
+              content: [
+                { type: 'TextNode', props: { id: 'span-7', tag: 'span', text: 'Defending for' } },
+              ],
+            },
+          },
+          {
+            type: 'LinkNode',
+            props: {
+              id: 'link-31',
+              href: '#pa-employment-and-labour-law',
+              text: 'Link',
+              content: [
+                {
+                  type: 'TextNode',
+                  props: { id: 'h3-23', tag: 'h3', text: 'Employment & Labour' },
+                },
+              ],
+            },
+          },
+          {
+            type: 'ImageNode',
+            props: {
+              id: 'img-1',
+              src: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1600&q=80',
+              alt: '',
+            },
+          },
+        ],
+      };
+
+      const normalized = normalizeWebsiteContent(legacySavedData);
+      assert.strictEqual(normalized, legacySavedData);
+      assert.strictEqual((normalized.content[0]?.props as Record<string, unknown>).text, undefined);
+      assert.strictEqual((normalized.content[1]?.props as Record<string, unknown>).text, undefined);
+      assert.strictEqual(
+        (normalized.content[2]?.props as Record<string, unknown>).src,
+        '/images/banner.jpeg'
+      );
     });
 
     void it('falls back to DEFAULT_PAGE_DATA or custom fallback for null, empty, or malformed objects', () => {
