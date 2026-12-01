@@ -373,6 +373,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
       <Puck
         config={puckConfig as PuckCoreConfig}
         data={initialData}
+        metadata={{ websiteId, isCmsEditor: true }}
         height="100dvh"
         _experimentalFullScreenCanvas
         onChange={handlePuckChange}
