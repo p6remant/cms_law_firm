@@ -16,6 +16,7 @@ import {
 export interface ContactFormProps {
   nameLabel: string;
   emailLabel: string;
+  subjectLabel?: string;
   messageLabel: string;
   submitLabel: string;
   successMessage: string;
@@ -37,6 +38,7 @@ export interface ContactFormProps {
 export function ContactForm({
   nameLabel,
   emailLabel,
+  subjectLabel,
   messageLabel,
   submitLabel,
   successMessage,
@@ -52,6 +54,8 @@ export function ContactForm({
 }: ContactFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [subjectError, setSubjectError] = useState<string | undefined>(undefined);
   const [message, setMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState<ContactSubmissionErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,6 +67,8 @@ export function ContactForm({
   const nameErrorId = useId();
   const emailInputId = useId();
   const emailErrorId = useId();
+  const subjectInputId = useId();
+  const subjectErrorId = useId();
   const messageInputId = useId();
   const messageErrorId = useId();
   const statusId = useId();
@@ -81,8 +87,11 @@ export function ContactForm({
     }
   };
 
-  const submitContact = async (sanitized: ContactSanitizedSubmission) => {
+  const submitContact = async (sanitized: ContactSanitizedSubmission, trimmedSubject: string) => {
     try {
+      const formattedMessage = trimmedSubject
+        ? `Subject: ${trimmedSubject}\n\n${sanitized.message}`
+        : sanitized.message;
       const result = await executeFormButtonAction({
         submitMode,
         actionType,
@@ -91,7 +100,10 @@ export function ContactForm({
         puck,
         isPreview,
         defaultActionType: 'contact',
-        payload: { ...sanitized },
+        payload: {
+          ...sanitized,
+          message: formattedMessage,
+        },
       });
 
       if (result.status === 'success') {
@@ -102,6 +114,7 @@ export function ContactForm({
         if (result.shouldResetForm) {
           setName('');
           setEmail('');
+          setSubject('');
           setMessage('');
         }
       } else if (result.status === 'preview') {
@@ -122,17 +135,24 @@ export function ContactForm({
       return;
     }
 
+    const trimmedSubject = subject.trim();
+    const isSubjectRequired = Boolean(subjectLabel && subjectLabel.includes('*'));
+    const nextSubjectError =
+      isSubjectRequired && !trimmedSubject ? 'Please enter a subject.' : undefined;
+
     const validation = validateContactSubmission({ name, email, message });
-    if (!validation.valid) {
+    if (!validation.valid || nextSubjectError) {
       setFieldErrors(validation.errors);
+      setSubjectError(nextSubjectError);
       setStatus({ type: 'error', message: errorMessage });
       return;
     }
 
     setFieldErrors({});
+    setSubjectError(undefined);
     setStatus(null);
     setIsSubmitting(true);
-    void submitContact(validation.sanitized);
+    void submitContact(validation.sanitized, trimmedSubject);
   };
 
   return (
@@ -199,6 +219,42 @@ export function ContactForm({
           </p>
         )}
       </div>
+
+      {subjectLabel && (
+        <div>
+          <label
+            htmlFor={subjectInputId}
+            className={`mb-2 block text-sm font-medium ${themeClasses.label}`}
+          >
+            {subjectLabel}
+          </label>
+          <input
+            id={subjectInputId}
+            name="subject"
+            type="text"
+            required={subjectLabel.includes('*')}
+            value={subject}
+            onChange={(e) => {
+              setSubject(e.target.value);
+              if (subjectError) {
+                setSubjectError(undefined);
+              }
+              if (status) {
+                setStatus(null);
+              }
+            }}
+            placeholder="Subject"
+            aria-invalid={subjectError ? true : undefined}
+            aria-describedby={subjectError ? subjectErrorId : undefined}
+            className={`w-full border px-3.5 py-2.5 text-sm transition-colors ${themeClasses.input}`}
+          />
+          {subjectError && (
+            <p id={subjectErrorId} className={`mt-1.5 text-xs ${themeClasses.errorText}`}>
+              {subjectError}
+            </p>
+          )}
+        </div>
+      )}
 
       <div>
         <label
