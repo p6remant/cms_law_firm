@@ -24,6 +24,21 @@ export const WEBSITE_ENDPOINTS = {
   PUBLISH: (id: string) => `/api/v1.1/admin_user/website/website/${id}/publish/`,
 } as const;
 
+/**
+ * Dummy/placeholder public form submission endpoints for published websites.
+ *
+ * TODO: Replace these placeholder paths with finalized backend public contact
+ * and newsletter subscription routes when available.
+ *
+ * Callers must send `POST` requests with the `X-Website: <websiteId>` header
+ * and omit CMS admin `Authorization` headers.
+ */
+export const PUBLIC_FORM_ENDPOINTS = {
+  CONTACT: '/api/v1.1/public_user/contact-us/',
+  // TODO: Replace dummy endpoint once backend public subscribe route is finalized.
+  SUBSCRIBE: '/api/v1.1/public/forms/subscribe/',
+} as const;
+
 export class ApiError extends Error {
   readonly status: number;
 

@@ -147,6 +147,9 @@ export type MapProps = WithLayout<{
   theme: 'dark' | 'light';
 }>;
 
+export type FormSubmitMode = 'action' | 'redirect';
+export type FormActionType = 'contact' | 'subscribe';
+
 export type Contact1Props = WithLayout<{
   theme: 'dark' | 'light';
   eyebrow?: string;
@@ -158,6 +161,9 @@ export type Contact1Props = WithLayout<{
   submitLabel?: string;
   successMessage?: string;
   errorMessage?: string;
+  submitMode?: FormSubmitMode;
+  actionType?: FormActionType;
+  redirectUrl?: string;
 }>;
 
 export type Contact2Props = WithLayout<{
@@ -249,6 +255,9 @@ export type Footer2Props = WithLayout<{
   newsletterDescription?: string;
   newsletterPlaceholder?: string;
   newsletterButtonText?: string;
+  submitMode?: FormSubmitMode;
+  actionType?: FormActionType;
+  redirectUrl?: string;
   linkColumns?: FooterColumn[];
   contactTitle?: string;
   address?: string;
