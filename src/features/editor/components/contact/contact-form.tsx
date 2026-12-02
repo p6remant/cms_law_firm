@@ -1,4 +1,6 @@
 import { useId, useState, type SyntheticEvent } from 'react';
+import { type PuckContext } from '@puckeditor/core';
+import { type FormActionType, type FormSubmitMode } from '@/features/editor/types';
 import {
   validateContactSubmission,
   type ContactSanitizedSubmission,
@@ -6,7 +8,10 @@ import {
   type ContactSubmissionField,
   type ContactThemeClasses,
 } from '@/features/editor/utils/contact-utils';
-import { simulateFormSubmit } from '@/features/editor/utils/form-utils';
+import {
+  executeFormButtonAction,
+  type FormActionFeedbackStatus,
+} from '@/features/editor/utils/form-submission';
 
 export interface ContactFormProps {
   nameLabel: string;
@@ -17,6 +22,12 @@ export interface ContactFormProps {
   errorMessage: string;
   themeClasses: ContactThemeClasses;
   className?: string;
+  submitMode?: FormSubmitMode;
+  actionType?: FormActionType;
+  redirectUrl?: string;
+  websiteId?: string;
+  puck?: Partial<PuckContext>;
+  isPreview?: boolean;
 }
 
 /**
@@ -32,13 +43,21 @@ export function ContactForm({
   errorMessage,
   themeClasses,
   className,
+  submitMode = 'action',
+  actionType = 'contact',
+  redirectUrl,
+  websiteId,
+  puck,
+  isPreview,
 }: ContactFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState<ContactSubmissionErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [status, setStatus] = useState<{ type: FormActionFeedbackStatus; message: string } | null>(
+    null
+  );
 
   const nameInputId = useId();
   const nameErrorId = useId();
@@ -64,14 +83,31 @@ export function ContactForm({
 
   const submitContact = async (sanitized: ContactSanitizedSubmission) => {
     try {
-      const response = await simulateFormSubmit(undefined, { ...sanitized });
-      if (response.success) {
-        setStatus({ type: 'success', message: successMessage });
-        setName('');
-        setEmail('');
-        setMessage('');
+      const result = await executeFormButtonAction({
+        submitMode,
+        actionType,
+        redirectUrl,
+        websiteId,
+        puck,
+        isPreview,
+        defaultActionType: 'contact',
+        payload: { ...sanitized },
+      });
+
+      if (result.status === 'success') {
+        setStatus({
+          type: 'success',
+          message: result.didRedirect ? result.message : successMessage,
+        });
+        if (result.shouldResetForm) {
+          setName('');
+          setEmail('');
+          setMessage('');
+        }
+      } else if (result.status === 'preview') {
+        setStatus({ type: 'preview', message: result.message });
       } else {
-        setStatus({ type: 'error', message: errorMessage });
+        setStatus({ type: 'error', message: result.message || errorMessage });
       }
     } catch {
       setStatus({ type: 'error', message: errorMessage });
@@ -207,7 +243,11 @@ export function ContactForm({
           role={status.type === 'error' ? 'alert' : 'status'}
           aria-live="polite"
           className={`border px-4 py-3 text-sm ${
-            status.type === 'success' ? themeClasses.statusSuccess : themeClasses.statusError
+            status.type === 'error'
+              ? themeClasses.statusError
+              : status.type === 'preview'
+                ? `border-dashed ${themeClasses.statusSuccess}`
+                : themeClasses.statusSuccess
           }`}
         >
           {status.message}
