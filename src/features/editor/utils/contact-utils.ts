@@ -51,8 +51,8 @@ export function getContactThemeClasses(theme: 'light' | 'dark'): ContactThemeCla
       icon: 'text-black',
       link: 'text-black underline-offset-4 hover:underline tracking-normal',
       statusSuccess: 'bg-neutral-50 border-neutral-300 text-black tracking-normal',
-      statusError: 'bg-neutral-100 border-neutral-900 text-black tracking-normal',
-      errorText: 'text-neutral-900 tracking-normal',
+      statusError: 'bg-red-50 border-red-300 text-red-700 tracking-normal',
+      errorText: 'text-red-600 tracking-normal',
     };
   }
 
@@ -74,8 +74,8 @@ export function getContactThemeClasses(theme: 'light' | 'dark'): ContactThemeCla
     icon: 'text-white',
     link: 'text-white underline-offset-4 hover:underline tracking-normal',
     statusSuccess: 'bg-neutral-950 border-neutral-700 text-white tracking-normal',
-    statusError: 'bg-neutral-900 border-neutral-300 text-white tracking-normal',
-    errorText: 'text-neutral-200 tracking-normal',
+    statusError: 'bg-red-950/50 border-red-500/50 text-red-400 tracking-normal',
+    errorText: 'text-red-400 tracking-normal',
   };
 }
 
