@@ -121,11 +121,11 @@ void describe('contact-utils', () => {
       assert.match(light.statusSuccess, /\bborder-neutral-300\b/);
       assert.match(light.statusSuccess, /\btext-black\b/);
 
-      assert.match(light.statusError, /\bbg-neutral-100\b/);
-      assert.match(light.statusError, /\bborder-neutral-900\b/);
-      assert.match(light.statusError, /\btext-black\b/);
+      assert.match(light.statusError, /\bbg-red-50\b/);
+      assert.match(light.statusError, /\bborder-red-300\b/);
+      assert.match(light.statusError, /\btext-red-700\b/);
 
-      assert.match(light.errorText, /\btext-neutral-900\b/);
+      assert.match(light.errorText, /\btext-red-600\b/);
 
       for (const key of TEXT_CONTAINING_KEYS) {
         assert.match(light[key], /\btracking-normal\b/, `light.${key} must use tracking-normal`);
@@ -184,11 +184,11 @@ void describe('contact-utils', () => {
       assert.match(dark.statusSuccess, /\bborder-neutral-700\b/);
       assert.match(dark.statusSuccess, /\btext-white\b/);
 
-      assert.match(dark.statusError, /\bbg-neutral-900\b/);
-      assert.match(dark.statusError, /\bborder-neutral-300\b/);
-      assert.match(dark.statusError, /\btext-white\b/);
+      assert.match(dark.statusError, /\bbg-red-950\/50\b/);
+      assert.match(dark.statusError, /\bborder-red-500\/50\b/);
+      assert.match(dark.statusError, /\btext-red-400\b/);
 
-      assert.match(dark.errorText, /\btext-neutral-200\b/);
+      assert.match(dark.errorText, /\btext-red-400\b/);
 
       for (const key of TEXT_CONTAINING_KEYS) {
         assert.match(dark[key], /\btracking-normal\b/, `dark.${key} must use tracking-normal`);
