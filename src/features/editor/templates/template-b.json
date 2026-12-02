@@ -1,0 +1,2604 @@
+{
+  "id": "template-b",
+  "name": "Template B",
+  "subtitle": "Cognia Attorneys at Law — Corporate, Commercial & Litigation",
+  "description": "Neoclassical dark-and-gold law firm single-page template featuring a multi-slide hero carousel, overlapping executive story card, video spotlight, 3-pillar core principles, counter statistics, 6-card practice areas grid, dark library consultation form, attorney profiles with skill progress bars, case studies carousel, client testimonials, FAQ accordion, and Kathmandu chambers directory.",
+  "badge": "Classical Corporate Theme",
+  "location": "Babarmahal, Ramshah Path, Kathmandu, Nepal",
+  "established": "20+ Years of Excellence",
+  "highlights": [
+    "Neoclassical Full-Bleed Hero Slider & Floating Executive Card",
+    "6 Practice Areas Grid & Dark Library Consultation Form",
+    "6-Attorney Team Grid, Skill Progress Bars & Case Studies Carousel",
+    "Client Testimonials Slider, Dark FAQ Accordion & Interactive Map"
+  ],
+  "themeStyles": {
+    "vars": {
+      "--color-paper": "#ffffff",
+      "--color-paper-alt": "#f8f9fa",
+      "--color-surface": "#ffffff",
+      "--color-dark": "#1a1a1a",
+      "--color-dark-alt": "#161616",
+      "--color-ink": "#1a1a1a",
+      "--color-muted": "#7c7c7c",
+      "--color-accent": "#b5966d",
+      "--color-accent-dark": "#a3845b",
+      "--color-line": "#e7e7e7",
+      "--color-line-dark": "#383838"
+    },
+    "classes": {
+      "body": "min-h-screen flex flex-col bg-white text-charcoal font-sans antialiased selection:bg-gold selection:text-white",
+      "skipLink": "sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-charcoal focus:text-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium",
+      "pageWrapper": "min-h-screen flex flex-col bg-white text-charcoal selection:bg-gold selection:text-white",
+      "main": "flex-1",
+      "launcherMain": "min-h-screen bg-off-white text-charcoal py-14 sm:py-20",
+      "launcherContainer": "mx-auto max-w-[1200px] px-6 sm:px-8",
+      "launcherHeader": "max-w-3xl border-b border-gray-200 pb-10",
+      "launcherEyebrowWrapper": "inline-flex items-center gap-3",
+      "launcherEyebrowDot": "h-1.5 w-1.5 rounded-full bg-gold",
+      "launcherEyebrowText": "text-[11px] font-bold uppercase tracking-[0.2em] text-gold",
+      "launcherEyebrowLine": "h-px w-10 bg-gold/40",
+      "launcherHeading": "mt-4 font-sans text-4xl sm:text-5xl font-bold tracking-tight text-charcoal",
+      "launcherDescription": "mt-4 text-base leading-relaxed text-muted",
+      "launcherHighlightText": "font-semibold text-charcoal",
+      "launcherCodeText": "text-xs bg-gray-100 px-1.5 py-0.5 border border-gray-200 text-charcoal",
+      "launcherSection": "mt-12",
+      "launcherGrid": "grid grid-cols-1 lg:grid-cols-12 gap-8",
+      "cardArticle": "lg:col-span-8 flex flex-col justify-between border border-gray-200 bg-white shadow-xs transition-all duration-200 hover:border-gold/60 hover:shadow-md",
+      "cardPreviewLink": "group relative block overflow-hidden border-b border-gray-200 bg-[#eae6e1]",
+      "cardPreviewOverlay": "absolute inset-0 z-20",
+      "cardPreviewBox": "relative h-64 sm:h-80 w-full overflow-hidden",
+      "cardPreviewScale": "pointer-events-none origin-top-left scale-[0.42] sm:scale-[0.52] w-[238%] sm:w-[192%]",
+      "cardPreviewGradient": "pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#161616]/80 via-[#161616]/30 to-transparent",
+      "cardBadgePosition": "absolute top-4 left-4 flex items-center gap-2",
+      "cardBadge": "rounded-[2px] bg-gold px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white shadow-xs",
+      "cardBody": "flex flex-1 flex-col justify-between p-6 sm:p-8",
+      "cardTopRow": "flex flex-wrap items-center justify-between gap-2",
+      "cardIdentityGroup": "flex items-center gap-3",
+      "cardEmblem": "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-off-white text-gold",
+      "cardEmblemIcon": "h-5 w-5",
+      "cardMetaLabel": "block text-[10px] font-bold uppercase tracking-[0.18em] text-gold",
+      "cardTitle": "font-sans text-2xl sm:text-3xl font-bold text-charcoal",
+      "cardTagBadge": "border border-gray-200 bg-off-white px-2.5 py-1 text-xs text-charcoal",
+      "cardDescription": "mt-4 text-sm sm:text-base leading-relaxed text-muted",
+      "cardHighlightsList": "mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-gray-200 pt-5 text-xs text-charcoal/90",
+      "cardHighlightItem": "flex items-center gap-2",
+      "cardHighlightDot": "h-1.5 w-1.5 shrink-0 rounded-full bg-gold",
+      "cardFooter": "mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-gray-200 pt-5",
+      "cardFooterNote": "text-xs text-muted",
+      "cardOpenButton": "group inline-flex items-center justify-center gap-3 rounded-[2px] bg-gold px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-gold-hover",
+      "cardOpenButtonArrow": "transition-transform group-hover:translate-x-0.5"
+    }
+  },
+  "puckData": {
+    "root": {
+      "props": {
+        "title": "Cognia Attorneys at Law – Advocates & Legal Consultants, Kathmandu, Nepal",
+        "description": "Premier corporate, commercial, and litigation law firm in Kathmandu, Nepal. Specialized counsel in foreign direct investment (FDI), banking regulation, land law, and Supreme Court appellate advocacy."
+      }
+    },
+    "content": [
+      {
+        "type": "Container",
+        "props": {
+          "id": "topbar-1",
+          "as": "div",
+          "anchorId": "home",
+          "className": "hidden lg:block bg-white border-b border-gray-100 py-6",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "topbar-inner",
+                "as": "div",
+                "className": "max-w-[1200px] mx-auto px-4 flex items-center justify-between gap-6",
+                "content": [
+                  {
+                    "type": "LinkNode",
+                    "props": {
+                      "id": "topbar-logo-link",
+                      "href": "#home",
+                      "className": "flex items-center group",
+                      "content": [
+                        {
+                          "type": "ImageNode",
+                          "props": {
+                            "id": "topbar-logo-img",
+                            "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "Cognia - Attorneys at Law",
+                            "width": 260,
+                            "height": 70,
+                            "priority": true,
+                            "imageClassName": "h-12 sm:h-14 lg:h-[56px] w-auto object-contain transition-all duration-200"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "topbar-indicators",
+                      "as": "div",
+                      "className": "flex flex-wrap items-center justify-center lg:justify-end gap-6 sm:gap-8",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "topbar-phone",
+                            "as": "div",
+                            "className": "flex items-center space-x-3",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "topbar-phone-label",
+                                  "tag": "span",
+                                  "text": "Phone",
+                                  "className": "block text-xs font-bold text-[#1a1a1a] leading-none mb-1"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "topbar-phone-link",
+                                  "href": "tel:+977 1-4256789",
+                                  "text": "+977 1-4256789",
+                                  "className": "text-xs text-[#7c7c7c] hover:text-[#b5966d] transition-colors"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "topbar-email",
+                            "as": "div",
+                            "className": "flex items-center space-x-3",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "topbar-email-label",
+                                  "tag": "span",
+                                  "text": "Contact Email",
+                                  "className": "block text-xs font-bold text-[#1a1a1a] leading-none mb-1"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "topbar-email-link",
+                                  "href": "mailto:contact@cognialaw.com.np",
+                                  "text": "contact@cognialaw.com.np",
+                                  "className": "text-xs text-[#7c7c7c] hover:text-[#b5966d] transition-colors"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "topbar-hours",
+                            "as": "div",
+                            "className": "flex items-center space-x-3 hidden sm:flex",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "topbar-hours-label",
+                                  "tag": "span",
+                                  "text": "Working Hours",
+                                  "className": "block text-xs font-bold text-[#1a1a1a] leading-none mb-1"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "topbar-hours-value",
+                                  "tag": "span",
+                                  "text": "Sun - Fri : 10:00 - 17:00 (Sat: Closed)",
+                                  "className": "text-xs text-[#7c7c7c]"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "NavHeader",
+        "props": {
+          "id": "navbar-1",
+          "brandTitle": "Cognia",
+          "brandSubtitle": "Attorneys at Law",
+          "brandLogo": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "brandHref": "#home",
+          "brandAriaLabel": "Cognia - Attorneys at Law",
+          "links": [
+            { "id": "home", "label": "Home", "href": "#home" },
+            { "id": "about-us", "label": "About Us", "href": "#about-us" },
+            { "id": "practices", "label": "Practice Areas", "href": "#practices" },
+            { "id": "our-team", "label": "Our Team", "href": "#our-team" },
+            { "id": "cases", "label": "Case Studies", "href": "#cases" },
+            { "id": "contact", "label": "Contact", "href": "#contact" }
+          ],
+          "trackedSectionIds": ["home", "about-us", "practices", "our-team", "cases", "contact"],
+          "ctaLabel": "FREE CONSULTATION",
+          "ctaHref": "#consultation",
+          "mobileCtaLabel": "FREE CONSULTATION",
+          "mobileFooterLine1": "Babarmahal, Ramshah Path, Kathmandu, Nepal",
+          "mobileFooterLine2": "+977 1-4256789",
+          "styles": {
+            "vars": {
+              "--color-surface": "#f7f7f7",
+              "--color-paper": "#ffffff",
+              "--color-ink": "#262626",
+              "--color-muted": "#8e8e8e",
+              "--color-accent": "#b5966d",
+              "--color-accent-dark": "#a3845b",
+              "--color-line": "#e7e7e7"
+            },
+            "classes": {
+              "header": "sticky top-0 z-40 w-full bg-[#f7f7f7] border-y border-[#e7e7e7] transition-all duration-300",
+              "container": "max-w-[1200px] mx-auto px-4",
+              "bar": "flex h-[78px] items-center justify-between",
+              "brandLink": "lg:hidden flex items-center group",
+              "desktopNav": "hidden lg:flex items-center space-x-7 xl:space-x-8",
+              "navLinkBase": "text-[15px] font-medium font-sans capitalize transition-colors cursor-pointer",
+              "navLinkActive": "text-[#262626] font-semibold",
+              "navLinkInactive": "text-[#8e8e8e] hover:text-[#b5966d]",
+              "desktopActionWrapper": "hidden lg:flex items-center",
+              "desktopCtaButton": "bg-[#b5966d] hover:bg-[#a3845b] text-white px-7 py-3 text-xs font-bold uppercase tracking-wider rounded-[3px] transition-all",
+              "mobileToggleBtn": "lg:hidden w-9 h-9 border border-[#222222]/80 hover:border-[#b5966d] rounded-[2px] flex items-center justify-center text-[#222222]",
+              "mobileDrawer": "lg:hidden bg-[#1e1e1e] text-white px-6 py-6",
+              "mobileNavList": "flex flex-col divide-y divide-white/10",
+              "mobileNavLink": "py-3.5 font-sans text-[13px] font-bold tracking-[0.14em] uppercase text-white/90 hover:text-[#b5966d]",
+              "mobileCtaButton": "mt-4 inline-flex items-center justify-center bg-[#b5966d] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white"
+            }
+          }
+        }
+      },
+      {
+        "type": "HeroSlider",
+        "props": {
+          "id": "hero-exact-1",
+          "anchorId": "home-section",
+          "autoplayDurationMs": 6500,
+          "slides": [
+            {
+              "id": "slide-1",
+              "title": "Cognia Law Associates",
+              "subtitle": "Premier Corporate & Litigation Law Firm in Kathmandu, Nepal.\nWith more than 20 years of courtroom and transactional excellence.",
+              "buttonText": "CONTACT NOW",
+              "buttonHref": "#contact",
+              "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg"
+            },
+            {
+              "id": "slide-2",
+              "title": "High-Impact Legal Advisory in Nepal",
+              "subtitle": "Strategic appellate advocacy before the Supreme Court and specialized\ncounsel for commercial enterprises, foreign investors, and financial institutions.",
+              "buttonText": "OUR PRACTICES",
+              "buttonHref": "#practices",
+              "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg"
+            }
+          ],
+          "styles": {
+            "classes": {
+              "section": "relative w-full min-h-[580px] sm:min-h-[620px] lg:min-h-[680px] flex items-center bg-[#eae6e1] overflow-hidden select-none",
+              "overlay": "absolute inset-0 z-10 bg-white/25 backdrop-blur-[0.5px] pointer-events-none",
+              "contentContainer": "relative z-20 max-w-[1200px] mx-auto w-full px-6 sm:px-12 lg:px-16 pt-16 pb-36 lg:pb-44",
+              "accentBar": "w-12 h-[3px] bg-[#1a1a1a] mb-6",
+              "title": "font-sans text-4xl sm:text-5xl lg:text-[62px] text-[#1a1a1a] font-bold leading-[1.15] mb-6 tracking-tight",
+              "subtitle": "font-sans text-sm sm:text-base text-[#1a1a1a]/80 leading-relaxed whitespace-pre-line mb-8 max-w-xl",
+              "ctaButton": "inline-flex items-center space-x-3 bg-[#b5966d] hover:bg-[#a3845b] text-white px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] rounded-[2px] transition-all"
+            }
+          }
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "story-about-card-1",
+          "as": "section",
+          "className": "relative z-20 max-w-[1200px] mx-auto px-4 sm:px-6 -mt-12 sm:-mt-20 md:-mt-24 lg:-mt-32 mb-12 sm:mb-16 lg:mb-24",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "story-about-card-box",
+                "as": "div",
+                "className": "relative bg-white rounded-[3px] shadow-[0_15px_45px_rgba(0,0,0,0.08)] border border-gray-100/80 overflow-hidden",
+                "content": [
+                  {
+                    "type": "ImageNode",
+                    "props": {
+                      "id": "story-about-bg",
+                      "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                      "alt": "Story About Cognia Background",
+                      "fill": true,
+                      "priority": true,
+                      "wrapperClassName": "absolute inset-0 z-0 hidden md:block",
+                      "imageClassName": "object-cover object-right"
+                    }
+                  },
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "story-about-grid",
+                      "as": "div",
+                      "className": "relative z-10 grid grid-cols-1 md:grid-cols-12 items-center min-h-0 md:min-h-[440px] lg:min-h-[480px]",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "story-about-text-col",
+                            "as": "div",
+                            "className": "md:col-span-7 p-6 sm:p-10 md:p-12 lg:p-16",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "story-about-heading",
+                                  "tag": "h2",
+                                  "text": "Story About Cognia",
+                                  "className": "font-sans text-2xl sm:text-3xl lg:text-[32px] text-[#222222] font-bold leading-snug mb-4 tracking-tight"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "story-about-p1",
+                                  "tag": "p",
+                                  "text": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "className": "text-xs sm:text-[13px] text-[#666666] leading-relaxed mb-4 max-w-lg"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "story-about-p2",
+                                  "tag": "p",
+                                  "text": "Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean. A small river named Duden flows.",
+                                  "className": "text-xs sm:text-[13px] text-[#666666] leading-relaxed mb-6 max-w-lg"
+                                }
+                              },
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "story-about-sign",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Paul Smith Signature",
+                                  "fill": true,
+                                  "wrapperClassName": "relative w-36 h-10 mb-1.5",
+                                  "imageClassName": "object-contain object-left"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "story-about-role",
+                                  "tag": "p",
+                                  "text": "CEO, COGNIA LAW FIRM",
+                                  "className": "text-[11px] font-bold uppercase tracking-[0.2em] text-[#b5966d]"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "ImageNode",
+                          "props": {
+                            "id": "story-about-mobile-portrait",
+                            "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "Paul Smith, CEO Cognia Law Firm",
+                            "fill": true,
+                            "wrapperClassName": "md:hidden relative h-[280px] sm:h-[340px] w-full flex items-end justify-center -mb-px",
+                            "imageClassName": "object-contain object-bottom"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "about-gorgeous-history-1",
+          "as": "section",
+          "anchorId": "about-us",
+          "className": "relative w-full bg-white py-20 sm:py-24 lg:py-28 overflow-hidden scroll-mt-20",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "about-history-container",
+                "as": "div",
+                "className": "max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "about-history-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center",
+                      "content": [
+                        {
+                          "type": "VideoFeatureCard",
+                          "props": {
+                            "id": "about-history-video",
+                            "posterSrc": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "posterAlt": "Cognia Attorneys Leadership",
+                            "playIconSrc": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "videoUrl": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1",
+                            "videoTitle": "Cognia Law Firm Overview",
+                            "wrapperClassName": "relative w-full aspect-[6/5] sm:min-h-[460px] lg:min-h-[500px] rounded-[4px] overflow-hidden shadow-xl group"
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "about-history-content",
+                            "as": "div",
+                            "className": "lg:pl-4 xl:pl-8 text-left",
+                            "content": [
+                              {
+                                "type": "Container",
+                                "props": {
+                                  "id": "about-history-bar",
+                                  "as": "div",
+                                  "className": "w-9 h-[6px] bg-[#b1976b] rounded-[3px] mb-6"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "about-history-eyebrow",
+                                  "tag": "span",
+                                  "text": "About Cognia",
+                                  "className": "text-xs sm:text-sm font-bold uppercase tracking-[3px] text-[#a3a3a3] block mb-2 font-sans"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "about-history-heading",
+                                  "tag": "h2",
+                                  "text": "Our Gorgeous History",
+                                  "className": "text-3xl sm:text-4xl lg:text-[38px] font-bold font-sans text-[#202020] leading-tight mb-6"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "about-history-p1",
+                                  "tag": "p",
+                                  "text": "Established with a vision for uncompromising legal excellence, Cognia Attorneys at Law has grown into one of Nepal’s premier commercial and appellate law firms. Over the years, our advocates have represented multinational corporations, financial institutions, and pioneering enterprises before the Supreme Court and high regulatory bodies in Kathmandu.",
+                                  "className": "text-sm sm:text-base text-[#6d6d6d] leading-relaxed mb-4"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "about-history-p2",
+                                  "tag": "p",
+                                  "text": "Our practice bridges complex cross-border foreign direct investment (FDI), banking compliance, infrastructure project finance, and high-stakes dispute resolution. Guided by precision, integrity, and proactive legal strategy, we ensure our clients navigate regulatory landscapes with absolute clarity and confidence.",
+                                  "className": "text-sm sm:text-base text-[#6d6d6d] leading-relaxed mb-8"
+                                }
+                              },
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "about-history-sign",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Paul Smith Signature",
+                                  "width": 254,
+                                  "height": 47,
+                                  "wrapperClassName": "relative w-[240px] sm:w-[254px] h-[47px] mb-3",
+                                  "imageClassName": "w-auto h-[47px] object-contain"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "about-history-ceo",
+                                  "tag": "span",
+                                  "text": "CEO & Founder of Cognia",
+                                  "className": "text-[11px] font-medium tracking-[3px] uppercase text-[#6d6d6d] block font-sans"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "about-core-principles-1",
+          "as": "section",
+          "className": "relative w-full bg-cover bg-center bg-no-repeat overflow-hidden py-24 sm:py-28 lg:py-32",
+          "style": {
+            "backgroundImage": "url(https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg)"
+          },
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "core-principles-overlay",
+                "as": "div",
+                "className": "absolute inset-0 bg-[#161616]/55 backdrop-blur-[1px]"
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "id": "core-principles-inner",
+                "as": "div",
+                "className": "relative max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "core-principles-frame",
+                      "as": "div",
+                      "className": "border border-[#575757]/60 rounded-[2px] p-8 sm:p-12 lg:p-16",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "core-principles-grid",
+                            "as": "div",
+                            "className": "grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-14 text-center",
+                            "content": [
+                              {
+                                "type": "Container",
+                                "props": {
+                                  "id": "principle-1",
+                                  "as": "div",
+                                  "className": "group flex flex-col items-center transition-transform duration-300 hover:-translate-y-1",
+                                  "content": [
+                                    {
+                                      "type": "ImageNode",
+                                      "props": {
+                                        "id": "principle-1-icon",
+                                        "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                        "alt": "OUR PHILOSOPHY",
+                                        "width": 35,
+                                        "height": 50,
+                                        "wrapperClassName": "h-[60px] flex items-center justify-center mb-6",
+                                        "imageClassName": "w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-md"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextNode",
+                                      "props": {
+                                        "id": "principle-1-title",
+                                        "tag": "h3",
+                                        "text": "OUR PHILOSOPHY",
+                                        "className": "text-[15px] font-semibold tracking-[3px] uppercase text-white mb-4 font-sans"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextNode",
+                                      "props": {
+                                        "id": "principle-1-desc",
+                                        "tag": "p",
+                                        "text": "A wonderful serenity has taken possession of our entire soul, like these sweet mornings of spring which we enjoy with our whole heart. We prioritize unwavering client devotion and ethical advocacy.",
+                                        "className": "text-sm text-[#b0b0b0] leading-relaxed max-w-sm"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "Container",
+                                "props": {
+                                  "id": "principle-2",
+                                  "as": "div",
+                                  "className": "group flex flex-col items-center transition-transform duration-300 hover:-translate-y-1",
+                                  "content": [
+                                    {
+                                      "type": "ImageNode",
+                                      "props": {
+                                        "id": "principle-2-icon",
+                                        "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                        "alt": "OUR PRINCIPLE",
+                                        "width": 34,
+                                        "height": 46,
+                                        "wrapperClassName": "h-[60px] flex items-center justify-center mb-6",
+                                        "imageClassName": "w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-md"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextNode",
+                                      "props": {
+                                        "id": "principle-2-title",
+                                        "tag": "h3",
+                                        "text": "OUR PRINCIPLE",
+                                        "className": "text-[15px] font-semibold tracking-[3px] uppercase text-white mb-4 font-sans"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextNode",
+                                      "props": {
+                                        "id": "principle-2-desc",
+                                        "tag": "p",
+                                        "text": "We stand firmly on constitutional integrity, transparent counsel, and exhaustive legal research. Every brief and argument is crafted with rigorous standards to protect our clients’ commercial interests.",
+                                        "className": "text-sm text-[#b0b0b0] leading-relaxed max-w-sm"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "Container",
+                                "props": {
+                                  "id": "principle-3",
+                                  "as": "div",
+                                  "className": "group flex flex-col items-center transition-transform duration-300 hover:-translate-y-1",
+                                  "content": [
+                                    {
+                                      "type": "ImageNode",
+                                      "props": {
+                                        "id": "principle-3-icon",
+                                        "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                        "alt": "KEY OF SUCCESS",
+                                        "width": 45,
+                                        "height": 45,
+                                        "wrapperClassName": "h-[60px] flex items-center justify-center mb-6",
+                                        "imageClassName": "w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-md"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextNode",
+                                      "props": {
+                                        "id": "principle-3-title",
+                                        "tag": "h3",
+                                        "text": "KEY OF SUCCESS",
+                                        "className": "text-[15px] font-semibold tracking-[3px] uppercase text-white mb-4 font-sans"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextNode",
+                                      "props": {
+                                        "id": "principle-3-desc",
+                                        "tag": "p",
+                                        "text": "Decades of courtroom appellate mastery paired with strategic commercial foresight allow us to anticipate regulatory risks and secure definitive outcomes for regional and global enterprises.",
+                                        "className": "text-sm text-[#b0b0b0] leading-relaxed max-w-sm"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "why-clients-choose-us-1",
+          "as": "section",
+          "anchorId": "why-us",
+          "className": "pt-16 sm:pt-20 lg:pt-24 pb-20 sm:pb-24 lg:pb-44 bg-white text-[#1a1a1a]",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "why-us-container",
+                "as": "div",
+                "className": "max-w-[1200px] mx-auto px-4",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "why-us-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "why-us-img-col",
+                            "as": "div",
+                            "className": "lg:col-span-6 flex justify-center lg:justify-start",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "why-us-img",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Why Clients Choose Us",
+                                  "fill": true,
+                                  "priority": true,
+                                  "wrapperClassName": "relative w-full max-w-[440px] lg:max-w-[460px] aspect-[967/1073]",
+                                  "imageClassName": "object-contain"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "why-us-text-col",
+                            "as": "div",
+                            "className": "lg:col-span-6 space-y-6",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "why-us-eyebrow",
+                                  "tag": "span",
+                                  "text": "WHAT WE ARE EXPERT AT",
+                                  "className": "text-[#b5966d] uppercase tracking-[0.25em] text-[11px] sm:text-xs font-bold block mb-2"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "why-us-heading",
+                                  "tag": "h2",
+                                  "text": "Why Clients Choose Us",
+                                  "className": "font-sans text-3xl sm:text-4xl text-[#1a1a1a] font-bold leading-tight"
+                                }
+                              },
+                              {
+                                "type": "Container",
+                                "props": {
+                                  "id": "why-us-divider",
+                                  "as": "div",
+                                  "className": "w-12 h-[3px] bg-[#b5966d] mt-4 rounded-full"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "why-us-p1",
+                                  "tag": "p",
+                                  "text": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "className": "text-[#777777] text-xs sm:text-sm leading-relaxed"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "why-us-p2",
+                                  "tag": "p",
+                                  "text": "Far far away, behind the word mountains, far from the countries Vokalla and Consonantla, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean. A small river named Duden flows.",
+                                  "className": "text-[#777777] text-xs sm:text-sm leading-relaxed"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "why-us-cta",
+                                  "href": "#contact",
+                                  "text": "LEARN MORE",
+                                  "arrow": "right",
+                                  "className": "inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-[0.2em] text-[#999999] hover:text-[#b5966d] transition-colors group"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "ReviewVideoBanner",
+        "props": {
+          "id": "review-video-banner-1",
+          "backgroundImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "floatingBoxImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "playIconImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "videoUrl": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1",
+          "heading": "Reviews From Our Clients",
+          "description": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+          "styles": {
+            "classes": {
+              "section": "relative w-full overflow-visible",
+              "overlay": "absolute inset-0 bg-[#161616]/60",
+              "floatingBox": "absolute left-1/2 -translate-x-1/2 -top-14 sm:-top-16 lg:-top-16 w-[90%] sm:w-[80%] lg:w-[760px] aspect-[1920/500] rounded-[4px] overflow-hidden shadow-2xl border border-white/20",
+              "frame": "border border-white/20 rounded-[1px] pt-14 sm:pt-32 pb-12 sm:pb-32 px-6 sm:px-12 text-center",
+              "heading": "font-sans text-2xl sm:text-3xl lg:text-[34px] text-white font-bold mt-6 mb-3 tracking-tight",
+              "description": "font-sans text-xs sm:text-[13px] text-white/70 max-w-xl mx-auto leading-relaxed"
+            }
+          }
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "counter-stats-1",
+          "as": "section",
+          "className": "relative w-full py-16 sm:py-20 lg:py-24 overflow-hidden",
+          "content": [
+            {
+              "type": "ImageNode",
+              "props": {
+                "id": "counter-stats-bg",
+                "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                "alt": "Arched Classical Architecture",
+                "fill": true,
+                "priority": true,
+                "wrapperClassName": "absolute inset-0 z-0",
+                "imageClassName": "object-cover object-center",
+                "overlayClassName": "absolute inset-0 bg-[#0e0e0e]/60 backdrop-blur-[0.5px]"
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "id": "counter-stats-inner",
+                "as": "div",
+                "className": "relative z-10 max-w-[1200px] mx-auto px-4",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "counter-stats-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-12 text-center",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "stat-1",
+                            "as": "div",
+                            "className": "space-y-1.5 sm:space-y-2",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "stat-1-val",
+                                  "tag": "div",
+                                  "text": "1000+",
+                                  "className": "font-sans text-3xl sm:text-4xl lg:text-[44px] font-bold text-white tracking-tight"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "stat-1-lbl",
+                                  "tag": "div",
+                                  "text": "Client Consultations",
+                                  "className": "font-sans text-[11px] sm:text-xs text-white/75 font-normal tracking-wide"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "stat-2",
+                            "as": "div",
+                            "className": "space-y-1.5 sm:space-y-2",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "stat-2-val",
+                                  "tag": "div",
+                                  "text": "95%",
+                                  "className": "font-sans text-3xl sm:text-4xl lg:text-[44px] font-bold text-white tracking-tight"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "stat-2-lbl",
+                                  "tag": "div",
+                                  "text": "Successful Cases",
+                                  "className": "font-sans text-[11px] sm:text-xs text-white/75 font-normal tracking-wide"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "stat-3",
+                            "as": "div",
+                            "className": "space-y-1.5 sm:space-y-2",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "stat-3-val",
+                                  "tag": "div",
+                                  "text": "10mlns",
+                                  "className": "font-sans text-3xl sm:text-4xl lg:text-[44px] font-bold text-white tracking-tight"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "stat-3-lbl",
+                                  "tag": "div",
+                                  "text": "Recovered cost for clients",
+                                  "className": "font-sans text-[11px] sm:text-xs text-white/75 font-normal tracking-wide"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "stat-4",
+                            "as": "div",
+                            "className": "space-y-1.5 sm:space-y-2",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "stat-4-val",
+                                  "tag": "div",
+                                  "text": "30+",
+                                  "className": "font-sans text-3xl sm:text-4xl lg:text-[44px] font-bold text-white tracking-tight"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "stat-4-lbl",
+                                  "tag": "div",
+                                  "text": "Professional Attorneys",
+                                  "className": "font-sans text-[11px] sm:text-xs text-white/75 font-normal tracking-wide"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "practice-areas-1",
+          "as": "section",
+          "anchorId": "practices",
+          "className": "py-16 sm:py-20 lg:py-24 bg-white text-[#1a1a1a] scroll-mt-20",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "practice-areas-container",
+                "as": "div",
+                "className": "max-w-[1200px] mx-auto px-4 sm:px-6",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "practice-areas-header",
+                      "as": "div",
+                      "className": "text-center max-w-2xl mx-auto mb-12 sm:mb-14",
+                      "content": [
+                        {
+                          "type": "TextNode",
+                          "props": {
+                            "id": "pa-eyebrow",
+                            "tag": "span",
+                            "text": "WHAT WE ARE EXPERT AT",
+                            "className": "text-[#b5966d] uppercase tracking-[0.25em] text-[11px] sm:text-xs font-bold block mb-2"
+                          }
+                        },
+                        {
+                          "type": "TextNode",
+                          "props": {
+                            "id": "pa-heading",
+                            "tag": "h2",
+                            "text": "Legal Practices Area",
+                            "className": "font-sans text-3xl sm:text-4xl lg:text-[38px] text-[#222222] font-bold leading-tight tracking-tight"
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "pa-divider",
+                            "as": "div",
+                            "className": "w-12 h-[3px] bg-[#b5966d] mx-auto mt-3"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "practice-areas-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "pa-card-corporate",
+                            "as": "div",
+                            "className": "group bg-white p-8 sm:p-10 border border-[#e8e8e8] rounded-[3px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(0,0,0,0.07)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between text-center",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "pa-icon-corporate",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Coporate & Securities",
+                                  "width": 54,
+                                  "height": 54,
+                                  "wrapperClassName": "w-16 h-16 mx-auto mb-6 flex items-center justify-center",
+                                  "imageClassName": "w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-title-corporate",
+                                  "tag": "h3",
+                                  "text": "Coporate & Securities",
+                                  "className": "font-sans text-base sm:text-lg font-bold text-[#222222] mb-3.5 group-hover:text-[#b5966d] transition-colors leading-snug"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-desc-corporate",
+                                  "tag": "p",
+                                  "text": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "className": "text-xs sm:text-[13px] text-[#777777] leading-relaxed mb-6 max-w-[270px] mx-auto"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "pa-link-corporate",
+                                  "href": "#practices",
+                                  "text": "LEARN MORE",
+                                  "arrow": "right",
+                                  "className": "inline-flex items-center space-x-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#b5966d] hover:text-[#222222] transition-colors"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "pa-card-real-estate",
+                            "as": "div",
+                            "className": "group bg-white p-8 sm:p-10 border border-[#e8e8e8] rounded-[3px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(0,0,0,0.07)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between text-center",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "pa-icon-real-estate",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Real Estate Law",
+                                  "width": 54,
+                                  "height": 54,
+                                  "wrapperClassName": "w-16 h-16 mx-auto mb-6 flex items-center justify-center",
+                                  "imageClassName": "w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-title-real-estate",
+                                  "tag": "h3",
+                                  "text": "Real Estate Law",
+                                  "className": "font-sans text-base sm:text-lg font-bold text-[#222222] mb-3.5 group-hover:text-[#b5966d] transition-colors leading-snug"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-desc-real-estate",
+                                  "tag": "p",
+                                  "text": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "className": "text-xs sm:text-[13px] text-[#777777] leading-relaxed mb-6 max-w-[270px] mx-auto"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "pa-link-real-estate",
+                                  "href": "#practices",
+                                  "text": "LEARN MORE",
+                                  "arrow": "right",
+                                  "className": "inline-flex items-center space-x-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#b5966d] hover:text-[#222222] transition-colors"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "pa-card-health-care",
+                            "as": "div",
+                            "className": "group bg-white p-8 sm:p-10 border border-[#e8e8e8] rounded-[3px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(0,0,0,0.07)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between text-center",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "pa-icon-health-care",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Health Care Law",
+                                  "width": 54,
+                                  "height": 54,
+                                  "wrapperClassName": "w-16 h-16 mx-auto mb-6 flex items-center justify-center",
+                                  "imageClassName": "w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-title-health-care",
+                                  "tag": "h3",
+                                  "text": "Health Care Law",
+                                  "className": "font-sans text-base sm:text-lg font-bold text-[#222222] mb-3.5 group-hover:text-[#b5966d] transition-colors leading-snug"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-desc-health-care",
+                                  "tag": "p",
+                                  "text": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "className": "text-xs sm:text-[13px] text-[#777777] leading-relaxed mb-6 max-w-[270px] mx-auto"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "pa-link-health-care",
+                                  "href": "#practices",
+                                  "text": "LEARN MORE",
+                                  "arrow": "right",
+                                  "className": "inline-flex items-center space-x-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#b5966d] hover:text-[#222222] transition-colors"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "pa-card-insurance",
+                            "as": "div",
+                            "className": "group bg-white p-8 sm:p-10 border border-[#e8e8e8] rounded-[3px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(0,0,0,0.07)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between text-center",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "pa-icon-insurance",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Insurance Law",
+                                  "width": 54,
+                                  "height": 54,
+                                  "wrapperClassName": "w-16 h-16 mx-auto mb-6 flex items-center justify-center",
+                                  "imageClassName": "w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-title-insurance",
+                                  "tag": "h3",
+                                  "text": "Insurance Law",
+                                  "className": "font-sans text-base sm:text-lg font-bold text-[#222222] mb-3.5 group-hover:text-[#b5966d] transition-colors leading-snug"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-desc-insurance",
+                                  "tag": "p",
+                                  "text": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "className": "text-xs sm:text-[13px] text-[#777777] leading-relaxed mb-6 max-w-[270px] mx-auto"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "pa-link-insurance",
+                                  "href": "#practices",
+                                  "text": "LEARN MORE",
+                                  "arrow": "right",
+                                  "className": "inline-flex items-center space-x-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#b5966d] hover:text-[#222222] transition-colors"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "pa-card-construction",
+                            "as": "div",
+                            "className": "group bg-white p-8 sm:p-10 border border-[#e8e8e8] rounded-[3px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(0,0,0,0.07)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between text-center",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "pa-icon-construction",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Construction & Engineering",
+                                  "width": 54,
+                                  "height": 54,
+                                  "wrapperClassName": "w-16 h-16 mx-auto mb-6 flex items-center justify-center",
+                                  "imageClassName": "w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-title-construction",
+                                  "tag": "h3",
+                                  "text": "Construction & Engineering",
+                                  "className": "font-sans text-base sm:text-lg font-bold text-[#222222] mb-3.5 group-hover:text-[#b5966d] transition-colors leading-snug"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-desc-construction",
+                                  "tag": "p",
+                                  "text": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "className": "text-xs sm:text-[13px] text-[#777777] leading-relaxed mb-6 max-w-[270px] mx-auto"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "pa-link-construction",
+                                  "href": "#practices",
+                                  "text": "LEARN MORE",
+                                  "arrow": "right",
+                                  "className": "inline-flex items-center space-x-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#b5966d] hover:text-[#222222] transition-colors"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "pa-card-ecommerce",
+                            "as": "div",
+                            "className": "group bg-white p-8 sm:p-10 border border-[#e8e8e8] rounded-[3px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(0,0,0,0.07)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between text-center",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "pa-icon-ecommerce",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Ecommerce Law",
+                                  "width": 54,
+                                  "height": 54,
+                                  "wrapperClassName": "w-16 h-16 mx-auto mb-6 flex items-center justify-center",
+                                  "imageClassName": "w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-title-ecommerce",
+                                  "tag": "h3",
+                                  "text": "Ecommerce Law",
+                                  "className": "font-sans text-base sm:text-lg font-bold text-[#222222] mb-3.5 group-hover:text-[#b5966d] transition-colors leading-snug"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "pa-desc-ecommerce",
+                                  "tag": "p",
+                                  "text": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "className": "text-xs sm:text-[13px] text-[#777777] leading-relaxed mb-6 max-w-[270px] mx-auto"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "pa-link-ecommerce",
+                                  "href": "#practices",
+                                  "text": "LEARN MORE",
+                                  "arrow": "right",
+                                  "className": "inline-flex items-center space-x-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#b5966d] hover:text-[#222222] transition-colors"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "ConsultationForm",
+        "props": {
+          "id": "free-consultation-library-1",
+          "anchorId": "consultation",
+          "theme": "dark",
+          "backgroundImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "heading": "Free Consultation",
+          "description": "Law is complicate matter. It can cause you a big problem if you ignore it. Let us help you!",
+          "namePlaceholder": "Name*",
+          "phonePlaceholder": "Phone*",
+          "practiceOptions": [
+            "Corporate & Foreign Investment (FDI)",
+            "Real Estate & Land Law (Malpot)",
+            "Banking & Financial Law",
+            "Insurance Law & Claims",
+            "Hydropower & Construction",
+            "IP, Trademark & Cyber Law"
+          ],
+          "emailPlaceholder": "Email*",
+          "messagePlaceholder": "Message*",
+          "submitLabel": "SUBMIT NOW",
+          "successHeading": "Consultation Request Sent",
+          "successMessage": "Thank you for contacting Cognia. One of our senior legal counselors will review your inquiry and respond within 24 hours.",
+          "resetLabel": "Submit Another Inquiry",
+          "styles": {
+            "classes": {
+              "section": "relative w-full py-16 sm:py-20 lg:py-24 overflow-hidden scroll-mt-20",
+              "overlay": "absolute inset-0 bg-black/20",
+              "frame": "border border-white/20 px-6 sm:px-12 lg:px-16 py-14 sm:py-28 rounded-[1px]",
+              "heading": "font-sans text-3xl sm:text-4xl lg:text-[42px] font-bold mb-3 tracking-tight text-white",
+              "description": "font-sans text-xs sm:text-sm text-gray-200 max-w-xl mx-auto leading-relaxed",
+              "input": "w-full bg-[#323232] border border-[#484848] text-white placeholder-gray-300 text-xs sm:text-sm px-4 py-3.5 rounded-[2px] focus:outline-none focus:border-[#b5966d]",
+              "submitButton": "w-full bg-[#9f845d] hover:bg-[#8f744e] text-white py-4 text-xs font-bold uppercase tracking-[0.2em] rounded-[2px] transition-all shadow-md"
+            }
+          }
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "our-teams-section-1",
+          "as": "section",
+          "anchorId": "our-team",
+          "className": "relative w-full bg-[#f4f4f4] py-16 sm:py-20 lg:py-24 scroll-mt-20",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "our-teams-container",
+                "as": "div",
+                "className": "max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "our-teams-header",
+                      "as": "div",
+                      "className": "text-center mb-10 sm:mb-12",
+                      "content": [
+                        {
+                          "type": "TextNode",
+                          "props": {
+                            "id": "our-teams-heading",
+                            "tag": "h2",
+                            "text": "Teams at Cognia",
+                            "className": "font-sans text-2xl sm:text-3xl lg:text-[32px] font-bold text-[#222222] tracking-tight"
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "our-teams-divider",
+                            "as": "div",
+                            "className": "w-[1px] h-6 bg-gray-300 mx-auto mt-4"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "TeamGrid",
+                    "props": {
+                      "id": "team-grid-1",
+                      "members": [
+                        {
+                          "id": "james-milner",
+                          "name": "James Milner",
+                          "role": "Managing Partner",
+                          "specialty": "Corporate & Securities Law",
+                          "subtitleTag": "TEAM",
+                          "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                          "socials": [
+                            { "platform": "facebook", "href": "https://facebook.com" },
+                            { "platform": "linkedin", "href": "https://linkedin.com" },
+                            { "platform": "pinterest", "href": "https://pinterest.com" },
+                            { "platform": "twitter", "href": "https://twitter.com" }
+                          ]
+                        },
+                        {
+                          "id": "emma-bunton",
+                          "name": "Emma Bunton",
+                          "role": "Senior Partner",
+                          "specialty": "Real Estate & Property Law",
+                          "subtitleTag": "TEAM",
+                          "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                          "socials": [
+                            { "platform": "facebook", "href": "https://facebook.com" },
+                            { "platform": "linkedin", "href": "https://linkedin.com" },
+                            { "platform": "pinterest", "href": "https://pinterest.com" },
+                            { "platform": "twitter", "href": "https://twitter.com" }
+                          ]
+                        },
+                        {
+                          "id": "melanie-brown",
+                          "name": "Melanie Brown",
+                          "role": "Litigation Head",
+                          "specialty": "Supreme Court Litigation",
+                          "subtitleTag": "TEAM",
+                          "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                          "socials": [
+                            { "platform": "facebook", "href": "https://facebook.com" },
+                            { "platform": "linkedin", "href": "https://linkedin.com" },
+                            { "platform": "pinterest", "href": "https://pinterest.com" },
+                            { "platform": "twitter", "href": "https://twitter.com" }
+                          ]
+                        },
+                        {
+                          "id": "nathaniel-phillips",
+                          "name": "Nathaniel Phillips",
+                          "role": "Associate Attorney",
+                          "specialty": "Commercial Disputes & Arbitration",
+                          "subtitleTag": "TEAM",
+                          "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                          "socials": [
+                            { "platform": "facebook", "href": "https://facebook.com" },
+                            { "platform": "linkedin", "href": "https://linkedin.com" },
+                            { "platform": "pinterest", "href": "https://pinterest.com" },
+                            { "platform": "twitter", "href": "https://twitter.com" }
+                          ]
+                        },
+                        {
+                          "id": "jodan-henderson",
+                          "name": "Jodan Henderson",
+                          "role": "Corporate Partner",
+                          "specialty": "Foreign Investment & Trade",
+                          "subtitleTag": "TEAM",
+                          "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                          "socials": [
+                            { "platform": "facebook", "href": "https://facebook.com" },
+                            { "platform": "linkedin", "href": "https://linkedin.com" },
+                            { "platform": "pinterest", "href": "https://pinterest.com" },
+                            { "platform": "twitter", "href": "https://twitter.com" }
+                          ]
+                        },
+                        {
+                          "id": "joel-matip",
+                          "name": "Joel Matip",
+                          "role": "Arbitration Counsel",
+                          "specialty": "Banking & Corporate Governance",
+                          "subtitleTag": "TEAM",
+                          "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                          "socials": [
+                            { "platform": "facebook", "href": "https://facebook.com" },
+                            { "platform": "linkedin", "href": "https://linkedin.com" },
+                            { "platform": "pinterest", "href": "https://pinterest.com" },
+                            { "platform": "twitter", "href": "https://twitter.com" }
+                          ]
+                        }
+                      ],
+                      "styles": {
+                        "classes": {
+                          "grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8",
+                          "card": "bg-white rounded-[2px] overflow-hidden shadow-[0_4px_25px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_35px_rgba(0,0,0,0.12)] transition-all duration-300 group",
+                          "image": "object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500 ease-out",
+                          "name": "font-sans text-xs sm:text-[13.5px] font-bold uppercase tracking-[2px] text-[#222222] group-hover:text-[#b5966d] transition-colors mb-1.5",
+                          "tag": "text-[10px] sm:text-[11px] font-semibold uppercase tracking-[2px] text-[#888888] mb-3.5"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "team-ceo-skills-1",
+          "as": "section",
+          "className": "relative w-full bg-white py-20 sm:py-24 lg:py-28 overflow-hidden",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "team-ceo-skills-container",
+                "as": "div",
+                "className": "max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "team-ceo-skills-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "team-ceo-col",
+                            "as": "div",
+                            "className": "space-y-6",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "team-ceo-eyebrow",
+                                  "tag": "span",
+                                  "text": "CEO & FOUNDER OF COGNIA",
+                                  "className": "text-[#b5966d] uppercase tracking-[0.22em] text-xs font-bold block mb-2"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "team-ceo-heading",
+                                  "tag": "h2",
+                                  "text": "About Cognia",
+                                  "className": "font-sans text-3xl sm:text-4xl lg:text-[40px] text-[#222222] font-bold tracking-tight leading-tight"
+                                }
+                              },
+                              {
+                                "type": "Container",
+                                "props": {
+                                  "id": "team-ceo-divider",
+                                  "as": "div",
+                                  "className": "w-12 h-[2px] bg-[#b5966d] mt-4"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "team-ceo-p1",
+                                  "tag": "p",
+                                  "text": "Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean. A small river named Duden flows.",
+                                  "className": "text-sm sm:text-[14px] text-[#666666] leading-relaxed"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "team-ceo-p2",
+                                  "tag": "p",
+                                  "text": "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a dedicated legal advocate. The bedding was hardly able to cover it and seemed ready to slide off any moment.",
+                                  "className": "text-sm sm:text-[14px] text-[#666666] leading-relaxed"
+                                }
+                              },
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "team-ceo-sign",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "Paul Smith Signature",
+                                  "fill": true,
+                                  "wrapperClassName": "relative w-40 h-14 mb-2",
+                                  "imageClassName": "object-contain object-left"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "team-ceo-name",
+                                  "tag": "h4",
+                                  "text": "Paul Smith",
+                                  "className": "font-sans text-base font-bold text-[#222222]"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "team-ceo-title",
+                                  "tag": "p",
+                                  "text": "CEO & Founder of Cognia",
+                                  "className": "text-xs uppercase tracking-[0.16em] text-[#b5966d] font-semibold mt-0.5"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "SkillBars",
+                          "props": {
+                            "id": "cognia-skills-bars",
+                            "heading": "Cognia’s Skills",
+                            "description": "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into specialized corporate practice, courtroom arbitration, and unparalleled client representation.",
+                            "skills": [
+                              { "name": "Practice Area", "percent": 80 },
+                              { "name": "Happy Customer", "percent": 100 },
+                              { "name": "Firm Size", "percent": 70 },
+                              { "name": "Success Case", "percent": 90 }
+                            ],
+                            "styles": {
+                              "classes": {
+                                "wrapper": "space-y-6 lg:pl-4",
+                                "heading": "font-sans text-3xl sm:text-4xl lg:text-[40px] text-[#222222] font-bold tracking-tight leading-tight",
+                                "divider": "w-12 h-[2px] bg-[#b5966d] mt-4",
+                                "description": "text-sm sm:text-[14px] text-[#666666] leading-relaxed",
+                                "track": "h-2 w-full bg-[#ebebeb] rounded-[2px] overflow-hidden",
+                                "fill": "h-full bg-[#b5966d] rounded-[2px]"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "team-feature-badges-1",
+          "as": "section",
+          "className": "relative w-full bg-white py-16 sm:py-20 lg:py-24",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "feature-badges-container",
+                "as": "div",
+                "className": "max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "feature-badges-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7 lg:gap-8",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "badge-award",
+                            "as": "div",
+                            "className": "relative overflow-hidden rounded-[2px] group flex flex-col items-center justify-center text-center py-16 sm:py-20 px-6 sm:px-8 min-h-[350px] shadow-sm",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "badge-award-bg",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "2018 WINNING AWARD",
+                                  "fill": true,
+                                  "wrapperClassName": "absolute inset-0 z-0",
+                                  "imageClassName": "object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out",
+                                  "overlayClassName": "absolute inset-0 bg-[#161616]/50 group-hover:bg-[#161616]/70 transition-colors duration-300"
+                                }
+                              },
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "badge-award-icon",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "",
+                                  "width": 35,
+                                  "height": 50,
+                                  "wrapperClassName": "relative z-10 h-12 flex items-center justify-center mb-5 sm:mb-6",
+                                  "imageClassName": "object-contain max-h-12 w-auto"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "badge-award-title",
+                                  "tag": "h3",
+                                  "text": "2018 WINNING AWARD",
+                                  "className": "relative z-10 font-sans text-[14px] sm:text-[15px] font-bold uppercase tracking-[2px] text-white mb-3.5 sm:mb-4 group-hover:text-[#b5966d] transition-colors"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "badge-award-desc",
+                                  "tag": "p",
+                                  "text": "Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they.",
+                                  "className": "relative z-10 text-xs sm:text-[13px] text-white/70 leading-[1.75] font-normal text-center max-w-[290px]"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "badge-private",
+                            "as": "div",
+                            "className": "relative overflow-hidden rounded-[2px] group flex flex-col items-center justify-center text-center py-16 sm:py-20 px-6 sm:px-8 min-h-[350px] shadow-sm",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "badge-private-bg",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "PRIVATE",
+                                  "fill": true,
+                                  "wrapperClassName": "absolute inset-0 z-0",
+                                  "imageClassName": "object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out",
+                                  "overlayClassName": "absolute inset-0 bg-[#161616]/50 group-hover:bg-[#161616]/70 transition-colors duration-300"
+                                }
+                              },
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "badge-private-icon",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "",
+                                  "width": 34,
+                                  "height": 46,
+                                  "wrapperClassName": "relative z-10 h-12 flex items-center justify-center mb-5 sm:mb-6",
+                                  "imageClassName": "object-contain max-h-12 w-auto"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "badge-private-title",
+                                  "tag": "h3",
+                                  "text": "PRIVATE",
+                                  "className": "relative z-10 font-sans text-[14px] sm:text-[15px] font-bold uppercase tracking-[2px] text-white mb-3.5 sm:mb-4 group-hover:text-[#b5966d] transition-colors"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "badge-private-desc",
+                                  "tag": "p",
+                                  "text": "Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they.",
+                                  "className": "relative z-10 text-xs sm:text-[13px] text-white/70 leading-[1.75] font-normal text-center max-w-[290px]"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "badge-legal",
+                            "as": "div",
+                            "className": "relative overflow-hidden rounded-[2px] group flex flex-col items-center justify-center text-center py-16 sm:py-20 px-6 sm:px-8 min-h-[350px] shadow-sm",
+                            "content": [
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "badge-legal-bg",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "LEGAL PROTECTION",
+                                  "fill": true,
+                                  "wrapperClassName": "absolute inset-0 z-0",
+                                  "imageClassName": "object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out",
+                                  "overlayClassName": "absolute inset-0 bg-[#161616]/50 group-hover:bg-[#161616]/70 transition-colors duration-300"
+                                }
+                              },
+                              {
+                                "type": "ImageNode",
+                                "props": {
+                                  "id": "badge-legal-icon",
+                                  "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "",
+                                  "width": 45,
+                                  "height": 45,
+                                  "wrapperClassName": "relative z-10 h-12 flex items-center justify-center mb-5 sm:mb-6",
+                                  "imageClassName": "object-contain max-h-12 w-auto"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "badge-legal-title",
+                                  "tag": "h3",
+                                  "text": "LEGAL PROTECTION",
+                                  "className": "relative z-10 font-sans text-[14px] sm:text-[15px] font-bold uppercase tracking-[2px] text-white mb-3.5 sm:mb-4 group-hover:text-[#b5966d] transition-colors"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "badge-legal-desc",
+                                  "tag": "p",
+                                  "text": "Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they.",
+                                  "className": "relative z-10 text-xs sm:text-[13px] text-white/70 leading-[1.75] font-normal text-center max-w-[290px]"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CaseStudiesCarousel",
+        "props": {
+          "id": "case-studies-exact-1",
+          "anchorId": "cases",
+          "eyebrow": "OUR WORKS",
+          "heading": "Case Studies",
+          "items": [
+            {
+              "id": "family-violence",
+              "title": "Family Violence",
+              "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+              "href": "#cases"
+            },
+            {
+              "id": "million-air",
+              "title": "Giving Million Air Its Wings",
+              "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+              "href": "#cases"
+            },
+            {
+              "id": "car-accident",
+              "title": "Car Accident Insurance",
+              "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+              "href": "#cases"
+            },
+            {
+              "id": "company-fraud",
+              "title": "Public Company Fraud",
+              "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+              "href": "#cases"
+            },
+            {
+              "id": "closing-happens",
+              "title": "Making Sure It's Closed",
+              "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+              "href": "#cases"
+            }
+          ],
+          "styles": {
+            "classes": {
+              "section": "py-16 sm:py-20 lg:py-24 bg-white text-[#1a1a1a] overflow-hidden scroll-mt-20",
+              "eyebrow": "text-[#b5966d] uppercase tracking-[0.25em] text-[11px] sm:text-xs font-bold block mb-2",
+              "heading": "font-sans text-3xl sm:text-4xl lg:text-[38px] text-[#222222] font-bold leading-tight tracking-tight",
+              "divider": "w-12 h-[3px] bg-[#b5966d] mx-auto mt-3",
+              "card": "group bg-white rounded-[6px] overflow-hidden border border-gray-200/80 flex flex-col cursor-pointer h-full",
+              "cardTitle": "font-sans text-sm sm:text-[15px] font-bold text-[#222222] group-hover:text-[#b5966d] transition-colors leading-snug"
+            }
+          }
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "partner-logos-strip-1",
+          "as": "section",
+          "className": "py-14 sm:py-16 bg-[#f4f4f4]",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "partner-logos-container",
+                "as": "div",
+                "className": "max-w-[1200px] mx-auto px-4 sm:px-6",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "partner-logos-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-8 lg:gap-12 items-center justify-items-center",
+                      "content": [
+                        {
+                          "type": "ImageNode",
+                          "props": {
+                            "id": "partner-logo-1",
+                            "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "Client Partner Logo 1",
+                            "width": 140,
+                            "height": 50,
+                            "wrapperClassName": "relative w-36 h-12 flex items-center justify-center opacity-90 hover:opacity-100",
+                            "imageClassName": "max-h-10 w-auto object-contain"
+                          }
+                        },
+                        {
+                          "type": "ImageNode",
+                          "props": {
+                            "id": "partner-logo-2",
+                            "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "Client Partner Logo 2",
+                            "width": 140,
+                            "height": 50,
+                            "wrapperClassName": "relative w-36 h-12 flex items-center justify-center opacity-90 hover:opacity-100",
+                            "imageClassName": "max-h-10 w-auto object-contain"
+                          }
+                        },
+                        {
+                          "type": "ImageNode",
+                          "props": {
+                            "id": "partner-logo-3",
+                            "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "Client Partner Logo 3",
+                            "width": 140,
+                            "height": 50,
+                            "wrapperClassName": "relative w-36 h-12 flex items-center justify-center opacity-90 hover:opacity-100",
+                            "imageClassName": "max-h-10 w-auto object-contain"
+                          }
+                        },
+                        {
+                          "type": "ImageNode",
+                          "props": {
+                            "id": "partner-logo-4",
+                            "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "Client Partner Logo 4",
+                            "width": 140,
+                            "height": 50,
+                            "wrapperClassName": "relative w-36 h-12 flex items-center justify-center opacity-90 hover:opacity-100",
+                            "imageClassName": "max-h-10 w-auto object-contain"
+                          }
+                        },
+                        {
+                          "type": "ImageNode",
+                          "props": {
+                            "id": "partner-logo-5",
+                            "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "Client Partner Logo 5",
+                            "width": 140,
+                            "height": 50,
+                            "wrapperClassName": "relative w-36 h-12 flex items-center justify-center opacity-90 hover:opacity-100",
+                            "imageClassName": "max-h-10 w-auto object-contain"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "TestimonialCarousel",
+        "props": {
+          "id": "words-from-clients-1",
+          "eyebrow": "TESTIMONIAL",
+          "heading": "Words From Clients",
+          "backgroundImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "autoplayIntervalMs": 5500,
+          "testimonials": [
+            {
+              "id": "1",
+              "quote": "Navigating joint venture regulations and foreign exchange approvals with Nepal Rastra Bank seemed daunting until Cognia stepped in. Their partners provided exemplary clarity, professionalism, and rapid execution.",
+              "author": "Prashant Chaudhari",
+              "role": "Managing Director, Himalayan Enterprises (Kathmandu)"
+            },
+            {
+              "id": "2",
+              "quote": "Cognia’s strategic counsel and relentless courtroom defense before the Supreme Court delivered an exceptional outcome for our commercial property dispute. Their senior advocates are unmatched in rigor.",
+              "author": "Anil Kumar Rathi",
+              "role": "Executive Director, Sagarmatha Holdings (Biratnagar)"
+            },
+            {
+              "id": "3",
+              "quote": "Their comprehensive understanding of the Foreign Investment and Technology Transfer Act (FITTA) and trademark registration at the Department of Industry safeguarded our entire cross-border expansion.",
+              "author": "Pooja Manandhar",
+              "role": "CFO, Everest Tech Innovations (Lalitpur)"
+            }
+          ],
+          "styles": {
+            "classes": {
+              "section": "relative w-full py-20 sm:py-28 lg:py-32 overflow-hidden text-center select-none",
+              "overlay": "absolute inset-0 bg-[#121212]/80",
+              "eyebrow": "text-[#b5966d] uppercase tracking-[0.25em] text-[11px] sm:text-xs font-bold block mb-2",
+              "heading": "font-sans text-3xl sm:text-4xl lg:text-[42px] text-white font-bold leading-tight",
+              "divider": "w-14 h-[2px] bg-[#b5966d] mx-auto mt-4",
+              "quote": "font-montserrat text-lg sm:text-xl lg:text-2xl text-white/95 leading-relaxed italic mb-8 max-w-2xl mx-auto",
+              "author": "font-sans text-base sm:text-lg font-bold text-white tracking-wide",
+              "role": "text-xs uppercase tracking-[0.18em] text-[#b5966d] font-semibold mt-1"
+            }
+          }
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "about-faq-section-1",
+          "as": "section",
+          "className": "relative w-full bg-cover bg-center bg-no-repeat overflow-hidden py-20 sm:py-24 lg:py-28",
+          "style": {
+            "backgroundImage": "url(https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg)"
+          },
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "faq-overlay",
+                "as": "div",
+                "className": "absolute inset-0 bg-[#121212]/60 backdrop-blur-[0.5px]"
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "id": "faq-container",
+                "as": "div",
+                "className": "relative max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8",
+                "content": [
+                  {
+                    "type": "TextNode",
+                    "props": {
+                      "id": "faq-heading",
+                      "tag": "h3",
+                      "text": "Frequently Asked Questions",
+                      "className": "text-2xl sm:text-[28px] font-semibold font-sans text-[#b1976b] mb-8 sm:mb-10 text-left"
+                    }
+                  },
+                  {
+                    "type": "AccordionList",
+                    "props": {
+                      "id": "about-faq-accordion",
+                      "defaultExpandedId": "faq-0",
+                      "items": [
+                        {
+                          "id": "faq-0",
+                          "title": "What do you get for your attorney's fee?",
+                          "description": "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin. He lay on his armour-like back, and if he lifted his head a little he could see his brown belly, slightly domed and divided by arches into stiff sections. The bedding was hardly able to cover it and seemed ready to slide off any moment. His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked. “What’s happened to me?” he thought. It wasn’t a dream. His room, a proper human."
+                        },
+                        {
+                          "id": "faq-1",
+                          "title": "How long is the statute of limitations to file suit for a New York personal injury case?",
+                          "description": "Statutory limitation deadlines vary strictly by legal jurisdiction and cause of action. Under commercial, civil, and tort law frameworks, missing a filing window may forever bar recovery. Our attorneys immediately conduct time-sensitive audits to ensure all notices, petitions, and claims are perfected within mandatory timeframes."
+                        },
+                        {
+                          "id": "faq-2",
+                          "title": "What information do you need from me in order to get started?",
+                          "description": "To initiate representation, we require pertinent corporate governance documentation, contracts, contemporaneous correspondence, incident records, and any official regulatory or judicial notices. During our initial consultation, our team will provide a tailored checklist specific to your legal matter."
+                        },
+                        {
+                          "id": "faq-3",
+                          "title": "What types of injury cases does your firm work on?",
+                          "description": "Cognia represents corporations, institutions, and individuals across high-stakes commercial disputes, foreign direct investment (FDI) compliance, banking regulations, real estate development, intellectual property, and catastrophic personal injury litigation before appellate and Supreme Court benches."
+                        },
+                        {
+                          "id": "faq-4",
+                          "title": "What is my personal injury or insurance claim worth?",
+                          "description": "Claim valuation depends on verifiable economic damages, loss of business revenue or earnings, past and future medical expenses, liability strength, and policy limits. We utilize leading forensic accountants and medical experts to establish comprehensive claim values for maximum recovery."
+                        },
+                        {
+                          "id": "faq-5",
+                          "title": "On average, how long does it take before a settlement/trial is reached?",
+                          "description": "While streamlined corporate negotiations and mediation may resolve within 3 to 6 months, contested trials and appellate proceedings can take 12 to 24 months. We relentlessly pursue swift, favorable resolutions while remaining fully armed to take every case to verdict if fair settlement terms are not met."
+                        }
+                      ],
+                      "styles": {
+                        "classes": {
+                          "listWrapper": "divide-y divide-white/15 border-b border-white/15",
+                          "article": "py-4 sm:py-5",
+                          "itemTitle": "text-[15px] sm:text-[17px] font-semibold font-sans text-white hover:text-[#b1976b] transition-colors",
+                          "itemDescription": "pl-6 sm:pl-7 pt-3 pb-2 text-sm sm:text-[14.5px] text-[#9e9e9e] leading-relaxed max-w-4xl"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "contact-info-bar-1",
+          "as": "section",
+          "anchorId": "contact",
+          "className": "w-full bg-[#161616] py-16 sm:py-20 text-white scroll-mt-20",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "contact-info-bar-container",
+                "as": "div",
+                "className": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "contact-info-bar-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12 text-left",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "contact-col-phone",
+                            "as": "div",
+                            "className": "flex flex-col items-start",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "contact-phone-title",
+                                  "tag": "h3",
+                                  "text": "Phone",
+                                  "className": "text-2xl sm:text-[26px] font-bold font-sans text-white mb-3 tracking-normal"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "contact-phone-desc",
+                                  "tag": "p",
+                                  "text": "A wonderful serenity has taken possession of my entire soul, like these.",
+                                  "className": "text-[15px] sm:text-base text-[#b2b2b2] leading-relaxed mb-4"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "contact-phone-1",
+                                  "href": "tel:+97714256789",
+                                  "text": "+977 1-4256789",
+                                  "className": "text-[#b5966d] hover:text-[#a3845b] text-[15px] sm:text-base font-medium transition-colors block"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "contact-phone-2",
+                                  "href": "tel:+9779851234567",
+                                  "text": "+977 9851234567",
+                                  "className": "text-[#b5966d] hover:text-[#a3845b] text-[15px] sm:text-base font-medium transition-colors block mt-1"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "contact-col-email",
+                            "as": "div",
+                            "className": "flex flex-col items-start",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "contact-email-title",
+                                  "tag": "h3",
+                                  "text": "Email",
+                                  "className": "text-2xl sm:text-[26px] font-bold font-sans text-white mb-3 tracking-normal"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "contact-email-desc",
+                                  "tag": "p",
+                                  "text": "A wonderful serenity has taken possession of my entire soul, like these.",
+                                  "className": "text-[15px] sm:text-base text-[#b2b2b2] leading-relaxed mb-4"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "contact-email-link",
+                                  "href": "mailto:contact@cognialaw.com.np",
+                                  "text": "contact@cognialaw.com.np",
+                                  "className": "text-[#b5966d] hover:text-[#a3845b] text-[15px] sm:text-base font-medium transition-colors block"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "contact-col-location",
+                            "as": "div",
+                            "className": "flex flex-col items-start",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "contact-location-title",
+                                  "tag": "h3",
+                                  "text": "Location",
+                                  "className": "text-2xl sm:text-[26px] font-bold font-sans text-white mb-3 tracking-normal"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "contact-location-desc",
+                                  "tag": "p",
+                                  "text": "Level 4, Heritage Plaza, Babarmahal, Kathmandu 44600, Nepal",
+                                  "className": "text-[15px] sm:text-base text-[#b2b2b2] leading-relaxed mb-4"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "contact-map-link",
+                                  "href": "#map",
+                                  "text": "View On Google Map",
+                                  "arrow": "right",
+                                  "className": "text-[#b5966d] hover:text-[#a3845b] text-[15px] sm:text-base font-medium transition-colors inline-flex items-center gap-1.5 group"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Contact1",
+        "props": {
+          "id": "contact-form-section-1",
+          "theme": "light",
+          "layout": {
+            "padding": "80px"
+          },
+          "eyebrow": "",
+          "heading": "Leave us your info",
+          "description": "and we will get back to you.",
+          "nameLabel": "Full Name*",
+          "emailLabel": "Email*",
+          "subjectLabel": "Subject*",
+          "messageLabel": "Message*",
+          "submitLabel": "Submit Now",
+          "submitMode": "action",
+          "actionType": "contact",
+          "redirectUrl": "",
+          "successMessage": "Thank you for your message. It has been sent successfully. A senior attorney from Cognia will review your inquiry and get back to you shortly.",
+          "errorMessage": "Please fill in all required fields with a valid email address."
+        }
+      },
+      {
+        "type": "MapEmbed",
+        "props": {
+          "id": "contact-full-map-1",
+          "anchorId": "map",
+          "title": "Cognia Attorneys at Law Babarmahal Office Location",
+          "src": "https://maps.google.com/maps?q=Heritage+Plaza,+Babarmahal,+Kathmandu,+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed",
+          "className": "w-full relative h-[450px] sm:h-[500px] bg-[#f4f4f4] overflow-hidden scroll-mt-24"
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "id": "prefooter-contact-articles-1",
+          "as": "section",
+          "anchorId": "contact-info",
+          "className": "relative w-full",
+          "content": [
+            {
+              "type": "Container",
+              "props": {
+                "id": "prefooter-container",
+                "as": "div",
+                "className": "relative max-w-[1200px] mx-auto",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "prefooter-grid",
+                      "as": "div",
+                      "className": "grid grid-cols-1 lg:grid-cols-2",
+                      "content": [
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "prefooter-left",
+                            "as": "div",
+                            "className": "bg-[#f5f5f5] px-6 sm:px-10 lg:pl-6 lg:pr-14 py-16 sm:py-20 lg:py-24",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "prefooter-contact-heading",
+                                  "tag": "h3",
+                                  "text": "Contact Info",
+                                  "className": "font-sans text-2xl sm:text-[26px] font-bold text-[#222222] tracking-tight"
+                                }
+                              },
+                              {
+                                "type": "Container",
+                                "props": {
+                                  "id": "prefooter-contact-divider",
+                                  "as": "div",
+                                  "className": "w-10 h-[3px] bg-[#b1976b] mt-3 mb-6"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "prefooter-call-now",
+                                  "href": "tel:(1)2345-2345-54",
+                                  "text": "Call Now : (1)2345-2345-54",
+                                  "className": "font-sans text-xl sm:text-[22px] text-[#b1976b] hover:text-[#977e55] transition-colors font-normal inline-block mb-6"
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "prefooter-email",
+                                  "href": "mailto:contact@cognialaw.com.np",
+                                  "text": "contact@cognialaw.com.np",
+                                  "className": "block text-xs sm:text-[13px] text-[#777777] hover:text-[#b1976b] mb-3.5"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "prefooter-hours",
+                                  "tag": "p",
+                                  "text": "Mon - Fri 09:00-17:00",
+                                  "className": "text-xs sm:text-[13px] text-[#777777] mb-3.5"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "prefooter-address",
+                                  "tag": "p",
+                                  "text": "12th Wall Street NY CV564 Unites States",
+                                  "className": "text-xs sm:text-[13px] text-[#777777] mb-6"
+                                }
+                              },
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "prefooter-desc",
+                                  "tag": "p",
+                                  "text": "Far far away, behind the word mountains, far from thte countries Vokalia and Consonantia, there live the blind texts. Separated they.",
+                                  "className": "text-xs sm:text-[13px] text-[#888888] leading-relaxed max-w-[420px] mb-8"
+                                }
+                              },
+                              {
+                                "type": "NewsletterForm",
+                                "props": {
+                                  "id": "prefooter-newsletter",
+                                  "placeholder": "Your Email Address",
+                                  "buttonLabel": "SUBSCRIBE",
+                                  "successMessage": "Thank you for subscribing!"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "id": "prefooter-right",
+                            "as": "div",
+                            "className": "bg-white px-6 sm:px-10 lg:pl-14 lg:pr-6 py-16 sm:py-20 lg:py-24",
+                            "content": [
+                              {
+                                "type": "TextNode",
+                                "props": {
+                                  "id": "prefooter-articles-heading",
+                                  "tag": "h3",
+                                  "text": "Recent Articles",
+                                  "className": "font-sans text-2xl sm:text-[26px] font-bold text-[#222222] tracking-tight"
+                                }
+                              },
+                              {
+                                "type": "Container",
+                                "props": {
+                                  "id": "prefooter-articles-divider",
+                                  "as": "div",
+                                  "className": "w-10 h-[3px] bg-[#b1976b] mt-3 mb-6"
+                                }
+                              },
+                              {
+                                "type": "ArticleList",
+                                "props": {
+                                  "id": "prefooter-article-list",
+                                  "articles": [
+                                    {
+                                      "id": "domestic-violence-california",
+                                      "title": "Domestic Violence in California – How a Lawyer Can Help",
+                                      "date": "FEBRUARY 28, 2019",
+                                      "author": "JOHN SMITH",
+                                      "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                      "href": "#news"
+                                    },
+                                    {
+                                      "id": "cruise-ship-claim",
+                                      "title": "Filing a Claim against a Cruise Ship Contractual Limitations",
+                                      "date": "FEBRUARY 28, 2019",
+                                      "author": "JOHN SMITH",
+                                      "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                      "href": "#news"
+                                    },
+                                    {
+                                      "id": "day-care-responsibility",
+                                      "title": "Day Care Responsibility to Protect Children",
+                                      "date": "FEBRUARY 28, 2019",
+                                      "author": "JOHN SMITH",
+                                      "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                      "href": "#news"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "LinkNode",
+                                "props": {
+                                  "id": "prefooter-read-more-news",
+                                  "href": "#news",
+                                  "text": "READ MORE NEWS",
+                                  "arrow": "right",
+                                  "className": "inline-flex items-center space-x-1.5 text-xs font-bold tracking-[0.18em] uppercase text-[#b1976b] hover:text-[#222222] transition-colors pt-2"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Footer2",
+        "props": {
+          "id": "footer-1",
+          "theme": "dark",
+          "layout": {
+            "padding": "80px"
+          },
+          "logoText": "Cognia",
+          "logoUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "brandLogo": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "brandSubtitle": "Attorneys at Law",
+          "description": "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into.",
+          "showNewsletter": false,
+          "contactTitle": "Contact Info",
+          "address": "Level 4, Heritage Plaza\nBabarmahal, Ramshah Path\nKathmandu 44600, Nepal",
+          "phone": "+977 1-4256789",
+          "email": "contact@cognialaw.com.np",
+          "linkColumns": [
+            {
+              "title": "Practice Areas",
+              "links": [
+                { "label": "Family Violence", "href": "#practices" },
+                { "label": "Car Accident Insurance", "href": "#practices" },
+                { "label": "Public Company Fraud", "href": "#practices" },
+                { "label": "Privacy Matter", "href": "#practices" },
+                { "label": "Failure of Apple Acquisition", "href": "#practices" }
+              ]
+            },
+            {
+              "title": "Featured Cases",
+              "links": [
+                { "label": "Giving Million Air Its Wings", "href": "#cases" },
+                { "label": "Making Sure It's Closed", "href": "#cases" },
+                { "label": "Nighmare on Wall Street", "href": "#cases" },
+                { "label": "MaTix Tax Invation", "href": "#cases" }
+              ]
+            }
+          ],
+          "socialLinks": [
+            {
+              "platform": "facebook",
+              "label": "Facebook",
+              "name": "Facebook",
+              "href": "https://facebook.com",
+              "id": "facebook"
+            },
+            {
+              "platform": "linkedin",
+              "label": "LinkedIn",
+              "name": "LinkedIn",
+              "href": "https://linkedin.com",
+              "id": "linkedin"
+            },
+            {
+              "platform": "pinterest",
+              "label": "Pinterest",
+              "name": "Pinterest",
+              "href": "https://pinterest.com",
+              "id": "pinterest"
+            },
+            {
+              "platform": "twitter",
+              "label": "Twitter",
+              "name": "Twitter",
+              "href": "https://twitter.com",
+              "id": "twitter"
+            },
+            {
+              "platform": "instagram",
+              "label": "Instagram",
+              "name": "Instagram",
+              "href": "https://instagram.com",
+              "id": "instagram"
+            }
+          ],
+          "copyrightNotice": "Copyright 2026 Cognia, All Right Reserved",
+          "bottomLinks": [
+            { "label": "Home", "href": "#home" },
+            { "label": "Cases", "href": "#cases" },
+            { "label": "About", "href": "#about-us" },
+            { "label": "Legal", "href": "#practices" },
+            { "label": "Contact", "href": "#contact" }
+          ],
+          "showBackToTop": false
+        }
+      }
+    ],
+    "zones": {}
+  }
+}

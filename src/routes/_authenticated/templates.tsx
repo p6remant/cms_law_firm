@@ -32,7 +32,7 @@ function TemplatesPage() {
           </div>
         )}
         {!isLoading && !error && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {templates.map((template) => (
               <TemplateCard key={template.id} template={template} />
             ))}

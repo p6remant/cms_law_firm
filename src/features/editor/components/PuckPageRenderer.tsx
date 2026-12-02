@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import { getWebsite } from '@/features/editor/api/website-api';
@@ -129,8 +129,17 @@ export function PuckPageRenderer({
     );
   }
 
+  const rootThemeVars = data.root.props?.themeVars;
+  const rootThemeStyle =
+    rootThemeVars && typeof rootThemeVars === 'object' && !Array.isArray(rootThemeVars)
+      ? (rootThemeVars as CSSProperties)
+      : undefined;
+
   return (
-    <div className="min-h-screen w-full bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink has-[[data-template-node]]:antialiased">
+    <div
+      style={rootThemeStyle}
+      className="min-h-screen w-full bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink has-[[data-template-node]]:antialiased"
+    >
       <Render config={puckConfig as PuckCoreConfig} data={data} metadata={renderMetadata} />
     </div>
   );
