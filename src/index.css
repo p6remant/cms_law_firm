@@ -2,6 +2,7 @@
 @source './features/editor/templates/**/*.json';
 
 @theme {
+  --breakpoint-4xl: 125rem;
   --color-paper: #f7f6f2;
   --color-paper-alt: #efece6;
   --color-surface: #ffffff;
