@@ -1,4 +1,42 @@
 @import 'tailwindcss';
+@source './features/editor/templates/**/*.json';
+
+@theme {
+  --color-paper: #f7f6f2;
+  --color-paper-alt: #efece6;
+  --color-surface: #ffffff;
+  --color-dark: #20211f;
+  --color-dark-alt: #181917;
+  --color-ink: #191919;
+  --color-muted: #66645f;
+  --color-accent: #1b633e;
+  --color-accent-dark: #144d30;
+  --color-line: #dcd9d1;
+  --color-line-dark: #343532;
+  --font-serif: 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', Times, serif;
+  --font-devanagari: 'Noto Sans Devanagari', system-ui, sans-serif;
+  --animate-hero-float: hero-float 4.6s ease-in-out infinite;
+  --animate-marquee: marquee 38s linear infinite;
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
 
 @layer base {
   button:not(:disabled),
@@ -6,4 +44,71 @@
   a {
     cursor: pointer;
   }
+}
+
+@layer utilities {
+  .animate-marquee {
+    width: max-content;
+  }
+}
+
+.animate-marquee,
+[data-puck-dropzone][data-template-slot].animate-marquee {
+  width: max-content;
+}
+
+.animate-marquee [contenteditable] {
+  white-space: nowrap;
+}
+
+.animate-marquee:hover,
+.animate-marquee:focus-within,
+.animate-hero-float:hover,
+.animate-hero-float:focus-within {
+  animation-play-state: paused;
+}
+
+/* Preserve template layout & positioning inside Puck's editor canvas */
+[data-puck-dropzone][data-template-slot] {
+  width: revert-layer;
+  height: revert-layer;
+}
+
+[data-puck-dropzone][data-template-slot][aria-hidden='true']:empty {
+  background: revert-layer;
+  outline: none;
+}
+
+[data-puck-component][data-template-positioned='absolute'] {
+  position: absolute !important;
+}
+
+[data-puck-component][data-template-positioned='sticky'] {
+  position: sticky !important;
+}
+
+[data-puck-component][data-template-positioned='fixed'] {
+  position: fixed !important;
+}
+
+[data-puck-dropzone='root:default-zone']:has([data-template-node]) {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Prevent Puck right-sidebar breadcrumbs and section heading from overlapping in narrow sidebars */
+[class*='_SidebarSection-title_'] [class*='_SidebarSection-breadcrumbs_'] {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+[class*='_SidebarSection-title_'] [class*='_Breadcrumbs_'] {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+[class*='_SidebarSection-title_'] [class*='_SidebarSection-heading_'] {
+  min-width: 0;
+  max-width: 100%;
 }

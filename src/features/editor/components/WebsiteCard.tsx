@@ -165,7 +165,7 @@ export function WebsiteCard({
     <article className="group relative isolate aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-lg border border-slate-300 bg-slate-950">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden bg-white"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink"
       >
         <div className="origin-top-left" style={{ width: '278%', transform: 'scale(0.36)' }}>
           <Render config={puckConfig as PuckCoreConfig} data={previewData} />

@@ -130,7 +130,7 @@ export function PuckPageRenderer({
   }
 
   return (
-    <div className="min-h-screen w-full bg-white">
+    <div className="min-h-screen w-full bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink has-[[data-template-node]]:antialiased">
       <Render config={puckConfig as PuckCoreConfig} data={data} metadata={renderMetadata} />
     </div>
   );
