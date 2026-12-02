@@ -1,6 +1,7 @@
 import { type Config, type Data, type RichText, type Slot } from '@puckeditor/core';
 
-export type SpacingValue = '0px' | '8px' | '16px' | '24px' | '32px' | '48px' | '64px' | '96px';
+export type SpacingValue =
+  '0px' | '8px' | '16px' | '24px' | '32px' | '48px' | '64px' | '80px' | '96px';
 
 export type LayoutFieldProps = {
   padding: SpacingValue;
@@ -157,6 +158,7 @@ export type Contact1Props = WithLayout<{
   description?: string;
   nameLabel?: string;
   emailLabel?: string;
+  subjectLabel?: string;
   messageLabel?: string;
   submitLabel?: string;
   successMessage?: string;
@@ -190,6 +192,8 @@ export type SocialLinkItem = {
   platform: SocialPlatform;
   href: string;
   label?: string;
+  id?: string;
+  name?: string;
 };
 
 export type FooterLinkItem = {
@@ -248,6 +252,7 @@ export type Footer2Props = WithLayout<{
   theme: 'dark' | 'light';
   logoText?: string;
   logoUrl?: string;
+  brandLogo?: string;
   brandSubtitle?: string;
   description?: string;
   showNewsletter?: boolean;
@@ -325,11 +330,16 @@ export type HeaderProps = WithLayout<{
 }>;
 
 export type HeroSlideItem = {
+  id?: string;
   badge?: string;
   title: string;
-  description: string;
+  description?: string;
+  subtitle?: string;
   ctaLabel?: string;
+  buttonText?: string;
+  buttonHref?: string;
   bgImage?: string;
+  image?: string;
 };
 
 export type HeroSliderProps = WithLayout<{
@@ -341,6 +351,12 @@ export type HeroSliderProps = WithLayout<{
   showDots: boolean;
   align: TextAlign;
   theme: 'dark' | 'light';
+  anchorId?: string;
+  autoplayDurationMs?: number;
+  styles?: {
+    vars?: Record<string, string>;
+    classes?: Record<string, string>;
+  };
 }>;
 
 export type TeamMemberItem = {
@@ -579,11 +595,55 @@ export type TemplateFAQItem = {
   metaValue?: string;
 };
 
+export type TemplateTeamSocialLink = {
+  platform: SocialPlatform;
+  href: string;
+};
+
+export type TemplateTeamMember = {
+  id?: string;
+  name: string;
+  role?: string;
+  specialty?: string;
+  subtitleTag?: string;
+  image?: string;
+  socials?: TemplateTeamSocialLink[];
+};
+
+export type TemplateSkillItem = {
+  name: string;
+  percent: number;
+};
+
+export type TemplateCaseStudyItem = {
+  id?: string;
+  title: string;
+  image?: string;
+  href?: string;
+};
+
+export type TemplateTestimonialItem = {
+  id?: string;
+  quote: string;
+  author: string;
+  role?: string;
+};
+
+export type TemplateArticleItem = {
+  id?: string;
+  title: string;
+  date?: string;
+  author?: string;
+  image?: string;
+  href?: string;
+};
+
 export type TemplateComponentProps = {
   NavHeader: TemplateNodeProps & {
     brandTitle?: string;
     brandSubtitle?: string;
     brandSecondarySubtitle?: string;
+    brandLogo?: string;
     brandHref?: string;
     brandAriaLabel?: string;
     links?: TemplateNavigationLink[];
@@ -607,6 +667,8 @@ export type TemplateComponentProps = {
   ImageNode: TemplateNodeProps & {
     src?: string;
     alt?: string;
+    width?: number;
+    height?: number;
     fill?: boolean;
     priority?: boolean;
     sizes?: string;
@@ -640,14 +702,89 @@ export type TemplateComponentProps = {
     noticeStrongText?: string;
     noticeBodyText?: string;
   };
+  VideoFeatureCard: TemplateNodeProps & {
+    posterSrc?: string;
+    posterAlt?: string;
+    playIconSrc?: string;
+    videoUrl?: string;
+    videoTitle?: string;
+    wrapperClassName?: string;
+  };
+  ReviewVideoBanner: TemplateNodeProps & {
+    backgroundImage?: string;
+    floatingBoxImage?: string;
+    playIconImage?: string;
+    videoUrl?: string;
+    heading?: string;
+    description?: string;
+  };
+  ConsultationForm: TemplateNodeProps & {
+    theme?: 'dark' | 'light';
+    backgroundImage?: string;
+    heading?: string;
+    description?: string;
+    namePlaceholder?: string;
+    phonePlaceholder?: string;
+    practiceOptions?: string[];
+    emailPlaceholder?: string;
+    messagePlaceholder?: string;
+    submitLabel?: string;
+    successHeading?: string;
+    successMessage?: string;
+    resetLabel?: string;
+    submitMode?: FormSubmitMode;
+    actionType?: FormActionType;
+    redirectUrl?: string;
+  };
+  TeamGrid: TemplateNodeProps & {
+    members?: TemplateTeamMember[];
+  };
+  SkillBars: TemplateNodeProps & {
+    heading?: string;
+    description?: string;
+    skills?: TemplateSkillItem[];
+  };
+  CaseStudiesCarousel: TemplateNodeProps & {
+    eyebrow?: string;
+    heading?: string;
+    items?: TemplateCaseStudyItem[];
+  };
+  TestimonialCarousel: TemplateNodeProps & {
+    eyebrow?: string;
+    heading?: string;
+    backgroundImage?: string;
+    autoplayIntervalMs?: number;
+    testimonials?: TemplateTestimonialItem[];
+  };
+  MapEmbed: TemplateNodeProps & {
+    title?: string;
+    src?: string;
+  };
+  NewsletterForm: TemplateNodeProps & {
+    placeholder?: string;
+    buttonLabel?: string;
+    successMessage?: string;
+    submitMode?: FormSubmitMode;
+    actionType?: FormActionType;
+    redirectUrl?: string;
+  };
+  ArticleList: TemplateNodeProps & {
+    articles?: TemplateArticleItem[];
+  };
 };
 
 export type CmsEditorComponentProps = EditorComponentProps & TemplateComponentProps;
 
-export type PuckConfig = Omit<Config<CmsEditorComponentProps>, 'components'> & {
-  components: Partial<Config<CmsEditorComponentProps>['components']>;
+export type CmsEditorRootProps = {
+  title?: string;
+  description?: string;
+  themeVars?: Record<string, string>;
 };
-export type PuckPageData = Data<CmsEditorComponentProps>;
+
+export type PuckConfig = Omit<Config<CmsEditorComponentProps, CmsEditorRootProps>, 'components'> & {
+  components: Partial<Config<CmsEditorComponentProps, CmsEditorRootProps>['components']>;
+};
+export type PuckPageData = Data<CmsEditorComponentProps, CmsEditorRootProps>;
 
 // --- Website API Types ---
 

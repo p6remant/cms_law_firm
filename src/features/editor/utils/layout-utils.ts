@@ -392,13 +392,43 @@ export function resolveBlockLayoutStyle(
 }
 
 /**
+ * Detects whether a HeroSlider props object represents a supplied-template HeroSlider
+ * rather than the standard CMS layout-wrapped HeroSliderBlock.
+ */
+export function isTemplateHeroSliderProps(props?: Record<string, unknown> | null): boolean {
+  if (!props || typeof props !== 'object') {
+    return false;
+  }
+  if (typeof props.styles === 'object' && props.styles !== null) {
+    return true;
+  }
+  if (typeof props.autoplayDurationMs === 'number') {
+    return true;
+  }
+  if (Array.isArray(props.slides) && props.slides.length > 0) {
+    const first: unknown = props.slides[0];
+    if (
+      typeof first === 'object' &&
+      first !== null &&
+      ('subtitle' in first || 'buttonText' in first || 'buttonHref' in first || 'image' in first)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Returns true when a component config or instance defines a layout field or prop,
- * excluding non-layout blocks such as Space.
+ * excluding non-layout blocks such as Space and supplied-template HeroSlider nodes.
  */
 export function isLayoutResizableComponent(
   fields?: Record<string, unknown> | null,
   item?: ResizableComponentData | null
 ): boolean {
+  if (item?.type === 'HeroSlider' && isTemplateHeroSliderProps(item.props)) {
+    return false;
+  }
   return Boolean((fields && 'layout' in fields) || (item && 'layout' in item.props));
 }
 
