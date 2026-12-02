@@ -92,9 +92,11 @@ export async function submitContactForm(
   const message = typeof payload.message === 'string' ? payload.message.trim() : '';
 
   return postPublicForm(PUBLIC_FORM_ENDPOINTS.CONTACT, websiteId, {
-    name,
-    email,
-    message,
+    data: {
+      name,
+      email,
+      message,
+    },
   });
 }
 
