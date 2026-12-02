@@ -25,6 +25,8 @@ const templateNodeTypes = new Set([
   'OrbitalShowcase',
   'AccordionList',
   'TabbedAccordion',
+  'Contact1',
+  'Footer2',
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import { getWebsite } from '@/features/editor/api/website-api';
 import type { PuckPageData } from '@/features/editor/types';
+import { isPreviewOrEditorContext } from '@/features/editor/utils/form-utils';
 import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
   DEFAULT_PAGE_DATA,
@@ -15,7 +16,13 @@ function getPageTitle(data: PuckPageData): string {
   return typeof title === 'string' && title.trim() ? title.trim() : 'Untitled';
 }
 
-export function PuckPageRenderer({ websiteId }: { websiteId?: string }) {
+export function PuckPageRenderer({
+  websiteId,
+  isPreview,
+}: {
+  websiteId?: string;
+  isPreview?: boolean;
+}) {
   const [data, setData] = useState<PuckPageData>(() =>
     websiteId ? DEFAULT_PAGE_DATA : loadSavedPageData()
   );
@@ -70,6 +77,16 @@ export function PuckPageRenderer({ websiteId }: { websiteId?: string }) {
     document.title = getPageTitle(data);
   }, [data]);
 
+  const resolvedIsPreview = isPreview ?? isPreviewOrEditorContext();
+  const trimmedWebsiteId = websiteId?.trim() ?? '';
+  const renderMetadata = useMemo<Record<string, unknown>>(
+    () => ({
+      ...(trimmedWebsiteId.length > 0 ? { websiteId: trimmedWebsiteId } : {}),
+      ...(resolvedIsPreview ? { isPreview: true } : {}),
+    }),
+    [trimmedWebsiteId, resolvedIsPreview]
+  );
+
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-600">
@@ -114,7 +131,7 @@ export function PuckPageRenderer({ websiteId }: { websiteId?: string }) {
 
   return (
     <div className="min-h-screen w-full bg-white">
-      <Render config={puckConfig as PuckCoreConfig} data={data} />
+      <Render config={puckConfig as PuckCoreConfig} data={data} metadata={renderMetadata} />
     </div>
   );
 }

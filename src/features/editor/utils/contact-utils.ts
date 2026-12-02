@@ -1,5 +1,11 @@
-import type { Contact1Props, Contact2Props, LayoutFieldProps } from '../types.ts';
-import { validateEmail } from './form-utils.ts';
+import type {
+  Contact1Props,
+  Contact2Props,
+  FormActionType,
+  FormSubmitMode,
+  LayoutFieldProps,
+} from '../types.ts';
+import { resolveFormButtonAction, validateEmail } from './form-utils.ts';
 import { resolveLayoutProps } from './layout-utils.ts';
 
 export interface ContactThemeClasses {
@@ -45,8 +51,8 @@ export function getContactThemeClasses(theme: 'light' | 'dark'): ContactThemeCla
       icon: 'text-black',
       link: 'text-black underline-offset-4 hover:underline tracking-normal',
       statusSuccess: 'bg-neutral-50 border-neutral-300 text-black tracking-normal',
-      statusError: 'bg-neutral-100 border-neutral-900 text-black tracking-normal',
-      errorText: 'text-neutral-900 tracking-normal',
+      statusError: 'bg-red-50 border-red-300 text-red-700 tracking-normal',
+      errorText: 'text-red-600 tracking-normal',
     };
   }
 
@@ -68,8 +74,8 @@ export function getContactThemeClasses(theme: 'light' | 'dark'): ContactThemeCla
     icon: 'text-white',
     link: 'text-white underline-offset-4 hover:underline tracking-normal',
     statusSuccess: 'bg-neutral-950 border-neutral-700 text-white tracking-normal',
-    statusError: 'bg-neutral-900 border-neutral-300 text-white tracking-normal',
-    errorText: 'text-neutral-200 tracking-normal',
+    statusError: 'bg-red-950/50 border-red-500/50 text-red-400 tracking-normal',
+    errorText: 'text-red-400 tracking-normal',
   };
 }
 
@@ -92,6 +98,9 @@ export const DEFAULT_CONTACT1_DATA: Contact1Props = {
   description:
     'Have a question or want to discuss a project? Send us a message and our team will respond promptly.',
   ...DEFAULT_FORM_COPY,
+  submitMode: 'action',
+  actionType: 'contact',
+  redirectUrl: '',
 };
 
 export const DEFAULT_CONTACT2_DATA: Contact2Props = {
@@ -180,6 +189,9 @@ export interface ResolvedContact1Props {
   submitLabel: string;
   successMessage: string;
   errorMessage: string;
+  submitMode: FormSubmitMode;
+  actionType: FormActionType;
+  redirectUrl?: string;
 }
 
 export interface ResolvedContact2Props {
@@ -275,6 +287,10 @@ function resolveContactBaseProps(props: Partial<ContactBaseProps>, defaults: Con
 export function resolveContact1Props(props: Partial<Contact1Props>): ResolvedContact1Props {
   const base = resolveContactBaseProps(props, DEFAULT_CONTACT1_DATA);
   const eyebrow = resolveOptionalCopy(props.eyebrow, DEFAULT_CONTACT1_DATA.eyebrow);
+  const buttonAction = resolveFormButtonAction(props, {
+    submitMode: 'action',
+    actionType: 'contact',
+  });
 
   const resolved: ResolvedContact1Props = {
     theme: base.theme,
@@ -287,6 +303,8 @@ export function resolveContact1Props(props: Partial<Contact1Props>): ResolvedCon
     submitLabel: base.submitLabel,
     successMessage: base.successMessage,
     errorMessage: base.errorMessage,
+    submitMode: buttonAction.submitMode,
+    actionType: buttonAction.actionType,
   };
 
   if (eyebrow !== undefined) {
@@ -294,6 +312,9 @@ export function resolveContact1Props(props: Partial<Contact1Props>): ResolvedCon
   }
   if (base.description !== undefined) {
     resolved.description = base.description;
+  }
+  if (buttonAction.redirectUrl !== undefined) {
+    resolved.redirectUrl = buttonAction.redirectUrl;
   }
 
   return resolved;

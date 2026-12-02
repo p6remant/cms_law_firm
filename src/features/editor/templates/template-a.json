@@ -6241,575 +6241,145 @@
         }
       },
       {
-        "type": "Container",
+        "type": "Contact1",
         "props": {
-          "id": "footer-623",
-          "as": "footer",
-          "className": "bg-dark text-paper",
-          "style": {
-            "--color-dark": "#20211f",
-            "--color-paper": "#f7f6f2",
-            "--color-accent": "#1b633e",
-            "--color-line-dark": "#343532"
+          "id": "contact-1",
+          "theme": "light",
+          "layout": {
+            "padding": "64px"
           },
-          "content": [
+          "eyebrow": "Written Inquiry",
+          "heading": "Send a confidential consultation request",
+          "description": "Kindly indicate the general nature of your matter so that a conflict-of-interest check may be completed prior to scheduling.",
+          "nameLabel": "Full Name",
+          "emailLabel": "Email Address",
+          "messageLabel": "Message",
+          "submitLabel": "Send Inquiry",
+          "submitMode": "action",
+          "actionType": "contact",
+          "redirectUrl": "",
+          "successMessage": "Thank you for your inquiry. Our chambers secretariat will respond shortly.",
+          "errorMessage": "Please check the highlighted fields and try again."
+        }
+      },
+      {
+        "type": "Footer2",
+        "props": {
+          "id": "footer-2",
+          "theme": "dark",
+          "layout": {
+            "padding": "64px"
+          },
+          "logoText": "Law Chambers & Legal Research",
+          "brandSubtitle": "ल चेम्बर्स एण्ड रिसर्च सेन्टर",
+          "description": "An independent law firm and statutory research chambers based at Ramshah Path, Kathmandu, dedicated to principled litigation, corporate counsel, and legal scholarship across Nepal.",
+          "showNewsletter": true,
+          "newsletterHeading": "Legal Briefings & Statutory Updates",
+          "newsletterDescription": "Receive periodic updates on Supreme Court jurisprudence, statutory amendments, and chambers publications.",
+          "newsletterPlaceholder": "Enter your email",
+          "newsletterButtonText": "Subscribe",
+          "submitMode": "action",
+          "actionType": "subscribe",
+          "redirectUrl": "",
+          "contactTitle": "Chambers Secretariat",
+          "address": "Chambers House, 3rd Floor\nRamshah Path, Putalisadak\nKathmandu 44600, Nepal",
+          "phone": "+977 (01) 4258910",
+          "email": "chambers@lawchambers.com.np",
+          "linkColumns": [
             {
-              "type": "Container",
-              "props": {
-                "id": "div-622",
-                "as": "div",
-                "className": "mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 py-16 sm:py-20",
-                "content": [
-                  {
-                    "type": "Container",
-                    "props": {
-                      "id": "div-612",
-                      "as": "div",
-                      "className": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-14 border-b border-line-dark",
-                      "content": [
-                        {
-                          "type": "Container",
-                          "props": {
-                            "id": "div-574",
-                            "as": "div",
-                            "className": "lg:col-span-4",
-                            "content": [
-                              {
-                                "type": "LinkNode",
-                                "props": {
-                                  "id": "link-565",
-                                  "href": "#top",
-                                  "className": "inline-block",
-                                  "content": [
-                                    {
-                                      "type": "TextNode",
-                                      "props": {
-                                        "id": "span-563",
-                                        "tag": "span",
-                                        "text": "Law Chambers & Legal Research",
-                                        "className": "font-serif text-2xl font-normal tracking-tight text-paper"
-                                      }
-                                    },
-                                    {
-                                      "type": "TextNode",
-                                      "props": {
-                                        "id": "span-564",
-                                        "tag": "span",
-                                        "text": "ल चेम्बर्स एण्ड रिसर्च सेन्टर",
-                                        "className": "mt-1 block font-devanagari text-xs text-paper/70"
-                                      }
-                                    }
-                                  ]
-                                }
-                              },
-                              {
-                                "type": "TextNode",
-                                "props": {
-                                  "id": "p-566",
-                                  "tag": "p",
-                                  "text": "An independent law firm and statutory research chambers based at Ramshah Path, Kathmandu, dedicated to principled litigation, corporate counsel, and legal scholarship across Nepal.",
-                                  "className": "mt-4 text-sm leading-relaxed text-paper/75 max-w-sm"
-                                }
-                              },
-                              {
-                                "type": "Container",
-                                "props": {
-                                  "id": "div-573",
-                                  "as": "div",
-                                  "className": "mt-6 text-xs text-paper/70 space-y-1",
-                                  "content": [
-                                    {
-                                      "type": "TextNode",
-                                      "props": {
-                                        "id": "p-567",
-                                        "tag": "p",
-                                        "text": "Chambers House, 3rd Floor, Ramshah Path, Putalisadak"
-                                      }
-                                    },
-                                    {
-                                      "type": "TextNode",
-                                      "props": {
-                                        "id": "p-568",
-                                        "tag": "p",
-                                        "text": "Kathmandu 44600, Nepal"
-                                      }
-                                    },
-                                    {
-                                      "type": "TextNode",
-                                      "props": {
-                                        "id": "p-572",
-                                        "tag": "p",
-                                        "className": "pt-2",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-569",
-                                              "href": "tel:+97714258910",
-                                              "className": "text-paper hover:text-accent transition-colors",
-                                              "text": "+977 (01) 4258910"
-                                            }
-                                          },
-                                          {
-                                            "type": "TextNode",
-                                            "props": {
-                                              "id": "span-570",
-                                              "tag": "span",
-                                              "text": " · "
-                                            }
-                                          },
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-571",
-                                              "href": "mailto:chambers@lawchambers.com.np",
-                                              "className": "text-paper hover:text-accent transition-colors",
-                                              "text": "chambers@lawchambers.com.np"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  ]
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "type": "Container",
-                          "props": {
-                            "id": "div-589",
-                            "as": "div",
-                            "className": "lg:col-span-3",
-                            "content": [
-                              {
-                                "type": "TextNode",
-                                "props": {
-                                  "id": "h2-575",
-                                  "tag": "h2",
-                                  "text": "Practice Areas",
-                                  "className": "text-xs font-medium uppercase tracking-[0.16em] text-accent"
-                                }
-                              },
-                              {
-                                "type": "Container",
-                                "props": {
-                                  "id": "ul-588",
-                                  "as": "ul",
-                                  "className": "mt-4 space-y-2.5 text-sm",
-                                  "content": [
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-577",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-576",
-                                              "href": "#pa-business-and-corporate-law",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Business & Corporate Law"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-579",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-578",
-                                              "href": "#pa-civil-law",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Civil & Property Law"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-581",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-580",
-                                              "href": "#pa-criminal-defence",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Criminal Defence"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-583",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-582",
-                                              "href": "#pa-foreign-direct-investment",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Foreign Direct Investment"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-585",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-584",
-                                              "href": "#pa-family-law",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Family & Divorce Law"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-587",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-586",
-                                              "href": "#pa-intellectual-property-law",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Intellectual Property"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  ]
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "type": "Container",
-                          "props": {
-                            "id": "div-600",
-                            "as": "div",
-                            "className": "lg:col-span-2",
-                            "content": [
-                              {
-                                "type": "TextNode",
-                                "props": {
-                                  "id": "h2-590",
-                                  "tag": "h2",
-                                  "text": "The Chambers",
-                                  "className": "text-xs font-medium uppercase tracking-[0.16em] text-accent"
-                                }
-                              },
-                              {
-                                "type": "Container",
-                                "props": {
-                                  "id": "ul-599",
-                                  "as": "ul",
-                                  "className": "mt-4 space-y-2.5 text-sm",
-                                  "content": [
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-592",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-591",
-                                              "href": "#the-firm",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "The Firm & History"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-594",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-593",
-                                              "href": "#practice-areas",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "All Practice Areas"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-596",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-595",
-                                              "href": "#foreword",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Founder’s Foreword"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-598",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-597",
-                                              "href": "#partners",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Partners & Counsel"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  ]
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "type": "Container",
-                          "props": {
-                            "id": "div-611",
-                            "as": "div",
-                            "className": "lg:col-span-3",
-                            "content": [
-                              {
-                                "type": "TextNode",
-                                "props": {
-                                  "id": "h2-601",
-                                  "tag": "h2",
-                                  "text": "Legal Resources",
-                                  "className": "text-xs font-medium uppercase tracking-[0.16em] text-accent"
-                                }
-                              },
-                              {
-                                "type": "Container",
-                                "props": {
-                                  "id": "ul-610",
-                                  "as": "ul",
-                                  "className": "mt-4 space-y-2.5 text-sm",
-                                  "content": [
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-603",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-602",
-                                              "href": "#questions",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Frequently Asked Questions",
-                                              "external": false,
-                                              "arrow": "none"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-605",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-604",
-                                              "href": "#judgments",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Selected Supreme Court Judgments",
-                                              "external": false,
-                                              "arrow": "none"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-607",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-606",
-                                              "href": "#contact",
-                                              "className": "text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Confidential Consultation",
-                                              "external": false,
-                                              "arrow": "none"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "type": "Container",
-                                      "props": {
-                                        "id": "li-609",
-                                        "as": "li",
-                                        "content": [
-                                          {
-                                            "type": "LinkNode",
-                                            "props": {
-                                              "id": "link-608",
-                                              "href": "https://nkp.gov.np/",
-                                              "className": "inline-flex items-center gap-1.5 text-paper/80 hover:text-paper transition-colors",
-                                              "text": "Nepal Kanoon Patrika (External)",
-                                              "external": true,
-                                              "arrow": "up-right",
-                                              "arrowClassName": "text-accent text-xs"
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  ]
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "Container",
-                    "props": {
-                      "id": "div-618",
-                      "as": "div",
-                      "className": "py-10 border-b border-line-dark",
-                      "content": [
-                        {
-                          "type": "TextNode",
-                          "props": {
-                            "id": "h2-613",
-                            "tag": "h2",
-                            "text": "Informational Notice & Professional Conduct Disclaimer",
-                            "className": "text-xs font-medium uppercase tracking-[0.16em] text-accent"
-                          }
-                        },
-                        {
-                          "type": "Container",
-                          "props": {
-                            "id": "div-617",
-                            "as": "div",
-                            "className": "mt-4 space-y-3 text-xs sm:text-sm leading-relaxed text-paper/75",
-                            "content": [
-                              {
-                                "type": "TextNode",
-                                "props": {
-                                  "id": "p-614",
-                                  "tag": "p",
-                                  "text": "The materials published on this website are provided by Law Chambers & Legal Research solely for general informational and institutional identification purposes. Nothing contained herein constitutes a formal legal opinion, statutory advice, or an inducement or solicitation of legal engagement."
-                                }
-                              },
-                              {
-                                "type": "TextNode",
-                                "props": {
-                                  "id": "p-615",
-                                  "tag": "p",
-                                  "text": "Accessing this website, reading its statutory summaries, or initiating preliminary correspondence with our office does not create an advocate-client relationship unless and until a formal written engagement letter or Wakalatnama is executed following a conflict-of-interest review."
-                                }
-                              },
-                              {
-                                "type": "TextNode",
-                                "props": {
-                                  "id": "p-616",
-                                  "tag": "p",
-                                  "text": "Please note: All names, dates, and credentials presented in this prototype are structured placeholder data prepared for design and architectural verification. Final publication requires review and verification by the firm’s legal counsel in accordance with the Code of Conduct for Legal Practitioners, 2079 issued by the Nepal Bar Council."
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "Container",
-                    "props": {
-                      "id": "div-621",
-                      "as": "div",
-                      "className": "pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-paper/65",
-                      "content": [
-                        {
-                          "type": "TextNode",
-                          "props": {
-                            "id": "p-619",
-                            "tag": "p",
-                            "text": "© 2026 Law Chambers & Legal Research (2055 B.S.). All rights reserved."
-                          }
-                        },
-                        {
-                          "type": "TextNode",
-                          "props": {
-                            "id": "p-620",
-                            "tag": "p",
-                            "text": "Prepared in compliance with informational guidelines under the Nepal Bar Council Act, 2050."
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
+              "title": "Practice Areas",
+              "links": [
+                {
+                  "label": "Business & Corporate Law",
+                  "href": "#pa-business-and-corporate-law"
+                },
+                {
+                  "label": "Civil & Property Law",
+                  "href": "#pa-civil-law"
+                },
+                {
+                  "label": "Criminal Defence",
+                  "href": "#pa-criminal-defence"
+                },
+                {
+                  "label": "Foreign Direct Investment",
+                  "href": "#pa-foreign-direct-investment"
+                },
+                {
+                  "label": "Family & Divorce Law",
+                  "href": "#pa-family-law"
+                },
+                {
+                  "label": "Intellectual Property",
+                  "href": "#pa-intellectual-property-law"
+                }
+              ]
+            },
+            {
+              "title": "The Chambers",
+              "links": [
+                {
+                  "label": "The Firm & History",
+                  "href": "#the-firm"
+                },
+                {
+                  "label": "All Practice Areas",
+                  "href": "#practice-areas"
+                },
+                {
+                  "label": "Founder’s Foreword",
+                  "href": "#foreword"
+                },
+                {
+                  "label": "Partners & Counsel",
+                  "href": "#partners"
+                }
+              ]
+            },
+            {
+              "title": "Legal Resources",
+              "links": [
+                {
+                  "label": "Frequently Asked Questions",
+                  "href": "#questions"
+                },
+                {
+                  "label": "Selected Supreme Court Judgments",
+                  "href": "#judgments"
+                },
+                {
+                  "label": "Confidential Consultation",
+                  "href": "#contact"
+                },
+                {
+                  "label": "Nepal Kanoon Patrika (External)",
+                  "href": "https://nkp.gov.np/",
+                  "isExternal": true
+                }
+              ]
             }
-          ]
+          ],
+          "socialLinks": [],
+          "copyrightNotice": "© 2026 Law Chambers & Legal Research (2055 B.S.). All rights reserved.",
+          "bottomLinks": [
+            {
+              "label": "The Firm & History",
+              "href": "#the-firm"
+            },
+            {
+              "label": "All Practice Areas",
+              "href": "#practice-areas"
+            },
+            {
+              "label": "Frequently Asked Questions",
+              "href": "#questions"
+            },
+            {
+              "label": "Confidential Consultation",
+              "href": "#contact"
+            }
+          ],
+          "showBackToTop": true
         }
       }
     ],

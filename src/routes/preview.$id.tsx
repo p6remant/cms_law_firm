@@ -5,7 +5,7 @@ function WebsitePreviewPage() {
   const { id } = Route.useParams();
   return (
     <main className="min-h-screen w-full bg-white antialiased">
-      <PuckPageRenderer key={id} websiteId={id} />
+      <PuckPageRenderer key={id} websiteId={id} isPreview />
     </main>
   );
 }
