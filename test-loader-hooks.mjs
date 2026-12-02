@@ -36,6 +36,14 @@ export function resolve(specifier, context, nextResolve) {
 }
 
 export async function load(url, context, nextLoad) {
+  if (url.endsWith('?url')) {
+    return {
+      format: 'module',
+      shortCircuit: true,
+      source: `export default ${JSON.stringify(url.slice(0, -4))};`,
+    };
+  }
+
   if (url.endsWith('.ts')) {
     const filePath = fileURLToPath(url);
     let source;
