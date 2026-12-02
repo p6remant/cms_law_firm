@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Puck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
 import { ArrowLeft, Check, Loader2, Pencil, Save } from 'lucide-react';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import { toast } from 'react-toastify';
 import { BlockResizeOverlay } from '@/features/editor/components/BlockResizeOverlay';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import type { PuckPageData } from '@/features/editor/types';
 import { getWebsite, patchWebsite } from '@/features/editor/api/website-api';
+import { attachCanvasLinkNavigationGuard } from '@/features/editor/utils/canvas-link-guard';
 import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
   DEFAULT_PAGE_DATA,
@@ -202,8 +203,34 @@ function EditorHeaderActions({
   );
 }
 
+function EditorCanvasIframe({
+  children,
+  document,
+}: {
+  children: React.ReactNode;
+  document?: Document;
+}) {
+  useEffect(() => {
+    if (!document) {
+      return;
+    }
+
+    return attachCanvasLinkNavigationGuard(document, {
+      onNewTabAttempt: () => {
+        toast.info('Link navigation is disabled in the editor. Use Preview to test links.', {
+          toastId: 'editor-canvas-link-guard',
+          autoClose: 2500,
+        });
+      },
+    });
+  }, [document]);
+
+  return <>{children}</>;
+}
+
 export function PuckEditor({ websiteId }: { websiteId: string }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const [initialData, setInitialData] = useState<PuckPageData>(DEFAULT_PAGE_DATA);
   const [autoSave, setAutoSave] = useState(() => loadAutoSavePreference());
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
@@ -321,13 +348,26 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
   );
 
   const handlePreview = useCallback(async () => {
-    if (await handleSave()) {
-      await navigate({
-        to: '/preview/$id',
-        params: { id: websiteId },
-      });
+    const previewHref = router.buildLocation({
+      to: '/preview/$id',
+      params: { id: websiteId },
+    }).href;
+
+    const previewWindow = window.open('', '_blank');
+    if (previewWindow) {
+      previewWindow.opener = null;
     }
-  }, [handleSave, navigate, websiteId]);
+
+    if (await handleSave()) {
+      if (previewWindow) {
+        previewWindow.location.href = previewHref;
+      } else {
+        window.open(previewHref, '_blank', 'noopener,noreferrer');
+      }
+    } else {
+      previewWindow?.close();
+    }
+  }, [handleSave, router, websiteId]);
 
   if (isLoadingWebsite) {
     return (
@@ -379,6 +419,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
         onChange={handlePuckChange}
         overrides={{
           componentOverlay: BlockResizeOverlay,
+          iframe: EditorCanvasIframe,
           header: ({ children }) => {
             if (React.isValidElement(children)) {
               const inner = (children.props as { children?: React.ReactNode }).children;

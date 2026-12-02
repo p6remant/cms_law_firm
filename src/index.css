@@ -95,3 +95,20 @@
   background-color: var(--color-paper);
   color: var(--color-ink);
 }
+
+/* Prevent Puck right-sidebar breadcrumbs and section heading from overlapping in narrow sidebars */
+[class*='_SidebarSection-title_'] [class*='_SidebarSection-breadcrumbs_'] {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+[class*='_SidebarSection-title_'] [class*='_Breadcrumbs_'] {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+[class*='_SidebarSection-title_'] [class*='_SidebarSection-heading_'] {
+  min-width: 0;
+  max-width: 100%;
+}
