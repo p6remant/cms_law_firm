@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Puck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
-import { ArrowLeft, Check, Loader2, Pencil, Save } from 'lucide-react';
-import { useNavigate, useRouter } from '@tanstack/react-router';
+import { AlertTriangle, ArrowLeft, Check, Globe, Loader2, Pencil, Save } from 'lucide-react';
+import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { toast } from 'react-toastify';
 import { BlockResizeOverlay } from '@/features/editor/components/BlockResizeOverlay';
+import { PublishWebsiteModal } from '@/features/editor/components/PublishWebsiteModal';
 import { puckConfig } from '@/features/editor/config/puck-config';
-import type { PuckPageData } from '@/features/editor/types';
-import { getWebsite, patchWebsite } from '@/features/editor/api/website-api';
+import type { PuckPageData, Website } from '@/features/editor/types';
+import { getWebsite, patchWebsite, publishWebsite } from '@/features/editor/api/website-api';
 import { attachCanvasLinkNavigationGuard } from '@/features/editor/utils/canvas-link-guard';
 import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
@@ -18,6 +19,207 @@ import {
 } from '@/features/editor/utils/editor-storage';
 
 type SaveStatus = 'saved' | 'unsaved' | 'saving';
+type WebsitePublishStatus = 'DRAFT' | 'PUBLISHED';
+
+function normalizeWebsitePublishStatus(status: string | undefined): WebsitePublishStatus {
+  return status?.trim().toUpperCase() === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT';
+}
+
+function DraftWebsiteModal({
+  isOpen,
+  title,
+  isUpdating,
+  error,
+  onCancel,
+  onConfirm,
+}: {
+  isOpen: boolean;
+  title: string;
+  isUpdating: boolean;
+  error: string | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isUpdating) {
+        event.preventDefault();
+        onCancel();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, isUpdating, onCancel]);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
+      onClick={() => {
+        if (!isUpdating) {
+          onCancel();
+        }
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="draft-website-modal-title"
+        aria-describedby="draft-website-modal-description"
+        className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-lg"
+        onClick={(event) => {
+          event.stopPropagation();
+        }}
+      >
+        <div className="flex flex-col items-center text-center">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-900">
+            <Globe className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="mt-3.5">
+            <h2 id="draft-website-modal-title" className="text-base font-semibold text-slate-900">
+              Move website to Draft?
+            </h2>
+            <p
+              id="draft-website-modal-description"
+              className="mt-1.5 text-xs leading-relaxed text-slate-500"
+            >
+              Moving &quot;{title || 'Untitled'}&quot; to Draft will unpublish it from your live
+              site.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-left text-xs leading-relaxed text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          <p>Public visitors will no longer see this website until it is published again.</p>
+        </div>
+
+        {error !== null && error.trim().length > 0 && (
+          <div
+            role="alert"
+            className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-left text-xs leading-relaxed text-red-700"
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="mt-6 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={onCancel}
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={onConfirm}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isUpdating && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+            {isUpdating ? 'Updating...' : 'Move to Draft'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UnsavedChangesModal({
+  isOpen,
+  onCancel,
+  onDiscard,
+}: {
+  isOpen: boolean;
+  onCancel: () => void;
+  onDiscard: () => void;
+}) {
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCancel();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onCancel]);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
+      onClick={onCancel}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="unsaved-changes-modal-title"
+        aria-describedby="unsaved-changes-modal-description"
+        className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-lg"
+        onClick={(event) => {
+          event.stopPropagation();
+        }}
+      >
+        <div className="flex flex-col items-center text-center">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="mt-3.5">
+            <h2 id="unsaved-changes-modal-title" className="text-base font-semibold text-slate-900">
+              Discard changes?
+            </h2>
+            <p
+              id="unsaved-changes-modal-description"
+              className="mt-1.5 text-xs leading-relaxed text-slate-500"
+            >
+              You have unsaved changes. Are you sure you want to discard them?
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onDiscard}
+            className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+          >
+            Discard
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function EditorHeaderTitle({ className }: { className?: string }) {
   const { appState, dispatch } = usePuck();
@@ -121,13 +323,19 @@ function EditorHeaderTitle({ className }: { className?: string }) {
 function EditorHeaderActions({
   autoSave,
   saveStatus,
+  websiteStatus,
+  isUpdatingStatus,
   onToggleAutoSave,
+  onStatusChange,
   onSave,
   onPreview,
 }: {
   autoSave: boolean;
   saveStatus: SaveStatus;
+  websiteStatus: WebsitePublishStatus;
+  isUpdatingStatus: boolean;
   onToggleAutoSave: (enabled: boolean) => void;
+  onStatusChange: (nextStatus: WebsitePublishStatus) => void;
   onSave: () => void;
   onPreview: () => void;
 }) {
@@ -179,6 +387,25 @@ function EditorHeaderActions({
           />
         </span>
       </button>
+
+      {/* Status selector (Draft / Published) */}
+      <select
+        aria-label="Website status"
+        value={websiteStatus}
+        disabled={isUpdatingStatus}
+        onChange={(e) => {
+          onStatusChange(e.target.value === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT');
+        }}
+        className={`h-6 cursor-pointer rounded border px-2 text-[11px] font-medium shadow-2xs transition focus:outline-none focus:ring-1 focus:ring-neutral-400 disabled:cursor-not-allowed disabled:opacity-50 ${
+          websiteStatus === 'PUBLISHED'
+            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70'
+            : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+        }`}
+        title="Change website publish status"
+      >
+        <option value="DRAFT">Draft</option>
+        <option value="PUBLISHED">Published</option>
+      </select>
 
       {/* Action buttons (Preview & Save) styled compact */}
       <div className="flex items-center gap-1.5">
@@ -232,17 +459,30 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
   const navigate = useNavigate();
   const router = useRouter();
   const [initialData, setInitialData] = useState<PuckPageData>(DEFAULT_PAGE_DATA);
-  const [autoSave, setAutoSave] = useState(() => loadAutoSavePreference());
+  const [autoSave, setAutoSave] = useState(() => loadAutoSavePreference(false));
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
+  const [websiteRecord, setWebsiteRecord] = useState<Website | null>(null);
+  const [websiteStatus, setWebsiteStatus] = useState<WebsitePublishStatus>('DRAFT');
+  const [pendingStatusTarget, setPendingStatusTarget] = useState<WebsitePublishStatus | null>(null);
+  const [pendingDraftTitle, setPendingDraftTitle] = useState('');
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [statusUpdateError, setStatusUpdateError] = useState<string | null>(null);
   const [isLoadingWebsite, setIsLoadingWebsite] = useState(true);
   const [websiteLoadError, setWebsiteLoadError] = useState<string | null>(null);
 
   const latestDataRef = useRef<PuckPageData>(initialData);
   const autoSaveRef = useRef(autoSave);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const websiteStatusRef = useRef('draft');
+  const websiteStatusRef = useRef<WebsitePublishStatus>('DRAFT');
   const saveQueueRef = useRef<Promise<boolean>>(Promise.resolve(true));
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const hasUnsavedChanges = saveStatus !== 'saved';
+
+  const blocker = useBlocker({
+    shouldBlockFn: () => hasUnsavedChanges,
+    enableBeforeUnload: () => hasUnsavedChanges,
+    withResolver: true,
+  });
 
   useEffect(() => {
     autoSaveRef.current = autoSave;
@@ -262,8 +502,11 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
           return;
         }
         const pageData = normalizeWebsiteContent(website.content);
-        websiteStatusRef.current = website.status || 'draft';
+        const normalizedStatus = normalizeWebsitePublishStatus(website.status);
+        websiteStatusRef.current = normalizedStatus;
         latestDataRef.current = pageData;
+        setWebsiteRecord(website);
+        setWebsiteStatus(normalizedStatus);
         setInitialData(pageData);
         setSaveStatus('saved');
       })
@@ -305,7 +548,10 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
           content: pageData,
           status: websiteStatusRef.current,
         });
-        websiteStatusRef.current = savedWebsite.status || 'draft';
+        const normalizedStatus = normalizeWebsitePublishStatus(savedWebsite.status);
+        websiteStatusRef.current = normalizedStatus;
+        setWebsiteRecord(savedWebsite);
+        setWebsiteStatus(normalizedStatus);
         setSaveStatus(latestDataRef.current === pageData ? 'saved' : 'unsaved');
         return true;
       } catch (err: unknown) {
@@ -346,6 +592,79 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     },
     [handleSave]
   );
+
+  const handleRequestStatusChange = useCallback(
+    (nextStatus: WebsitePublishStatus) => {
+      if (nextStatus === websiteStatus || isUpdatingStatus) {
+        return;
+      }
+      setStatusUpdateError(null);
+      if (nextStatus === 'DRAFT') {
+        const currentTitle = latestDataRef.current.root.props?.title;
+        setPendingDraftTitle(typeof currentTitle === 'string' ? currentTitle : '');
+      }
+      setPendingStatusTarget(nextStatus);
+    },
+    [websiteStatus, isUpdatingStatus]
+  );
+
+  const handleCancelStatusChange = useCallback(() => {
+    if (!isUpdatingStatus) {
+      setStatusUpdateError(null);
+      setPendingStatusTarget(null);
+    }
+  }, [isUpdatingStatus]);
+
+  const handleConfirmPublish = useCallback(async () => {
+    if (isUpdatingStatus) {
+      return;
+    }
+    setIsUpdatingStatus(true);
+    setStatusUpdateError(null);
+    try {
+      const saved = await handleSave();
+      if (!saved) {
+        setStatusUpdateError('Failed to save changes before publishing.');
+        return;
+      }
+      const published = await publishWebsite(websiteId);
+      const nextStatus = normalizeWebsitePublishStatus(published.status || 'PUBLISHED');
+      websiteStatusRef.current = nextStatus;
+      setWebsiteRecord(published);
+      setWebsiteStatus(nextStatus);
+      setPendingStatusTarget(null);
+      toast.success('Website is now published.');
+    } catch (err: unknown) {
+      setStatusUpdateError(err instanceof Error ? err.message : 'Failed to publish website.');
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  }, [handleSave, isUpdatingStatus, websiteId]);
+
+  const handleConfirmDraft = useCallback(async () => {
+    if (isUpdatingStatus) {
+      return;
+    }
+    setIsUpdatingStatus(true);
+    setStatusUpdateError(null);
+    try {
+      const updated = await patchWebsite(websiteId, {
+        content: latestDataRef.current,
+        status: 'DRAFT',
+      });
+      const nextStatus = normalizeWebsitePublishStatus(updated.status || 'DRAFT');
+      websiteStatusRef.current = nextStatus;
+      setWebsiteRecord(updated);
+      setWebsiteStatus(nextStatus);
+      setSaveStatus('saved');
+      setPendingStatusTarget(null);
+      toast.success('Website moved to Draft.');
+    } catch (err: unknown) {
+      setStatusUpdateError(err instanceof Error ? err.message : 'Failed to move website to Draft.');
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  }, [isUpdatingStatus, websiteId]);
 
   const handlePreview = useCallback(async () => {
     const previewHref = router.buildLocation({
@@ -486,7 +805,10 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
             <EditorHeaderActions
               autoSave={autoSave}
               saveStatus={saveStatus}
+              websiteStatus={websiteStatus}
+              isUpdatingStatus={isUpdatingStatus}
               onToggleAutoSave={handleAutoSaveToggle}
+              onStatusChange={handleRequestStatusChange}
               onSave={() => {
                 void handleSave();
               }}
@@ -495,6 +817,37 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
               }}
             />
           ),
+        }}
+      />
+
+      <PublishWebsiteModal
+        website={pendingStatusTarget === 'PUBLISHED' ? websiteRecord : null}
+        isPublishing={isUpdatingStatus}
+        error={statusUpdateError}
+        onCancel={handleCancelStatusChange}
+        onConfirm={() => {
+          void handleConfirmPublish();
+        }}
+      />
+
+      <DraftWebsiteModal
+        isOpen={pendingStatusTarget === 'DRAFT'}
+        title={pendingDraftTitle}
+        isUpdating={isUpdatingStatus}
+        error={statusUpdateError}
+        onCancel={handleCancelStatusChange}
+        onConfirm={() => {
+          void handleConfirmDraft();
+        }}
+      />
+
+      <UnsavedChangesModal
+        isOpen={blocker.status === 'blocked'}
+        onCancel={() => {
+          blocker.reset?.();
+        }}
+        onDiscard={() => {
+          blocker.proceed?.();
         }}
       />
     </div>
