@@ -11,14 +11,24 @@ import {
   useTable,
 } from '@tanstack/react-table';
 import type { PaginationState, ReactTable, Updater } from '@tanstack/react-table';
-import { listInquiries } from '../api/inquiries-api.ts';
-import type { Inquiry, InquiryListQueryParams } from '../types.ts';
+import { toast } from 'react-toastify';
+import { listInquiries, patchInquiryReplied } from '../api/inquiries-api.ts';
+import type { Inquiry, InquiryListQueryParams, InquiryOrder } from '../types.ts';
 
 export const DEFAULT_INQUIRIES_PAGE_SIZE = 10;
 export const INQUIRIES_PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 
 export type InquiryItem = Inquiry;
 export type InquirySortOrder = 'latest' | 'oldest';
+export type InquiryRepliedFilter = 'all' | 'replied' | 'pending';
+
+export interface InquiryUrlSearchState {
+  page?: number;
+  page_size?: number;
+  order_by?: InquiryOrder;
+  search?: string;
+  replied?: boolean;
+}
 
 export interface InquiryRow {
   id: number;
@@ -26,12 +36,18 @@ export interface InquiryRow {
   email: string;
   phone: string;
   message: string;
+  replied: boolean;
   createdAt: string;
   formattedDate: string;
 }
 
 export interface UseInquiriesTableOptions {
+  initialPage?: number;
   initialPageSize?: number;
+  initialOrderBy?: InquiryOrder;
+  initialSearch?: string;
+  initialReplied?: boolean;
+  onUrlStateChange?: (state: InquiryUrlSearchState) => void;
 }
 
 export interface UseInquiriesTableReturn {
@@ -47,6 +63,8 @@ export interface UseInquiriesTableReturn {
   clearSearch: () => void;
   sortOrder: InquirySortOrder;
   setSortOrder: (order: InquirySortOrder) => void;
+  repliedFilter: InquiryRepliedFilter;
+  setRepliedFilter: (filter: InquiryRepliedFilter) => void;
   setPageIndex: (pageIndex: number) => void;
   setPageSize: (pageSize: number) => void;
   nextPage: () => void;
@@ -58,6 +76,8 @@ export interface UseInquiriesTableReturn {
   range: { start: number; end: number };
   isLoading: boolean;
   error: string | null;
+  updatingInquiryIds: ReadonlySet<number>;
+  toggleReplied: (id: number, nextReplied: boolean) => Promise<void>;
   refetch: () => Promise<void>;
 }
 
@@ -87,6 +107,7 @@ export function mapInquiryToRow(inquiry: Inquiry): InquiryRow {
     email: inquiry.data.email,
     phone: typeof inquiry.data.phone === 'string' ? inquiry.data.phone.trim() : '',
     message: inquiry.data.message,
+    replied: inquiry.replied,
     createdAt: inquiry.created_at,
     formattedDate: formatInquiryDate(inquiry.created_at),
   };
@@ -177,10 +198,45 @@ export function clampPageIndex(pageIndex: number, pageCount: number): number {
   return Math.min(Math.trunc(pageIndex), Math.max(0, Math.trunc(pageCount) - 1));
 }
 
+export function orderToSortOrder(order?: InquiryOrder): InquirySortOrder {
+  return order === 1 ? 'oldest' : 'latest';
+}
+
+export function sortOrderToApiOrder(sortOrder: InquirySortOrder): InquiryOrder {
+  return sortOrder === 'oldest' ? 1 : -1;
+}
+
+export function repliedParamToFilter(replied?: boolean): InquiryRepliedFilter {
+  if (replied === true) {
+    return 'replied';
+  }
+  if (replied === false) {
+    return 'pending';
+  }
+  return 'all';
+}
+
+export function repliedFilterToParam(filter: InquiryRepliedFilter): boolean | undefined {
+  if (filter === 'replied') {
+    return true;
+  }
+  if (filter === 'pending') {
+    return false;
+  }
+  return undefined;
+}
+
 /**
- * Converts TanStack Table 0-indexed pagination state into 1-indexed API query params.
+ * Converts TanStack Table 0-indexed pagination state and active filters into API query params.
  */
-export function buildInquiryQueryParams(pagination: PaginationState): InquiryListQueryParams {
+export function buildInquiryQueryParams(
+  pagination: PaginationState,
+  filters?: {
+    order_by?: InquiryOrder;
+    search?: string;
+    replied?: boolean;
+  }
+): InquiryListQueryParams {
   const page = Number.isFinite(pagination.pageIndex)
     ? Math.max(1, Math.trunc(pagination.pageIndex) + 1)
     : 1;
@@ -188,9 +244,14 @@ export function buildInquiryQueryParams(pagination: PaginationState): InquiryLis
     ? Math.max(1, Math.trunc(pagination.pageSize))
     : DEFAULT_INQUIRIES_PAGE_SIZE;
 
+  const trimmedSearch = typeof filters?.search === 'string' ? filters.search.trim() : '';
+
   return {
     page,
     page_size: pageSize,
+    ...(filters?.order_by !== undefined ? { order_by: filters.order_by } : {}),
+    ...(trimmedSearch.length > 0 ? { search: trimmedSearch } : {}),
+    ...(filters?.replied !== undefined ? { replied: filters.replied } : {}),
   };
 }
 
@@ -316,6 +377,12 @@ export const inquiryColumns = columnHelper.columns([
     enableGlobalFilter: false,
     cell: (info) => info.getValue(),
   }),
+  columnHelper.accessor('replied', {
+    id: 'status',
+    header: 'Status',
+    enableGlobalFilter: false,
+    cell: (info) => info.getValue(),
+  }),
   columnHelper.display({
     id: 'actions',
     header: 'Action',
@@ -327,28 +394,78 @@ export const inquiryColumns = columnHelper.columns([
  * and TanStack Table v9 configuration for the admin Inquiries table.
  */
 export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseInquiriesTableReturn {
+  const initialPage =
+    typeof options.initialPage === 'number' &&
+    Number.isFinite(options.initialPage) &&
+    options.initialPage >= 1
+      ? Math.trunc(options.initialPage)
+      : 1;
   const initialPageSize =
     typeof options.initialPageSize === 'number' &&
     Number.isFinite(options.initialPageSize) &&
     options.initialPageSize >= 1
       ? Math.trunc(options.initialPageSize)
       : DEFAULT_INQUIRIES_PAGE_SIZE;
+  const initialSortOrder = orderToSortOrder(options.initialOrderBy);
+  const initialSearch = typeof options.initialSearch === 'string' ? options.initialSearch : '';
+  const initialRepliedFilter = repliedParamToFilter(options.initialReplied);
 
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [hasNextCursor, setHasNextCursor] = useState<boolean>(false);
   const [hasPreviousCursor, setHasPreviousCursor] = useState<boolean>(false);
   const [pagination, setPagination] = useState<PaginationState>(() => ({
-    pageIndex: 0,
+    pageIndex: initialPage - 1,
     pageSize: initialPageSize,
   }));
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<InquirySortOrder>('latest');
+  const [searchQuery, setSearchQueryState] = useState<string>(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState<string>(initialSearch.trim());
+  const [sortOrder, setSortOrderState] = useState<InquirySortOrder>(initialSortOrder);
+  const [repliedFilter, setRepliedFilterState] =
+    useState<InquiryRepliedFilter>(initialRepliedFilter);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatingInquiryIds, setUpdatingInquiryIds] = useState<Set<number>>(() => new Set());
 
   const isMountedRef = useRef(true);
   const requestIdRef = useRef(0);
+  const updatingIdsRef = useRef<Set<number>>(new Set());
+  const onUrlStateChangeRef = useRef(options.onUrlStateChange);
+
+  useEffect(() => {
+    onUrlStateChangeRef.current = options.onUrlStateChange;
+  }, [options.onUrlStateChange]);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed === debouncedSearch) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setIsLoading(true);
+      setError(null);
+      setDebouncedSearch(trimmed);
+      setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [searchQuery, debouncedSearch]);
+
+  const apiOrder = sortOrderToApiOrder(sortOrder);
+  const apiReplied = repliedFilterToParam(repliedFilter);
+
+  useEffect(() => {
+    onUrlStateChangeRef.current?.({
+      page: pagination.pageIndex + 1,
+      page_size: pagination.pageSize,
+      order_by: apiOrder,
+      ...(debouncedSearch.length > 0 ? { search: debouncedSearch } : {}),
+      ...(apiReplied !== undefined ? { replied: apiReplied } : {}),
+    });
+  }, [pagination.pageIndex, pagination.pageSize, apiOrder, debouncedSearch, apiReplied]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -356,10 +473,17 @@ export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseIn
     const requestId = ++requestIdRef.current;
 
     void listInquiries(
-      buildInquiryQueryParams({
-        pageIndex: pagination.pageIndex,
-        pageSize: pagination.pageSize,
-      })
+      buildInquiryQueryParams(
+        {
+          pageIndex: pagination.pageIndex,
+          pageSize: pagination.pageSize,
+        },
+        {
+          order_by: apiOrder,
+          search: debouncedSearch,
+          replied: apiReplied,
+        }
+      )
     )
       .then((response) => {
         if (!isCancelled && isMountedRef.current && requestId === requestIdRef.current) {
@@ -385,12 +509,9 @@ export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseIn
       isCancelled = true;
       isMountedRef.current = false;
     };
-  }, [pagination.pageIndex, pagination.pageSize]);
+  }, [pagination.pageIndex, pagination.pageSize, apiOrder, debouncedSearch, apiReplied]);
 
-  const rows = useMemo(
-    () => sortInquiryRows(mapInquiriesToRows(inquiries), sortOrder),
-    [inquiries, sortOrder]
-  );
+  const rows = useMemo(() => mapInquiriesToRows(inquiries), [inquiries]);
   const normalizedSearchQuery = useMemo(
     () => normalizeInquirySearchQuery(searchQuery),
     [searchQuery]
@@ -416,10 +537,17 @@ export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseIn
 
     try {
       const response = await listInquiries(
-        buildInquiryQueryParams({
-          pageIndex: pagination.pageIndex,
-          pageSize: pagination.pageSize,
-        })
+        buildInquiryQueryParams(
+          {
+            pageIndex: pagination.pageIndex,
+            pageSize: pagination.pageSize,
+          },
+          {
+            order_by: apiOrder,
+            search: debouncedSearch,
+            replied: apiReplied,
+          }
+        )
       );
       if (isMountedRef.current && requestId === requestIdRef.current) {
         setInquiries(response.data);
@@ -436,13 +564,14 @@ export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseIn
         setIsLoading(false);
       }
     }
-  }, [pagination.pageIndex, pagination.pageSize]);
+  }, [pagination.pageIndex, pagination.pageSize, apiOrder, debouncedSearch, apiReplied]);
 
   const table = useTable({
     features: inquiriesTableFeatures,
     columns: inquiryColumns,
     data: rows,
     manualPagination: true,
+    manualFiltering: true,
     autoResetPageIndex: false,
     rowCount: total,
     pageCount,
@@ -454,12 +583,36 @@ export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseIn
     },
     onPaginationChange: applyPaginationUpdate,
     onGlobalFilterChange: (updater: unknown) => {
-      setSearchQuery((prev) => resolveSearchUpdater(updater, prev));
+      setSearchQueryState((prev) => resolveSearchUpdater(updater, prev));
     },
   });
 
+  const setSearchQuery = useCallback((query: string) => {
+    setSearchQueryState(query);
+  }, []);
+
   const clearSearch = useCallback(() => {
-    setSearchQuery('');
+    setSearchQueryState('');
+    if (debouncedSearch !== '') {
+      setIsLoading(true);
+      setError(null);
+      setDebouncedSearch('');
+      setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
+    }
+  }, [debouncedSearch]);
+
+  const setSortOrder = useCallback((order: InquirySortOrder) => {
+    setIsLoading(true);
+    setError(null);
+    setSortOrderState(order);
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
+  }, []);
+
+  const setRepliedFilter = useCallback((filter: InquiryRepliedFilter) => {
+    setIsLoading(true);
+    setError(null);
+    setRepliedFilterState(filter);
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
   }, []);
 
   const setPageIndex = useCallback(
@@ -484,6 +637,38 @@ export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseIn
     table.previousPage();
   }, [table]);
 
+  const toggleReplied = useCallback(async (id: number, nextReplied: boolean) => {
+    if (updatingIdsRef.current.has(id)) {
+      return;
+    }
+
+    updatingIdsRef.current.add(id);
+    setUpdatingInquiryIds(new Set(updatingIdsRef.current));
+    setInquiries((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, replied: nextReplied } : item))
+    );
+
+    try {
+      const updated = await patchInquiryReplied(id, { replied: nextReplied });
+      if (isMountedRef.current && updated) {
+        setInquiries((prev) => prev.map((item) => (item.id === id ? updated : item)));
+      }
+      toast.success(nextReplied ? 'Marked as replied.' : 'Marked as pending.');
+    } catch (err: unknown) {
+      if (isMountedRef.current) {
+        setInquiries((prev) =>
+          prev.map((item) => (item.id === id ? { ...item, replied: !nextReplied } : item))
+        );
+      }
+      toast.error(err instanceof Error ? err.message : 'Failed to update inquiry status.');
+    } finally {
+      updatingIdsRef.current.delete(id);
+      if (isMountedRef.current) {
+        setUpdatingInquiryIds(new Set(updatingIdsRef.current));
+      }
+    }
+  }, []);
+
   const range = useMemo(() => getPaginationRange(pagination, total), [pagination, total]);
 
   return {
@@ -499,6 +684,8 @@ export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseIn
     clearSearch,
     sortOrder,
     setSortOrder,
+    repliedFilter,
+    setRepliedFilter,
     setPageIndex,
     setPageSize,
     nextPage,
@@ -510,6 +697,8 @@ export function useInquiriesTable(options: UseInquiriesTableOptions = {}): UseIn
     range,
     isLoading,
     error,
+    updatingInquiryIds,
+    toggleReplied,
     refetch,
   };
 }
