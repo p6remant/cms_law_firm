@@ -9,7 +9,7 @@
 
 The milestone is a management-only media panel for CMS editors: it should browse, search, upload, and delete persistent website images while leaving Puck page data untouched. The recommended implementation uses Puck 0.24.1's public custom-plugin API for the editor-shell tab, the existing React/TypeScript/Tailwind stack, native browser APIs, and the existing authenticated `apiClient`. No new runtime dependency is needed.
 
-The media feature should be isolated under `src/features/media/`, with API boundary normalization, a query-safe pagination state, CSS-column masonry, and a thin Puck plugin in `PuckEditor.tsx`. The highest implementation risks are unverified backend payload and success details, stale search/page responses, multipart header or field-name mistakes, and Puck responsive placement. These should be resolved with representative API fixtures and runtime smoke tests before permanent UI assumptions are made.
+The media feature should be isolated under `src/features/media/`, with API boundary normalization, a query-safe pagination state, CSS-column masonry, and a thin Puck plugin in `PuckEditor.tsx`. The highest implementation risks are divergence between the supplied API examples and live backend behavior, stale search/page responses, multipart header or required-field mistakes, and Puck responsive placement. Verify the live response/status details and runtime placement before making assumptions beyond the supplied contract.
 
 The library is deliberately not an asset picker: clicking cards must not select or insert images into Puck fields, and media operations must not call Puck dispatch or mutate page data. Deletion must be confirmed, uploads must preserve an explicit operation state, and all loading/error states must remain accessible.
 
@@ -20,16 +20,18 @@ The library is deliberately not an asset picker: clicking cards must not select 
 No package installation is recommended. Reuse React 19, TypeScript, Tailwind CSS 4, Puck 0.24.1, `fetch`, `FormData`, `IntersectionObserver`, and native image dimension properties. The shared API client needs one focused correction: omit `Content-Type: application/json` when the body is `FormData`, and handle `204` responses without calling `response.json()`. CSS multi-columns provide the initial masonry-style layout; native grid lanes and virtualization are deferred until browser or scale needs are demonstrated.
 
 **Core technologies:**
+
 - Puck `Plugin` / `plugins` API: editor mini-sidebar integration
 - React/TypeScript: panel state, hooks, and typed API contracts
 - Existing `apiClient`: bearer auth, refresh, list/upload/delete requests
 - Tailwind CSS + CSS columns: responsive aspect-ratio-preserving gallery
-- Zod: validate observed backend envelopes and item shapes
+- Zod: validate the supplied backend envelope and item fields against live responses
 - `FormData` / `IntersectionObserver` / `HTMLImageElement`: multipart upload, incremental loading, dimensions
 
 ### Expected Features
 
 **Must have (table stakes):**
+
 - Dedicated Media tab alongside Blocks and Outline
 - Management-only browse behavior; no Puck insertion or selection
 - Search, dimensions, upload, confirmed delete, infinite loading
@@ -38,11 +40,13 @@ No package installation is recommended. Reuse React 19, TypeScript, Tailwind CSS
 - Safe fallbacks for missing or broken media
 
 **Should have (differentiators):**
+
 - Search and server pagination that preserve editor context
 - Dimensions in a readable, hover-independent card layout
 - Destructive confirmation and persistent error/retry feedback
 
 **Defer (v2+):**
+
 - Image insertion/field replacement, bulk delete, asset editing/cropping, alt-text management
 - Folder/tag taxonomy, sorting, favorites/usage, quotas, sharing, standalone route
 - Drag reorder, masonry packages, persisted tab state, and Puck data changes
@@ -52,6 +56,7 @@ No package installation is recommended. Reuse React 19, TypeScript, Tailwind CSS
 Add a public Puck plugin in `PuckEditor.tsx`, then implement the feature independently under `src/features/media/`. `MediaLibraryPanel` composes search, upload, gallery, and state; `useMediaLibrary` owns search/reset/pagination and stale-response protection; `media-api.ts` owns transport and endpoint construction; Zod plus a view-model normalizer isolate the UI from backend field variants. Puck receives no media data and performs no dispatch or field mutation.
 
 **Major components:**
+
 1. Puck shell/plugin — registers the Media tab and renders the panel
 2. Media library state/API — debounced search, pagination, upload, delete, stale guards
 3. Gallery/card UI — responsive masonry, metadata, skeletons, confirmation, fallback states
@@ -60,7 +65,7 @@ Add a public Puck plugin in `PuckEditor.tsx`, then implement the feature indepen
 ### Critical Pitfalls
 
 1. **Stale or duplicate responses** — use query/request generations, in-flight guards, aborts when available, and exact `next` URLs.
-2. **Unknown media envelope/item fields** — capture real fixtures before hardcoding item URL, name, ID, dimensions, or wrapped success shapes.
+2. **Live API behavior may differ from the supplied examples** — verify the documented envelope and fields against real fixtures; confirm `file` URL semantics, dimension availability, and wrapped success/status details.
 3. **Multipart/delete transport mistakes** — let the browser set multipart boundaries, omit JSON headers for `FormData`, and bypass JSON parsing on 204.
 4. **Layout shift and Puck coupling** — reserve aspect ratios, derive dimensions only as fallback, and snapshot Puck data to prove no mutation or insertion.
 5. **Sentinel or accessibility regressions** — gate observer loads, provide visible Load more/retry, and use native controls, live status, and destructive-dialog focus behavior.
@@ -112,22 +117,24 @@ Add a public Puck plugin in `PuckEditor.tsx`, then implement the feature indepen
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 1:** Backend payload, upload field name, pagination envelope, upload/delete response/status details
+
+- **Phase 1:** Live response and status conformity, `next` URL format, and multipart requiredness/encoding
 - **Phase 2:** Puck 0.24.1 runtime rail placement, remount behavior, and narrow/mobile behavior
 - **Phase 5:** Real-browser status/error and accessibility verification
 
 Phases with standard patterns (skip research):
+
 - **Phase 3:** Established debounced search and server-pagination patterns already exist in the CMS
 - **Phase 4:** Native controls, CSS columns, live regions, and dialog patterns are documented and implementation-focused
 
 ## Confidence Assessment
 
-| Area | Confidence | Notes |
-|------|------------|-------|
-| Stack | MEDIUM | Official/installed Puck and native browser APIs are verified; project-specific payload and upload field remain open |
-| Features | HIGH | Scope and management-only behavior are explicit in PROJECT.md and confirmed research |
-| Architecture | HIGH | Puck plugin API and existing API client patterns are verified locally |
-| Pitfalls | HIGH | Repository and API behavior provide strong evidence for races, 204, blob URLs, and Puck isolation |
+| Area         | Confidence | Notes                                                                                                                      |
+| ------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Stack        | MEDIUM     | Official/installed Puck and native browser APIs are verified; live backend behavior and dimension availability remain open |
+| Features     | HIGH       | Scope and management-only behavior are explicit in PROJECT.md and confirmed research                                       |
+| Architecture | HIGH       | Puck plugin API and existing API client patterns are verified locally                                                      |
+| Pitfalls     | HIGH       | Repository and API behavior provide strong evidence for races, 204, blob URLs, and Puck isolation                          |
 
 **Overall confidence:** MEDIUM
 
@@ -136,39 +143,45 @@ Phases with standard patterns (skip research):
 These confirmed vs. unverified boundaries should be preserved in planning:
 
 **User-confirmed:**
-- List query uses `search=` and follows supplied `next` links.
-- Multipart upload collection endpoint is `/api/v1.1/admin_user/website/media/`.
+
+- The list response example uses `{ count, next, previous, results }`; each result has a string UUID `id`, `is_deleted`, `deleted_at`, `name`, `file`, `created_at`, `updated_at`, and `firm`.
+- List queries use `search=` and pagination follows the supplied `next` link.
+- Multipart upload uses `POST /api/v1.1/admin_user/website/media/` with the documented fields `is_deleted`, `deleted_at`, `name` (from the filename), and `file`.
 - Delete endpoint is `DELETE /api/v1.1/admin_user/website/media/{id}/`.
 - The library is management-only; clicking an image does not insert or select it into an active Puck field.
 
 **Still unverified:**
-- Exact list response/status details: confirm item ID type and the top-level envelope/field shape.
-- Exact item fields: filename/name, image URL, width/height, and created date if used.
+
+- Whether live list responses conform exactly to the supplied example and whether `file` is directly usable as an image URL.
+- Image dimensions are not included in the supplied item shape; confirm whether the backend provides them elsewhere, otherwise derive them from the loaded image.
 - Whether `next` is absolute or relative and whether it includes encoded search state.
-- Exact multipart upload field name and whether extra form fields are required.
+- Which documented multipart fields are required, whether `deleted_at` should be omitted or empty for a new item, and the upload success response/status.
 - Upload success response/status: direct item, wrapped item, or empty/no-content.
-- Delete success status: 204 is likely, but 200/202/wrapped JSON is not ruled out.
+- Delete success status and whether it returns a body.
 - Other delete and upload status/error bodies and whether they provide retryable or validation details.
 - Puck mini-sidebar placement: confirm the Media tab's exact left rail/far-left order and responsive behavior in the running 0.24.1 editor.
 
-**Handling recommendation:** First capture representative list, upload, and delete responses. Add fixtures and Zod observability before UI implementation; do not hardcode guessed URL, dimensions, multipart field, or success-envelope variants.
+**Handling recommendation:** Capture representative list, upload, and delete responses. Validate them against the supplied field contract, add fixtures, and confirm URL/status behavior before UI implementation; derive dimensions from the image if the API does not provide them.
 
 ## Sources
 
 ### Primary
-- `cms/.planning/research/STACK.md`
-- `cms/.planning/research/FEATURES.md`
-- `cms/.planning/research/ARCHITECTURE.md`
-- `cms/.planning/research/PITFALLS.md`
-- `cms/.planning/PROJECT.md`
+
+- `.planning/research/STACK.md`
+- `.planning/research/FEATURES.md`
+- `.planning/research/ARCHITECTURE.md`
+- `.planning/research/PITFALLS.md`
+- `.planning/PROJECT.md`
 - Installed Puck 0.24.1 package declarations and plugin implementation
-- Existing `cms/src/lib/api-client.ts`, media utilities, and Puck editor source
+- Existing `src/lib/api-client.ts`, media utilities, and Puck editor source
 
 ### External/Official
+
 - Puck Plugin API and Puck component API
 - MDN Fetch/FormData, IntersectionObserver, and natural dimensions guidance
 - WAI-ARIA Tabs/alert-dialog patterns and WCAG image/status/focus guidance
 
 ---
-*Research completed: 2026-12-03*
-*Ready for roadmap: yes*
+
+_Research completed: 2026-12-03_
+_Ready for roadmap: yes_

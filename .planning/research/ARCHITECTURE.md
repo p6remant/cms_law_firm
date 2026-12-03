@@ -76,19 +76,19 @@ Do not use Puck overrides to add this tab. Overrides affect Puck rendering regio
 
 ### Component Boundaries
 
-| Component | Responsibility | Communicates With |
-|-----------|---------------|-------------------|
-| `PuckEditor.tsx` | Construct Puck, add the Media plugin, preserve editor state/header behavior | `mediaPlugin`, Puck |
-| `mediaPlugin.ts` | Define Puck plugin metadata and lazy-or-direct panel render | Puck, `MediaLibraryPanel` |
-| `MediaLibraryPanel.tsx` | Own Media tab state and compose search/upload/gallery | Media hooks/API |
-| `MediaSearch.tsx` | Search input and debounced query behavior | Panel state |
-| `MediaUploadAction.tsx` | File selection and multipart upload progress/error | Upload API |
-| `MediaMasonryGallery.tsx` | Masonry layout, infinite sentinel, loading skeletons | Media hook |
-| `MediaCard.tsx` | Preview, filename/URL metadata, dimensions, delete action | Gallery callbacks |
-| `useMediaLibrary.ts` | Reset/paginate/search/delete/upload state and stale-request protection | Media API |
-| `media-api.ts` | Endpoint/query construction and 200/204 response handling | `apiClient` |
-| `media.ts` / Zod schemas | API contract types and runtime validation | API/client |
-| `media-utils.ts` | URL extraction, dimensions fallback, naming and formatting | Media components |
+| Component                 | Responsibility                                                              | Communicates With         |
+| ------------------------- | --------------------------------------------------------------------------- | ------------------------- |
+| `PuckEditor.tsx`          | Construct Puck, add the Media plugin, preserve editor state/header behavior | `mediaPlugin`, Puck       |
+| `mediaPlugin.ts`          | Define Puck plugin metadata and lazy-or-direct panel render                 | Puck, `MediaLibraryPanel` |
+| `MediaLibraryPanel.tsx`   | Own Media tab state and compose search/upload/gallery                       | Media hooks/API           |
+| `MediaSearch.tsx`         | Search input and debounced query behavior                                   | Panel state               |
+| `MediaUploadAction.tsx`   | File selection and multipart upload progress/error                          | Upload API                |
+| `MediaMasonryGallery.tsx` | Masonry layout, infinite sentinel, loading skeletons                        | Media hook                |
+| `MediaCard.tsx`           | Preview, filename/URL metadata, dimensions, delete action                   | Gallery callbacks         |
+| `useMediaLibrary.ts`      | Reset/paginate/search/delete/upload state and stale-request protection      | Media API                 |
+| `media-api.ts`            | Endpoint/query construction and 200/204 response handling                   | `apiClient`               |
+| `media.ts` / Zod schemas  | API contract types and runtime validation                                   | API/client                |
+| `media-utils.ts`          | URL extraction, dimensions fallback, naming and formatting                  | Media components          |
 
 Suggested structure:
 
@@ -127,9 +127,7 @@ Use `URLSearchParams`, and read the server's `next` URL rather than assuming pag
 const searchParams = new URLSearchParams();
 if (search.trim()) searchParams.set('search', search.trim());
 const query = searchParams.toString();
-const endpoint = query
-  ? `${MEDIA_ENDPOINTS.LIST}?${query}`
-  : MEDIA_ENDPOINTS.LIST;
+const endpoint = query ? `${MEDIA_ENDPOINTS.LIST}?${query}` : MEDIA_ENDPOINTS.LIST;
 ```
 
 For subsequent pages, prefer the exact `next` URL supplied by the API:
@@ -142,19 +140,26 @@ The paginator state should retain `count`, `next`, `previous`, accumulated `resu
 
 ### List Response Mapping
 
-The supplied contract confirms only the envelope names; it does **not** confirm item field names or item shape. That is the highest-risk mapping assumption and must be verified against one real response before implementation.
+The supplied example documents the envelope and item fields: `id` (UUID string), `is_deleted`, `deleted_at`, `name`, `file`, `created_at`, `updated_at`, and `firm`. Verify a real response against this contract before implementation, including nullability and whether the `file` value is directly usable as an image URL.
 
 The initial Zod schema should accept only fields actually observed, rather than fabricating a schema. A robust strategy is:
 
 ```ts
-const mediaItemSchema = z.object({
-  id: z.union([z.number(), z.string()]),
-  // Add the verified filename/name field here.
-  // Add the verified URL field here.
-}).passthrough();
+const mediaItemSchema = z
+  .object({
+    id: z.string().uuid(),
+    is_deleted: z.boolean(),
+    deleted_at: z.iso.datetime({ offset: true }).nullable(),
+    name: z.string(),
+    file: z.string(),
+    created_at: z.iso.datetime({ offset: true }),
+    updated_at: z.iso.datetime({ offset: true }),
+    firm: z.string(),
+  })
+  .passthrough();
 ```
 
-Normalize the chosen implementation based on observed payload conventions. Possible file URL names include `file`, `image`, `url`, or `image_url`; possible dimension names include `width`/`height`. Do not guess them as authoritative contract.
+Normalize the documented `file` field into the gallery's image URL after verifying its live value is usable. The supplied item shape does not include width or height; derive dimensions from `naturalWidth` and `naturalHeight` unless the live API supplies additional fields.
 
 Map `id` to the delete path. For list records with no usable URL, exclude the card or show a recoverable broken-image state; never interpolate an unvalidated URL.
 
@@ -172,14 +177,14 @@ Cache the derived pair by normalized image URL. The derived dimensions are prese
 ### Upload
 
 1. Validate file type/size in `MediaUploadAction` using an allowlist appropriate to media endpoint and existing field utilities.
-2. Construct `FormData` with the backend's verified multipart field name.
+2. Construct `FormData` using the documented `file` field and the supplied metadata fields (`name`, `is_deleted`, and `deleted_at`) as required by the backend.
 3. Call `uploadMedia(formData)`.
 4. `media-api.ts` sends `POST` to `/api/v1.1/admin_user/website/media/` and uses `apiClient`.
 5. Do not set `Content-Type: multipart/form-data` manually. `apiClient` must omit `Content-Type` for `FormData` so the browser adds the required multipart boundary.
 6. On success, prepend or refetch the first page/search result. Refetch is safest after search and ordering rules are uncertain.
 7. On failure, retain the panel and show a per-upload error; do not set Puck data.
 
-The exact multipart field name (`file`, `image`, or otherwise) is not stated by the milestone and must be verified against the backend contract or a real successful request. Do not invent one in a permanent schema.
+The documented multipart file field is `file`; verify the live endpoint accepts it and confirm whether `deleted_at` must be omitted, null, or set for new media. Do not invent additional fields.
 
 ### Delete
 
@@ -231,7 +236,7 @@ const mediaPlugin: Plugin = {
 
 **Why:** Search, infinite loading, card rendering, delete, and dimensions should not depend on raw backend key variants.
 
-**Example:** 
+**Example:**
 
 ```tsx
 const parsed = mediaListResponseSchema.safeParse(response);
@@ -309,25 +314,25 @@ These changes improve infrastructure rather than duplicating auth logic.
 
 - Paginated envelope: `count`, `next`, `previous`, `results`.
 - View model: stable `id`, `url`, `name`, `width`, `height`, optional `createdAt`.
-- Runtime schema for the real backend item shape with `.passthrough()` until fields are verified.
+- Runtime schema based on the supplied envelope and item fields, checked against representative live responses before the UI depends on it.
 
 ## Scalability Considerations
 
-| Concern | At 100 items | At 10K items | At 1M items |
-|---------|--------------|--------------|-------------|
-| Initial data | First page only | First page only | First page only |
-| Search | Debounced GET | Debounced GET plus stale result guards | Server-side search; keep exact `next` pagination |
-| Masonry | CSS columns | CSS columns; avoid all-image eager loading | Virtualize or add server cursor/explicit loading windows |
-| Dimensions | API or browser fallback | Cache URL dimensions in memory | Keep API dimensions; bounded fallback cache |
-| Delete | Remove local row | Remove local row and update count | Refetch/count reconcile to avoid stale cache |
-| Upload | Small sequential requests | Queue or prevent duplicate concurrent uploads | Add resumable/upload UI only with backend support |
-| Puck data | Not touched | Not touched | Not touched |
+| Concern      | At 100 items              | At 10K items                                  | At 1M items                                              |
+| ------------ | ------------------------- | --------------------------------------------- | -------------------------------------------------------- |
+| Initial data | First page only           | First page only                               | First page only                                          |
+| Search       | Debounced GET             | Debounced GET plus stale result guards        | Server-side search; keep exact `next` pagination         |
+| Masonry      | CSS columns               | CSS columns; avoid all-image eager loading    | Virtualize or add server cursor/explicit loading windows |
+| Dimensions   | API or browser fallback   | Cache URL dimensions in memory                | Keep API dimensions; bounded fallback cache              |
+| Delete       | Remove local row          | Remove local row and update count             | Refetch/count reconcile to avoid stale cache             |
+| Upload       | Small sequential requests | Queue or prevent duplicate concurrent uploads | Add resumable/upload UI only with backend support        |
+| Puck data    | Not touched               | Not touched                                   | Not touched                                              |
 
 ## Sensible Dependency/Build Order
 
-1. **Verify real media payload and multipart contract**
+1. **Verify live media payload and multipart behavior**
    - Capture one real list record and one upload response.
-   - Confirm item ID, file URL, name, dimension fields, and upload field name.
+   - Compare live list fields with the supplied UUID/metadata contract; confirm `file` URL semantics, whether dimensions are available, multipart metadata requiredness, and success statuses.
    - This is a prerequisite for permanent types and tests.
 
 2. **Add shared API plumbing**
@@ -377,6 +382,7 @@ This order keeps backend assumptions and shared transport before UI, and keeps P
 **Architecture confidence: HIGH**
 
 Confirmed:
+
 - Puck accepts custom `plugins` with name/label/icon/render.
 - Puck 0.24.1 appends custom plugins after built-in Blocks and Outline.
 - The CMS uses `apiClient` for authenticated admin endpoints.
@@ -385,8 +391,9 @@ Confirmed:
 - Existing list APIs use Zod and query construction patterns.
 
 Unconfirmed and requiring phase-specific payload verification:
-- Individual media result item fields.
-- Multipart upload field name.
+
+- Whether live media result items conform to the supplied fields and whether `file` is directly usable as an image URL.
+- Which documented metadata fields are required in multipart uploads.
 - Whether upload returns the item directly or in a wrapper.
 - Whether list results already include width/height.
 - Whether `next` is absolute or relative.
