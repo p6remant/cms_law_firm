@@ -15,6 +15,7 @@
   --color-line: #dcd9d1;
   --color-line-dark: #343532;
   --font-serif: 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', Times, serif;
+  --font-montserrat: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
   --font-devanagari: 'Noto Sans Devanagari', system-ui, sans-serif;
   --animate-hero-float: hero-float 4.6s ease-in-out infinite;
   --animate-marquee: marquee 38s linear infinite;
@@ -75,7 +76,7 @@
   height: revert-layer;
 }
 
-[data-puck-dropzone][data-template-slot][aria-hidden='true']:empty {
+[data-puck-dropzone][data-template-slot]:empty {
   background: revert-layer;
   outline: none;
 }

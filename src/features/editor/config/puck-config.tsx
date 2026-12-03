@@ -1,4 +1,4 @@
-import { type ComponentType } from 'react';
+import { type ComponentType, type CSSProperties } from 'react';
 import type { CustomField } from '@puckeditor/core';
 import { type ArrayField, type ObjectField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
@@ -50,28 +50,34 @@ import {
   VIDEO_ASPECT_RATIO_OPTIONS,
 } from '@/features/editor/config/field-options';
 import {
+  type CmsEditorComponentProps,
   type CTAActionType,
   type CTAButtonProps,
   type CTAButtonVariant,
   type CTAFeatureItem,
-  type EditorComponentProps,
   type FAQContactCTAProps,
   type FAQItem,
   type FeatureIconName,
   type FeatureItem,
   type FooterColumn,
   type FooterLinkItem,
+  type HeroSlideItem,
   type LayoutFieldProps,
   type MediaType,
   type PuckConfig,
   type PuckPageData,
   type SocialLinkItem,
   type StatItem,
+  type TemplateArticleItem,
+  type TemplateCaseStudyItem,
   type TemplateFAQCategory,
   type TemplateFAQItem,
   type TemplateNavigationLink,
   type TemplatePracticeArea,
   type TemplatePracticeDetail,
+  type TemplateSkillItem,
+  type TemplateTeamMember,
+  type TemplateTestimonialItem,
 } from '@/features/editor/types';
 import { DEFAULT_PAGE_DATA } from '../utils/editor-storage';
 import { DEFAULT_FOOTER_2_DATA, DEFAULT_FOOTER_SIMPLE_DATA } from '../utils/footer-utils';
@@ -85,6 +91,7 @@ import {
 } from '../utils/feature-utils';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
 import { resolveFormSubmitMode } from '../utils/form-utils';
+import { isTemplateHeroSliderProps } from '../utils/layout-utils';
 
 function createMediaUploadField<T extends string | undefined = string>(options: {
   label: string;
@@ -401,7 +408,7 @@ function isLayoutFieldValue(value: unknown): value is Partial<LayoutFieldProps> 
 }
 
 function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['components'] {
-  const entries = (Object.keys(components) as (keyof EditorComponentProps)[]).map((key) => {
+  const entries = (Object.keys(components) as (keyof CmsEditorComponentProps)[]).map((key) => {
     const config = components[key];
     if (!config || !config.fields || !('layout' in config.fields)) {
       return [key, config] as const;
@@ -413,14 +420,19 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
       {
         ...config,
         inline: true,
-        render: (props: ResizableRenderProps) => (
-          <BlockWidthWrapper
-            layout={isLayoutFieldValue(props.layout) ? props.layout : undefined}
-            dragRef={props.puck?.dragRef}
-          >
-            <OriginalRender {...props} />
-          </BlockWidthWrapper>
-        ),
+        render: (props: ResizableRenderProps) => {
+          if (key === 'HeroSlider' && isTemplateHeroSliderProps(props)) {
+            return <OriginalRender {...props} />;
+          }
+          return (
+            <BlockWidthWrapper
+              layout={isLayoutFieldValue(props.layout) ? props.layout : undefined}
+              dragRef={props.puck?.dragRef}
+            >
+              <OriginalRender {...props} />
+            </BlockWidthWrapper>
+          );
+        },
       },
     ] as const;
   });
@@ -457,18 +469,8 @@ const puckCategories: PuckConfig['categories'] = {
     title: 'Footer',
     components: ['FooterSimple', 'Footer2'],
   },
-  suppliedTemplate: {
-    title: 'Supplied Template',
-    components: [
-      'NavHeader',
-      'Container',
-      'TextNode',
-      'LinkNode',
-      'ImageNode',
-      'OrbitalShowcase',
-      'AccordionList',
-      'TabbedAccordion',
-    ],
+  other: {
+    visible: false,
   },
 };
 
@@ -609,21 +611,73 @@ const puckComponents: PuckConfig['components'] = {
       },
       layout: layoutField,
     },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        content={<>{fields.slides}</>}
-        appearance={
+    resolveFields: (data, { fields }) => {
+      if (isTemplateHeroSliderProps(data.props)) {
+        const templateSlidesField: ArrayField<HeroSlideItem[]> = {
+          type: 'array',
+          label: 'Slides',
+          getItemSummary: (item) => item.title || 'Slide',
+          defaultItemProps: {
+            id: 'new-slide',
+            title: 'Strategic Legal Advisory',
+            subtitle:
+              'Premier corporate, commercial, and litigation counsel with proven courtroom excellence.',
+            buttonText: 'CONTACT NOW',
+            buttonHref: '#contact',
+            image: '',
+          },
+          arrayFields: {
+            title: { type: 'text', label: 'Title', contentEditable: true },
+            subtitle: { type: 'textarea', label: 'Subtitle', contentEditable: true },
+            buttonText: { type: 'text', label: 'Button Label', contentEditable: true },
+            buttonHref: { type: 'text', label: 'Button Link' },
+            image: createMediaUploadField({
+              label: 'Background Image',
+              mediaType: 'image',
+              placeholder: 'https://...',
+            }),
+          },
+        };
+        return {
+          slides: templateSlidesField,
+          autoplayDurationMs: {
+            type: 'number',
+            label: 'Autoplay Duration (ms)',
+            min: 0,
+            max: 30000,
+          },
+          anchorId: { type: 'text', label: 'Anchor ID' },
+        } as typeof fields;
+      }
+      return fields;
+    },
+    renderFields: ({ fields }) => {
+      const dynamicFields = fields as Record<string, React.ReactNode>;
+      if ('autoplayDurationMs' in dynamicFields) {
+        return (
           <>
-            {fields.theme}
-            {fields.align}
-            {fields.showArrows}
-            {fields.showDots}
-            {fields.autoScroll}
-            {fields.layout}
+            {dynamicFields.slides}
+            {dynamicFields.autoplayDurationMs}
+            {dynamicFields.anchorId}
           </>
-        }
-      />
-    ),
+        );
+      }
+      return (
+        <FieldTabs
+          content={<>{fields.slides}</>}
+          appearance={
+            <>
+              {fields.theme}
+              {fields.align}
+              {fields.showArrows}
+              {fields.showDots}
+              {fields.autoScroll}
+              {fields.layout}
+            </>
+          }
+        />
+      );
+    },
     defaultProps: {
       slides: [
         {
@@ -662,7 +716,12 @@ const puckComponents: PuckConfig['components'] = {
       theme: 'dark',
       layout: { padding: '0px' },
     },
-    render: (props) => <HeroSliderBlock {...props} />,
+    render: (props) =>
+      isTemplateHeroSliderProps(props) ? (
+        <TemplateNodeView node={{ type: 'HeroSlider', props }} />
+      ) : (
+        <HeroSliderBlock {...props} />
+      ),
   },
 
   TeamSection: {
@@ -2180,6 +2239,7 @@ const puckComponents: PuckConfig['components'] = {
       description: { type: 'textarea', label: 'Description' },
       nameLabel: { type: 'text', label: 'Name Label' },
       emailLabel: { type: 'text', label: 'Email Label' },
+      subjectLabel: { type: 'text', label: 'Subject Label (Optional)' },
       messageLabel: { type: 'text', label: 'Message Label' },
       submitLabel: { type: 'text', label: 'Submit Label' },
       ...createFormButtonActionFields(),
@@ -2198,6 +2258,7 @@ const puckComponents: PuckConfig['components'] = {
             {fields.description}
             {fields.nameLabel}
             {fields.emailLabel}
+            {fields.subjectLabel}
             {fields.messageLabel}
             {fields.submitLabel}
             {fields.submitMode}
@@ -2335,6 +2396,199 @@ const templateFaqItemsField: ArrayField<TemplateFAQItem[]> = {
   },
 };
 
+const templateSimpleFaqItemsField: ArrayField<TemplatePracticeDetail[]> = {
+  type: 'array',
+  label: 'FAQ Items',
+  getItemSummary: (item) => item.title || 'FAQ Item',
+  defaultItemProps: {
+    id: 'new-faq',
+    title: 'New question?',
+    description: 'Provide a clear and concise answer.',
+  },
+  arrayFields: {
+    title: { type: 'text', label: 'Question', contentEditable: true },
+    description: { type: 'textarea', label: 'Answer', contentEditable: true },
+  },
+};
+
+const templateStringLinesField = (
+  label: string,
+  placeholder: string
+): CustomField<string[] | undefined> => ({
+  type: 'custom',
+  label,
+  render: ({ value, onChange, readOnly }) => {
+    const lines = Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === 'string')
+      : [];
+    return (
+      <div className="space-y-1.5 py-1">
+        <label className="block text-xs font-semibold text-slate-700">{label}</label>
+        <textarea
+          rows={4}
+          value={lines.join('\n')}
+          readOnly={readOnly}
+          onChange={(e) => {
+            const next = e.target.value.split('\n').map((line) => line.replace(/\r$/, ''));
+            onChange(next);
+          }}
+          placeholder={placeholder}
+          className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-slate-900 focus:outline-hidden"
+        />
+      </div>
+    );
+  },
+});
+
+const templateContainerBgStyleField: CustomField<Record<string, string | number> | undefined> = {
+  type: 'custom',
+  label: 'Background Image',
+  render: ({ value, onChange, readOnly }) => {
+    const currentStyle = value ?? {};
+    const rawBg =
+      typeof currentStyle.backgroundImage === 'string' ? currentStyle.backgroundImage : '';
+    const extractedUrl = rawBg.replace(/^url\((['"]?)(.*?)\1\)$/i, '$2');
+    return (
+      <MediaUploadInput
+        label="Background Image"
+        mediaType="image"
+        value={extractedUrl}
+        readOnly={readOnly}
+        placeholder="https://..."
+        onChange={(nextUrl) => {
+          onChange({
+            ...currentStyle,
+            backgroundImage: nextUrl.trim() ? `url(${nextUrl.trim()})` : '',
+          });
+        }}
+      />
+    );
+  },
+};
+
+const templateTeamMembersField: ArrayField<TemplateTeamMember[]> = {
+  type: 'array',
+  label: 'Team Members',
+  getItemSummary: (item) => item.name || 'Team Member',
+  defaultItemProps: {
+    id: 'new-member',
+    name: 'Senior Counsel',
+    role: 'Partner',
+    specialty: 'Corporate & Commercial Law',
+    subtitleTag: 'TEAM',
+    image: '',
+    socials: [
+      { platform: 'linkedin', href: 'https://linkedin.com' },
+      { platform: 'twitter', href: 'https://twitter.com' },
+    ],
+  },
+  arrayFields: {
+    name: { type: 'text', label: 'Name', contentEditable: true },
+    role: { type: 'text', label: 'Role', contentEditable: true },
+    specialty: { type: 'text', label: 'Specialty', contentEditable: true },
+    subtitleTag: { type: 'text', label: 'Tag' },
+    image: createMediaUploadField({
+      label: 'Portrait Image',
+      mediaType: 'image',
+      placeholder: 'https://...',
+    }),
+    socials: {
+      type: 'array',
+      label: 'Social Links',
+      getItemSummary: (item) => item.platform,
+      defaultItemProps: {
+        platform: 'linkedin',
+        href: 'https://linkedin.com',
+      },
+      arrayFields: {
+        platform: {
+          type: 'select',
+          label: 'Platform',
+          options: SOCIAL_PLATFORM_OPTIONS,
+        },
+        href: { type: 'text', label: 'Profile URL' },
+      },
+    },
+  },
+};
+
+const templateSkillsField: ArrayField<TemplateSkillItem[]> = {
+  type: 'array',
+  label: 'Skill Bars',
+  getItemSummary: (item) => (item.name ? `${item.name} (${String(item.percent)}%)` : 'Skill'),
+  defaultItemProps: {
+    name: 'Corporate Advisory',
+    percent: 90,
+  },
+  arrayFields: {
+    name: { type: 'text', label: 'Skill Name', contentEditable: true },
+    percent: { type: 'number', label: 'Percentage (0-100)', min: 0, max: 100 },
+  },
+};
+
+const templateCaseStudiesField: ArrayField<TemplateCaseStudyItem[]> = {
+  type: 'array',
+  label: 'Case Studies',
+  getItemSummary: (item) => item.title || 'Case Study',
+  defaultItemProps: {
+    id: 'new-case',
+    title: 'Cross-Border M&A Restructuring',
+    image: '',
+    href: '#cases',
+  },
+  arrayFields: {
+    title: { type: 'text', label: 'Title', contentEditable: true },
+    image: createMediaUploadField({
+      label: 'Image',
+      mediaType: 'image',
+      placeholder: 'https://...',
+    }),
+    href: { type: 'text', label: 'Link URL' },
+  },
+};
+
+const templateTestimonialsField: ArrayField<TemplateTestimonialItem[]> = {
+  type: 'array',
+  label: 'Testimonials',
+  getItemSummary: (item) => item.author || 'Testimonial',
+  defaultItemProps: {
+    id: 'new-testimonial',
+    quote: 'Strategic counsel and exemplary representation across complex legal matters.',
+    author: 'Client Name',
+    role: 'Managing Director',
+  },
+  arrayFields: {
+    quote: { type: 'textarea', label: 'Quote', contentEditable: true },
+    author: { type: 'text', label: 'Author', contentEditable: true },
+    role: { type: 'text', label: 'Role / Organization', contentEditable: true },
+  },
+};
+
+const templateArticlesField: ArrayField<TemplateArticleItem[]> = {
+  type: 'array',
+  label: 'Articles',
+  getItemSummary: (item) => item.title || 'Article',
+  defaultItemProps: {
+    id: 'new-article',
+    title: 'Key Regulatory Developments in Corporate Governance',
+    date: 'JANUARY 15, 2026',
+    author: 'LEGAL RESEARCH DESK',
+    image: '',
+    href: '#news',
+  },
+  arrayFields: {
+    title: { type: 'text', label: 'Title', contentEditable: true },
+    date: { type: 'text', label: 'Date', contentEditable: true },
+    author: { type: 'text', label: 'Author', contentEditable: true },
+    image: createMediaUploadField({
+      label: 'Thumbnail Image',
+      mediaType: 'image',
+      placeholder: 'https://...',
+    }),
+    href: { type: 'text', label: 'Article Link' },
+  },
+};
+
 const templateNodeComponents: PuckConfig['components'] = {
   NavHeader: {
     label: 'Template Navigation',
@@ -2343,6 +2597,11 @@ const templateNodeComponents: PuckConfig['components'] = {
       brandTitle: { type: 'text', label: 'Brand', contentEditable: true },
       brandSubtitle: { type: 'text', label: 'Subtitle', contentEditable: true },
       brandSecondarySubtitle: { type: 'text', label: 'Secondary Subtitle', contentEditable: true },
+      brandLogo: createMediaUploadField({
+        label: 'Brand Logo (Optional)',
+        mediaType: 'image',
+        placeholder: 'https://...',
+      }),
       brandHref: { type: 'text', label: 'Brand Link' },
       links: templateNavigationLinksField,
       ctaLabel: { type: 'text', label: 'CTA Label', contentEditable: true },
@@ -2384,6 +2643,16 @@ const templateNodeComponents: PuckConfig['components'] = {
       anchorId: { type: 'text', label: 'Anchor ID' },
       ariaLabel: { type: 'text', label: 'Accessible Label' },
       className: { type: 'text', label: 'CSS Classes' },
+    },
+    resolveFields: (data, { fields }) => {
+      const styleObj = data.props.style;
+      if (styleObj && 'backgroundImage' in styleObj) {
+        return {
+          ...fields,
+          style: templateContainerBgStyleField,
+        };
+      }
+      return fields;
     },
     defaultProps: {
       as: 'div',
@@ -2539,7 +2808,7 @@ const templateNodeComponents: PuckConfig['components'] = {
     render: (props) => <TemplateNodeView node={{ type: 'OrbitalShowcase', props }} />,
   },
   AccordionList: {
-    label: 'Template Practice Details',
+    label: 'Template Practice Details / FAQs',
     inline: true,
     fields: {
       defaultExpandedId: { type: 'text', label: 'Default Expanded Item ID' },
@@ -2548,11 +2817,22 @@ const templateNodeComponents: PuckConfig['components'] = {
       inlineSidePrefix: { type: 'text', label: 'Lead Prefix' },
       items: templatePracticeDetailsField,
     },
+    resolveFields: (data, { fields }) => {
+      const classes = data.props.styles?.classes;
+      const isPracticeDetail = Boolean(classes?.articleGrid || classes?.toggleButton);
+      if (!isPracticeDetail) {
+        return {
+          defaultExpandedId: { type: 'text', label: 'Default Expanded Item ID' },
+          items: templateSimpleFaqItemsField,
+        };
+      }
+      return fields;
+    },
     defaultProps: {},
     render: (props) => <TemplateNodeView node={{ type: 'AccordionList', props }} />,
   },
   TabbedAccordion: {
-    label: 'Template FAQs',
+    label: 'Template Categorized FAQs',
     inline: true,
     fields: {
       filterHeading: { type: 'text', label: 'Filter Heading', contentEditable: true },
@@ -2565,7 +2845,323 @@ const templateNodeComponents: PuckConfig['components'] = {
     defaultProps: {},
     render: (props) => <TemplateNodeView node={{ type: 'TabbedAccordion', props }} />,
   },
+  VideoFeatureCard: {
+    label: 'Template Video Card',
+    inline: true,
+    fields: {
+      posterSrc: createMediaUploadField({
+        label: 'Poster Image',
+        mediaType: 'image',
+        placeholder: 'https://...',
+      }),
+      posterAlt: { type: 'text', label: 'Poster Alt Text' },
+      videoUrl: {
+        type: 'text',
+        label: 'Video / Embed URL',
+        placeholder: 'https://www.youtube-nocookie.com/embed/...',
+      },
+      videoTitle: { type: 'text', label: 'Video Title' },
+      playIconSrc: createMediaUploadField({
+        label: 'Custom Play Icon (Optional)',
+        mediaType: 'image',
+        placeholder: 'https://...',
+      }),
+      wrapperClassName: { type: 'text', label: 'Wrapper CSS Classes' },
+    },
+    defaultProps: {
+      posterSrc: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+      posterAlt: 'Law Firm Video Overview',
+      videoUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1',
+      videoTitle: 'Law Firm Overview',
+      wrapperClassName:
+        'relative w-full aspect-[6/5] sm:min-h-[460px] lg:min-h-[500px] rounded-[4px] overflow-hidden shadow-xl group',
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'VideoFeatureCard', props }} />,
+  },
+  ReviewVideoBanner: {
+    label: 'Template Video Review Banner',
+    inline: true,
+    fields: {
+      heading: { type: 'text', label: 'Heading', contentEditable: true },
+      description: { type: 'textarea', label: 'Description', contentEditable: true },
+      backgroundImage: createMediaUploadField({
+        label: 'Background Image',
+        mediaType: 'image',
+        placeholder: 'https://...',
+      }),
+      floatingBoxImage: createMediaUploadField({
+        label: 'Floating Banner Image',
+        mediaType: 'image',
+        placeholder: 'https://...',
+      }),
+      videoUrl: {
+        type: 'text',
+        label: 'Video / Embed URL',
+        placeholder: 'https://www.youtube-nocookie.com/embed/...',
+      },
+      playIconImage: createMediaUploadField({
+        label: 'Custom Play Icon (Optional)',
+        mediaType: 'image',
+        placeholder: 'https://...',
+      }),
+    },
+    defaultProps: {
+      heading: 'Reviews From Our Clients',
+      description:
+        'We provide strategic corporate governance and litigation counsel tailored to complex legal matters.',
+      backgroundImage: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+      floatingBoxImage: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+      videoUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1',
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'ReviewVideoBanner', props }} />,
+  },
+  ConsultationForm: {
+    label: 'Template Consultation Form',
+    inline: true,
+    fields: {
+      heading: { type: 'text', label: 'Heading', contentEditable: true },
+      description: { type: 'textarea', label: 'Description', contentEditable: true },
+      backgroundImage: createMediaUploadField({
+        label: 'Background Image',
+        mediaType: 'image',
+        placeholder: 'https://...',
+      }),
+      namePlaceholder: { type: 'text', label: 'Name Placeholder' },
+      phonePlaceholder: { type: 'text', label: 'Phone Placeholder' },
+      practiceOptions: templateStringLinesField(
+        'Practice Area Options (one per line)',
+        'Corporate & Foreign Investment\nReal Estate & Land Law\nBanking & Financial Law'
+      ),
+      emailPlaceholder: { type: 'text', label: 'Email Placeholder' },
+      messagePlaceholder: { type: 'text', label: 'Message Placeholder' },
+      submitLabel: { type: 'text', label: 'Submit Button Label', contentEditable: true },
+      ...createFormButtonActionFields(),
+      successHeading: { type: 'text', label: 'Success Heading' },
+      successMessage: { type: 'textarea', label: 'Success Message' },
+      resetLabel: { type: 'text', label: 'Reset Button Label' },
+      anchorId: { type: 'text', label: 'Anchor ID' },
+    },
+    resolveFields: (data, { fields }) =>
+      resolveFormButtonActionFields(fields, data.props.submitMode),
+    defaultProps: {
+      anchorId: 'consultation',
+      theme: 'dark',
+      backgroundImage: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+      heading: 'Free Consultation',
+      description:
+        'Speak directly with our senior attorneys regarding your corporate, regulatory, or litigation matter.',
+      namePlaceholder: 'Name*',
+      phonePlaceholder: 'Phone*',
+      practiceOptions: [
+        'Corporate & Foreign Investment (FDI)',
+        'Real Estate & Land Law',
+        'Banking & Financial Law',
+      ],
+      emailPlaceholder: 'Email*',
+      messagePlaceholder: 'Message*',
+      submitLabel: 'SUBMIT NOW',
+      submitMode: 'action',
+      actionType: 'contact',
+      redirectUrl: '',
+      successHeading: 'Consultation Request Sent',
+      successMessage:
+        'Thank you for contacting us. One of our senior legal counselors will review your inquiry shortly.',
+      resetLabel: 'Submit Another Inquiry',
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'ConsultationForm', props }} />,
+  },
+  TeamGrid: {
+    label: 'Template Team Grid',
+    inline: true,
+    fields: {
+      members: templateTeamMembersField,
+    },
+    defaultProps: {
+      members: [
+        {
+          id: 'member-1',
+          name: 'James Milner',
+          role: 'Managing Partner',
+          specialty: 'Corporate & Securities Law',
+          subtitleTag: 'TEAM',
+          image: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+          socials: [
+            { platform: 'linkedin', href: 'https://linkedin.com' },
+            { platform: 'twitter', href: 'https://twitter.com' },
+          ],
+        },
+      ],
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'TeamGrid', props }} />,
+  },
+  SkillBars: {
+    label: 'Template Skill Bars',
+    inline: true,
+    fields: {
+      heading: { type: 'text', label: 'Heading', contentEditable: true },
+      description: { type: 'textarea', label: 'Description', contentEditable: true },
+      skills: templateSkillsField,
+    },
+    defaultProps: {
+      heading: 'Firm Capabilities',
+      description: 'Decades of specialized corporate advisory and appellate litigation practice.',
+      skills: [
+        { name: 'Practice Area', percent: 85 },
+        { name: 'Client Satisfaction', percent: 98 },
+        { name: 'Successful Mandates', percent: 92 },
+      ],
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'SkillBars', props }} />,
+  },
+  CaseStudiesCarousel: {
+    label: 'Template Case Studies',
+    inline: true,
+    fields: {
+      eyebrow: { type: 'text', label: 'Eyebrow', contentEditable: true },
+      heading: { type: 'text', label: 'Heading', contentEditable: true },
+      items: templateCaseStudiesField,
+      anchorId: { type: 'text', label: 'Anchor ID' },
+    },
+    defaultProps: {
+      anchorId: 'cases',
+      eyebrow: 'OUR WORKS',
+      heading: 'Case Studies',
+      items: [
+        {
+          id: 'case-1',
+          title: 'Corporate Governance Restructuring',
+          image: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+          href: '#cases',
+        },
+        {
+          id: 'case-2',
+          title: 'Cross-Border Joint Venture Advisory',
+          image: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+          href: '#cases',
+        },
+        {
+          id: 'case-3',
+          title: 'Commercial Arbitration Defense',
+          image: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+          href: '#cases',
+        },
+      ],
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'CaseStudiesCarousel', props }} />,
+  },
+  TestimonialCarousel: {
+    label: 'Template Testimonials',
+    inline: true,
+    fields: {
+      eyebrow: { type: 'text', label: 'Eyebrow', contentEditable: true },
+      heading: { type: 'text', label: 'Heading', contentEditable: true },
+      backgroundImage: createMediaUploadField({
+        label: 'Background Image',
+        mediaType: 'image',
+        placeholder: 'https://...',
+      }),
+      autoplayIntervalMs: {
+        type: 'number',
+        label: 'Autoplay Interval (ms)',
+        min: 0,
+        max: 30000,
+      },
+      testimonials: templateTestimonialsField,
+    },
+    defaultProps: {
+      eyebrow: 'TESTIMONIAL',
+      heading: 'Words From Clients',
+      backgroundImage: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+      autoplayIntervalMs: 5500,
+      testimonials: [
+        {
+          id: '1',
+          quote:
+            'Exemplary legal clarity, responsiveness, and courtroom preparation across our most critical mandates.',
+          author: 'Prashant Chaudhari',
+          role: 'Managing Director',
+        },
+      ],
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'TestimonialCarousel', props }} />,
+  },
+  MapEmbed: {
+    label: 'Template Map Embed',
+    inline: true,
+    fields: {
+      title: { type: 'text', label: 'Map Title (Accessible Label)' },
+      src: {
+        type: 'text',
+        label: 'Google Maps Embed / Share URL',
+        placeholder: 'https://maps.google.com/maps?q=...&output=embed',
+      },
+      anchorId: { type: 'text', label: 'Anchor ID' },
+      className: { type: 'text', label: 'CSS Classes' },
+    },
+    defaultProps: {
+      anchorId: 'map',
+      title: 'Office Location Map',
+      src: 'https://maps.google.com/maps?q=Babarmahal,+Kathmandu,+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed',
+      className: 'w-full relative h-[450px] sm:h-[500px] bg-[#f4f4f4] overflow-hidden scroll-mt-24',
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'MapEmbed', props }} />,
+  },
+  NewsletterForm: {
+    label: 'Template Newsletter Form',
+    inline: true,
+    fields: {
+      placeholder: { type: 'text', label: 'Input Placeholder' },
+      buttonLabel: { type: 'text', label: 'Button Label', contentEditable: true },
+      successMessage: { type: 'text', label: 'Success Message' },
+      ...createFormButtonActionFields(),
+    },
+    resolveFields: (data, { fields }) =>
+      resolveFormButtonActionFields(fields, data.props.submitMode),
+    defaultProps: {
+      placeholder: 'Your Email Address',
+      buttonLabel: 'SUBSCRIBE',
+      successMessage: 'Thank you for subscribing!',
+      submitMode: 'action',
+      actionType: 'subscribe',
+      redirectUrl: '',
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'NewsletterForm', props }} />,
+  },
+  ArticleList: {
+    label: 'Template Article List',
+    inline: true,
+    fields: {
+      articles: templateArticlesField,
+    },
+    defaultProps: {
+      articles: [
+        {
+          id: 'article-1',
+          title: 'Recent Statutory Developments in Commercial Law',
+          date: 'FEBRUARY 28, 2026',
+          author: 'LEGAL DESK',
+          image: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
+          href: '#news',
+        },
+      ],
+    },
+    render: (props) => <TemplateNodeView node={{ type: 'ArticleList', props }} />,
+  },
 };
+
+function toRootThemeStyle(themeVars: unknown): CSSProperties | undefined {
+  if (!themeVars || typeof themeVars !== 'object' || Array.isArray(themeVars)) {
+    return undefined;
+  }
+  const entries = Object.entries(themeVars).filter(
+    (entry): entry is [string, string] => entry[0].startsWith('--') && typeof entry[1] === 'string'
+  );
+  if (entries.length === 0) {
+    return undefined;
+  }
+  const style: Record<string, string> = Object.fromEntries(entries);
+  return style;
+}
 
 export const puckConfig: PuckConfig = {
   categories: puckCategories,
@@ -2576,6 +3172,20 @@ export const puckConfig: PuckConfig = {
         type: 'text',
         label: 'Page Title',
       },
+    },
+    render: ({ children, themeVars }) => {
+      const style = toRootThemeStyle(themeVars);
+      if (!style) {
+        return <>{children}</>;
+      }
+      return (
+        <div
+          style={style}
+          className="has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink"
+        >
+          {children}
+        </div>
+      );
     },
   },
 };

@@ -512,11 +512,18 @@ function resolveSocialLink(item: SocialLinkItem): ResolvedSocialLink | null {
     return null;
   }
 
+  const partial = item as Partial<SocialLinkItem>;
+  const fallbackPlatform = (partial.platform ??
+    partial.id?.trim().toLowerCase() ??
+    partial.name?.trim().toLowerCase() ??
+    'linkedin') as SocialPlatform;
+  const label = partial.label?.trim() || partial.name?.trim() || fallbackPlatform;
+
   return {
-    platform: item.platform,
+    platform: fallbackPlatform,
     href,
-    label: item.label?.trim() || item.platform,
-    icon: getSocialIcon(item.platform),
+    label,
+    icon: getSocialIcon(fallbackPlatform),
   };
 }
 
@@ -599,7 +606,10 @@ export function resolveFooter2Props(props: Partial<Footer2Props>): ResolvedFoote
   const logoText =
     normalizeOptionalText(props.logoText) ?? DEFAULT_FOOTER_2_DATA.logoText ?? 'LOGO';
 
-  const logoUrl = normalizeOptionalText(props.logoUrl);
+  const logoUrl =
+    props.logoUrl !== undefined
+      ? normalizeOptionalText(props.logoUrl)
+      : normalizeOptionalText(props.brandLogo);
   const brandSubtitle = normalizeOptionalText(props.brandSubtitle);
   const description = normalizeOptionalText(props.description);
 
