@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEditorRouteImport } from './routes/_authenticated/editor'
+import { Route as AuthenticatedInquiriesRouteImport } from './routes/_authenticated/inquiries'
 import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authenticated/templates'
 import { Route as PreviewIndexRouteImport } from './routes/preview.index'
 import { Route as PreviewIdRouteImport } from './routes/preview.$id'
@@ -50,6 +51,11 @@ const AuthenticatedEditorRoute = AuthenticatedEditorRouteImport.update({
   path: '/editor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInquiriesRoute = AuthenticatedInquiriesRouteImport.update({
+  id: '/inquiries',
+  path: '/inquiries',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTemplatesRoute = AuthenticatedTemplatesRouteImport.update({
   id: '/templates',
   path: '/templates',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/preview': typeof PreviewRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/editor': typeof AuthenticatedEditorRouteWithChildren
+  '/inquiries': typeof AuthenticatedInquiriesRoute
   '/templates': typeof AuthenticatedTemplatesRoute
   '/preview/$id': typeof PreviewIdRoute
   '/preview/': typeof PreviewIndexRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/inquiries': typeof AuthenticatedInquiriesRoute
   '/templates': typeof AuthenticatedTemplatesRoute
   '/preview/$id': typeof PreviewIdRoute
   '/preview': typeof PreviewIndexRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/preview': typeof PreviewRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/editor': typeof AuthenticatedEditorRouteWithChildren
+  '/_authenticated/inquiries': typeof AuthenticatedInquiriesRoute
   '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
   '/preview/$id': typeof PreviewIdRoute
   '/preview/': typeof PreviewIndexRoute
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/preview'
     | '/dashboard'
     | '/editor'
+    | '/inquiries'
     | '/templates'
     | '/preview/$id'
     | '/preview/'
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/dashboard'
+    | '/inquiries'
     | '/templates'
     | '/preview/$id'
     | '/preview'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/preview'
     | '/_authenticated/dashboard'
     | '/_authenticated/editor'
+    | '/_authenticated/inquiries'
     | '/_authenticated/templates'
     | '/preview/$id'
     | '/preview/'
@@ -202,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEditorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/inquiries': {
+      id: '/_authenticated/inquiries'
+      path: '/inquiries'
+      fullPath: '/inquiries'
+      preLoaderRoute: typeof AuthenticatedInquiriesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/templates': {
       id: '/_authenticated/templates'
       path: '/templates'
@@ -256,12 +275,14 @@ const AuthenticatedEditorRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEditorRoute: typeof AuthenticatedEditorRouteWithChildren
+  AuthenticatedInquiriesRoute: typeof AuthenticatedInquiriesRoute
   AuthenticatedTemplatesRoute: typeof AuthenticatedTemplatesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEditorRoute: AuthenticatedEditorRouteWithChildren,
+  AuthenticatedInquiriesRoute: AuthenticatedInquiriesRoute,
   AuthenticatedTemplatesRoute: AuthenticatedTemplatesRoute,
 }
 

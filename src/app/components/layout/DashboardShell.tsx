@@ -6,6 +6,7 @@ import {
   LayoutTemplate,
   Loader2,
   LogOut,
+  Mail,
   PanelLeftClose,
   PanelLeftOpen,
   User,
@@ -15,7 +16,7 @@ import { fetchAdminProfile, logoutAdmin } from '@/features/auth/api/auth-api';
 import type { AdminUserProfile } from '@/features/auth/types';
 import { ApiError } from '@/lib/api-client';
 
-type DashboardSection = 'workspace' | 'templates';
+type DashboardSection = 'workspace' | 'templates' | 'inquiries';
 
 export function DashboardShell({
   activeSection,
@@ -145,6 +146,21 @@ export function DashboardShell({
               <LayoutTemplate className="h-4 w-4 shrink-0" />
               {isSidebarOpen && <span className="truncate">Templates</span>}
             </Link>
+
+            <Link
+              to="/inquiries"
+              title="Inquiries"
+              className={`flex h-9 w-full items-center rounded-md text-xs font-normal transition ${
+                isSidebarOpen ? 'gap-3 px-3' : 'justify-center px-0'
+              } ${
+                activeSection === 'inquiries'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <Mail className="h-4 w-4 shrink-0" />
+              {isSidebarOpen && <span className="truncate">Inquiries</span>}
+            </Link>
           </nav>
 
           <div className="relative mt-auto border-t border-slate-100 p-3">
@@ -210,7 +226,7 @@ export function DashboardShell({
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 p-6 sm:p-8">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">{children}</main>
       </div>
 
       {isLogoutModalOpen && (

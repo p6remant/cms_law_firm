@@ -66,7 +66,7 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
 
   return (
     <article
-      className="relative isolate aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-lg border bg-slate-950"
+      className="relative isolate aspect-[4/5] w-full max-w-[380px] justify-self-center overflow-hidden rounded-lg border bg-slate-950 sm:max-w-none sm:justify-self-stretch"
       style={{ borderColor: colors['--color-line'] ?? '#dcd9d1' }}
     >
       <div
