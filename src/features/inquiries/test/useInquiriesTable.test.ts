@@ -35,6 +35,7 @@ const inquiryFixtures: Inquiry[] = [
       message: 'Need assistance with corporate governance and board filings.',
     },
     created_at: '2026-01-15T12:00:00Z',
+    replied: false,
   },
   {
     id: 2,
@@ -44,6 +45,7 @@ const inquiryFixtures: Inquiry[] = [
       message: 'Following up on contract review.\nPlease call back tomorrow.',
     },
     created_at: '2026-02-03T15:45:00Z',
+    replied: true,
   },
   {
     id: 3,
@@ -53,6 +55,7 @@ const inquiryFixtures: Inquiry[] = [
       message: 'Trademark registration inquiry for two new product names.',
     },
     created_at: '2026-03-22T18:10:00Z',
+    replied: false,
   },
 ];
 
@@ -95,6 +98,7 @@ void describe('mapInquiryToRow and mapInquiriesToRows', () => {
       email: 'm.sterling@lawclient.org',
       phone: '',
       message: 'Following up on contract review.\nPlease call back tomorrow.',
+      replied: true,
       createdAt: '2026-02-03T15:45:00Z',
       formattedDate: formatInquiryDate('2026-02-03T15:45:00Z'),
     });
@@ -251,6 +255,19 @@ void describe('buildInquiryQueryParams', () => {
       page: 3,
       page_size: 25,
     });
+    assert.deepStrictEqual(
+      buildInquiryQueryParams(
+        { pageIndex: 2, pageSize: 25 },
+        { order_by: 1, search: '  alice ', replied: true }
+      ),
+      {
+        page: 3,
+        page_size: 25,
+        order_by: 1,
+        search: 'alice',
+        replied: true,
+      }
+    );
   });
 
   void it('clamps invalid pagination numbers to valid positive integers', () => {
@@ -360,22 +377,22 @@ void describe('inquiriesTableFeatures and inquiryColumns', () => {
     assert.deepStrictEqual(INQUIRIES_PAGE_SIZE_OPTIONS, [10, 20, 50]);
   });
 
-  void it('defines the five expected inquiry columns and global filter flags', () => {
+  void it('defines the six expected inquiry columns and global filter flags', () => {
     assert.deepStrictEqual(
       inquiryColumns.map((column) => column.id),
-      ['name', 'contact', 'message', 'created_at', 'actions']
+      ['name', 'contact', 'message', 'created_at', 'status', 'actions']
     );
     assert.deepStrictEqual(
       inquiryColumns.map((column) => column.header),
-      ['Name', 'Contact', 'Message', 'Submitted', 'Action']
+      ['Name', 'Contact', 'Message', 'Submitted', 'Status', 'Action']
     );
     assert.deepStrictEqual(
       inquiryColumns.map((column) => column.enableGlobalFilter),
-      [true, true, true, false, undefined]
+      [true, true, true, false, false, undefined]
     );
     assert.deepStrictEqual(
       inquiryColumns.map((column) => ('accessorKey' in column ? column.accessorKey : undefined)),
-      ['name', 'email', 'message', 'formattedDate', undefined]
+      ['name', 'email', 'message', 'formattedDate', 'replied', undefined]
     );
   });
 

@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const inquiryQueryParamsSchema = z.object({
   page: z.number().int().min(1).optional(),
   page_size: z.number().int().min(1).optional(),
+  order_by: z.union([z.literal(1), z.literal(-1)]).optional(),
+  search: z.string().optional(),
+  replied: z.boolean().optional(),
 });
 
 export const inquiryContactDataSchema = z.object({
@@ -15,7 +18,12 @@ export const inquiryContactDataSchema = z.object({
 export const inquirySchema = z.object({
   id: z.number().int(),
   data: inquiryContactDataSchema,
+  replied: z.boolean().default(false),
   created_at: z.string(),
+});
+
+export const inquiryPatchPayloadSchema = z.object({
+  replied: z.boolean(),
 });
 
 export const inquiryListResponseSchema = z.object({

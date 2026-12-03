@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { listInquiries } from '../api/inquiries-api.ts';
+import { listInquiries, patchInquiryReplied } from '../api/inquiries-api.ts';
 import { inquiryListResponseSchema, inquiryQueryParamsSchema } from '../schemas.ts';
 import { ApiError } from '../../../lib/api-client.ts';
 import type { InquiryListResponse } from '../types.ts';
@@ -16,6 +16,7 @@ const inquiryItemFixture = {
     email: 'jane.doe@example.com',
     message: 'Looking for legal consultation regarding corporate compliance.',
   },
+  replied: false,
   created_at: '2026-01-15T10:30:00Z',
 };
 
@@ -287,5 +288,55 @@ void describe('listInquiries', () => {
         }
       );
     }
+  });
+});
+
+void describe('patchInquiryReplied', () => {
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+    (globalThis as unknown as { document?: unknown }).document = {
+      cookie: 'cms_access_token=test-inquiry-jwt',
+    };
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    delete (globalThis as unknown as { document?: unknown }).document;
+  });
+
+  void it('sends authenticated PATCH with replied payload and parses updated inquiry', async () => {
+    let capturedUrl = '';
+    let capturedMethod = '';
+    let capturedAuth: string | null = null;
+    let capturedBody: unknown = null;
+
+    globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      capturedUrl = urlOf(input);
+      capturedMethod = methodOf(init);
+      capturedAuth = headerOf(init, 'Authorization');
+      capturedBody = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : null;
+      return Promise.resolve(jsonResponse({ ...inquiryItemFixture, replied: true }));
+    };
+
+    const result = await patchInquiryReplied(1, { replied: true });
+
+    assert.strictEqual(capturedMethod, 'PATCH');
+    assert.strictEqual(capturedAuth, 'Bearer test-inquiry-jwt');
+    assert.ok(capturedUrl.endsWith('/api/v1.1/admin_user/accounts/contact-us/1/'));
+    assert.deepStrictEqual(capturedBody, { replied: true });
+    assert.ok(result);
+    assert.strictEqual(result.replied, true);
+  });
+
+  void it('rejects invalid inquiry IDs without calling fetch', async () => {
+    let fetchCalled = false;
+    globalThis.fetch = () => {
+      fetchCalled = true;
+      return Promise.resolve(jsonResponse({}));
+    };
+
+    await assert.rejects(() => patchInquiryReplied(0, { replied: true }));
+    await assert.rejects(() => patchInquiryReplied(-1, { replied: false }));
+    assert.strictEqual(fetchCalled, false);
   });
 });
