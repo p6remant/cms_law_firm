@@ -3,8 +3,10 @@ import { ChevronLeft, ChevronRight, Mail, Search, X } from 'lucide-react';
 import {
   InquiryActionsCell,
   InquiryContactCell,
+  InquiryStatusCell,
 } from '@/features/inquiries/components/InquiryCells';
 import type {
+  InquiryRepliedFilter,
   InquirySortOrder,
   UseInquiriesTableReturn,
 } from '@/features/inquiries/hooks/useInquiriesTable';
@@ -21,6 +23,8 @@ export interface InquiriesTableProps {
   onClearSearch: () => void;
   sortOrder: InquirySortOrder;
   onSortOrderChange: (order: InquirySortOrder) => void;
+  repliedFilter: InquiryRepliedFilter;
+  onRepliedFilterChange: (filter: InquiryRepliedFilter) => void;
   onPageSizeChange: (pageSize: number) => void;
   onPreviousPage: () => void;
   onNextPage: () => void;
@@ -29,6 +33,8 @@ export interface InquiriesTableProps {
   range: { start: number; end: number };
   isLoading: boolean;
   error: string | null;
+  updatingInquiryIds: ReadonlySet<number>;
+  onToggleReplied: (id: number, nextReplied: boolean) => void;
   onRetry: () => void;
 }
 
@@ -39,6 +45,7 @@ const CELL_CLASS_BY_COLUMN: Record<string, string> = {
   contact: 'px-4 py-3.5 align-top whitespace-nowrap text-slate-600',
   message: 'max-w-md px-4 py-3.5 align-top whitespace-pre-wrap break-words text-slate-600',
   created_at: 'px-4 py-3.5 align-top whitespace-nowrap text-slate-500',
+  status: 'px-4 py-3.5 align-top whitespace-nowrap',
   actions: 'px-4 py-3.5 align-top whitespace-nowrap',
 };
 
@@ -60,6 +67,8 @@ export function InquiriesTable({
   onClearSearch,
   sortOrder,
   onSortOrderChange,
+  repliedFilter,
+  onRepliedFilterChange,
   onPageSizeChange,
   onPreviousPage,
   onNextPage,
@@ -68,6 +77,8 @@ export function InquiriesTable({
   range,
   isLoading,
   error,
+  updatingInquiryIds,
+  onToggleReplied,
   onRetry,
 }: InquiriesTableProps) {
   const rows = table.getRowModel().rows;
@@ -103,6 +114,26 @@ export function InquiriesTable({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+          <label className="flex items-center gap-2 text-xs text-slate-500">
+            <span>Status</span>
+            <select
+              aria-label="Filter by reply status"
+              value={repliedFilter}
+              disabled={isLoading}
+              onChange={(event) => {
+                const value = event.target.value;
+                onRepliedFilterChange(
+                  value === 'replied' ? 'replied' : value === 'pending' ? 'pending' : 'all'
+                );
+              }}
+              className="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="all">All</option>
+              <option value="replied">Replied</option>
+              <option value="pending">Pending</option>
+            </select>
+          </label>
+
           <label className="flex items-center gap-2 text-xs text-slate-500">
             <span>Sort</span>
             <select
@@ -192,6 +223,9 @@ export function InquiriesTable({
                         <div className="h-4 w-24 rounded bg-slate-200" />
                       </td>
                       <td className="px-4 py-4">
+                        <div className="h-5 w-20 rounded-full bg-slate-100" />
+                      </td>
+                      <td className="px-4 py-4">
                         <div className="flex gap-1.5">
                           <div className="h-8 w-8 rounded-lg bg-slate-100" />
                           <div className="h-8 w-8 rounded-lg bg-slate-100" />
@@ -202,7 +236,7 @@ export function InquiriesTable({
                 ) : rows.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={Math.max(1, headerGroups[0]?.headers.length ?? 5)}
+                      colSpan={Math.max(1, headerGroups[0]?.headers.length ?? 6)}
                       className="px-6 py-12"
                     >
                       <div className="flex min-h-[260px] flex-col items-center justify-center text-center">
@@ -253,6 +287,15 @@ export function InquiriesTable({
                             <InquiryContactCell
                               email={row.original.email}
                               phone={row.original.phone}
+                            />
+                          ) : cell.column.id === 'status' ? (
+                            <InquiryStatusCell
+                              name={row.original.name}
+                              replied={row.original.replied}
+                              isUpdating={updatingInquiryIds.has(row.original.id)}
+                              onToggle={(nextReplied) => {
+                                onToggleReplied(row.original.id, nextReplied);
+                              }}
                             />
                           ) : cell.column.id === 'actions' ? (
                             <InquiryActionsCell

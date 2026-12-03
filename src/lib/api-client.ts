@@ -26,6 +26,7 @@ export const WEBSITE_ENDPOINTS = {
 
 export const INQUIRY_ENDPOINTS = {
   LIST: '/api/v1.1/admin_user/accounts/contact-us/',
+  DETAIL: (id: number) => `/api/v1.1/admin_user/accounts/contact-us/${String(id)}/`,
 } as const;
 
 /**
