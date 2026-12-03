@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import { BlockResizeOverlay } from '@/features/editor/components/BlockResizeOverlay';
 import { PublishWebsiteModal } from '@/features/editor/components/PublishWebsiteModal';
 import { puckConfig } from '@/features/editor/config/puck-config';
+import { editorMediaPlugin } from '@/features/media/editorMediaPlugin';
 import type { PuckPageData, Website } from '@/features/editor/types';
 import { getWebsite, patchWebsite, publishWebsite } from '@/features/editor/api/website-api';
 import { attachCanvasLinkNavigationGuard } from '@/features/editor/utils/canvas-link-guard';
@@ -733,6 +734,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
         config={puckConfig as PuckCoreConfig}
         data={initialData}
         metadata={{ websiteId, isCmsEditor: true }}
+        plugins={[editorMediaPlugin]}
         height="100dvh"
         _experimentalFullScreenCanvas
         onChange={handlePuckChange}
