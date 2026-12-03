@@ -3,6 +3,7 @@ import {
   useId,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -160,11 +161,17 @@ export function WebsiteCard({
     ...data,
     content: data.content.slice(0, 6),
   };
+  const rootThemeVars = data.root.props?.themeVars;
+  const rootThemeStyle =
+    rootThemeVars && typeof rootThemeVars === 'object' && !Array.isArray(rootThemeVars)
+      ? (rootThemeVars as CSSProperties)
+      : undefined;
 
   return (
     <article className="group relative isolate aspect-[4/5] w-full max-w-[380px] justify-self-center overflow-hidden rounded-lg border border-slate-300 bg-slate-950 sm:max-w-none sm:justify-self-stretch">
       <div
         aria-hidden="true"
+        style={rootThemeStyle}
         className="pointer-events-none absolute inset-0 overflow-hidden bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink"
       >
         <div className="origin-top-left" style={{ width: '278%', transform: 'scale(0.36)' }}>

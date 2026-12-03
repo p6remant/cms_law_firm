@@ -32,6 +32,7 @@ export const SPACING_OPTIONS: { label: string; value: SpacingValue }[] = [
   { label: '32px', value: '32px' },
   { label: '48px', value: '48px' },
   { label: '64px', value: '64px' },
+  { label: '80px', value: '80px' },
   { label: '96px', value: '96px' },
 ];
 

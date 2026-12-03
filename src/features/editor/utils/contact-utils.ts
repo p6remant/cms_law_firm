@@ -185,6 +185,7 @@ export interface ResolvedContact1Props {
   description?: string;
   nameLabel: string;
   emailLabel: string;
+  subjectLabel?: string;
   messageLabel: string;
   submitLabel: string;
   successMessage: string;
@@ -309,6 +310,10 @@ export function resolveContact1Props(props: Partial<Contact1Props>): ResolvedCon
 
   if (eyebrow !== undefined) {
     resolved.eyebrow = eyebrow;
+  }
+  const subjectLabel = normalizeOptionalText(props.subjectLabel);
+  if (subjectLabel !== undefined) {
+    resolved.subjectLabel = subjectLabel;
   }
   if (base.description !== undefined) {
     resolved.description = base.description;

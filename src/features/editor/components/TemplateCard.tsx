@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Eye, Loader2 } from 'lucide-react';
 import { createWebsite } from '@/features/editor/api/website-api';
@@ -13,6 +13,10 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
   const [error, setError] = useState<string | null>(null);
   const colors = template.themeStyles.vars;
   const paperColor = colors['--color-paper'] ?? '#f7f6f2';
+  const previewThemeStyle: CSSProperties = {
+    ...(colors as CSSProperties),
+    backgroundColor: paperColor,
+  };
 
   useEffect(() => {
     lifecycleRef.current += 1;
@@ -72,7 +76,7 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 select-none overflow-hidden"
-        style={{ backgroundColor: paperColor }}
+        style={previewThemeStyle}
       >
         <div className="absolute inset-0 overflow-hidden">
           <div className="origin-top-left" style={{ width: '278%', transform: 'scale(0.36)' }}>
