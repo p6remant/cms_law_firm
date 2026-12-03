@@ -39,14 +39,23 @@ No future requirements are committed for this milestone.
 
 ## Traceability
 
-| Requirement | Phase | Status |
-| ----------- | ----- | ------ |
+| Requirement | Phase   | Status  |
+| ----------- | ------- | ------- |
+| MED-01      | Phase 1 | Pending |
+| MED-02      | Phase 1 | Pending |
+| MED-03      | Phase 2 | Pending |
+| MED-04      | Phase 2 | Pending |
+| MED-05      | Phase 3 | Pending |
+| MED-06      | Phase 2 | Pending |
+| MED-07      | Phase 4 | Pending |
+| MED-08      | Phase 4 | Pending |
+| MED-09      | Phase 4 | Pending |
 
 **Coverage:**
 
 - v1 requirements: 9 total
-- Mapped to phases: 0
-- Unmapped: 9
+- Mapped to phases: 9
+- Unmapped: 0
 
 ---
 
