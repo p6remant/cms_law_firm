@@ -25,8 +25,10 @@ This milestone adds a dedicated, management-only media library to the CMS editor
 1. An administrator can open Media beside Blocks and Outline in the editor's far-left mini-sidebar.
 2. Browsing or using media controls leaves the active Puck field and page data unchanged.
 3. Selecting or hovering over a media card does not insert or select that asset in Puck.
-   **Plans**: TBD
-   **UI hint**: yes
+   **Plans**: 1/1 plans executed
+
+- [x] 01-01-PLAN.md
+      **UI hint**: yes
 
 ### Phase 2: Media Browsing and Pagination
 
@@ -72,7 +74,7 @@ This milestone adds a dedicated, management-only media library to the CMS editor
 
 | Phase                            | Plans Complete | Status      | Completed |
 | -------------------------------- | -------------- | ----------- | --------- |
-| 1. Editor Media Shell            | 0/TBD          | Not started | -         |
+| 1. Editor Media Shell            | 1/1            | In Progress | -         |
 | 2. Media Browsing and Pagination | 0/TBD          | Not started | -         |
 | 3. Reference-Matched Media Grid  | 0/TBD          | Not started | -         |
 | 4. Media Actions and Feedback    | 0/TBD          | Not started | -         |

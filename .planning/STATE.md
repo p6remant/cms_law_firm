@@ -5,16 +5,16 @@ milestone_name: Editor Media Library
 current_phase: 1
 current_phase_name: Editor Media Shell
 status: executing
-stopped_at: Phase 2 context gathered
-last_updated: '2026-12-03T17:50:45.773Z'
+stopped_at: Completed 01-01-PLAN.md
+last_updated: '2026-12-03T18:20:35.004Z'
 last_activity: 2026-12-03
 last_activity_desc: Roadmap created for milestone v1.0
-state_head: c837f8ddb76989fcbc709b198b95c255c72e1268
+state_head: b4378864465cb8a7cfe7050a62f318e602968255
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 1
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -55,6 +55,12 @@ Progress: [░░░░░░░░░░] 0%
 
 - Plans have not started.
 
+**Per-Plan Metrics:**
+
+| Plan         | Duration | Tasks   | Files   |
+| ------------ | -------- | ------- | ------- |
+| Phase 01 P01 | 8 min    | 2 tasks | 6 files |
+
 ## Accumulated Context
 
 ### Decisions
@@ -64,6 +70,8 @@ Progress: [░░░░░░░░░░] 0%
 - Search uses `search=` and infinite loading follows the API `next` value.
 - Upload uses multipart with `file`; `name` is derived from the filename.
 - Deletion requires confirmation and uses `DELETE /api/v1.1/admin_user/website/media/{id}/`.
+- [Phase 01]: Register Media as a Puck plugin, preserving its built-in Blocks and Outline plugins. — Puck 0.24.1 combines supplied plugins with its defaults, so registering only the Media plugin adds the sidebar entry without replacing existing editor navigation.
+- [Phase 01]: Keep the Media panel independent of Puck page data and field actions. — The media library is management-only; the shell has no Puck state or asset selection/insertion callbacks.
 
 ### Pending Todos
 
@@ -85,6 +93,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-03T17:50:45.492Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-media-browsing-and-pagination/02-CONTEXT.md
+Last session: 2026-12-03T18:20:34.732Z
+Stopped at: Completed 01-01-PLAN.md
+Resume file: None
