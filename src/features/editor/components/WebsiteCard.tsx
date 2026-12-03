@@ -162,7 +162,7 @@ export function WebsiteCard({
   };
 
   return (
-    <article className="group relative isolate aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-lg border border-slate-300 bg-slate-950">
+    <article className="group relative isolate aspect-[4/5] w-full max-w-[380px] justify-self-center overflow-hidden rounded-lg border border-slate-300 bg-slate-950 sm:max-w-none sm:justify-self-stretch">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink"
@@ -239,8 +239,16 @@ export function WebsiteCard({
             <button
               type="button"
               role="menuitem"
-              disabled={isBusy}
+              disabled={isPublished}
+              title={
+                isPublished
+                  ? 'Published websites cannot be deleted. Move to Draft first.'
+                  : undefined
+              }
               onClick={() => {
+                if (isPublished) {
+                  return;
+                }
                 setIsMenuOpen(false);
                 onDelete();
               }}

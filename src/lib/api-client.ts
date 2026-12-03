@@ -24,6 +24,10 @@ export const WEBSITE_ENDPOINTS = {
   PUBLISH: (id: string) => `/api/v1.1/admin_user/website/website/${id}/publish/`,
 } as const;
 
+export const INQUIRY_ENDPOINTS = {
+  LIST: '/api/v1.1/admin_user/accounts/contact-us/',
+} as const;
+
 /**
  * Dummy/placeholder public form submission endpoints for published websites.
  *
