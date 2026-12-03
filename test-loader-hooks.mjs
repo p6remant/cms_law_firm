@@ -7,8 +7,9 @@
  */
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve as resolvePath, extname } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
+import ts from 'typescript';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
@@ -26,9 +27,11 @@ const __vite_env__ = {
 export function resolve(specifier, context, nextResolve) {
   if (specifier.startsWith('@/')) {
     const relativePath = specifier.slice(2);
-    let absolutePath = resolvePath(projectRoot, 'src', relativePath);
-    if (!extname(absolutePath)) {
-      absolutePath = `${absolutePath}.ts`;
+    const basePath = resolvePath(projectRoot, 'src', relativePath);
+    let absolutePath = basePath;
+    if (!extname(basePath)) {
+      const candidates = [`${basePath}.ts`, `${basePath}.tsx`];
+      absolutePath = candidates.find((candidate) => existsSync(candidate)) ?? candidates[0];
     }
     return nextResolve(pathToFileURL(absolutePath).href, context);
   }
@@ -44,13 +47,29 @@ export async function load(url, context, nextLoad) {
     };
   }
 
-  if (url.endsWith('.ts')) {
+  if (url.endsWith('.ts') || url.endsWith('.tsx')) {
     const filePath = fileURLToPath(url);
     let source;
     try {
       source = readFileSync(filePath, 'utf8');
     } catch {
       return nextLoad(url, context);
+    }
+
+    if (url.endsWith('.tsx')) {
+      const patched = source.replaceAll('import.meta.env', '__vite_env__');
+      const transpiled = ts.transpileModule(patched, {
+        compilerOptions: {
+          jsx: ts.JsxEmit.ReactJSX,
+          module: ts.ModuleKind.ESNext,
+          target: ts.ScriptTarget.ES2022,
+        },
+      });
+      return {
+        format: 'module',
+        shortCircuit: true,
+        source: `${source.includes('import.meta.env') ? ENV_SHIM : ''}${transpiled.outputText}`,
+      };
     }
 
     if (source.includes('import.meta.env')) {
