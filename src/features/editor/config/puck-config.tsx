@@ -469,28 +469,8 @@ const puckCategories: PuckConfig['categories'] = {
     title: 'Footer',
     components: ['FooterSimple', 'Footer2'],
   },
-  suppliedTemplate: {
-    title: 'Supplied Template',
-    components: [
-      'NavHeader',
-      'Container',
-      'TextNode',
-      'LinkNode',
-      'ImageNode',
-      'OrbitalShowcase',
-      'AccordionList',
-      'TabbedAccordion',
-      'VideoFeatureCard',
-      'ReviewVideoBanner',
-      'ConsultationForm',
-      'TeamGrid',
-      'SkillBars',
-      'CaseStudiesCarousel',
-      'TestimonialCarousel',
-      'MapEmbed',
-      'NewsletterForm',
-      'ArticleList',
-    ],
+  other: {
+    visible: false,
   },
 };
 
