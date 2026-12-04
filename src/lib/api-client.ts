@@ -29,6 +29,11 @@ export const INQUIRY_ENDPOINTS = {
   DETAIL: (id: number) => `/api/v1.1/admin_user/accounts/contact-us/${String(id)}/`,
 } as const;
 
+export const MEDIA_ENDPOINTS = {
+  LIST: '/api/v1.1/admin_user/website/media/',
+  DETAIL: (id: string) => `/api/v1.1/admin_user/website/media/${encodeURIComponent(id)}/`,
+} as const;
+
 /**
  * Dummy/placeholder public form submission endpoints for published websites.
  *
@@ -177,10 +182,11 @@ export async function apiClient<T>(endpoint: string, options?: ApiRequestOptions
 
   const buildHeaders = (tokenOverride?: string | null): Headers => {
     const headers = new Headers(fetchOptions.headers);
+    const isFormDataBody = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData;
     if (!headers.has('accept')) {
       headers.set('accept', '*/*');
     }
-    if (!headers.has('Content-Type') && fetchOptions.body !== undefined) {
+    if (!headers.has('Content-Type') && fetchOptions.body !== undefined && !isFormDataBody) {
       headers.set('Content-Type', 'application/json');
     }
 
