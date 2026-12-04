@@ -1,5 +1,6 @@
 import { type PuckContext, type SlotComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
+import { EditorSlotBox } from '@/features/editor/components/EditorSlotBox';
 import type { LayoutFieldProps } from '@/features/editor/types';
 import {
   normalizeColumnRatios,
@@ -68,18 +69,13 @@ export function GridPresetRenderer({
           gap: `${String(gap)}px`,
         }}
       >
-        {columnSlots.map((ColSlot, index) =>
-          puck.isEditing ? (
-            <div
-              key={`col-${String(index + 1)}`}
-              className="min-h-[72px] min-w-0 rounded border border-dashed border-slate-300/90 p-1"
-            >
-              <ColSlot className="min-h-[62px] min-w-0" />
-            </div>
-          ) : (
-            <ColSlot key={`col-${String(index + 1)}`} className="min-w-0" />
-          )
-        )}
+        {columnSlots.map((ColSlot, index) => (
+          <EditorSlotBox
+            key={`col-${String(index + 1)}`}
+            slot={ColSlot}
+            isEditing={puck.isEditing}
+          />
+        ))}
       </div>
     </BlockLayout>
   );

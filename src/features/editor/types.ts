@@ -3,8 +3,19 @@ import { type Config, type Data, type RichText, type Slot } from '@puckeditor/co
 export type SpacingValue =
   '0px' | '8px' | '16px' | '24px' | '32px' | '48px' | '64px' | '80px' | '96px';
 
+export type PaddingBoxMode = 'all' | 'axis' | 'sides';
+
+export type PaddingBoxValue = {
+  mode: PaddingBoxMode;
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+};
+
 export type LayoutFieldProps = {
-  padding: SpacingValue;
+  padding?: SpacingValue;
+  paddingBox?: PaddingBoxValue;
   widthPercent?: number;
   minHeightPx?: number;
   marginLeftPercent?: number;
@@ -103,6 +114,7 @@ export type GridPresetProps = WithLayout<{
 }>;
 
 export type SectionBlockProps = WithLayout<{
+  anchorId?: string;
   items: Slot;
 }>;
 

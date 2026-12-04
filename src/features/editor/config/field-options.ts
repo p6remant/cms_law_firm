@@ -1,4 +1,11 @@
-import type { NumberField, ObjectField, RadioField, SelectField } from '@puckeditor/core';
+import type {
+  CustomField,
+  NumberField,
+  ObjectField,
+  RadioField,
+  SelectField,
+} from '@puckeditor/core';
+import { PaddingField } from '../components/PaddingField.tsx';
 import type {
   FormActionType,
   FormSubmitMode,
@@ -8,6 +15,7 @@ import type {
   MapAspectRatio,
   MapHeight,
   MapLocationMode,
+  PaddingBoxValue,
   // PdfDisplayMode,
   // PdfPreviewHeight,
   SocialPlatform,
@@ -182,10 +190,25 @@ export function getTeamImageShapeClass(shape: TeamImageShape): string {
   }
 }
 
+export const DEFAULT_PADDING_BOX: PaddingBoxValue = {
+  mode: 'all',
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+};
+
 export const DEFAULT_LAYOUT: LayoutFieldProps = {
   padding: '0px',
+  paddingBox: DEFAULT_PADDING_BOX,
   widthPercent: DEFAULT_BLOCK_WIDTH_PERCENT,
   align: DEFAULT_BLOCK_ALIGNMENT,
+};
+
+export const paddingBoxField: CustomField<PaddingBoxValue | undefined> = {
+  type: 'custom',
+  label: 'Padding',
+  render: PaddingField,
 };
 
 export const verticalPaddingField: SelectField = {
@@ -215,7 +238,7 @@ export const layoutField: ObjectField<LayoutFieldProps> = {
   defaultExpanded: true,
   variant: 'flush',
   objectFields: {
-    padding: verticalPaddingField,
+    paddingBox: paddingBoxField,
     widthPercent: widthPercentField,
     align: blockAlignField,
   },

@@ -363,10 +363,23 @@ export function resolveBlockLayoutStyle(
   layout?: Partial<LayoutFieldProps>,
   options?: ResolveBlockLayoutStyleOptions
 ): CSSProperties {
-  const padding =
+  const legacyPadding =
     typeof layout?.padding === 'string' && layout.padding.trim().length > 0
       ? layout.padding
       : '0px';
+  const paddingBox = layout?.paddingBox;
+  const paddingStyle: CSSProperties =
+    paddingBox && typeof paddingBox === 'object'
+      ? {
+          paddingTop: `${String(Math.max(0, Math.round(paddingBox.top || 0)))}px`,
+          paddingRight: `${String(Math.max(0, Math.round(paddingBox.right || 0)))}px`,
+          paddingBottom: `${String(Math.max(0, Math.round(paddingBox.bottom || 0)))}px`,
+          paddingLeft: `${String(Math.max(0, Math.round(paddingBox.left || 0)))}px`,
+        }
+      : {
+          paddingTop: legacyPadding,
+          paddingBottom: legacyPadding,
+        };
   const applyWidth = options?.applyWidth ?? true;
 
   const minHeightPx = clampMinHeightPx(layout?.minHeightPx);
@@ -375,8 +388,7 @@ export function resolveBlockLayoutStyle(
 
   if (!applyWidth) {
     return {
-      paddingTop: padding,
-      paddingBottom: padding,
+      ...paddingStyle,
       ...minHeightStyle,
     };
   }
@@ -384,8 +396,7 @@ export function resolveBlockLayoutStyle(
   const { style: widthStyle } = resolveBlockWidthStyle(layout);
 
   return {
-    paddingTop: padding,
-    paddingBottom: padding,
+    ...paddingStyle,
     ...widthStyle,
     ...minHeightStyle,
   };

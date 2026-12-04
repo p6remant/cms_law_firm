@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Mail, Phone, ShieldCheck, Star, type LucideIcon } from 'lucide-react';
 import type { ComponentConfig, PuckComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
+import { EditorSlotBox } from '@/features/editor/components/EditorSlotBox';
 import { GridPresetRenderer } from '@/features/editor/components/GridPresetRenderer';
 import { DEFAULT_LAYOUT, layoutField } from '@/features/editor/config/field-options';
 import type {
@@ -22,6 +23,16 @@ import type {
   NavbarBlockProps,
   PuckConfig,
 } from '@/features/editor/types';
+
+function sanitizeAnchorId(value?: string): string {
+  if (!value) return '';
+  return value
+    .trim()
+    .replace(/^#+/, '')
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9_-]/g, '');
+}
 
 const iconComponents: Record<IconBlockProps['icon'], LucideIcon> = {
   star: Star,
@@ -114,17 +125,27 @@ export const blockComponents: PuckConfig['components'] = {
   SectionBlock: {
     label: 'Section',
     fields: {
+      anchorId: { type: 'text', label: 'Anchor ID' },
       items: { type: 'slot', label: 'Content' },
       layout: layoutField,
     },
-    defaultProps: { items: [], layout: DEFAULT_LAYOUT },
-    render: ({ items: Items, layout }) => (
-      <BlockLayout layout={layout}>
-        <section>
-          <Items />
-        </section>
-      </BlockLayout>
-    ),
+    defaultProps: { anchorId: '', items: [], layout: DEFAULT_LAYOUT },
+    render: ({ anchorId, items: Items, layout, puck }) => {
+      const resolvedId = sanitizeAnchorId(anchorId);
+
+      return (
+        <BlockLayout layout={layout}>
+          <section id={resolvedId || undefined} className="relative">
+            {puck.isEditing && resolvedId ? (
+              <span className="pointer-events-none mb-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">
+                #{resolvedId}
+              </span>
+            ) : null}
+            <EditorSlotBox slot={Items} isEditing={puck.isEditing} />
+          </section>
+        </BlockLayout>
+      );
+    },
   },
   DividerBlock: {
     label: 'Divider',

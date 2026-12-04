@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ALIGN_OPTIONS,
   DEFAULT_LAYOUT,
+  DEFAULT_PADDING_BOX,
   IMAGE_ASPECT_RATIO_OPTIONS,
   IMAGE_COLUMNS_OPTIONS,
   MAP_ASPECT_RATIO_OPTIONS,
@@ -18,7 +19,7 @@ import {
   getMapContainerClass,
   getTeamImageShapeClass,
   layoutField,
-  verticalPaddingField,
+  paddingBoxField,
   widthPercentField,
 } from '../config/field-options.ts';
 
@@ -129,13 +130,14 @@ void describe('DEFAULT_LAYOUT and layoutField', () => {
   void it('defaults DEFAULT_LAYOUT to 0px padding, 100% width, and center alignment', () => {
     assert.deepStrictEqual(DEFAULT_LAYOUT, {
       padding: '0px',
+      paddingBox: DEFAULT_PADDING_BOX,
       widthPercent: 100,
       align: 'center',
     });
   });
 
-  void it('wires padding, widthPercent, and align fields into layoutField.objectFields', () => {
-    assert.strictEqual(layoutField.objectFields.padding, verticalPaddingField);
+  void it('wires paddingBox, widthPercent, and align fields into layoutField.objectFields', () => {
+    assert.strictEqual(layoutField.objectFields.paddingBox, paddingBoxField);
     assert.strictEqual(layoutField.objectFields.widthPercent, widthPercentField);
     assert.strictEqual(layoutField.objectFields.align, blockAlignField);
 
