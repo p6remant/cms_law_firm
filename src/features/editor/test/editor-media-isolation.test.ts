@@ -35,6 +35,6 @@ void describe('editor media isolation', () => {
 
     assert.ok(puckCall, 'Expected the editor to render Puck');
     assert.match(puckCall, /onChange=\{handlePuckChange\}/);
-    assert.match(puckCall, /plugins=\{\[\s*editorMediaPlugin\s*\]\}/);
+    assert.match(puckCall, /plugins=\{\[[^\]]*editorMediaPlugin[^\]]*\]\}/);
   });
 });

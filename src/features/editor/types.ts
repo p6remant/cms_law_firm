@@ -92,6 +92,111 @@ export type GridProps = WithLayout<{
   items: Slot;
 }>;
 
+export type GridPresetProps = WithLayout<{
+  gap: number;
+  columnRatios?: number[];
+  col1: Slot;
+  col2?: Slot;
+  col3?: Slot;
+  col4?: Slot;
+  col5?: Slot;
+}>;
+
+export type SectionBlockProps = WithLayout<{
+  items: Slot;
+}>;
+
+export type DividerBlockProps = WithLayout<{
+  style: 'solid' | 'dashed' | 'dotted';
+  color: string;
+}>;
+
+export type LinkBlockProps = WithLayout<{
+  label: string;
+  href: string;
+  target: '_self' | '_blank';
+}>;
+
+export type LinkBoxBlockProps = WithLayout<{
+  title: string;
+  description: string;
+  href: string;
+  target: '_self' | '_blank';
+}>;
+
+export type ImageBoxBlockProps = WithLayout<{
+  imageUrl: string;
+  alt: string;
+  title: string;
+  caption: string;
+}>;
+
+export type IconBlockProps = WithLayout<{
+  icon: 'star' | 'shield' | 'check' | 'phone' | 'mail' | 'arrow';
+  label: string;
+  size: number;
+}>;
+
+export type FormBlockProps = {
+  items: Slot;
+};
+
+export type FormInputBlockProps = {
+  label: string;
+  placeholder: string;
+  type: 'text' | 'email' | 'password' | 'number' | 'tel';
+  required: boolean;
+};
+
+export type FormTextareaBlockProps = {
+  label: string;
+  placeholder: string;
+  rows: number;
+  required: boolean;
+};
+
+export type FormSelectBlockProps = {
+  label: string;
+  placeholder: string;
+  options: string;
+  required: boolean;
+};
+
+export type FormButtonBlockProps = {
+  label: string;
+  type: 'button' | 'submit' | 'reset';
+};
+
+export type FormLabelBlockProps = {
+  text: string;
+};
+
+export type FormCheckboxBlockProps = {
+  label: string;
+  checked: boolean;
+};
+
+export type FormRadioBlockProps = {
+  label: string;
+  name: string;
+  value: string;
+  checked: boolean;
+};
+
+export type NavbarBlockProps = {
+  brand: string;
+  links: string;
+};
+
+export type AccordionBlockProps = {
+  title: string;
+  content: string;
+};
+
+export type AccordionGroupBlockProps = {
+  items: string;
+};
+
 export type FlexProps = WithLayout<{
   direction: 'row' | 'column';
   justify: 'start' | 'center' | 'between';
@@ -513,6 +618,35 @@ export type EditorComponentProps = {
   // Bento: BentoProps;
   Logos: LogosProps;
   Grid: GridProps;
+  GridPresetOneColumn: GridPresetProps;
+  GridPresetTwoColumns: GridPresetProps;
+  GridPresetThreeColumns: GridPresetProps;
+  GridPresetTwoColumnsThirtySeventy: GridPresetProps;
+  GridPresetTwoColumnsFiftyFifty: GridPresetProps;
+  GridPresetTwoColumnsTwentyFiveSeventyFive: GridPresetProps;
+  GridPresetTwoColumnsSeventyFiveTwentyFive: GridPresetProps;
+  GridPresetThreeColumnsFiftyTwentyFiveTwentyFive: GridPresetProps;
+  GridPresetThreeColumnsTwentyFiveFiftyTwentyFive: GridPresetProps;
+  GridPresetThreeColumnsTwentyFiveTwentyFiveFifty: GridPresetProps;
+  GridPresetFourColumns: GridPresetProps;
+  GridPresetFiveColumns: GridPresetProps;
+  SectionBlock: SectionBlockProps;
+  DividerBlock: DividerBlockProps;
+  LinkBlock: LinkBlockProps;
+  LinkBoxBlock: LinkBoxBlockProps;
+  ImageBoxBlock: ImageBoxBlockProps;
+  IconBlock: IconBlockProps;
+  FormBlock: FormBlockProps;
+  FormInputBlock: FormInputBlockProps;
+  FormTextareaBlock: FormTextareaBlockProps;
+  FormSelectBlock: FormSelectBlockProps;
+  FormButtonBlock: FormButtonBlockProps;
+  FormLabelBlock: FormLabelBlockProps;
+  FormCheckboxBlock: FormCheckboxBlockProps;
+  FormRadioBlock: FormRadioBlockProps;
+  NavbarBlock: NavbarBlockProps;
+  AccordionBlock: AccordionBlockProps;
+  AccordionGroupBlock: AccordionGroupBlockProps;
   Flex: FlexProps;
   Space: SpaceProps;
   Heading: HeadingProps;

@@ -3,6 +3,7 @@ import type { CustomField } from '@puckeditor/core';
 import { type ArrayField, type ObjectField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { BlockWidthWrapper } from '@/features/editor/components/BlockWidthWrapper';
+import { blockComponents } from '@/features/editor/config/block-components';
 import { Contact1 } from '@/features/editor/components/contact';
 import { CTA1, CTA2 } from '@/features/editor/components/cta';
 import { FAQ1, FAQ2 } from '@/features/editor/components/faq';
@@ -458,12 +459,23 @@ const puckCategories: PuckConfig['categories'] = {
     components: ['ClientPartnerSection', 'Logos', 'Stats1', 'Stats2'],
   },
   mediaContact: {
-    title: 'Media & Contact',
-    components: ['ImageUpload', 'VideoUpload', 'Map', 'Contact1'],
+    title: 'Contact',
+    components: ['Contact1'],
   },
-  basicLayout: {
-    title: 'Basic & Layout',
-    components: ['Grid', 'Flex', 'Space', 'Heading', 'Text', 'RichText', 'Button'],
+  primitiveBlocks: {
+    visible: false,
+    components: [
+      'ImageUpload',
+      'VideoUpload',
+      'Map',
+      'Grid',
+      'Flex',
+      'Space',
+      'Heading',
+      'Text',
+      'RichText',
+      'Button',
+    ],
   },
   footer: {
     title: 'Footer',
@@ -3165,7 +3177,11 @@ function toRootThemeStyle(themeVars: unknown): CSSProperties | undefined {
 
 export const puckConfig: PuckConfig = {
   categories: puckCategories,
-  components: wrapPuckComponents({ ...puckComponents, ...templateNodeComponents }),
+  components: wrapPuckComponents({
+    ...puckComponents,
+    ...blockComponents,
+    ...templateNodeComponents,
+  }),
   root: {
     fields: {
       title: {

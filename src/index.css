@@ -114,3 +114,33 @@
   min-width: 0;
   max-width: 100%;
 }
+
+[class*='_PuckLayout-nav_'] [class*='_Nav-list_'] {
+  gap: 10px;
+}
+
+[class*='_PuckLayout-nav_'] [class*='_NavItem-link_'] {
+  gap: 4px;
+  font-size: 11px;
+}
+
+[class*='_PuckLayout-nav_'] [class*='_NavItem-linkIcon_'] {
+  width: 20px;
+  height: 20px;
+}
+
+@media (min-width: 638px) {
+  [class*='_PuckLayout-nav_'] [class*='_Nav-list_'] {
+    padding-top: 24px;
+  }
+}
+
+/* Only show move/grab cursor on selected blocks in Puck editor */
+[data-puck-component] {
+  cursor: pointer !important;
+}
+
+[class*='_DraggableComponent--isSelected_'] > [data-puck-component],
+[data-puck-component]:has(> [data-block-resize-selected='true']) {
+  cursor: grab !important;
+}

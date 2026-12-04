@@ -37,7 +37,7 @@ void describe('editor media shell', () => {
       source,
       /import\s*\{\s*editorMediaPlugin\s*\}\s*from\s*['"]@\/features\/media\/editorMediaPlugin['"]/
     );
-    assert.match(puckProps, /plugins=\{\[\s*editorMediaPlugin\s*\]\}/);
+    assert.match(puckProps, /plugins=\{\[[^\]]*editorMediaPlugin[^\]]*\]\}/);
     assert.match(puckProps, /onChange=\{handlePuckChange\}/);
   });
 });

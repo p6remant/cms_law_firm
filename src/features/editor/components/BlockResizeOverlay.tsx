@@ -6,6 +6,7 @@ import {
   useState,
 } from 'react';
 import { type ComponentData, useGetPuck, usePuck } from '@puckeditor/core';
+import { ColumnDividerHandles } from '@/features/editor/components/ColumnDividerHandles';
 import { type TextAlign } from '@/features/editor/types';
 import {
   DEFAULT_BLOCK_MIN_HEIGHT_PX,
@@ -431,8 +432,14 @@ export function BlockResizeOverlay({
   return (
     <>
       {children}
+      {isSelected && (
+        <ColumnDividerHandles componentId={componentId} componentType={componentType} />
+      )}
       {showResizeOverlay && (
-        <div className="pointer-events-none absolute inset-0">
+        <div
+          data-block-resize-selected={isSelected ? 'true' : undefined}
+          className="pointer-events-none absolute inset-0"
+        >
           {/* Subtle outline highlighting selected block */}
           <div className="pointer-events-none absolute inset-0 ring-1 ring-sky-500/80 ring-inset" />
 
