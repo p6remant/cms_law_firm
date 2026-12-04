@@ -264,4 +264,41 @@ void describe('editor templates (Template A & Template B)', () => {
       }
     });
   });
+
+  void describe('Template preview modal integration', () => {
+    void it('wires TemplateCard preview trigger to TemplatePreviewModal on the templates route', () => {
+      const cardSource = readFileSync(
+        resolve(currentDir, '../components/TemplateCard.tsx'),
+        'utf8'
+      );
+      const modalSource = readFileSync(
+        resolve(currentDir, '../components/TemplatePreviewModal.tsx'),
+        'utf8'
+      );
+      const templatesRouteSource = readFileSync(
+        resolve(currentDir, '../../../routes/_authenticated/templates.tsx'),
+        'utf8'
+      );
+
+      assert.ok(
+        cardSource.includes('onPreview?.(template)'),
+        'Expected TemplateCard preview button to invoke onPreview with selected template'
+      );
+      assert.ok(
+        !cardSource.includes('Preview is not available yet'),
+        'Expected disabled placeholder preview tooltip to be removed from TemplateCard'
+      );
+      assert.ok(
+        modalSource.includes('aria-modal="true"') &&
+          modalSource.includes('Customise this template') &&
+          modalSource.includes('isPreview: true'),
+        'Expected TemplatePreviewModal to render accessible preview dialog and customise action'
+      );
+      assert.ok(
+        templatesRouteSource.includes('<TemplatePreviewModal') &&
+          templatesRouteSource.includes('onPreview={setSelectedTemplate}'),
+        'Expected templates route to connect TemplateCard onPreview to TemplatePreviewModal'
+      );
+    });
+  });
 });
