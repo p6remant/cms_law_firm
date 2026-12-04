@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { DashboardShell } from '@/app/components/layout/DashboardShell';
 import { PageContainer } from '@/app/components/layout/PageContainer';
+import type { EditorTemplate } from '@/features/editor/api/template-api';
 import { TemplateCard } from '@/features/editor/components/TemplateCard';
+import { TemplatePreviewModal } from '@/features/editor/components/TemplatePreviewModal';
 import { useTemplates } from '@/features/editor/hooks/useTemplates';
 
 function TemplatesPage() {
   const { templates, isLoading, error, refetch } = useTemplates();
+  const [selectedTemplate, setSelectedTemplate] = useState<EditorTemplate | null>(null);
 
   return (
     <DashboardShell activeSection="templates">
@@ -36,12 +40,23 @@ function TemplatesPage() {
           {!isLoading && !error && (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {templates.map((template) => (
-                <TemplateCard key={template.id} template={template} />
+                <TemplateCard
+                  key={template.id}
+                  template={template}
+                  onPreview={setSelectedTemplate}
+                />
               ))}
             </div>
           )}
         </section>
       </PageContainer>
+
+      <TemplatePreviewModal
+        template={selectedTemplate}
+        onClose={() => {
+          setSelectedTemplate(null);
+        }}
+      />
     </DashboardShell>
   );
 }
