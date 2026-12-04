@@ -11,7 +11,7 @@ function MediaSkeleton({ label = 'Loading media' }: { label?: string }) {
     <div
       role="status"
       aria-label={label}
-      className="animate-pulse overflow-hidden rounded-xl border border-slate-200 bg-white"
+      className="animate-pulse overflow-hidden rounded-md border border-slate-200 bg-white"
     >
       <div className="aspect-[4/3] bg-slate-100" />
       <div className="space-y-2 p-2.5">
@@ -70,7 +70,7 @@ function MediaCard({
   onDelete: (item: WebsiteMediaItem) => void;
 }) {
   return (
-    <article className="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-sm">
+    <article className="group min-w-0 overflow-hidden rounded-md border border-slate-200 bg-white transition hover:border-slate-300">
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
         <MediaThumbnail item={item} />
         <button
@@ -81,7 +81,7 @@ function MediaCard({
           onClick={() => {
             onDelete(item);
           }}
-          className="absolute top-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white/95 text-slate-600 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:cursor-wait disabled:opacity-50"
+          className="absolute top-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white/95 text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:cursor-wait disabled:opacity-50"
         >
           {isDeleting ? (
             <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
@@ -108,6 +108,7 @@ export function EditorMediaPanel() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const [isPanelActive, setIsPanelActive] = useState(false);
+  const [mediaToDelete, setMediaToDelete] = useState<WebsiteMediaItem | null>(null);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -179,9 +180,16 @@ export function EditorMediaPanel() {
   };
 
   const handleDelete = (item: WebsiteMediaItem) => {
-    if (window.confirm(`Delete "${item.name}" from the media library?`)) {
-      void remove(item);
+    setMediaToDelete(item);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!mediaToDelete || deletingId) {
+      return;
     }
+
+    await remove(mediaToDelete);
+    setMediaToDelete(null);
   };
 
   return (
@@ -325,6 +333,71 @@ export function EditorMediaPanel() {
 
         <div ref={loadMoreSentinelRef} aria-hidden="true" className="h-1" />
       </div>
+
+      {mediaToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
+          onClick={() => {
+            if (!deletingId) {
+              setMediaToDelete(null);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-media-modal-title"
+            className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-lg"
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
+          >
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div className="mt-3">
+                <h2
+                  id="delete-media-modal-title"
+                  className="text-base font-semibold text-slate-900"
+                >
+                  Delete media?
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                  Are you sure you want to permanently delete &quot;{mediaToDelete.name}&quot;? This
+                  action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={Boolean(deletingId)}
+                onClick={() => {
+                  setMediaToDelete(null);
+                }}
+                className="cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(deletingId)}
+                onClick={() => {
+                  void handleConfirmDelete();
+                }}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {deletingId === mediaToDelete.id && (
+                  <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                )}
+                {deletingId === mediaToDelete.id ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
