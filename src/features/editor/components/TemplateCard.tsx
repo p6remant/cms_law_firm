@@ -1,71 +1,21 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { type CSSProperties } from 'react';
 import { Eye, Loader2 } from 'lucide-react';
-import { createWebsite } from '@/features/editor/api/website-api';
 import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
 import type { EditorTemplate } from '@/features/editor/api/template-api';
+import { useCreateWebsiteFromTemplate } from '@/features/editor/hooks/useCreateWebsiteFromTemplate';
 
-export function TemplateCard({ template }: { template: EditorTemplate }) {
-  const navigate = useNavigate();
-  const isCreatingRef = useRef(false);
-  const lifecycleRef = useRef(0);
-  const [isCreating, setIsCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+export interface TemplateCardProps {
+  template: EditorTemplate;
+  onPreview?: (template: EditorTemplate) => void;
+}
+
+export function TemplateCard({ template, onPreview }: TemplateCardProps) {
+  const { isCreating, error, createFromTemplate } = useCreateWebsiteFromTemplate();
   const colors = template.themeStyles.vars;
   const paperColor = colors['--color-paper'] ?? '#f7f6f2';
   const previewThemeStyle: CSSProperties = {
     ...(colors as CSSProperties),
     backgroundColor: paperColor,
-  };
-
-  useEffect(() => {
-    lifecycleRef.current += 1;
-    return () => {
-      lifecycleRef.current += 1;
-    };
-  }, []);
-
-  const handleUseTemplate = async () => {
-    if (isCreatingRef.current) {
-      return;
-    }
-
-    const lifecycle = lifecycleRef.current;
-    isCreatingRef.current = true;
-    setIsCreating(true);
-    setError(null);
-    try {
-      const website = await createWebsite({
-        content: template.puckData,
-        status: 'DRAFT',
-      });
-      if (lifecycleRef.current !== lifecycle) {
-        return;
-      }
-      try {
-        await navigate({
-          to: '/editor/$id',
-          params: { id: website.id },
-        });
-      } catch (err: unknown) {
-        if (lifecycleRef.current === lifecycle) {
-          setError(
-            `Website created, but the editor could not be opened: ${
-              err instanceof Error ? err.message : 'Navigation failed.'
-            }`
-          );
-        }
-      }
-    } catch (err: unknown) {
-      if (lifecycleRef.current === lifecycle) {
-        setError(err instanceof Error ? err.message : 'Failed to create website from template.');
-      }
-    } finally {
-      isCreatingRef.current = false;
-      if (lifecycleRef.current === lifecycle) {
-        setIsCreating(false);
-      }
-    }
   };
 
   return (
@@ -105,10 +55,9 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
       />
 
       <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white sm:p-6">
-        <h2 className="font-serif text-2xl font-medium sm:text-3xl">{template.name}</h2>
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/80 sm:text-sm">
+        <h2 className="line-clamp-2 font-serif text-xl font-medium leading-snug sm:text-2xl">
           {template.subtitle}
-        </p>
+        </h2>
         {error && (
           <p role="alert" className="mt-3 rounded-md bg-red-950/80 px-3 py-2 text-xs text-red-100">
             {error}
@@ -118,17 +67,20 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
         <div className="mt-4 flex items-center gap-2.5">
           <button
             type="button"
-            aria-label="Preview template (not available yet)"
-            title="Preview is not available yet"
-            disabled
-            className="inline-flex h-10 w-10 shrink-0 cursor-not-allowed items-center justify-center rounded-md border border-white/30 bg-white/10 text-white opacity-70"
+            aria-label={`Preview ${template.subtitle}`}
+            title="Preview template"
+            disabled={!onPreview || isCreating}
+            onClick={() => {
+              onPreview?.(template);
+            }}
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/30 bg-white/10 text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Eye className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => {
-              void handleUseTemplate();
+              void createFromTemplate(template);
             }}
             disabled={isCreating}
             className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md bg-white px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-slate-100 disabled:cursor-wait disabled:opacity-70"
