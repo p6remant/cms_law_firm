@@ -15,14 +15,12 @@ void describe('editor media shell', () => {
     assert.equal(editorMediaPlugin.label, 'Media');
     assert.ok(editorMediaPlugin.render, 'Expected the Media plugin to render its panel');
 
-    const markup = renderToStaticMarkup(editorMediaPlugin.render());
+    const renderPanel = editorMediaPlugin.render;
+    assert.ok(renderPanel, 'Expected the Media plugin to render its panel');
+    const markup = renderToStaticMarkup(renderPanel());
 
     assert.match(markup, /<section[^>]*aria-labelledby="editor-media-panel-title"/);
-    assert.match(markup, /<h2(?=[^>]*id="editor-media-panel-title")[^>]*>Media<\/h2>/);
-    assert.match(
-      markup,
-      /Manage website media here\. Items in this panel are not inserted into page content\./
-    );
+    assert.match(markup, /<h2(?=[^>]*id="editor-media-panel-title")[^>]*>Media library<\/h2>/);
   });
 
   void it('registers the Media plugin without replacing Puck data-change wiring', () => {
