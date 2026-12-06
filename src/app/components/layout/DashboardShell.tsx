@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
   ChevronUp,
@@ -10,13 +10,19 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   User,
+  UserCog,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { fetchAdminProfile, logoutAdmin } from '@/features/auth/api/auth-api';
+import {
+  fetchAdminProfile,
+  logoutAdmin,
+  resolveProfileImageUrl,
+  subscribeToAdminProfileUpdates,
+} from '@/features/auth/api/auth-api';
 import type { AdminUserProfile } from '@/features/auth/types';
 import { ApiError } from '@/lib/api-client';
 
-type DashboardSection = 'workspace' | 'templates' | 'inquiries';
+type DashboardSection = 'workspace' | 'templates' | 'inquiries' | 'profile';
 
 export function DashboardShell({
   activeSection,
@@ -26,15 +32,24 @@ export function DashboardShell({
   children: ReactNode;
 }) {
   const navigate = useNavigate();
+  const profileMenuRef = useRef<HTMLDivElement>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [profile, setProfile] = useState<AdminUserProfile | null>(null);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
-    let isMounted = true;
+    const unsubscribe = subscribeToAdminProfileUpdates((updatedProfile) => {
+      setProfile(updatedProfile);
+    });
 
+    if (activeSection === 'profile') {
+      return unsubscribe;
+    }
+
+    let isMounted = true;
     void fetchAdminProfile()
       .then((data) => {
         if (isMounted) {
@@ -54,8 +69,38 @@ export function DashboardShell({
 
     return () => {
       isMounted = false;
+      unsubscribe();
     };
-  }, [navigate]);
+  }, [activeSection, navigate]);
+
+  useEffect(() => {
+    if (!isProfileOpen) {
+      return;
+    }
+
+    const handleMouseDown = (event: MouseEvent) => {
+      if (
+        profileMenuRef.current &&
+        event.target instanceof Node &&
+        !profileMenuRef.current.contains(event.target)
+      ) {
+        setIsProfileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsProfileOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isProfileOpen]);
 
   const handleConfirmLogout = async () => {
     if (isLoggingOut) {
@@ -77,6 +122,8 @@ export function DashboardShell({
 
   const displayName = profile?.full_name || 'Admin';
   const displayEmail = profile?.email ?? '';
+  const avatarUrl = resolveProfileImageUrl(profile?.profile);
+  const showAvatarImage = Boolean(avatarUrl && avatarUrl !== failedAvatarUrl);
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
@@ -163,21 +210,36 @@ export function DashboardShell({
             </Link>
           </nav>
 
-          <div className="relative mt-auto border-t border-slate-100 p-3">
+          <div ref={profileMenuRef} className="relative mt-auto border-t border-slate-100 p-3">
             {isProfileOpen && (
               <div
                 className={`absolute bottom-full z-30 mb-2 rounded-lg border border-slate-200 bg-white p-1.5 shadow-md ${
-                  isSidebarOpen ? 'left-3 right-3' : 'left-12 w-48'
+                  isSidebarOpen ? 'left-3 right-3' : 'left-12 w-52'
                 }`}
               >
-                {isSidebarOpen && (
-                  <div className="border-b border-slate-100 px-3 py-2">
-                    <p className="truncate text-xs font-medium text-slate-900">{displayName}</p>
-                    {displayEmail && (
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500">{displayEmail}</p>
-                    )}
-                  </div>
-                )}
+                <div className="border-b border-slate-100 px-3 py-2">
+                  <p className="truncate text-xs font-medium text-slate-900">{displayName}</p>
+                  {displayEmail && (
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">{displayEmail}</p>
+                  )}
+                </div>
+
+                <Link
+                  to="/profile"
+                  title="Profile Settings"
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                  }}
+                  className={`mt-1 flex h-9 w-full items-center gap-2 rounded-md px-3 text-sm font-medium transition ${
+                    activeSection === 'profile'
+                      ? 'bg-slate-100 text-slate-900'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <UserCog className="h-4 w-4 shrink-0" />
+                  <span>Profile</span>
+                </Link>
+
                 <button
                   type="button"
                   title="Logout"
@@ -200,12 +262,27 @@ export function DashboardShell({
               onClick={() => {
                 setIsProfileOpen((prev) => !prev);
               }}
-              className={`flex h-11 w-full cursor-pointer items-center rounded-lg text-slate-700 transition hover:bg-slate-100 ${
+              className={`flex h-11 w-full cursor-pointer items-center rounded-lg transition ${
                 isSidebarOpen ? 'gap-2.5 px-2' : 'justify-center px-0'
+              } ${
+                activeSection === 'profile'
+                  ? 'bg-slate-100 text-slate-900'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
-                <User className="h-4 w-4" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-slate-700">
+                {showAvatarImage && avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    onError={() => {
+                      setFailedAvatarUrl(avatarUrl);
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <User className="h-4 w-4" />
+                )}
               </div>
               {isSidebarOpen && (
                 <>

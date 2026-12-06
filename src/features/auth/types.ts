@@ -39,11 +39,37 @@ export interface AdminUserProfile {
   phone: string;
   status: string;
   profile: string | null;
-  birth_date: string | null;
+  birth_date?: string | null;
   gender: string | null;
   date_joined: string;
 }
 
 export interface ProfileDetailResponse {
   data: AdminUserProfile;
+  message?: string;
 }
+
+export interface UpdateProfileInput {
+  full_name: string;
+  phone: string;
+  gender: string;
+}
+
+export interface UpdateAdminProfileRequest {
+  full_name: string;
+  phone: string;
+  gender?: string | null;
+}
+
+export interface ChangeAdminPasswordRequest {
+  old_password: string;
+  new_password: string;
+}
+
+export interface ProfileMutationPayload {
+  data?: Partial<AdminUserProfile> | null;
+  message?: string;
+  detail?: string;
+}
+
+export type ProfileMutationResponse = string | ProfileMutationPayload | null | undefined;
