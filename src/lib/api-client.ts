@@ -1,5 +1,11 @@
 import { getCookie, getJwtMaxAgeSeconds, removeCookie, setSecureCookie } from '@/lib/cookies';
-import type { RefreshTokenResponse } from '@/features/auth/types';
+
+interface RefreshEndpointPayload {
+  data?: {
+    access_token?: string;
+    refresh_token?: string;
+  };
+}
 
 export const API_BASE_URL = (
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
@@ -15,7 +21,10 @@ export const AUTH_ENDPOINTS = {
   LOGIN: '/api/v1.1/admin_user/accounts/auth/login/',
   LOGOUT: '/api/v1.1/admin_user/accounts/auth/logout/',
   REFRESH: '/api/v1.1/admin_user/accounts/auth/refresh/',
+  PASSWORD_CHANGE: '/api/v1.1/admin_user/accounts/auth/password-change/',
   PROFILE_DETAIL: '/api/v1.1/admin_user/accounts/profile/detail/',
+  PROFILE_UPDATE: '/api/v1.1/admin_user/accounts/profile/update/',
+  PROFILE_IMAGE: '/api/v1.1/admin_user/accounts/profile/profile-image/',
 } as const;
 
 export const WEBSITE_ENDPOINTS = {
@@ -87,21 +96,55 @@ export function isAuthenticated(): boolean {
 
 let activeRefreshPromise: Promise<string | null> | null = null;
 
+function extractFirstErrorString(value: unknown, depth = 0): string | null {
+  if (depth > 3 || value === null || value === undefined) {
+    return null;
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const extracted = extractFirstErrorString(item, depth + 1);
+      if (extracted) {
+        return extracted;
+      }
+    }
+    return null;
+  }
+
+  if (typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    for (const priorityKey of ['message', 'detail', 'error', 'non_field_errors', 'errors']) {
+      if (priorityKey in record) {
+        const extracted = extractFirstErrorString(record[priorityKey], depth + 1);
+        if (extracted) {
+          return extracted;
+        }
+      }
+    }
+
+    for (const [key, fieldValue] of Object.entries(record)) {
+      const extracted = extractFirstErrorString(fieldValue, depth + 1);
+      if (extracted) {
+        const humanKey = key.replace(/_/g, ' ').trim();
+        return humanKey && depth === 0 ? `${humanKey}: ${extracted}` : extracted;
+      }
+    }
+  }
+
+  return null;
+}
+
 async function parseErrorMessage(response: Response): Promise<string> {
   try {
-    const payload = (await response.json()) as {
-      message?: unknown;
-      detail?: unknown;
-      error?: unknown;
-    };
-    if (typeof payload.message === 'string' && payload.message.trim()) {
-      return payload.message;
-    }
-    if (typeof payload.detail === 'string' && payload.detail.trim()) {
-      return payload.detail;
-    }
-    if (typeof payload.error === 'string' && payload.error.trim()) {
-      return payload.error;
+    const payload: unknown = await response.json();
+    const extracted = extractFirstErrorString(payload);
+    if (extracted) {
+      return extracted;
     }
   } catch {
     // Ignore non-JSON error responses
@@ -142,8 +185,8 @@ export async function refreshAccessToken(): Promise<string | null> {
         return null;
       }
 
-      const result = (await response.json()) as RefreshTokenResponse;
-      const newAccessToken = result.data.access_token;
+      const result = (await response.json()) as RefreshEndpointPayload;
+      const newAccessToken = result.data?.access_token;
 
       if (!newAccessToken) {
         clearAuthTokens();
@@ -152,7 +195,7 @@ export async function refreshAccessToken(): Promise<string | null> {
 
       setAuthTokens({
         accessToken: newAccessToken,
-        refreshToken: result.data.refresh_token,
+        refreshToken: result.data?.refresh_token,
       });
 
       return newAccessToken;
@@ -180,7 +223,8 @@ export async function apiClient<T>(endpoint: string, options?: ApiRequestOptions
     if (!headers.has('accept')) {
       headers.set('accept', '*/*');
     }
-    if (!headers.has('Content-Type') && fetchOptions.body !== undefined) {
+    const isFormDataBody = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData;
+    if (!headers.has('Content-Type') && fetchOptions.body !== undefined && !isFormDataBody) {
       headers.set('Content-Type', 'application/json');
     }
 
@@ -214,5 +258,18 @@ export async function apiClient<T>(endpoint: string, options?: ApiRequestOptions
     throw new ApiError(message, response.status);
   }
 
-  return (await response.json()) as T;
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const rawBody = await response.text();
+  if (!rawBody.trim()) {
+    return undefined as T;
+  }
+
+  try {
+    return JSON.parse(rawBody) as T;
+  } catch {
+    return rawBody as unknown as T;
+  }
 }
