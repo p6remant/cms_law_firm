@@ -18,6 +18,7 @@ import {
   VideoBlock,
 } from '@/features/editor/components/blocks';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
+import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import { MediaUploadInput } from '@/features/editor/components/MediaUploadField';
 import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
 import { Footer2, FooterSimple } from '@/features/editor/components/footer';
@@ -29,6 +30,7 @@ import {
   BOOLEAN_RADIO_OPTIONS,
   CLIENT_COLUMNS_OPTIONS,
   DEFAULT_LAYOUT,
+  FONT_FAMILY_OPTIONS,
   FORM_ACTION_TYPE_OPTIONS,
   FORM_SUBMIT_MODE_OPTIONS,
   MAP_THEME_OPTIONS,
@@ -1599,7 +1601,7 @@ const puckComponents: PuckConfig['components'] = {
   Text: {
     label: 'Text',
     fields: {
-      content: { type: 'textarea', label: 'Text', contentEditable: true },
+      content: { type: 'textarea', label: 'Text' },
       size: {
         type: 'select',
         label: 'Size',
@@ -1610,6 +1612,7 @@ const puckComponents: PuckConfig['components'] = {
         ],
       },
       align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      fontFamily: { type: 'select', label: 'Font family', options: FONT_FAMILY_OPTIONS },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1619,33 +1622,27 @@ const puckComponents: PuckConfig['components'] = {
           <>
             {fields.size}
             {fields.align}
+            {fields.fontFamily}
             {fields.layout}
           </>
         }
       />
     ),
     defaultProps: {
-      content: 'Enter legal article content, practice area overview, or case summary details here.',
+      content: 'Insert your text here',
       size: 'base',
       align: 'left',
+      fontSizePx: 16,
+      fontFamily: '',
       layout: DEFAULT_LAYOUT,
     },
-    render: ({ content, size, align, layout }) => {
-      const sizeClass = size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-lg' : 'text-base';
-      return (
-        <BlockLayout layout={layout}>
-          <p className={`leading-7 text-slate-700 ${sizeClass} ${getTextAlignClass(align)}`}>
-            {content}
-          </p>
-        </BlockLayout>
-      );
-    },
+    render: (props) => <InlineTextBlock {...props} />,
   },
 
   RichText: {
     label: 'Rich Text',
     fields: {
-      richtext: { type: 'richtext', label: 'Rich text', contentEditable: true },
+      richtext: { type: 'richtext', label: 'Rich text' },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1653,12 +1650,20 @@ const puckComponents: PuckConfig['components'] = {
     ),
     defaultProps: {
       richtext: '<h2>Rich Text Heading</h2><p>Add formatted body content here.</p>',
+      size: 'base',
+      align: 'left',
+      fontSizeRem: '1rem',
+      displayMode: 'block',
       layout: DEFAULT_LAYOUT,
     },
-    render: ({ richtext, layout }) => (
-      <BlockLayout layout={layout}>
-        <div className="prose max-w-none text-slate-700">{richtext}</div>
-      </BlockLayout>
+    render: (props) => (
+      <InlineTextBlock
+        {...props}
+        content={props.richtext}
+        contentPropName="richtext"
+        align={props.align ?? 'left'}
+        size={props.size ?? 'base'}
+      />
     ),
   },
 

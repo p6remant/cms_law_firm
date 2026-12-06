@@ -1,4 +1,4 @@
-import { type Config, type Data, type RichText, type Slot } from '@puckeditor/core';
+import { type Config, type Data, type Slot } from '@puckeditor/core';
 
 export type SpacingValue =
   '0px' | '8px' | '16px' | '24px' | '32px' | '48px' | '64px' | '80px' | '96px';
@@ -231,10 +231,20 @@ export type TextProps = WithLayout<{
   content: string;
   align: TextAlign;
   size: 'sm' | 'base' | 'lg';
+  fontSizePx?: number;
+  fontSizeRem?: string;
+  displayMode?: 'block' | 'fit';
+  color?: string;
+  fontFamily?: string;
 }>;
 
 export type RichTextProps = WithLayout<{
-  richtext: RichText;
+  richtext: string;
+  align?: TextAlign;
+  size?: 'sm' | 'base' | 'lg';
+  fontSizeRem?: string;
+  displayMode?: 'block' | 'fit';
+  color?: string;
 }>;
 
 export type ButtonProps = WithLayout<{

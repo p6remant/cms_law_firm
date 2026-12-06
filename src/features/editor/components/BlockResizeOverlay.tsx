@@ -467,6 +467,7 @@ export function BlockResizeOverlay({
           {/* Requirement 2: Full-length right border resize strip (cursor: ew-resize anywhere) */}
           <button
             type="button"
+            data-resize-handle="true"
             aria-label="Resize block width from right"
             title={`Resize width (${String(displayedWidthPercent)}%)`}
             className="group pointer-events-auto absolute top-0 right-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-end"
@@ -487,6 +488,7 @@ export function BlockResizeOverlay({
           {/* Requirement 2: Full-length left border resize strip (cursor: ew-resize anywhere) */}
           <button
             type="button"
+            data-resize-handle="true"
             aria-label="Resize block width from left"
             title={`Resize width (${String(displayedWidthPercent)}%)`}
             className="group pointer-events-auto absolute top-0 left-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-start"
@@ -507,6 +509,7 @@ export function BlockResizeOverlay({
           {/* Requirement 2: Full-width bottom border resize strip (cursor: ns-resize anywhere) */}
           <button
             type="button"
+            data-resize-handle="true"
             aria-label="Resize block height"
             title={`Resize height (${String(displayedHeightPx)}px)`}
             className="group pointer-events-auto absolute bottom-0 left-0 right-4 h-2.5 cursor-ns-resize touch-none select-none focus:outline-none flex items-end justify-center"
@@ -527,6 +530,7 @@ export function BlockResizeOverlay({
           {/* Bottom-Right Corner Handle (cursor: nwse-resize) */}
           <button
             type="button"
+            data-resize-handle="true"
             aria-label="Resize block width and height"
             title={`Resize (${String(displayedWidthPercent)}% × ${String(displayedHeightPx)}px)`}
             className="group pointer-events-auto absolute right-0 bottom-0 flex h-4 w-4 cursor-nwse-resize touch-none items-end justify-end select-none focus:outline-none"

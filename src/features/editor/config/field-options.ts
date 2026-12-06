@@ -50,6 +50,18 @@ export const ALIGN_OPTIONS: { label: string; value: TextAlign }[] = [
   { label: 'Right', value: 'right' },
 ];
 
+export const FONT_FAMILY_OPTIONS: { label: string; value: string }[] = [
+  { label: 'Default (Inherit)', value: '' },
+  { label: 'Inter', value: 'Inter, ui-sans-serif, system-ui, sans-serif' },
+  { label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
+  { label: 'Helvetica', value: 'Helvetica, Arial, sans-serif' },
+  { label: 'Verdana', value: 'Verdana, Geneva, sans-serif' },
+  { label: 'Trebuchet MS', value: '"Trebuchet MS", Helvetica, sans-serif' },
+  { label: 'Georgia', value: 'Georgia, "Times New Roman", serif' },
+  { label: 'Times New Roman', value: '"Times New Roman", Times, serif' },
+  { label: 'Courier New', value: '"Courier New", Courier, monospace' },
+];
+
 export const MAP_LOCATION_MODE_OPTIONS: { label: string; value: MapLocationMode }[] = [
   { label: 'Coordinates (Lat/Lng)', value: 'coordinates' },
   { label: 'Google Maps Link', value: 'link' },
