@@ -20,6 +20,8 @@ export type LayoutFieldProps = {
   minHeightPx?: number;
   marginLeftPercent?: number;
   align?: TextAlign;
+  /** Shrinks the block to its content instead of filling the column. Not resizable. */
+  fitContent?: boolean;
 };
 
 export type WithLayout<T> = T & {
@@ -124,9 +126,19 @@ export type DividerBlockProps = WithLayout<{
 }>;
 
 export type LinkBlockProps = WithLayout<{
-  label: string;
+  content: string;
   href: string;
   target: '_self' | '_blank';
+  /** Anchor destination. Mutually exclusive with `href` at the UI level. */
+  anchorId: string;
+  align: TextAlign;
+  size: 'sm' | 'base' | 'lg';
+  fontSizePx?: number;
+  fontSizeRem?: string;
+  color?: string;
+  fontFamily?: string;
+  /** Legacy label from the pre-inline Link block. Read-only migration input. */
+  label?: string;
 }>;
 
 export type LinkBoxBlockProps = WithLayout<{
@@ -139,8 +151,6 @@ export type LinkBoxBlockProps = WithLayout<{
 export type ImageBoxBlockProps = WithLayout<{
   imageUrl: string;
   alt: string;
-  title: string;
-  caption: string;
 }>;
 
 export type IconBlockProps = WithLayout<{

@@ -10,9 +10,10 @@ import {
 import { type PuckContext, useGetPuck } from '@puckeditor/core';
 import { createPortal } from 'react-dom';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
-import { InlineTextToolbar } from '@/features/editor/components/InlineTextToolbar';
+import { InlineTextToolbar, type LinkTarget } from '@/features/editor/components/InlineTextToolbar';
 import { getTextAlignClass } from '@/features/editor/config/field-options';
-import type { TextAlign, TextProps } from '@/features/editor/types';
+import type { LinkBlockProps, TextAlign, TextProps } from '@/features/editor/types';
+import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
 import { resolveBlockAlignment } from '@/features/editor/utils/layout-utils';
 import {
   clampFontSizePx,
@@ -28,6 +29,7 @@ import {
   sanitizeInlineHtml,
   sanitizePastedHtml,
   shouldActivateInlineEditOnEvent,
+  stripInlineAnchorTags,
   type ElementLike,
   type ToolbarPosition,
 } from '@/features/editor/utils/inline-text-utils';
@@ -45,6 +47,13 @@ type InlineTextBlockProps = TextProps & {
   id: string;
   puck: PuckContext;
   contentPropName?: 'content' | 'richtext';
+  /** `link` trims the toolbar to inline styles plus the link/anchor controls. */
+  toolbarVariant?: 'full' | 'link';
+  /** Block-level link destination, used by the Link block. */
+  href?: string;
+  target?: LinkTarget;
+  /** Block-level anchor destination, used by the Link block. */
+  anchorId?: string;
 };
 
 const INITIAL_TOOLBAR_POSITION: ToolbarPosition = {
@@ -52,6 +61,16 @@ const INITIAL_TOOLBAR_POSITION: ToolbarPosition = {
   left: -9999,
   placement: 'above',
 };
+
+const LINK_JUSTIFY_CLASS: Record<TextAlign, string> = {
+  left: 'justify-start',
+  center: 'justify-center',
+  right: 'justify-end',
+};
+
+function resolveHref(href: string | undefined): string {
+  return normalizeLinkUrl(typeof href === 'string' ? href : '');
+}
 
 function runRichTextCommand(doc: Document, command: string, value?: string): boolean {
   // eslint-disable-next-line @typescript-eslint/no-deprecated
@@ -72,6 +91,27 @@ function wrapRangeWithTag(range: Range, tagName: string, attrs?: Record<string, 
   el.appendChild(contents);
   range.insertNode(el);
   range.selectNodeContents(el);
+}
+
+/**
+ * Returns the anchor element wrapping the current selection, walking up from the
+ * selection node to the editable root.
+ */
+function findAnchorAtSelection(doc: Document, editableEl: HTMLElement): HTMLAnchorElement | null {
+  const selection = doc.getSelection();
+  let node: Node | null = selection?.anchorNode ?? null;
+  if (!node && selection && selection.rangeCount > 0) {
+    node = selection.getRangeAt(0).commonAncestorContainer;
+  }
+
+  while (node && node !== editableEl) {
+    if (node.nodeType === 1 && (node as Element).tagName.toLowerCase() === 'a') {
+      return node as HTMLAnchorElement;
+    }
+    node = node.parentNode;
+  }
+
+  return null;
 }
 
 function insertPlainText(doc: Document, text: string) {
@@ -158,7 +198,15 @@ function InlineTextEditor({
   color,
   fontFamily,
   layout,
+  toolbarVariant = 'full',
+  href,
+  target = '_self',
+  anchorId,
 }: Omit<InlineTextBlockProps, 'puck'>) {
+  const isLinkBlock = toolbarVariant === 'link';
+  const resolvedHref = resolveHref(href);
+  const resolvedLinkTarget: LinkTarget = target === '_blank' ? '_blank' : '_self';
+  const resolvedAnchorId = sanitizeAnchorId(anchorId);
   const getPuck = useGetPuck();
   const rootRef = useRef<HTMLDivElement>(null);
   const editableRef = useRef<HTMLDivElement>(null);
@@ -187,6 +235,7 @@ function InlineTextEditor({
   const [optimisticFontSizePx, setOptimisticFontSizePx] = useState<number | null>(null);
   const [optimisticAlign, setOptimisticAlign] = useState<TextAlign | null>(null);
   const [optimisticColor, setOptimisticColor] = useState<string | null>(null);
+  const [optimisticFontFamily, setOptimisticFontFamily] = useState<string | null>(null);
 
   const activeFontSizePx =
     optimisticFontSizePx ?? resolveFontSizeNumber(size, fontSizePx, fontSizeRem);
@@ -194,6 +243,7 @@ function InlineTextEditor({
   const activeAlign = resolveBlockAlignment(optimisticAlign ?? align);
   const activeColor = optimisticColor ?? color;
   const resolvedFontFamily = resolveFontFamily(fontFamily);
+  const activeFontFamily = optimisticFontFamily ?? resolvedFontFamily ?? '';
 
   const [activeFormats, setActiveFormats] = useState<ActiveToolbarFormats>(() =>
     detectActiveFormats({
@@ -226,8 +276,22 @@ function InlineTextEditor({
     syncActiveFormatsRef.current = syncActiveFormats;
   }, [syncActiveFormats]);
 
+  // The Link block owns its destination as a prop, so its toolbar state must come
+  // from props instead of the DOM selection.
+  const toolbarFormats: ActiveToolbarFormats = isLinkBlock
+    ? {
+        ...activeFormats,
+        link: resolvedHref.length > 0,
+        linkHref: resolvedHref || null,
+        linkTarget: resolvedHref ? resolvedLinkTarget : null,
+      }
+    : activeFormats;
+
   const commitProps = useCallback(
-    (partialProps: Partial<TextProps> & { richtext?: string }, recordHistory: boolean) => {
+    (
+      partialProps: Partial<TextProps> & Partial<LinkBlockProps> & { richtext?: string },
+      recordHistory: boolean
+    ) => {
       const livePuck = getPuck();
       const liveSelector = livePuck.getSelectorForId(id);
       const liveItem = liveSelector ? livePuck.getItemById(id) : undefined;
@@ -292,6 +356,7 @@ function InlineTextEditor({
     setOptimisticFontSizePx(null);
     setOptimisticAlign(null);
     setOptimisticColor(null);
+    setOptimisticFontFamily(null);
     setDraftFontSize(null);
   }, []);
 
@@ -572,10 +637,11 @@ function InlineTextEditor({
     if (forcePlainText) {
       insertPlainText(editableEl.ownerDocument, plainText);
     } else {
+      const sanitized = sanitizePastedHtml(html);
       insertHtmlAtSelection(
         editableEl.ownerDocument,
         editableEl,
-        sanitizePastedHtml(html),
+        isLinkBlock ? stripInlineAnchorTags(sanitized) : sanitized,
         plainText
       );
     }
@@ -585,17 +651,63 @@ function InlineTextEditor({
     commitCurrentHtml(false);
   };
 
-  const handleApplyLink = (rawUrl: string) => {
-    const editableEl = editableRef.current;
+  const handleApplyLink = (rawUrl: string, nextTarget: LinkTarget = '_self') => {
     const normalized = normalizeLinkUrl(rawUrl);
-    if (!editableEl || !normalized) return;
+    if (!normalized) return;
 
+    if (isLinkBlock) {
+      // Link blocks store their destination as a prop. Any inline anchor is
+      // stripped so the block can never contain a second, hidden destination.
+      const editableEl = editableRef.current;
+      const cleaned = sanitizeInlineHtml(stripInlineAnchorTags(editableEl?.innerHTML ?? ''));
+      if (editableEl && cleaned !== editableEl.innerHTML) {
+        editableEl.innerHTML = cleaned;
+        lastRecordedContentRef.current = cleaned;
+        commitProps(
+          {
+            href: normalized,
+            target: nextTarget,
+            anchorId: '',
+            [contentPropName]: cleaned,
+          },
+          true
+        );
+      } else {
+        commitProps({ href: normalized, target: nextTarget, anchorId: '' }, true);
+      }
+      syncActiveFormats();
+      return;
+    }
+
+    const editableEl = editableRef.current;
+    if (!editableEl) return;
+
+    const doc = editableEl.ownerDocument;
     const range = restoreSelectionOrSelectAll(true);
     const beforeHtml = editableEl.innerHTML;
-    const executed = runRichTextCommand(editableEl.ownerDocument, 'createLink', normalized);
+    const executed = runRichTextCommand(doc, 'createLink', normalized);
 
     if ((!executed || editableEl.innerHTML === beforeHtml) && range && !range.collapsed) {
-      wrapRangeWithTag(range, 'a', { href: normalized });
+      wrapRangeWithTag(
+        range,
+        'a',
+        nextTarget === '_blank'
+          ? { href: normalized, target: '_blank', rel: 'noopener noreferrer' }
+          : { href: normalized }
+      );
+    }
+
+    // execCommand('createLink') never carries the target, so stamp it onto the
+    // anchor at the current selection.
+    const anchor = findAnchorAtSelection(doc, editableEl);
+    if (anchor) {
+      if (nextTarget === '_blank') {
+        anchor.setAttribute('target', '_blank');
+        anchor.setAttribute('rel', 'noopener noreferrer');
+      } else {
+        anchor.removeAttribute('target');
+        anchor.removeAttribute('rel');
+      }
     }
 
     saveSelection();
@@ -603,7 +715,22 @@ function InlineTextEditor({
     commitCurrentHtml(true);
   };
 
+  const handleApplyAnchor = (rawAnchorId: string) => {
+    const nextAnchorId = sanitizeAnchorId(rawAnchorId);
+    if (!nextAnchorId) return;
+
+    // Anchors and links are mutually exclusive for this block.
+    commitProps({ anchorId: nextAnchorId, href: '', target: '_self' }, true);
+    syncActiveFormats();
+  };
+
   const handleUnlink = () => {
+    if (isLinkBlock) {
+      commitProps(resolvedHref ? { href: '' } : { anchorId: '' }, true);
+      syncActiveFormats();
+      return;
+    }
+
     const editableEl = editableRef.current;
     if (!editableEl) return;
 
@@ -667,6 +794,12 @@ function InlineTextEditor({
     commitProps({ align: nextAlign }, true);
   };
 
+  const handleFontFamilyChange = (nextFontFamily: string) => {
+    const trimmed = nextFontFamily.trim();
+    setOptimisticFontFamily(trimmed);
+    commitProps({ fontFamily: trimmed }, true);
+  };
+
   const applyFontSizePx = (raw: string | number) => {
     setDraftFontSize(null);
     const nextPx =
@@ -723,8 +856,13 @@ function InlineTextEditor({
     <BlockLayout layout={layout}>
       <div
         ref={rootRef}
+        id={resolvedAnchorId || undefined}
         data-inline-text-editing={isEditingInline ? 'true' : undefined}
-        className="relative block w-full"
+        className={cn(
+          'relative',
+          isLinkBlock ? 'flex w-fit max-w-full' : 'block w-full',
+          isLinkBlock && LINK_JUSTIFY_CLASS[activeAlign]
+        )}
       >
         {isEditingInline &&
           portalTarget &&
@@ -732,10 +870,13 @@ function InlineTextEditor({
             <InlineTextToolbar
               toolbarRef={toolbarRef}
               position={toolbarPosition}
-              activeFormats={activeFormats}
+              variant={toolbarVariant}
+              anchorId={resolvedAnchorId}
+              activeFormats={toolbarFormats}
               activeAlign={activeAlign}
               activeColor={activeColor ?? ''}
               activeFontSizePx={activeFontSizePx}
+              activeFontFamily={activeFontFamily}
               displayedFontSize={displayedFontSize}
               onSaveSelection={saveSelection}
               onFormat={applyInlineFormat}
@@ -746,7 +887,9 @@ function InlineTextEditor({
               onFontSizeInput={handleFontSizeInput}
               onFontSizeCommit={handleFontSizeCommit}
               onFontSizeStep={handleFontSizeStep}
+              onFontFamilyChange={handleFontFamilyChange}
               onApplyLink={handleApplyLink}
+              onApplyAnchor={handleApplyAnchor}
               onUnlink={handleUnlink}
             />,
             portalTarget
@@ -758,6 +901,7 @@ function InlineTextEditor({
             contentEditable
             suppressContentEditableWarning
             data-inline-text-editable="true"
+            data-placeholder={isLinkBlock ? 'Link' : undefined}
             onPointerDown={(event) => {
               event.stopPropagation();
             }}
@@ -784,10 +928,11 @@ function InlineTextEditor({
             style={{
               fontSize: `${String(activeFontSizePx)}px`,
               color: activeColor || undefined,
-              fontFamily: resolvedFontFamily,
+              fontFamily: activeFontFamily || undefined,
             }}
             className={cn(
-              'cms-inline-text block w-full rounded-xs px-1 leading-7 text-slate-700 ring-1 ring-sky-500 outline-none',
+              'cms-inline-text rounded-xs px-1 leading-7 text-slate-700 ring-1 ring-sky-500 outline-none',
+              isLinkBlock ? 'cms-link-editable inline-block w-fit max-w-full' : 'block w-full',
               getTextAlignClass(activeAlign)
             )}
           />
@@ -800,23 +945,54 @@ function InlineTextEditor({
               fontSizeRem,
               align: activeAlign,
               color: activeColor,
-              fontFamily: resolvedFontFamily,
+              fontFamily: activeFontFamily || undefined,
             });
+
+            const previewContentProps =
+              previewRenderState.mode === 'html'
+                ? {
+                    dangerouslySetInnerHTML: {
+                      __html: isLinkBlock
+                        ? stripInlineAnchorTags(previewRenderState.html)
+                        : previewRenderState.html,
+                    },
+                  }
+                : { children: previewRenderState.text };
+
+            const previewClassName = cn(
+              'cms-inline-text leading-7 text-slate-700',
+              isLinkBlock ? 'inline-block w-fit max-w-full' : 'block w-full',
+              getTextAlignClass(previewRenderState.align)
+            );
+
+            const previewStyle = {
+              fontSize: `${String(previewRenderState.fontSizePx)}px`,
+              color: previewRenderState.color,
+              fontFamily: previewRenderState.fontFamily,
+            };
+
+            const placeholder = isLinkBlock ? 'Link' : undefined;
+
+            if (isLinkBlock && resolvedHref) {
+              return (
+                <a
+                  href={resolvedHref}
+                  target={resolvedLinkTarget}
+                  rel={resolvedLinkTarget === '_blank' ? 'noopener noreferrer' : undefined}
+                  style={previewStyle}
+                  data-placeholder={placeholder}
+                  className={cn('cms-link-editable', previewClassName)}
+                  {...previewContentProps}
+                />
+              );
+            }
 
             return (
               <div
-                style={{
-                  fontSize: `${String(previewRenderState.fontSizePx)}px`,
-                  color: previewRenderState.color,
-                  fontFamily: previewRenderState.fontFamily,
-                }}
-                className={cn(
-                  'cms-inline-text block w-full leading-7 text-slate-700',
-                  getTextAlignClass(previewRenderState.align)
-                )}
-                {...(previewRenderState.mode === 'html'
-                  ? { dangerouslySetInnerHTML: { __html: previewRenderState.html } }
-                  : { children: previewRenderState.text })}
+                style={previewStyle}
+                data-placeholder={placeholder}
+                className={cn(isLinkBlock && 'cms-link-editable', previewClassName)}
+                {...previewContentProps}
               />
             );
           })()
@@ -842,22 +1018,51 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
       fontFamily: props.fontFamily,
     });
 
+    const isLinkBlock = props.toolbarVariant === 'link';
+    const resolvedHref = isLinkBlock ? resolveHref(props.href) : '';
+    const resolvedAnchorId = isLinkBlock ? sanitizeAnchorId(props.anchorId) : '';
+    const linkTarget: LinkTarget = props.target === '_blank' ? '_blank' : '_self';
+
+    const renderProps =
+      renderState.mode === 'html'
+        ? {
+            dangerouslySetInnerHTML: {
+              __html: isLinkBlock ? stripInlineAnchorTags(renderState.html) : renderState.html,
+            },
+          }
+        : { children: renderState.text };
+
+    const style = {
+      fontSize: `${String(renderState.fontSizePx)}px`,
+      color: renderState.color,
+      fontFamily: renderState.fontFamily,
+    };
+
+    const className = cn(
+      'cms-inline-text leading-7 text-slate-700',
+      isLinkBlock ? 'inline-block w-fit max-w-full' : 'block w-full',
+      getTextAlignClass(renderState.align)
+    );
+
     return (
       <BlockLayout layout={props.layout}>
-        <div
-          style={{
-            fontSize: `${String(renderState.fontSizePx)}px`,
-            color: renderState.color,
-            fontFamily: renderState.fontFamily,
-          }}
-          className={cn(
-            'cms-inline-text block w-full leading-7 text-slate-700',
-            getTextAlignClass(renderState.align)
-          )}
-          {...(renderState.mode === 'html'
-            ? { dangerouslySetInnerHTML: { __html: renderState.html } }
-            : { children: renderState.text })}
-        />
+        {isLinkBlock && resolvedHref ? (
+          <a
+            href={resolvedHref}
+            target={linkTarget}
+            rel={linkTarget === '_blank' ? 'noopener noreferrer' : undefined}
+            style={style}
+            className={className}
+            {...renderProps}
+          />
+        ) : (
+          <div
+            id={resolvedAnchorId || undefined}
+            style={style}
+            className={className}
+            {...renderProps}
+          />
+        )}
       </BlockLayout>
     );
   }

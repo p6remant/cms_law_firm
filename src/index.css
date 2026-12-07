@@ -208,7 +208,19 @@
   padding-left: 1.5rem;
 }
 
+/* Links inherit the surrounding text color so custom colors are respected. */
 .cms-inline-text a {
   text-decoration: underline;
-  color: #2563eb;
+  color: inherit;
+}
+
+/*
+ * Editor-only placeholder for the Link block. It is a pseudo element, so the
+ * word "Link" is never written into the block content or the published page.
+ */
+.cms-link-editable:empty::before,
+.cms-link-editable:has(> br:only-child)::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
 }

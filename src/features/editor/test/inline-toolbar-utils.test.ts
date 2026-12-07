@@ -104,7 +104,7 @@ void describe('inline-toolbar-utils', () => {
       const s = new MockNode('s', { parentElement: u });
       const a = new MockNode('a', {
         parentElement: s,
-        attributes: { href: 'https://example.com' },
+        attributes: { href: 'https://example.com', target: '_blank' },
       });
       const text = new MockNode('#text', { parentElement: a });
 
@@ -127,6 +127,7 @@ void describe('inline-toolbar-utils', () => {
         strikeThrough: true,
         link: true,
         linkHref: 'https://example.com',
+        linkTarget: '_blank',
         unorderedList: false,
         orderedList: false,
         color: '#0f172a',

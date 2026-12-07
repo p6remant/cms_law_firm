@@ -2,8 +2,16 @@ import { ArrowRight, Check, Mail, Phone, ShieldCheck, Star, type LucideIcon } fr
 import type { ComponentConfig, PuckComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { EditorSlotBox } from '@/features/editor/components/EditorSlotBox';
+import { FieldTabs } from '@/features/editor/components/FieldTabs';
 import { GridPresetRenderer } from '@/features/editor/components/GridPresetRenderer';
-import { DEFAULT_LAYOUT, layoutField } from '@/features/editor/config/field-options';
+import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
+import {
+  ALIGN_OPTIONS,
+  DEFAULT_LAYOUT,
+  fitContentLayoutField,
+  layoutField,
+} from '@/features/editor/config/field-options';
+import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
 import type {
   AccordionBlockProps,
   AccordionGroupBlockProps,
@@ -17,22 +25,11 @@ import type {
   FormTextareaBlockProps,
   GridPresetProps,
   IconBlockProps,
-  ImageBoxBlockProps,
-  LinkBlockProps,
   LinkBoxBlockProps,
   NavbarBlockProps,
   PuckConfig,
 } from '@/features/editor/types';
-
-function sanitizeAnchorId(value?: string): string {
-  if (!value) return '';
-  return value
-    .trim()
-    .replace(/^#+/, '')
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9_-]/g, '');
-}
+import { ImageBoxBlock } from '@/features/editor/components/blocks';
 
 const iconComponents: Record<IconBlockProps['icon'], LucideIcon> = {
   star: Star,
@@ -172,7 +169,7 @@ export const blockComponents: PuckConfig['components'] = {
   LinkBlock: {
     label: 'Link',
     fields: {
-      label: { type: 'text', label: 'Label' },
+      content: { type: 'textarea', label: 'Text' },
       href: { type: 'text', label: 'URL' },
       target: {
         type: 'select',
@@ -182,25 +179,56 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'New tab', value: '_blank' },
         ],
       },
-      layout: layoutField,
+      anchorId: { type: 'text', label: 'Anchor ID' },
+      align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      size: {
+        type: 'select',
+        label: 'Size',
+        options: [
+          { label: 'Small', value: 'sm' },
+          { label: 'Medium', value: 'base' },
+          { label: 'Large', value: 'lg' },
+        ],
+      },
+      layout: fitContentLayoutField,
     },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        content={
+          <>
+            {fields.content}
+            {fields.href}
+            {fields.target}
+            {fields.anchorId}
+          </>
+        }
+        appearance={
+          <>
+            {fields.align}
+            {fields.size}
+            {fields.layout}
+          </>
+        }
+      />
+    ),
     defaultProps: {
-      label: 'Learn more',
-      href: '#',
+      // Empty on purpose: the editor shows a "Link" placeholder until typing.
+      content: '',
+      href: '',
       target: '_self',
-      layout: DEFAULT_LAYOUT,
+      anchorId: '',
+      align: 'left',
+      size: 'base',
+      fontSizePx: 16,
+      // Fit blocks hug their content and are not width-resizable.
+      layout: { ...DEFAULT_LAYOUT, fitContent: true },
     },
-    render: ({ label, href, target, layout }: LinkBlockProps) => (
-      <BlockLayout layout={layout}>
-        <a
-          href={href}
-          target={target}
-          rel={target === '_blank' ? 'noreferrer' : undefined}
-          className="text-blue-700 underline underline-offset-4"
-        >
-          {label}
-        </a>
-      </BlockLayout>
+    render: (props) => (
+      <InlineTextBlock
+        {...props}
+        content={props.content || props.label || ''}
+        toolbarVariant="link"
+      />
     ),
   },
   LinkBoxBlock: {
@@ -245,30 +273,14 @@ export const blockComponents: PuckConfig['components'] = {
     fields: {
       imageUrl: { type: 'text', label: 'Image URL' },
       alt: { type: 'text', label: 'Alt text' },
-      title: { type: 'text', label: 'Title' },
-      caption: { type: 'textarea', label: 'Caption' },
       layout: layoutField,
     },
     defaultProps: {
       imageUrl: '',
       alt: '',
-      title: 'Image title',
-      caption: 'Add a caption.',
       layout: DEFAULT_LAYOUT,
     },
-    render: ({ imageUrl, alt, title, caption, layout }: ImageBoxBlockProps) => (
-      <BlockLayout layout={layout}>
-        <figure className="overflow-hidden rounded-lg border border-slate-200">
-          {imageUrl ? (
-            <img src={imageUrl} alt={alt} className="h-auto w-full object-cover" />
-          ) : null}
-          <figcaption className="p-4">
-            <h3 className="font-semibold text-slate-900">{title}</h3>
-            <p className="mt-1 text-sm text-slate-600">{caption}</p>
-          </figcaption>
-        </figure>
-      </BlockLayout>
-    ),
+    render: (props) => <ImageBoxBlock {...props} />,
   },
   IconBlock: {
     label: 'Icon',

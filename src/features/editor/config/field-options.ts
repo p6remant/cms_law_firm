@@ -256,6 +256,22 @@ export const layoutField: ObjectField<LayoutFieldProps> = {
   },
 };
 
+/**
+ * Layout field for fit-to-content blocks: padding and horizontal alignment only.
+ * Percentage width is intentionally omitted because the block is not resizable.
+ */
+export const fitContentLayoutField: ObjectField<LayoutFieldProps> = {
+  type: 'object',
+  label: 'Layout',
+  collapsible: true,
+  defaultExpanded: true,
+  variant: 'flush',
+  objectFields: {
+    paddingBox: paddingBoxField,
+    align: blockAlignField,
+  },
+};
+
 export function getTextAlignClass(align: TextAlign): string {
   if (align === 'center') return 'text-center';
   if (align === 'right') return 'text-right';

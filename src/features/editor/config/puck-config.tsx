@@ -410,6 +410,20 @@ function isLayoutFieldValue(value: unknown): value is Partial<LayoutFieldProps> 
   return typeof value === 'object' && value !== null;
 }
 
+/**
+ * Returns true when a component's layout field exposes the percentage width control.
+ * Layouts without it are fit-to-content and are never width-resizable.
+ */
+function layoutSupportsWidthPercent(fields?: Record<string, unknown> | null): boolean {
+  const layoutField = fields?.layout;
+  if (!layoutField || typeof layoutField !== 'object') {
+    return false;
+  }
+
+  const objectFields = (layoutField as { objectFields?: Record<string, unknown> }).objectFields;
+  return Boolean(objectFields && 'widthPercent' in objectFields);
+}
+
 function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['components'] {
   const entries = (Object.keys(components) as (keyof CmsEditorComponentProps)[]).map((key) => {
     const config = components[key];
@@ -417,6 +431,7 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
       return [key, config] as const;
     }
 
+    const fitContent = !layoutSupportsWidthPercent(config.fields);
     const OriginalRender = config.render as unknown as ComponentType<ResizableRenderProps>;
     return [
       key,
@@ -430,6 +445,7 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
           return (
             <BlockWidthWrapper
               layout={isLayoutFieldValue(props.layout) ? props.layout : undefined}
+              fitContent={fitContent}
               dragRef={props.puck?.dragRef}
             >
               <OriginalRender {...props} />

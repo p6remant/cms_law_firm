@@ -43,6 +43,7 @@ export interface ActiveToolbarFormats {
   strikeThrough: boolean;
   link: boolean;
   linkHref: string | null;
+  linkTarget?: string | null;
   unorderedList: boolean;
   orderedList: boolean;
   color: string | null;
@@ -205,6 +206,7 @@ export function detectActiveFormats({
   let strikeThrough = false;
   let link = false;
   let linkHref: string | null = null;
+  let linkTarget: string | null = null;
   let listResolved = false;
   let unorderedList = false;
   let orderedList = false;
@@ -244,6 +246,9 @@ export function detectActiveFormats({
       link = true;
       if (linkHref === null && typeof current.getAttribute === 'function') {
         linkHref = current.getAttribute('href') ?? null;
+      }
+      if (linkTarget === null && typeof current.getAttribute === 'function') {
+        linkTarget = current.getAttribute('target') ?? null;
       }
     }
 
@@ -285,6 +290,7 @@ export function detectActiveFormats({
     strikeThrough: strikeThrough || safeQueryCommandState('strikeThrough'),
     link,
     linkHref,
+    linkTarget,
     unorderedList: listResolved ? unorderedList : safeQueryCommandState('insertUnorderedList'),
     orderedList: listResolved ? orderedList : safeQueryCommandState('insertOrderedList'),
     color: detectedColor ?? normalizeColorToHex(fallbackColor),

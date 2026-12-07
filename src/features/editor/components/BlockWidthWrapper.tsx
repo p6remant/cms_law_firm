@@ -4,12 +4,15 @@ import { type LayoutFieldProps } from '@/features/editor/types';
 import {
   DEFAULT_BLOCK_MIN_HEIGHT_PX,
   clampMinHeightPx,
+  isFitContentLayout,
   resolveBlockWidthStyle,
 } from '@/features/editor/utils/layout-utils';
 import { cn } from '@/lib/utils';
 
 type BlockWidthWrapperProps = {
   layout?: Partial<LayoutFieldProps>;
+  /** Forces fit-to-content regardless of the stored layout value. */
+  fitContent?: boolean;
   dragRef?: ((element: Element | null) => void) | null;
   className?: string;
   children: ReactNode;
@@ -21,12 +24,15 @@ type BlockWidthWrapperProps = {
  */
 export function BlockWidthWrapper({
   layout,
+  fitContent = false,
   dragRef,
   className,
   children,
 }: BlockWidthWrapperProps) {
-  const { isResized, style } = resolveBlockWidthStyle(layout);
-  const minHeightPx = clampMinHeightPx(layout?.minHeightPx);
+  const resolvedLayout =
+    fitContent && !isFitContentLayout(layout) ? { ...layout, fitContent: true } : layout;
+  const { isResized, style } = resolveBlockWidthStyle(resolvedLayout);
+  const minHeightPx = clampMinHeightPx(resolvedLayout?.minHeightPx);
   const heightStyle =
     minHeightPx > DEFAULT_BLOCK_MIN_HEIGHT_PX ? { minHeight: `${String(minHeightPx)}px` } : {};
 

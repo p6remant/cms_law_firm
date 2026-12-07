@@ -16,6 +16,7 @@ import {
   sanitizeInlineHtml,
   sanitizePastedHtml,
   shouldActivateInlineEditOnEvent,
+  stripInlineAnchorTags,
   type DocumentLike,
   type ElementLike,
 } from '../utils/inline-text-utils.ts';
@@ -213,6 +214,28 @@ void describe('inline-text-utils', () => {
     void it('returns an empty string for empty input', () => {
       assert.strictEqual(sanitizePastedHtml(''), '');
       assert.strictEqual(sanitizePastedHtml(undefined as unknown as string), '');
+    });
+  });
+
+  void describe('stripInlineAnchorTags', () => {
+    void it('removes anchor tags while keeping their contents', () => {
+      assert.strictEqual(
+        stripInlineAnchorTags('<a href="/plans" target="_blank">See plans</a> now'),
+        'See plans now'
+      );
+    });
+
+    void it('removes nested and unclosed anchor tags', () => {
+      assert.strictEqual(stripInlineAnchorTags('a<a b>c</a>d<a e>f'), 'acdf');
+    });
+
+    void it('leaves non-anchor markup untouched', () => {
+      assert.strictEqual(stripInlineAnchorTags('<strong>Hi</strong>'), '<strong>Hi</strong>');
+    });
+
+    void it('returns an empty string for empty input', () => {
+      assert.strictEqual(stripInlineAnchorTags(''), '');
+      assert.strictEqual(stripInlineAnchorTags(undefined as unknown as string), '');
     });
   });
 

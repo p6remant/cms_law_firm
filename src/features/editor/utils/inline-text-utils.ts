@@ -135,6 +135,17 @@ export function sanitizePastedHtml(html: string): string {
 }
 
 /**
+ * Removes `<a>` tags while keeping their contents. Link blocks own their
+ * destination at block level, so inline anchors are never allowed inside them.
+ */
+export function stripInlineAnchorTags(html: string): string {
+  if (typeof html !== 'string' || !html) {
+    return '';
+  }
+  return html.replace(/<\/?a\b[^>]*>/gi, '');
+}
+
+/**
  * Returns true when a string contains at least one valid HTML tag.
  */
 export function isHtmlContent(value: string): boolean {

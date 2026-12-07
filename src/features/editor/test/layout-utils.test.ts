@@ -174,6 +174,34 @@ void describe('layout-utils', () => {
       });
     });
 
+    void it('fits content width with a max-width and alignment margins when fitContent is set', () => {
+      assert.deepStrictEqual(resolveBlockWidthStyle({ fitContent: true, align: 'left' }), {
+        widthPercent: 100,
+        align: 'left',
+        isResized: true,
+        style: { width: 'fit-content', maxWidth: '100%', marginLeft: 0, marginRight: 'auto' },
+      });
+
+      assert.deepStrictEqual(resolveBlockWidthStyle({ fitContent: true, align: 'right' }), {
+        widthPercent: 100,
+        align: 'right',
+        isResized: true,
+        style: { width: 'fit-content', maxWidth: '100%', marginLeft: 'auto', marginRight: 0 },
+      });
+
+      assert.deepStrictEqual(resolveBlockWidthStyle({ fitContent: true }), {
+        widthPercent: 100,
+        align: 'center',
+        isResized: true,
+        style: {
+          width: 'fit-content',
+          maxWidth: '100%',
+          marginLeft: 'auto',
+          marginRight: 'auto',
+        },
+      });
+    });
+
     void it('safely normalizes invalid runtime layout props', () => {
       assert.deepStrictEqual(
         resolveBlockWidthStyle({
@@ -632,6 +660,34 @@ void describe('layout-utils', () => {
       );
       assert.strictEqual(isLayoutResizableComponent(undefined, undefined), false);
       assert.strictEqual(isLayoutResizableComponent(null, null), false);
+    });
+
+    void it('returns false for fit-to-content layouts', () => {
+      const linkItem: ResizableComponentData = {
+        type: 'LinkBlock',
+        props: { id: 'LinkBlock-1', layout: { fitContent: true } },
+      };
+
+      assert.strictEqual(
+        isLayoutResizableComponent({ layout: { type: 'object' } }, linkItem),
+        false
+      );
+      assert.strictEqual(isLayoutResizableComponent(undefined, linkItem), false);
+    });
+
+    void it('returns false when the layout field has no percentage width control', () => {
+      const fields = {
+        layout: {
+          type: 'object',
+          objectFields: { paddingBox: { type: 'custom' }, align: { type: 'radio' } },
+        },
+      };
+      const legacyItem: ResizableComponentData = {
+        type: 'LinkBlock',
+        props: { id: 'LinkBlock-1', layout: { padding: '0px' } },
+      };
+
+      assert.strictEqual(isLayoutResizableComponent(fields, legacyItem), false);
     });
   });
 

@@ -86,6 +86,14 @@ function isLayoutRecord(value: unknown): value is Partial<LayoutFieldProps> {
 }
 
 /**
+ * Returns true when a layout opts out of percentage widths and shrinks the block
+ * to its own content. Fit blocks are never resizable.
+ */
+export function isFitContentLayout(layout: unknown): boolean {
+  return isLayoutRecord(layout) && layout.fitContent === true;
+}
+
+/**
  * Rounds and clamps an unknown width value into the supported 10-100 percentage range,
  * defaulting invalid or missing values to 100.
  */
@@ -135,6 +143,21 @@ export function resolveBlockWidthStyle(
   const widthPercent = clampWidthPercent(layout?.widthPercent);
   const align = resolveBlockAlignment(layout?.align);
   const isResized = widthPercent < MAX_BLOCK_WIDTH_PERCENT;
+
+  // Fit blocks hug their content, ignore the percentage width slider, and keep
+  // their horizontal position through the same auto margins used when resized.
+  if (isFitContentLayout(layout)) {
+    return {
+      widthPercent,
+      align,
+      isResized: true,
+      style: {
+        width: 'fit-content',
+        maxWidth: '100%',
+        ...HORIZONTAL_ALIGN_MARGINS[align],
+      },
+    };
+  }
 
   if (layout?.marginLeftPercent !== undefined && typeof layout.marginLeftPercent === 'number') {
     const marginLeft = clampMarginPercent(layout.marginLeftPercent);
@@ -440,6 +463,19 @@ export function isLayoutResizableComponent(
   if (item?.type === 'HeroSlider' && isTemplateHeroSliderProps(item.props)) {
     return false;
   }
+  if (isFitContentLayout(item?.props.layout)) {
+    return false;
+  }
+
+  // Layouts without a percentage width control are fit-to-content and not resizable.
+  const layoutField = fields?.layout;
+  if (layoutField && typeof layoutField === 'object') {
+    const objectFields = (layoutField as { objectFields?: Record<string, unknown> }).objectFields;
+    if (objectFields && !('widthPercent' in objectFields)) {
+      return false;
+    }
+  }
+
   return Boolean((fields && 'layout' in fields) || (item && 'layout' in item.props));
 }
 

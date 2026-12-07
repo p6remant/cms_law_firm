@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Film, Image as ImageIcon, LoaderCircle, Search, Trash2, Upload, X } from 'lucide-react';
+import { Image as ImageIcon, LoaderCircle, Search, Trash2, Upload, X } from 'lucide-react';
 import { useMediaLibrary } from '../hooks/useMediaLibrary.ts';
-import { getMediaKind, resolveMediaFileUrl } from '../api/media-api.ts';
+import { getMediaKind } from '../api/media-api.ts';
 import type { WebsiteMediaItem } from '../types.ts';
+import { MediaThumbnail } from './MediaThumbnail.tsx';
 
 const INITIAL_SKELETONS = [0, 1];
 
@@ -18,42 +19,6 @@ function MediaSkeleton({ label = 'Loading media' }: { label?: string }) {
         <div className="h-3 w-4/5 rounded bg-slate-200" />
         <div className="h-2.5 w-2/5 rounded bg-slate-100" />
       </div>
-    </div>
-  );
-}
-
-function MediaThumbnail({ item }: { item: WebsiteMediaItem }) {
-  const [hasImageError, setHasImageError] = useState(false);
-  const kind = getMediaKind(item.file);
-  const fileUrl = resolveMediaFileUrl(item.file);
-
-  if (kind === 'image' && fileUrl && !hasImageError) {
-    return (
-      <img
-        src={fileUrl}
-        alt={item.name}
-        loading="lazy"
-        onError={() => {
-          setHasImageError(true);
-        }}
-        className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.03]"
-      />
-    );
-  }
-
-  return (
-    <div
-      aria-label={kind === 'video' ? 'Video preview' : 'Image preview unavailable'}
-      className={`flex h-full w-full items-center justify-center ${
-        kind === 'video' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-400'
-      }`}
-    >
-      {kind === 'video' ? <Film className="h-7 w-7" /> : <ImageIcon className="h-7 w-7" />}
-      {kind === 'video' && (
-        <span className="absolute bottom-2 left-2 rounded bg-black/65 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-white">
-          VIDEO
-        </span>
-      )}
     </div>
   );
 }
