@@ -17,6 +17,7 @@ import {
   radioIcon,
   sectionIcon,
   selectIcon,
+  spacerIcon,
   textareaIcon,
   textIcon,
   videoIcon,
@@ -40,6 +41,7 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
     items: [
       { name: 'SectionBlock', label: 'Section', icon: sectionIcon },
       { name: 'DividerBlock', label: 'Divider', icon: dividerIcon },
+      { name: 'Space', label: 'Spacer', icon: spacerIcon },
       { name: 'Text', label: 'Text', icon: textIcon },
       { name: 'LinkBlock', label: 'Link', icon: linkIcon },
       { name: 'Button', label: 'Button', icon: buttonIcon },

@@ -2,7 +2,6 @@ import { ArrowRight, Check, Mail, Phone, ShieldCheck, Star, type LucideIcon } fr
 import type { PuckComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { ColumnsBlock } from '@/features/editor/components/ColumnsBlock';
-import { EditorSlotBox } from '@/features/editor/components/EditorSlotBox';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
 import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import {
@@ -12,7 +11,16 @@ import {
   fitContentLayoutField,
   layoutField,
 } from '@/features/editor/config/field-options';
-import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
+import { DIVIDER_STYLE_OPTIONS } from '@/features/editor/utils/divider-utils';
+import {
+  MAX_SECTION_BORDER_RADIUS,
+  MAX_SECTION_BORDER_WIDTH,
+  SECTION_BACKGROUND_OPTIONS,
+  SECTION_BORDER_STYLE_OPTIONS,
+  SECTION_HEIGHT_MODE_OPTIONS,
+  clampSectionBorderWidth,
+  normalizeSectionBackground,
+} from '@/features/editor/utils/section-utils';
 import {
   LEGACY_COLUMN_KEYS,
   MAX_ROW_COUNT,
@@ -26,7 +34,6 @@ import type {
   AccordionGroupBlockProps,
   ButtonProps,
   ColumnsProps,
-  DividerBlockProps,
   FormButtonBlockProps,
   FormCheckboxBlockProps,
   FormInputBlockProps,
@@ -38,7 +45,7 @@ import type {
   NavbarBlockProps,
   PuckConfig,
 } from '@/features/editor/types';
-import { ImageBoxBlock } from '@/features/editor/components/blocks';
+import { DividerBlock, ImageBoxBlock, SectionBlock } from '@/features/editor/components/blocks';
 import { ButtonBlock } from '@/features/editor/components/blocks/ButtonBlock';
 import { FormBlockView } from '@/features/editor/components/blocks/FormBlockView';
 import { SubmitButtonBlock } from '@/features/editor/components/blocks/SubmitButtonBlock';
@@ -165,48 +172,101 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Section',
     fields: {
       anchorId: { type: 'text', label: 'Anchor ID' },
+      background: { type: 'select', label: 'Background', options: SECTION_BACKGROUND_OPTIONS },
+      backgroundColor: { type: 'text', label: 'Custom background' },
+      heightMode: { type: 'select', label: 'Height', options: SECTION_HEIGHT_MODE_OPTIONS },
+      borderWidth: {
+        type: 'number',
+        label: 'Border width (px)',
+        min: 0,
+        max: MAX_SECTION_BORDER_WIDTH,
+        step: 1,
+      },
+      borderStyle: { type: 'select', label: 'Border style', options: SECTION_BORDER_STYLE_OPTIONS },
+      borderColor: { type: 'text', label: 'Border colour' },
+      borderRadius: {
+        type: 'number',
+        label: 'Corner radius (px)',
+        min: 0,
+        max: MAX_SECTION_BORDER_RADIUS,
+        step: 1,
+      },
       items: { type: 'slot', label: 'Content' },
       layout: layoutField,
     },
-    defaultProps: { anchorId: '', items: [], layout: DEFAULT_LAYOUT },
-    render: ({ anchorId, layout, puck }) => {
-      const resolvedId = sanitizeAnchorId(anchorId);
+    resolveFields: (data, { fields }) => {
+      const background = normalizeSectionBackground(data.props.background);
+      const borderWidth = clampSectionBorderWidth(data.props.borderWidth);
+      const hiddenFieldKeys = new Set<string>();
 
-      return (
-        <BlockLayout layout={layout}>
-          <section id={resolvedId || undefined} className="relative">
-            {puck.isEditing && resolvedId ? (
-              <span className="pointer-events-none mb-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">
-                #{resolvedId}
-              </span>
-            ) : null}
-            <EditorSlotBox puck={puck} zone="items" isEditing={puck.isEditing} />
-          </section>
-        </BlockLayout>
-      );
+      if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
+      if (borderWidth <= 0) {
+        hiddenFieldKeys.add('borderStyle');
+        hiddenFieldKeys.add('borderColor');
+      }
+
+      return Object.fromEntries(
+        Object.entries(fields).filter(([key]) => !hiddenFieldKeys.has(key))
+      ) as typeof fields;
     },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        content={
+          <>
+            {fields.anchorId}
+            {fields.items}
+          </>
+        }
+        appearance={
+          <>
+            {fields.background}
+            {fields.backgroundColor}
+            {fields.heightMode}
+            {fields.borderWidth}
+            {fields.borderStyle}
+            {fields.borderColor}
+            {fields.borderRadius}
+            {fields.layout}
+          </>
+        }
+      />
+    ),
+    defaultProps: {
+      anchorId: '',
+      background: 'none',
+      backgroundColor: '',
+      heightMode: 'auto',
+      borderWidth: 0,
+      borderStyle: 'solid',
+      borderColor: '',
+      borderRadius: 0,
+      items: [],
+      layout: DEFAULT_LAYOUT,
+    },
+    render: (props) => <SectionBlock {...props} />,
   },
   DividerBlock: {
     label: 'Divider',
     fields: {
-      style: {
-        type: 'select',
-        label: 'Style',
-        options: [
-          { label: 'Solid', value: 'solid' },
-          { label: 'Dashed', value: 'dashed' },
-          { label: 'Dotted', value: 'dotted' },
-        ],
-      },
-      color: { type: 'text', label: 'Color' },
+      style: { type: 'select', label: 'Style', options: DIVIDER_STYLE_OPTIONS },
+      thicknessPx: { type: 'number', label: 'Thickness (px)', min: 1, max: 8, step: 1 },
+      color: { type: 'text', label: 'Colour (blank = theme)' },
       layout: layoutField,
     },
-    defaultProps: { style: 'solid', color: '#e2e8f0', layout: DEFAULT_LAYOUT },
-    render: ({ style, color, layout }: DividerBlockProps) => (
-      <BlockLayout layout={layout}>
-        <hr style={{ borderTop: `1px ${style} ${color}` }} />
-      </BlockLayout>
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        appearance={
+          <>
+            {fields.style}
+            {fields.thicknessPx}
+            {fields.color}
+            {fields.layout}
+          </>
+        }
+      />
     ),
+    defaultProps: { style: 'solid', thicknessPx: 1, color: '', layout: DEFAULT_LAYOUT },
+    render: (props) => <DividerBlock {...props} />,
   },
   LinkBlock: {
     label: 'Link',

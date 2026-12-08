@@ -23,6 +23,7 @@ void describe('editor block and template panels', () => {
     assert.deepEqual(categoryItems('basic'), [
       'Section',
       'Divider',
+      'Spacer',
       'Text',
       'Link',
       'Button',
@@ -52,6 +53,7 @@ void describe('editor block and template panels', () => {
     const blockIconFiles: Record<string, string> = {
       SectionBlock: 'section.svg',
       DividerBlock: 'divider.svg',
+      Space: 'spacer.svg',
       Text: 'text.svg',
       LinkBlock: 'link.svg',
       Button: 'button.svg',
@@ -94,9 +96,7 @@ void describe('editor block and template panels', () => {
     assert.ok(
       paletteItems.every((item) => typeof item.icon === 'string' && item.icon.endsWith('.svg'))
     );
-    assert.ok(
-      !paletteItems.some((item) => ['Grid', 'Flex', 'Space', 'Contact1'].includes(item.name))
-    );
+    assert.ok(!paletteItems.some((item) => ['Grid', 'Flex', 'Contact1'].includes(item.name)));
 
     const paletteSource = readFileSync(
       resolve(cmsRootDir, 'src/features/editor/config/puck-config.tsx'),

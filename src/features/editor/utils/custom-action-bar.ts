@@ -14,4 +14,6 @@ export const CUSTOM_ACTION_BAR_LABELS: ReadonlySet<string> = new Set([
   'Columns',
   'Button',
   'Submit button',
+  'Section',
+  'Divider',
 ]);

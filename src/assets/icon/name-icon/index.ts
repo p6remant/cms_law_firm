@@ -23,6 +23,7 @@ export const columnsFiveEqualIcon = new URL('./columns-5-equal.svg', import.meta
 
 export const sectionIcon = new URL('./section.svg', import.meta.url).href;
 export const dividerIcon = new URL('./divider.svg', import.meta.url).href;
+export const spacerIcon = new URL('./spacer.svg', import.meta.url).href;
 export const headingIcon = new URL('./heading.svg', import.meta.url).href;
 export const textIcon = new URL('./text.svg', import.meta.url).href;
 export const richTextIcon = new URL('./rich-text.svg', import.meta.url).href;

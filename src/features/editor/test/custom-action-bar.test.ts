@@ -5,7 +5,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MediaActionBar } from '../components/MediaActionBar.tsx';
 import { CUSTOM_ACTION_BAR_LABELS } from '../utils/custom-action-bar.ts';
 
-const SUPPRESSED_LABELS = ['Image Box', 'Video Box', 'Map', 'Columns', 'Button', 'Submit button'];
+const SUPPRESSED_LABELS = [
+  'Image Box',
+  'Video Box',
+  'Map',
+  'Columns',
+  'Button',
+  'Submit button',
+  'Section',
+  'Divider',
+];
 
 void describe('custom action bar override', () => {
   void it('hides the built-in bar for blocks that own their toolbar', () => {

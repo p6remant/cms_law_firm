@@ -26,6 +26,34 @@ export function isMediaAspectRatioBlockType(type: string): type is MediaAspectRa
 }
 
 /**
+ * Blocks that deliberately have no vertical resize: their height is determined
+ * by content and spacing, so a height handle would be meaningless. They keep the
+ * horizontal handles and the bottom-right corner degrades to a width-only drag.
+ */
+export const NO_VERTICAL_RESIZE_BLOCK_TYPES = ['DividerBlock'] as const;
+
+const NO_VERTICAL_RESIZE_BLOCK_TYPE_SET = new Set<string>(NO_VERTICAL_RESIZE_BLOCK_TYPES);
+
+export function isVerticallyLockedBlockType(type: string): boolean {
+  return NO_VERTICAL_RESIZE_BLOCK_TYPE_SET.has(type);
+}
+
+/**
+ * True when a block has no vertical resize in its current state.
+ *
+ * Beyond the type registry, a Section that fills the screen already owns its
+ * height (the viewport), so a height handle there would silently do nothing.
+ */
+export function isVerticallyLockedBlock(
+  type: string,
+  props?: Record<string, unknown> | null
+): boolean {
+  if (isVerticallyLockedBlockType(type)) return true;
+  if (type === 'SectionBlock') return props?.heightMode === 'fill';
+  return false;
+}
+
+/**
  * Parses an `"width/height"` ratio string into a positive numeric ratio.
  * Returns null for `auto` (free form) and for anything unparsable.
  */

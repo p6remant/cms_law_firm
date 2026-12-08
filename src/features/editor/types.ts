@@ -146,14 +146,50 @@ export type ColumnsProps = WithLayout<
   } & ColumnsRowSlots
 >;
 
+/**
+ * Background presets for the Section block. Every value except `none` and
+ * `custom` maps to an existing `@theme` colour token in `src/index.css`.
+ */
+export type SectionBackground =
+  | 'none'
+  | 'surface'
+  | 'paper'
+  | 'paper-alt'
+  | 'line'
+  | 'dark'
+  | 'ink'
+  | 'accent'
+  | 'accent-dark'
+  | 'custom';
+
+/**
+ * Section height is always a minimum, never a fixed box: content may grow the
+ * section taller, but the stored value is never rewritten by the editor.
+ */
+export type SectionHeightMode = 'auto' | 'fill' | 'custom';
+
+export type SectionBorderStyle = 'solid' | 'dashed' | 'dotted';
+
 export type SectionBlockProps = WithLayout<{
   anchorId?: string;
+  background?: SectionBackground;
+  /** Only used when `background` is `custom`. */
+  backgroundColor?: string;
+  borderWidth?: number;
+  borderStyle?: SectionBorderStyle;
+  borderColor?: string;
+  borderRadius?: number;
+  heightMode?: SectionHeightMode;
   items: Slot;
 }>;
 
+export type DividerStyle = 'solid' | 'dashed' | 'dotted' | 'double';
+
 export type DividerBlockProps = WithLayout<{
-  style: 'solid' | 'dashed' | 'dotted';
-  color: string;
+  style?: DividerStyle;
+  thicknessPx?: number;
+  /** Empty string falls back to `currentColor`, so the rule follows the theme. */
+  color?: string;
 }>;
 
 export type LinkBlockProps = WithLayout<{

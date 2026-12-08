@@ -114,7 +114,7 @@ void describe('image box block', () => {
 
     assert.match(
       source,
-      /import \{ ImageBoxBlock \} from '@\/features\/editor\/components\/blocks'/
+      /import \{[^}]*ImageBoxBlock[^}]*\} from '@\/features\/editor\/components\/blocks'/
     );
     assert.match(source, /render: \(props\) => <ImageBoxBlock \{\.\.\.props\} \/>/);
   });

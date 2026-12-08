@@ -13,15 +13,20 @@ type EditorSlotBoxProps = {
  * Shared slot container used by SectionBlock so edit-mode dropzone placeholder
  * styling stays consistent. Rendered through the stable slot element so typing
  * inside a nested block does not remount the subtree.
+ *
+ * The empty-state height is passed through Puck's `minEmptyHeight` instead of a
+ * permanent `min-h` class, so dropping blocks into the section does not leave a
+ * reserved gap behind.
  */
 export function EditorSlotBox({ puck, zone, isEditing, className }: EditorSlotBoxProps) {
   return (
     <PuckSlot
       puck={puck}
       zone={zone}
+      minEmptyHeight={isEditing ? 64 : undefined}
       className={cn(
         'min-w-0',
-        isEditing && 'min-h-[64px] rounded border border-dashed border-slate-300/90',
+        isEditing && 'rounded outline-1 outline-dashed outline-slate-300/90',
         className
       )}
     />

@@ -24,6 +24,7 @@ import {
 import {
   calculateLockedAspectResize,
   isMediaAspectRatioBlockType,
+  isVerticallyLockedBlock,
   resolveBlockAspectRatio,
 } from '@/features/editor/utils/resize-aspect-utils';
 import { cn } from '@/lib/utils';
@@ -51,6 +52,8 @@ type ResizeDragSession = {
   containerWidth: number;
   /** Locked width/height ratio, or null when the height resizes independently. */
   ratio: number | null;
+  /** True when the block has no vertical resize (ratio-locked media or a rule). */
+  heightLocked: boolean;
   latestWidthPercent: number;
   latestHeightPx: number;
   latestLeftPercent: number;
@@ -207,14 +210,21 @@ export function BlockResizeOverlay({
   const activeKind: ResizeHandleKind | null = activeDrag !== null ? activeDrag.kind : null;
   const displayedWidthPercent =
     activeDrag !== null ? activeDrag.widthPercent : getComponentWidthPercent(currentItem);
-  // A locked ratio derives the height from the width, so there is no stored height to show.
+  // A locked height derives from the width or from content, so there is no
+  // stored height to show and no bottom handle to drag.
+  const heightLocked =
+    lockedRatio !== null ||
+    isVerticallyLockedBlock(
+      componentType,
+      currentItem?.props as Record<string, unknown> | undefined
+    );
   const displayedHeightPx =
     activeDrag !== null
       ? activeDrag.heightPx
-      : lockedRatio === null
+      : !heightLocked
         ? getComponentMinHeightPx(currentItem)
         : 0;
-  const canDragHeight = lockedRatio === null;
+  const canDragHeight = !heightLocked;
   const showBottomLeftCorner = isMediaBlock;
 
   // ─── Drag Lifecycle ───────────────────────────────────────────────────────
@@ -256,15 +266,17 @@ export function BlockResizeOverlay({
     }
     const startRightPercent = Math.min(100, startLeftPercent + startWidthPercent);
 
-    // Determine starting pixel height for vertical/corner handles
+    // Determine starting pixel height for vertical/corner handles. A stored
+    // min-height below the content height cannot shrink the block, so the drag
+    // starts from whatever is actually on screen; otherwise the first stretch of
+    // the drag does nothing.
     let effectiveStartHeight = storedHeightPx;
     if (kind === 'bottom' || kind === 'corner' || kind === 'corner-left') {
-      if (storedHeightPx <= DEFAULT_BLOCK_MIN_HEIGHT_PX) {
-        const domHeight = measureBlockCurrentHeight(e.currentTarget, componentId);
-        effectiveStartHeight =
-          domHeight > 0
-            ? Math.max(MIN_BLOCK_HEIGHT_PX, Math.round(domHeight))
-            : MIN_BLOCK_HEIGHT_PX;
+      const domHeight = measureBlockCurrentHeight(e.currentTarget, componentId);
+      if (domHeight > 0) {
+        effectiveStartHeight = Math.max(effectiveStartHeight, Math.round(domHeight));
+      } else if (effectiveStartHeight <= DEFAULT_BLOCK_MIN_HEIGHT_PX) {
+        effectiveStartHeight = MIN_BLOCK_HEIGHT_PX;
       }
     }
 
@@ -294,6 +306,9 @@ export function BlockResizeOverlay({
       align,
       containerWidth,
       ratio,
+      heightLocked:
+        ratio !== null ||
+        isVerticallyLockedBlock(componentType, liveItem.props as Record<string, unknown>),
       latestWidthPercent: startWidthPercent,
       latestHeightPx: effectiveStartHeight,
       latestLeftPercent: startLeftPercent,
@@ -327,7 +342,18 @@ export function BlockResizeOverlay({
     // – Resizing from Left: Anchors Right edge at startRightPercent. Top and bottom never move!
     // – Resizing from Bottom: Anchors Top edge. Left and right never move!
     // – Resizing from Corner: Anchors Top-Left. Only right and bottom move!
-    if (session.kind === 'right') {
+    //
+    // A block with no vertical resize keeps its corners as pure width handles, so
+    // dragging the bottom-right corner of a rule never stretches its height.
+    const kind: ResizeHandleKind = !session.heightLocked
+      ? session.kind
+      : session.kind === 'corner'
+        ? 'right'
+        : session.kind === 'corner-left'
+          ? 'left'
+          : session.kind;
+
+    if (kind === 'right') {
       const deltaPercent = (deltaX / session.containerWidth) * 100;
       nextWidthPercent = clampWidthPercent(session.startWidthPercent + deltaPercent);
       // Guarantee the block does not exceed container boundary from the pinned left edge
@@ -335,7 +361,7 @@ export function BlockResizeOverlay({
         nextWidthPercent = clampWidthPercent(100 - session.startLeftPercent);
       }
       nextLeftPercent = session.startLeftPercent;
-    } else if (session.kind === 'left') {
+    } else if (kind === 'left') {
       const deltaPercent = (deltaX / session.containerWidth) * 100;
       // Moving left (negative delta) moves left edge left; moving right (positive delta) moves left edge right
       nextLeftPercent = Math.max(
@@ -343,7 +369,7 @@ export function BlockResizeOverlay({
         Math.min(session.startRightPercent - 10, session.startLeftPercent + deltaPercent)
       );
       nextWidthPercent = clampWidthPercent(session.startRightPercent - nextLeftPercent);
-    } else if (session.kind === 'bottom') {
+    } else if (kind === 'bottom') {
       nextHeightPx = calculateResizedHeightPx({
         startHeightPx: session.startHeightPx,
         deltaY,
@@ -355,7 +381,7 @@ export function BlockResizeOverlay({
         // Ratio-locked: width drives the height through CSS aspect-ratio, so
         // only width (and the anchored left edge) is persisted.
         const locked = calculateLockedAspectResize({
-          edge: session.kind === 'corner' ? 'right' : 'left',
+          edge: kind === 'corner' ? 'right' : 'left',
           startWidthPercent: session.startWidthPercent,
           startLeftPercent: session.startLeftPercent,
           startRightPercent: session.startRightPercent,
@@ -367,7 +393,7 @@ export function BlockResizeOverlay({
         nextWidthPercent = locked.widthPercent;
         nextLeftPercent = locked.leftPercent;
         nextHeightPx = 0;
-      } else if (session.kind === 'corner-left') {
+      } else if (kind === 'corner-left') {
         const deltaPercent = (deltaX / session.containerWidth) * 100;
         nextLeftPercent = Math.max(
           0,
@@ -522,52 +548,53 @@ export function BlockResizeOverlay({
           )}
 
           {/* Edge strips: width from either side, height from the bottom.
-              Hidden when a locked aspect ratio owns the frame size. */}
-          {canDragHeight && (
-            <>
-              {/* Requirement 2: Full-length right border resize strip (cursor: ew-resize anywhere) */}
-              <button
-                type="button"
-                data-resize-handle="true"
-                aria-label="Resize block width from right"
-                title={`Resize width (${String(displayedWidthPercent)}%)`}
-                className="group pointer-events-auto absolute top-0 right-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-end"
-                onPointerDown={(e) => {
-                  startDrag(e, 'right');
-                }}
-                onPointerMove={handlePointerMove}
-                onPointerUp={finishResize}
-                onPointerCancel={finishResize}
-                onClick={stopClick}
-              >
-                {/* Border hover highlight line */}
-                <div className="absolute inset-y-0 right-0 w-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
-                {/* Center visual handle pill */}
-                <div className="relative right-0 h-6 w-1 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
-              </button>
+              A block with no vertical resize keeps both side strips and simply
+              loses the bottom one, so it can still be narrowed or widened. */}
+          <>
+            {/* Requirement 2: Full-length right border resize strip (cursor: ew-resize anywhere) */}
+            <button
+              type="button"
+              data-resize-handle="true"
+              aria-label="Resize block width from right"
+              title={`Resize width (${String(displayedWidthPercent)}%)`}
+              className="group pointer-events-auto absolute top-0 right-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-end"
+              onPointerDown={(e) => {
+                startDrag(e, 'right');
+              }}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishResize}
+              onPointerCancel={finishResize}
+              onClick={stopClick}
+            >
+              {/* Border hover highlight line */}
+              <div className="absolute inset-y-0 right-0 w-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
+              {/* Center visual handle pill */}
+              <div className="relative right-0 h-6 w-1 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
+            </button>
 
-              {/* Requirement 2: Full-length left border resize strip (cursor: ew-resize anywhere) */}
-              <button
-                type="button"
-                data-resize-handle="true"
-                aria-label="Resize block width from left"
-                title={`Resize width (${String(displayedWidthPercent)}%)`}
-                className="group pointer-events-auto absolute top-0 left-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-start"
-                onPointerDown={(e) => {
-                  startDrag(e, 'left');
-                }}
-                onPointerMove={handlePointerMove}
-                onPointerUp={finishResize}
-                onPointerCancel={finishResize}
-                onClick={stopClick}
-              >
-                {/* Border hover highlight line */}
-                <div className="absolute inset-y-0 left-0 w-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
-                {/* Center visual handle pill */}
-                <div className="relative left-0 h-6 w-1 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
-              </button>
+            {/* Requirement 2: Full-length left border resize strip (cursor: ew-resize anywhere) */}
+            <button
+              type="button"
+              data-resize-handle="true"
+              aria-label="Resize block width from left"
+              title={`Resize width (${String(displayedWidthPercent)}%)`}
+              className="group pointer-events-auto absolute top-0 left-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-start"
+              onPointerDown={(e) => {
+                startDrag(e, 'left');
+              }}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishResize}
+              onPointerCancel={finishResize}
+              onClick={stopClick}
+            >
+              {/* Border hover highlight line */}
+              <div className="absolute inset-y-0 left-0 w-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
+              {/* Center visual handle pill */}
+              <div className="relative left-0 h-6 w-1 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
+            </button>
 
-              {/* Requirement 2: Full-width bottom border resize strip (cursor: ns-resize anywhere) */}
+            {/* Requirement 2: Full-width bottom border resize strip (cursor: ns-resize anywhere) */}
+            {canDragHeight && (
               <button
                 type="button"
                 data-resize-handle="true"
@@ -587,20 +614,27 @@ export function BlockResizeOverlay({
                 {/* Center visual handle pill */}
                 <div className="relative bottom-0 h-1 w-6 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
               </button>
-            </>
-          )}
+            )}
+          </>
 
           {/* Bottom-Right Corner Handle (cursor: nwse-resize) */}
           <button
             type="button"
             data-resize-handle="true"
-            aria-label="Resize block width and height from bottom right"
+            aria-label={
+              heightLocked && lockedRatio === null
+                ? 'Resize block width from bottom right'
+                : 'Resize block width and height from bottom right'
+            }
             title={
               displayedHeightPx > 0
                 ? `Resize (${String(displayedWidthPercent)}% × ${String(displayedHeightPx)}px)`
                 : `Resize width (${String(displayedWidthPercent)}%)`
             }
-            className="group pointer-events-auto absolute right-0 bottom-0 flex h-4 w-4 cursor-nwse-resize touch-none items-end justify-end select-none focus:outline-none"
+            className={cn(
+              'group pointer-events-auto absolute right-0 bottom-0 flex h-4 w-4 touch-none items-end justify-end select-none focus:outline-none',
+              heightLocked && lockedRatio === null ? 'cursor-ew-resize' : 'cursor-nwse-resize'
+            )}
             onPointerDown={(e) => {
               startDrag(e, 'corner');
             }}
