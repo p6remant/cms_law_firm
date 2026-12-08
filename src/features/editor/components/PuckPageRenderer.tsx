@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
-import { puckConfig } from '@/features/editor/config/puck-config';
-import { getWebsite } from '@/features/editor/api/website-api';
+import { Render } from '@puckeditor/core/rsc';
+import { publicPuckConfig } from '@/features/editor/config/public-puck-config';
+import { validatePageDocument } from '@/features/editor/content-schema';
+import { getWebsite, peekPrimedWebsite } from '@/features/editor/api/website-api';
 import type { PuckPageData } from '@/features/editor/types';
 import { isPreviewOrEditorContext } from '@/features/editor/utils/form-utils';
-import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
   DEFAULT_PAGE_DATA,
   EDITOR_STORAGE_KEYS,
@@ -23,10 +23,14 @@ export function PuckPageRenderer({
   websiteId?: string;
   isPreview?: boolean;
 }) {
-  const [data, setData] = useState<PuckPageData>(() =>
-    websiteId ? DEFAULT_PAGE_DATA : loadSavedPageData()
-  );
-  const [isLoading, setIsLoading] = useState(Boolean(websiteId));
+  const primedWebsite = websiteId ? peekPrimedWebsite(websiteId) : null;
+  const [data, setData] = useState<PuckPageData>(() => {
+    if (primedWebsite) {
+      return validatePageDocument(primedWebsite.content).data;
+    }
+    return websiteId ? DEFAULT_PAGE_DATA : validatePageDocument(loadSavedPageData()).data;
+  });
+  const [isLoading, setIsLoading] = useState(Boolean(websiteId) && !primedWebsite);
   const [error, setError] = useState<string | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
 
@@ -39,7 +43,7 @@ export function PuckPageRenderer({
     void getWebsite(websiteId)
       .then((website) => {
         if (!isCancelled) {
-          setData(normalizeWebsiteContent(website.content));
+          setData(validatePageDocument(website.content).data);
         }
       })
       .catch((err: unknown) => {
@@ -64,7 +68,7 @@ export function PuckPageRenderer({
     }
     const handleStorage = (e: StorageEvent) => {
       if (e.key === EDITOR_STORAGE_KEYS.PAGE_DATA) {
-        setData(loadSavedPageData());
+        setData(validatePageDocument(loadSavedPageData()).data);
       }
     };
     window.addEventListener('storage', handleStorage);
@@ -140,7 +144,7 @@ export function PuckPageRenderer({
       style={rootThemeStyle}
       className="min-h-screen w-full bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink has-[[data-template-node]]:antialiased"
     >
-      <Render config={puckConfig as PuckCoreConfig} data={data} metadata={renderMetadata} />
+      <Render config={publicPuckConfig} data={data} metadata={renderMetadata} />
     </div>
   );
 }

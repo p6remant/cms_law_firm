@@ -1,21 +1,20 @@
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
+import { Render } from '@puckeditor/core/rsc';
 import { Eye, Globe, Loader2, MoreVertical, Pencil, Trash2 } from 'lucide-react';
-import { puckConfig } from '@/features/editor/config/puck-config';
+import { primeWebsiteCache } from '@/features/editor/api/website-api';
+import { publicPuckConfig } from '@/features/editor/config/public-puck-config';
+import { validatePageDocument } from '@/features/editor/content-schema';
 import type { PuckPageData, Website } from '@/features/editor/types';
-import {
-  formatUpdatedDate,
-  getWebsiteTitle,
-  normalizeWebsiteContent,
-} from '@/features/editor/utils/website-upsert';
+import { formatUpdatedDate, getWebsiteTitle } from '@/features/editor/utils/website-upsert';
 
 export interface WebsiteCardProps {
   website: Website;
@@ -26,6 +25,8 @@ export interface WebsiteCardProps {
   onDelete: () => void;
   onRename?: (nextTitle: string) => Promise<boolean> | boolean;
 }
+
+const CARD_PREVIEW_METADATA: Record<string, unknown> = { isCardPreview: true };
 
 function formatWebsiteStatus(status: string): string {
   const trimmed = status.trim();
@@ -156,11 +157,14 @@ export function WebsiteCard({
     }
   };
 
-  const data = normalizeWebsiteContent(website.content);
-  const previewData: PuckPageData = {
-    ...data,
-    content: data.content.slice(0, 6),
-  };
+  const data = useMemo(() => validatePageDocument(website.content).data, [website.content]);
+  const previewData = useMemo<PuckPageData>(
+    () => ({
+      ...data,
+      content: data.content.slice(0, 3),
+    }),
+    [data]
+  );
   const rootThemeVars = data.root.props?.themeVars;
   const rootThemeStyle =
     rootThemeVars && typeof rootThemeVars === 'object' && !Array.isArray(rootThemeVars)
@@ -175,7 +179,7 @@ export function WebsiteCard({
         className="pointer-events-none absolute inset-0 overflow-hidden bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink"
       >
         <div className="origin-top-left" style={{ width: '278%', transform: 'scale(0.36)' }}>
-          <Render config={puckConfig as PuckCoreConfig} data={previewData} />
+          <Render config={publicPuckConfig} data={previewData} metadata={CARD_PREVIEW_METADATA} />
         </div>
       </div>
 
@@ -346,6 +350,13 @@ export function WebsiteCard({
             to="/preview/$id"
             params={{ id: website.id }}
             target="_blank"
+            preload="intent"
+            onMouseEnter={() => {
+              primeWebsiteCache(website);
+            }}
+            onClick={() => {
+              primeWebsiteCache(website);
+            }}
             aria-label={`Preview ${title}`}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/30 bg-white/10 text-white transition-colors hover:bg-white/20"
           >
@@ -354,6 +365,16 @@ export function WebsiteCard({
           <Link
             to="/editor/$id"
             params={{ id: website.id }}
+            preload="intent"
+            onMouseEnter={() => {
+              primeWebsiteCache(website);
+            }}
+            onFocus={() => {
+              primeWebsiteCache(website);
+            }}
+            onClick={() => {
+              primeWebsiteCache(website);
+            }}
             className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-md bg-white px-4 text-sm font-semibold text-slate-950 transition-colors hover:bg-slate-100"
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />

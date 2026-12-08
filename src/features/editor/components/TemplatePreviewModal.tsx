@@ -8,10 +8,10 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
+import { Render } from '@puckeditor/core/rsc';
 import { Award, Check, Loader2, MapPin, X } from 'lucide-react';
-import type { EditorTemplate } from '@/features/editor/api/template-api';
-import { puckConfig } from '@/features/editor/config/puck-config';
+import { ensureFullEditorTemplate, type EditorTemplate } from '@/features/editor/api/template-api';
+import { publicPuckConfig } from '@/features/editor/config/public-puck-config';
 import { useCreateWebsiteFromTemplate } from '@/features/editor/hooks/useCreateWebsiteFromTemplate';
 import { findCanvasAnchorTarget } from '@/features/editor/utils/canvas-link-guard';
 
@@ -59,7 +59,7 @@ function handlePreviewClickCapture(event: ReactMouseEvent<HTMLDivElement>): void
 }
 
 function TemplatePreviewDialog({
-  template,
+  template: initialTemplate,
   onClose,
 }: {
   template: EditorTemplate;
@@ -69,6 +69,7 @@ function TemplatePreviewDialog({
   const viewportRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [loadedFullTemplate, setLoadedFullTemplate] = useState<EditorTemplate | null>(null);
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
   const [viewportSize, setViewportSize] = useState<{ width: number; height: number }>({
     width: 0,
@@ -76,6 +77,23 @@ function TemplatePreviewDialog({
   });
   const { isCreating, error, createFromTemplate } = useCreateWebsiteFromTemplate();
 
+  useEffect(() => {
+    if (!initialTemplate.isCatalogPreview) {
+      return;
+    }
+    let cancelled = false;
+    void ensureFullEditorTemplate(initialTemplate).then((full) => {
+      if (!cancelled) {
+        setLoadedFullTemplate(full);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialTemplate]);
+
+  const template =
+    loadedFullTemplate?.id === initialTemplate.id ? loadedFullTemplate : initialTemplate;
   const colors = template.themeStyles.vars;
   const paperColor = colors['--color-paper'] ?? '#ffffff';
   const rootThemeStyle = useMemo<CSSProperties>(
@@ -145,13 +163,21 @@ function TemplatePreviewDialog({
       return;
     }
 
-    const headObserver = new MutationObserver(() => {
-      syncDocumentHeadStyles(iframeDoc);
+    const headObserver = new MutationObserver((mutations) => {
+      const hasStylesheetChange = mutations.some((mutation) =>
+        [...mutation.addedNodes, ...mutation.removedNodes].some(
+          (node) =>
+            node instanceof HTMLElement &&
+            (node.tagName === 'STYLE' ||
+              (node.tagName === 'LINK' && node.getAttribute('rel') === 'stylesheet'))
+        )
+      );
+      if (hasStylesheetChange) {
+        syncDocumentHeadStyles(iframeDoc);
+      }
     });
     headObserver.observe(document.head, {
       childList: true,
-      subtree: true,
-      characterData: true,
     });
 
     return () => {
@@ -252,7 +278,7 @@ function TemplatePreviewDialog({
                     className="min-h-screen w-full bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink has-[[data-template-node]]:antialiased"
                   >
                     <Render
-                      config={puckConfig as PuckCoreConfig}
+                      config={publicPuckConfig}
                       data={template.puckData}
                       metadata={previewMetadata}
                     />

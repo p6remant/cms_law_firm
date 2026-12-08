@@ -1,6 +1,23 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Puck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
-import '@puckeditor/core/puck.css';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Puck,
+  createUsePuck,
+  useGetPuck,
+  type Config as PuckCoreConfig,
+  type IframeConfig,
+  type Overrides,
+  type PuckAction,
+  type PuckApi,
+} from '@puckeditor/core';
+import '@puckeditor/core/no-external.css';
 import { AlertTriangle, ArrowLeft, Check, Globe, Loader2, Pencil, Save } from 'lucide-react';
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { toast } from 'react-toastify';
@@ -8,8 +25,14 @@ import { BlockResizeOverlay } from '@/features/editor/components/BlockResizeOver
 import { PublishWebsiteModal } from '@/features/editor/components/PublishWebsiteModal';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import type { PuckPageData, Website } from '@/features/editor/types';
-import { getWebsite, patchWebsite, publishWebsite } from '@/features/editor/api/website-api';
+import {
+  getWebsite,
+  patchWebsite,
+  peekPrimedWebsite,
+  publishWebsite,
+} from '@/features/editor/api/website-api';
 import { attachCanvasLinkNavigationGuard } from '@/features/editor/utils/canvas-link-guard';
+import { resolveInsertedTemplateNodeDefaults } from '@/features/editor/utils/template-insert-defaults';
 import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
   DEFAULT_PAGE_DATA,
@@ -17,6 +40,13 @@ import {
   saveAutoSavePreference,
   savePageData,
 } from '@/features/editor/utils/editor-storage';
+
+const useSelectorPuck = createUsePuck();
+
+const PUCK_IFRAME_CONFIG: IframeConfig = {
+  enabled: true,
+  waitForStyles: false,
+};
 
 type SaveStatus = 'saved' | 'unsaved' | 'saving';
 type WebsitePublishStatus = 'DRAFT' | 'PUBLISHED';
@@ -221,13 +251,33 @@ function UnsavedChangesModal({
   );
 }
 
+type EditorHeaderContextValue = {
+  autoSave: boolean;
+  saveStatus: SaveStatus;
+  websiteStatus: WebsitePublishStatus;
+  isUpdatingStatus: boolean;
+  onToggleAutoSave: (enabled: boolean) => void;
+  onStatusChange: (nextStatus: WebsitePublishStatus) => void;
+  onSave: () => void;
+  onPreview: () => void;
+  registerGetPuck: (getter: () => PuckApi) => void;
+};
+
+const EditorHeaderContext = createContext<EditorHeaderContextValue | null>(null);
+
 function EditorHeaderTitle({ className }: { className?: string }) {
-  const { appState, dispatch } = usePuck();
-  const rawTitle =
-    typeof appState.data.root.props?.title === 'string' ? appState.data.root.props.title : '';
+  const rawTitle = useSelectorPuck((s) =>
+    typeof s.appState.data.root.props?.title === 'string' ? s.appState.data.root.props.title : ''
+  );
+  const getPuck = useGetPuck();
+  const headerCtx = useContext(EditorHeaderContext);
   const hasTitle = rawTitle.trim().length > 0;
   const currentTitle = hasTitle ? rawTitle : '';
   const displayTitle = hasTitle ? rawTitle : 'Untitled';
+
+  useEffect(() => {
+    headerCtx?.registerGetPuck(getPuck);
+  }, [getPuck, headerCtx]);
 
   const [isEditing, setIsEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
@@ -247,7 +297,7 @@ function EditorHeaderTitle({ className }: { className?: string }) {
     setIsEditing(false);
 
     if (trimmed !== currentTitle) {
-      dispatch({
+      getPuck().dispatch({
         type: 'setData',
         data: (prevData) => ({
           ...prevData,
@@ -455,28 +505,132 @@ function EditorCanvasIframe({
   return <>{children}</>;
 }
 
+function EditorHeaderOverride({ children }: { children: React.ReactNode }) {
+  if (React.isValidElement(children)) {
+    const inner = (children.props as { children?: React.ReactNode }).children;
+    if (
+      React.isValidElement<{
+        children?: React.ReactNode[];
+        style?: React.CSSProperties;
+      }>(inner)
+    ) {
+      const innerProps = inner.props;
+      if (Array.isArray(innerProps.children)) {
+        const [toggle, , tools] = innerProps.children;
+
+        const leftSection = (
+          <div
+            key="editor-header-left"
+            className="flex min-w-0 items-center gap-2"
+            style={{ gridArea: 'left' }}
+          >
+            <div className="flex items-center gap-1 [&_button]:!h-7 [&_button]:!min-h-7 [&_button]:!w-7 [&_button]:!min-w-7 [&_button]:!p-1 [&_svg]:!h-3.5 [&_svg]:!w-3.5">
+              {toggle}
+            </div>
+            <span
+              className="hidden h-3.5 w-px shrink-0 bg-neutral-200 sm:inline-block"
+              aria-hidden="true"
+            />
+            <EditorHeaderTitle key="editor-title" />
+          </div>
+        );
+
+        const middleSpacer = <div key="editor-header-middle" style={{ gridArea: 'middle' }} />;
+
+        const styledTools = React.isValidElement<{ className?: string }>(tools)
+          ? React.cloneElement(tools, {
+              className: `${tools.props.className ?? ''} [&_[class*="history"]]:!flex [&_[class*="history"]]:!items-center [&_[class*="history"]_button]:!h-6 [&_[class*="history"]_button]:!w-6 [&_[class*="history"]_button]:!min-h-6 [&_[class*="history"]_button]:!min-w-6 [&_[class*="history"]_button]:!p-0.5 [&_[class*="history"]_button]:!rounded [&_[class*="history"]_svg]:!h-3.5 [&_[class*="history"]_svg]:!w-3.5 [&_[class*="IconButton"]]:!h-6 [&_[class*="IconButton"]]:!w-6 [&_[class*="IconButton"]]:!min-h-6 [&_[class*="IconButton"]]:!min-w-6 [&_[class*="IconButton"]]:!p-0.5 [&_[class*="IconButton"]_svg]:!h-3.5 [&_[class*="IconButton"]_svg]:!w-3.5`,
+            })
+          : tools;
+
+        const newInner = React.cloneElement(
+          inner,
+          {
+            style: {
+              ...innerProps.style,
+              paddingTop: '6px',
+              paddingBottom: '6px',
+              alignItems: 'center',
+              gridTemplateColumns: 'auto 1fr auto',
+            },
+          },
+          leftSection,
+          middleSpacer,
+          styledTools
+        );
+        return React.cloneElement(children, {}, newInner);
+      }
+    }
+    return children;
+  }
+  return <>{children}</>;
+}
+
+function EditorHeaderActionsOverride() {
+  const ctx = useContext(EditorHeaderContext);
+  if (!ctx) {
+    return <></>;
+  }
+
+  return (
+    <EditorHeaderActions
+      autoSave={ctx.autoSave}
+      saveStatus={ctx.saveStatus}
+      websiteStatus={ctx.websiteStatus}
+      isUpdatingStatus={ctx.isUpdatingStatus}
+      onToggleAutoSave={ctx.onToggleAutoSave}
+      onStatusChange={ctx.onStatusChange}
+      onSave={ctx.onSave}
+      onPreview={ctx.onPreview}
+    />
+  );
+}
+
+const PUCK_OVERRIDES: Partial<Overrides> = {
+  componentOverlay: BlockResizeOverlay,
+  iframe: EditorCanvasIframe,
+  header: EditorHeaderOverride,
+  headerActions: EditorHeaderActionsOverride,
+};
+
 export function PuckEditor({ websiteId }: { websiteId: string }) {
   const navigate = useNavigate();
   const router = useRouter();
-  const [initialData, setInitialData] = useState<PuckPageData>(DEFAULT_PAGE_DATA);
+  const initialPrimedWebsite = useMemo(() => peekPrimedWebsite(websiteId), [websiteId]);
+  const [initialData, setInitialData] = useState<PuckPageData>(() =>
+    initialPrimedWebsite ? normalizeWebsiteContent(initialPrimedWebsite.content) : DEFAULT_PAGE_DATA
+  );
   const [autoSave, setAutoSave] = useState(() => loadAutoSavePreference(false));
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
-  const [websiteRecord, setWebsiteRecord] = useState<Website | null>(null);
-  const [websiteStatus, setWebsiteStatus] = useState<WebsitePublishStatus>('DRAFT');
+  const [websiteRecord, setWebsiteRecord] = useState<Website | null>(initialPrimedWebsite);
+  const [websiteStatus, setWebsiteStatus] = useState<WebsitePublishStatus>(() =>
+    initialPrimedWebsite ? normalizeWebsitePublishStatus(initialPrimedWebsite.status) : 'DRAFT'
+  );
   const [pendingStatusTarget, setPendingStatusTarget] = useState<WebsitePublishStatus | null>(null);
   const [pendingDraftTitle, setPendingDraftTitle] = useState('');
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [statusUpdateError, setStatusUpdateError] = useState<string | null>(null);
-  const [isLoadingWebsite, setIsLoadingWebsite] = useState(true);
+  const [isLoadingWebsite, setIsLoadingWebsite] = useState(!initialPrimedWebsite);
   const [websiteLoadError, setWebsiteLoadError] = useState<string | null>(null);
 
+  const hadPrimedWebsiteRef = useRef(Boolean(initialPrimedWebsite));
   const latestDataRef = useRef<PuckPageData>(initialData);
+  const getPuckRef = useRef<(() => PuckApi) | null>(null);
   const autoSaveRef = useRef(autoSave);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const websiteStatusRef = useRef<WebsitePublishStatus>('DRAFT');
+  const websiteStatusRef = useRef<WebsitePublishStatus>(websiteStatus);
   const saveQueueRef = useRef<Promise<boolean>>(Promise.resolve(true));
   const [loadAttempt, setLoadAttempt] = useState(0);
   const hasUnsavedChanges = saveStatus !== 'saved';
+
+  const registerGetPuck = useCallback((getter: () => PuckApi) => {
+    getPuckRef.current = getter;
+  }, []);
+
+  const editorMetadata = useMemo<Record<string, unknown>>(
+    () => ({ websiteId, isCmsEditor: true }),
+    [websiteId]
+  );
 
   const blocker = useBlocker({
     shouldBlockFn: () => hasUnsavedChanges,
@@ -501,17 +655,20 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
         if (isCancelled) {
           return;
         }
-        const pageData = normalizeWebsiteContent(website.content);
         const normalizedStatus = normalizeWebsitePublishStatus(website.status);
         websiteStatusRef.current = normalizedStatus;
-        latestDataRef.current = pageData;
         setWebsiteRecord(website);
         setWebsiteStatus(normalizedStatus);
-        setInitialData(pageData);
-        setSaveStatus('saved');
+
+        if (!hadPrimedWebsiteRef.current) {
+          const pageData = normalizeWebsiteContent(website.content);
+          latestDataRef.current = pageData;
+          setInitialData(pageData);
+          setSaveStatus('saved');
+        }
       })
       .catch((err: unknown) => {
-        if (!isCancelled) {
+        if (!isCancelled && !hadPrimedWebsiteRef.current) {
           setWebsiteLoadError(err instanceof Error ? err.message : 'Failed to load website');
         }
       })
@@ -592,6 +749,46 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     },
     [handleSave]
   );
+
+  const handlePuckAction = useCallback((action: PuckAction) => {
+    if (
+      action.type !== 'insert' ||
+      (action.componentType !== 'TextNode' && action.componentType !== 'LinkNode')
+    ) {
+      return;
+    }
+
+    const insertedId = action.id;
+    if (!insertedId) {
+      return;
+    }
+
+    queueMicrotask(() => {
+      const puck = getPuckRef.current?.();
+      if (!puck) {
+        return;
+      }
+
+      const selector = puck.getSelectorForId(insertedId);
+      const item = selector ? puck.getItemById(insertedId) : undefined;
+      if (!selector || !item) {
+        return;
+      }
+
+      const nextItem = resolveInsertedTemplateNodeDefaults(item);
+      if (!nextItem) {
+        return;
+      }
+
+      puck.dispatch({
+        type: 'replace',
+        destinationIndex: selector.index,
+        destinationZone: selector.zone,
+        data: nextItem,
+        recordHistory: false,
+      });
+    });
+  }, []);
 
   const handleRequestStatusChange = useCallback(
     (nextStatus: WebsitePublishStatus) => {
@@ -688,6 +885,39 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     }
   }, [handleSave, router, websiteId]);
 
+  const handleSaveClick = useCallback(() => {
+    void handleSave();
+  }, [handleSave]);
+
+  const handlePreviewClick = useCallback(() => {
+    void handlePreview();
+  }, [handlePreview]);
+
+  const headerContextValue = useMemo<EditorHeaderContextValue>(
+    () => ({
+      autoSave,
+      saveStatus,
+      websiteStatus,
+      isUpdatingStatus,
+      onToggleAutoSave: handleAutoSaveToggle,
+      onStatusChange: handleRequestStatusChange,
+      onSave: handleSaveClick,
+      onPreview: handlePreviewClick,
+      registerGetPuck,
+    }),
+    [
+      autoSave,
+      saveStatus,
+      websiteStatus,
+      isUpdatingStatus,
+      handleAutoSaveToggle,
+      handleRequestStatusChange,
+      handleSaveClick,
+      handlePreviewClick,
+      registerGetPuck,
+    ]
+  );
+
   if (isLoadingWebsite) {
     return (
       <div className="flex h-dvh items-center justify-center bg-slate-50 text-sm text-slate-600">
@@ -729,96 +959,20 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
       >
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <Puck
-        config={puckConfig as PuckCoreConfig}
-        data={initialData}
-        metadata={{ websiteId, isCmsEditor: true }}
-        height="100dvh"
-        _experimentalFullScreenCanvas
-        onChange={handlePuckChange}
-        overrides={{
-          componentOverlay: BlockResizeOverlay,
-          iframe: EditorCanvasIframe,
-          header: ({ children }) => {
-            if (React.isValidElement(children)) {
-              const inner = (children.props as { children?: React.ReactNode }).children;
-              if (
-                React.isValidElement<{
-                  children?: React.ReactNode[];
-                  style?: React.CSSProperties;
-                }>(inner)
-              ) {
-                const innerProps = inner.props;
-                if (Array.isArray(innerProps.children)) {
-                  const [toggle, , tools] = innerProps.children;
-
-                  const leftSection = (
-                    <div
-                      key="editor-header-left"
-                      className="flex min-w-0 items-center gap-2"
-                      style={{ gridArea: 'left' }}
-                    >
-                      <div className="flex items-center gap-1 [&_button]:!h-7 [&_button]:!min-h-7 [&_button]:!w-7 [&_button]:!min-w-7 [&_button]:!p-1 [&_svg]:!h-3.5 [&_svg]:!w-3.5">
-                        {toggle}
-                      </div>
-                      <span
-                        className="hidden h-3.5 w-px shrink-0 bg-neutral-200 sm:inline-block"
-                        aria-hidden="true"
-                      />
-                      <EditorHeaderTitle key="editor-title" />
-                    </div>
-                  );
-
-                  const middleSpacer = (
-                    <div key="editor-header-middle" style={{ gridArea: 'middle' }} />
-                  );
-
-                  const styledTools = React.isValidElement<{ className?: string }>(tools)
-                    ? React.cloneElement(tools, {
-                        className: `${tools.props.className ?? ''} [&_[class*="history"]]:!flex [&_[class*="history"]]:!items-center [&_[class*="history"]_button]:!h-6 [&_[class*="history"]_button]:!w-6 [&_[class*="history"]_button]:!min-h-6 [&_[class*="history"]_button]:!min-w-6 [&_[class*="history"]_button]:!p-0.5 [&_[class*="history"]_button]:!rounded [&_[class*="history"]_svg]:!h-3.5 [&_[class*="history"]_svg]:!w-3.5 [&_[class*="IconButton"]]:!h-6 [&_[class*="IconButton"]]:!w-6 [&_[class*="IconButton"]]:!min-h-6 [&_[class*="IconButton"]]:!min-w-6 [&_[class*="IconButton"]]:!p-0.5 [&_[class*="IconButton"]_svg]:!h-3.5 [&_[class*="IconButton"]_svg]:!w-3.5`,
-                      })
-                    : tools;
-
-                  const newInner = React.cloneElement(
-                    inner,
-                    {
-                      style: {
-                        ...innerProps.style,
-                        paddingTop: '6px',
-                        paddingBottom: '6px',
-                        alignItems: 'center',
-                        gridTemplateColumns: 'auto 1fr auto',
-                      },
-                    },
-                    leftSection,
-                    middleSpacer,
-                    styledTools
-                  );
-                  return React.cloneElement(children, {}, newInner);
-                }
-              }
-              return children;
-            }
-            return <>{children}</>;
-          },
-          headerActions: () => (
-            <EditorHeaderActions
-              autoSave={autoSave}
-              saveStatus={saveStatus}
-              websiteStatus={websiteStatus}
-              isUpdatingStatus={isUpdatingStatus}
-              onToggleAutoSave={handleAutoSaveToggle}
-              onStatusChange={handleRequestStatusChange}
-              onSave={() => {
-                void handleSave();
-              }}
-              onPreview={() => {
-                void handlePreview();
-              }}
-            />
-          ),
-        }}
-      />
+      <EditorHeaderContext.Provider value={headerContextValue}>
+        <Puck
+          config={puckConfig as PuckCoreConfig}
+          data={initialData}
+          metadata={editorMetadata}
+          iframe={PUCK_IFRAME_CONFIG}
+          height="100dvh"
+          _experimentalFullScreenCanvas
+          _experimentalVirtualization
+          onChange={handlePuckChange}
+          onAction={handlePuckAction}
+          overrides={PUCK_OVERRIDES}
+        />
+      </EditorHeaderContext.Provider>
 
       <PublishWebsiteModal
         website={pendingStatusTarget === 'PUBLISHED' ? websiteRecord : null}

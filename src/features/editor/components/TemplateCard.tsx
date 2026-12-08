@@ -30,7 +30,7 @@ export function TemplateCard({ template, onPreview }: TemplateCardProps) {
       >
         <div className="absolute inset-0 overflow-hidden">
           <div className="origin-top-left" style={{ width: '278%', transform: 'scale(0.36)' }}>
-            {template.puckData.content.slice(0, 6).map((node, index) => (
+            {template.puckData.content.slice(0, 3).map((node, index) => (
               <TemplateNodeView key={`${node.type}-${String(index)}`} node={node} preview />
             ))}
           </div>

@@ -1,15 +1,45 @@
-import { useState } from 'react';
-import { createFileRoute } from '@tanstack/react-router';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { DashboardShell } from '@/app/components/layout/DashboardShell';
 import { PageContainer } from '@/app/components/layout/PageContainer';
 import type { EditorTemplate } from '@/features/editor/api/template-api';
 import { TemplateCard } from '@/features/editor/components/TemplateCard';
-import { TemplatePreviewModal } from '@/features/editor/components/TemplatePreviewModal';
 import { useTemplates } from '@/features/editor/hooks/useTemplates';
 
+const TemplatePreviewModal = lazy(() =>
+  import('@/features/editor/components/TemplatePreviewModal').then((mod) => ({
+    default: mod.TemplatePreviewModal,
+  }))
+);
+
 function TemplatesPage() {
+  const router = useRouter();
   const { templates, isLoading, error, refetch } = useTemplates();
   const [selectedTemplate, setSelectedTemplate] = useState<EditorTemplate | null>(null);
+
+  useEffect(() => {
+    const warmEditorChunks = () => {
+      void router
+        .preloadRoute({
+          to: '/editor/$id',
+          params: { id: 'preload' },
+        })
+        .catch(() => undefined);
+      void import('@/features/editor/components/TemplatePreviewModal').catch(() => undefined);
+    };
+
+    if ('requestIdleCallback' in window && typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(warmEditorChunks, { timeout: 1200 });
+      return () => {
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timer = globalThis.setTimeout(warmEditorChunks, 250);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [router]);
 
   return (
     <DashboardShell activeSection="templates">
@@ -51,12 +81,16 @@ function TemplatesPage() {
         </section>
       </PageContainer>
 
-      <TemplatePreviewModal
-        template={selectedTemplate}
-        onClose={() => {
-          setSelectedTemplate(null);
-        }}
-      />
+      {selectedTemplate && (
+        <Suspense fallback={null}>
+          <TemplatePreviewModal
+            template={selectedTemplate}
+            onClose={() => {
+              setSelectedTemplate(null);
+            }}
+          />
+        </Suspense>
+      )}
     </DashboardShell>
   );
 }

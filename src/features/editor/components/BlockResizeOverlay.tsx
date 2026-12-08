@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { type ComponentData, useGetPuck, usePuck } from '@puckeditor/core';
+import { type ComponentData, createUsePuck, useGetPuck } from '@puckeditor/core';
 import { type TextAlign } from '@/features/editor/types';
 import {
   DEFAULT_BLOCK_MIN_HEIGHT_PX,
@@ -138,6 +138,8 @@ function measureBlockCurrentLeftPercent(
   return 0;
 }
 
+const useSelectorPuck = createUsePuck();
+
 /**
  * Renders full-edge interactive resize borders over layout-enabled blocks in /editor:
  *   1. Displays ONLY when the block is selected (`isSelected === true`).
@@ -151,7 +153,6 @@ export function BlockResizeOverlay({
   componentId,
   componentType,
 }: BlockResizeOverlayProps) {
-  const { appState, config, dispatch, getItemById, getPermissions, getSelectorForId } = usePuck();
   const getPuck = useGetPuck();
 
   const [activeDrag, setActiveDrag] = useState<{
@@ -159,6 +160,14 @@ export function BlockResizeOverlay({
     heightPx: number;
     kind: ResizeHandleKind;
   } | null>(null);
+
+  const isDragging = activeDrag !== null;
+  const shouldInspectItem = isSelected || isDragging;
+
+  const isStoreDragging = useSelectorPuck((s) => s.appState.ui.isDragging);
+  const currentItem = useSelectorPuck((s) =>
+    shouldInspectItem ? s.getItemById(componentId) : undefined
+  );
 
   const dragSessionRef = useRef<ResizeDragSession | null>(null);
 
@@ -168,22 +177,21 @@ export function BlockResizeOverlay({
     };
   }, []);
 
-  const selector = getSelectorForId(componentId);
-  const currentItem = selector ? getItemById(componentId) : undefined;
-  const componentConfig = config.components[componentType];
+  if (!shouldInspectItem || !currentItem) {
+    return <>{children}</>;
+  }
+
+  const puck = getPuck();
+  const selector = puck.getSelectorForId(componentId);
+  const componentConfig = puck.config.components[componentType];
   const hasLayout = isLayoutResizableComponent(componentConfig?.fields, currentItem);
-  const permissions = currentItem ? getPermissions({ item: currentItem }) : undefined;
+  const permissions = puck.getPermissions({ item: currentItem });
   const canResize = Boolean(
-    selector &&
-    currentItem &&
-    hasLayout &&
-    permissions?.edit !== false &&
-    !currentItem.readOnly?.layout
+    selector && hasLayout && permissions.edit && !currentItem.readOnly?.layout
   );
 
   // Requirement 1: Only display when the block is selected (or actively dragging)
-  const isDragging = activeDrag !== null;
-  const showResizeOverlay = canResize && !appState.ui.isDragging && (isSelected || isDragging);
+  const showResizeOverlay = canResize && !isStoreDragging && shouldInspectItem;
 
   if (!canResize) {
     return <>{children}</>;
@@ -246,7 +254,7 @@ export function BlockResizeOverlay({
     }
 
     if (!isSelected) {
-      dispatch({
+      puck.dispatch({
         type: 'setUi',
         ui: { itemSelector: liveSelector },
         recordHistory: false,
@@ -359,7 +367,7 @@ export function BlockResizeOverlay({
     const liveItem = liveSelector ? livePuck.getItemById(componentId) : undefined;
     if (!liveSelector || !liveItem) return;
 
-    dispatch({
+    livePuck.dispatch({
       type: 'replace',
       destinationIndex: liveSelector.index,
       destinationZone: liveSelector.zone,
@@ -400,7 +408,7 @@ export function BlockResizeOverlay({
     const leftChanged = session.latestLeftPercent !== session.startLeftPercent;
 
     if (widthChanged || heightChanged || leftChanged) {
-      dispatch({
+      livePuck.dispatch({
         type: 'replace',
         destinationIndex: liveSelector.index,
         destinationZone: liveSelector.zone,
@@ -414,7 +422,7 @@ export function BlockResizeOverlay({
         recordHistory: true,
       });
     } else if (session.hasChanged) {
-      dispatch({
+      livePuck.dispatch({
         type: 'replace',
         destinationIndex: liveSelector.index,
         destinationZone: liveSelector.zone,
