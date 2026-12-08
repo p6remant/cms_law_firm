@@ -175,3 +175,5 @@ export function HeroSliderBlock({
     </section>
   );
 }
+
+export default HeroSliderBlock;

@@ -84,3 +84,5 @@ export function ClientPartnerBlock({ title, items, columns, theme, layout }: Cli
     </section>
   );
 }
+
+export default ClientPartnerBlock;

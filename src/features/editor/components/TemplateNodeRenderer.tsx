@@ -1,6 +1,7 @@
 import {
   createElement,
   isValidElement,
+  memo,
   useEffect,
   useRef,
   useState,
@@ -11,7 +12,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from 'react';
-import { registerOverlayPortal, type PuckContext, type SlotComponent } from '@puckeditor/core';
+import type { PuckContext, SlotComponent } from '@puckeditor/core';
 import { ChevronLeft, ChevronRight, MapPin, Menu, Play, X } from 'lucide-react';
 import { Contact1 } from '@/features/editor/components/contact';
 import { Footer2 } from '@/features/editor/components/footer';
@@ -137,9 +138,16 @@ function getRecords(value: unknown): JsonRecord[] {
   return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
+const EMPTY_CLASSES: Record<string, string> = {};
+
 function getClasses(props: JsonRecord): Record<string, string> {
-  const styles = isRecord(props.styles) ? props.styles : {};
-  const classes = isRecord(styles.classes) ? styles.classes : {};
+  if (!isRecord(props.styles)) {
+    return EMPTY_CLASSES;
+  }
+  const classes = props.styles.classes;
+  if (!isRecord(classes)) {
+    return EMPTY_CLASSES;
+  }
   return Object.fromEntries(
     Object.entries(classes).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string'
@@ -147,21 +155,30 @@ function getClasses(props: JsonRecord): Record<string, string> {
   );
 }
 
-function toStyle(value: unknown): CSSProperties {
+function toStyle(value: unknown): CSSProperties | undefined {
   if (!isRecord(value)) {
-    return {};
+    return undefined;
   }
-  return Object.fromEntries(
-    Object.entries(value).filter(
-      (entry): entry is [string, string | number] =>
-        typeof entry[1] === 'string' || typeof entry[1] === 'number'
-    )
+  const entries = Object.entries(value).filter(
+    (entry): entry is [string, string | number] =>
+      typeof entry[1] === 'string' || typeof entry[1] === 'number'
   );
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
-function getNodeStyle(props: JsonRecord): CSSProperties {
-  const styles = isRecord(props.styles) ? props.styles : {};
-  return { ...toStyle(styles.vars), ...toStyle(props.style) };
+function getNodeStyle(props: JsonRecord): CSSProperties | undefined {
+  const varsStyle = isRecord(props.styles) ? toStyle(props.styles.vars) : undefined;
+  const inlineStyle = toStyle(props.style);
+  if (!varsStyle && !inlineStyle) {
+    return undefined;
+  }
+  if (varsStyle && !inlineStyle) {
+    return varsStyle;
+  }
+  if (!varsStyle && inlineStyle) {
+    return inlineStyle;
+  }
+  return { ...varsStyle, ...inlineStyle };
 }
 
 function getSafeTag(value: unknown, fallback: SafeTag): SafeTag {
@@ -170,7 +187,12 @@ function getSafeTag(value: unknown, fallback: SafeTag): SafeTag {
 }
 
 function getPositionedAttr(className: string): 'absolute' | 'sticky' | 'fixed' | undefined {
-  if (!className) {
+  if (
+    !className ||
+    (!className.includes('absolute') &&
+      !className.includes('sticky') &&
+      !className.includes('fixed'))
+  ) {
     return undefined;
   }
   const tokens = className.split(/\s+/);
@@ -244,7 +266,19 @@ function OverlayPortalButton({
     if (!portalEnabled || !ref.current) {
       return;
     }
-    return registerOverlayPortal(ref.current);
+    let cleanup: (() => void) | undefined;
+    let isCancelled = false;
+
+    void import('@puckeditor/core').then(({ registerOverlayPortal }) => {
+      if (!isCancelled && ref.current) {
+        cleanup = registerOverlayPortal(ref.current);
+      }
+    });
+
+    return () => {
+      isCancelled = true;
+      cleanup?.();
+    };
   }, [portalEnabled]);
 
   return (
@@ -282,8 +316,17 @@ function TemplateContainer({ props, preview }: { props: JsonRecord; preview: boo
   const ariaLabel = getString(props.ariaLabel);
   const ariaLabelledBy = getString(props.ariaLabelledBy);
   const ariaHidden = typeof props.ariaHidden === 'boolean' ? props.ariaHidden : undefined;
-  const { attachDragElement } = getPuckMeta(props);
+  const { isEditing, attachDragElement } = getPuckMeta(props);
   const positioned = getPositionedAttr(className);
+  const baseStyle = getNodeStyle(props);
+  const containerStyle =
+    !isEditing && !preview && tag === 'section' && !positioned
+      ? {
+          ...baseStyle,
+          contentVisibility: 'auto' as const,
+          containIntrinsicSize: 'auto 520px',
+        }
+      : baseStyle;
 
   if (!preview && typeof props.content === 'function') {
     return (
@@ -294,7 +337,7 @@ function TemplateContainer({ props, preview }: { props: JsonRecord; preview: boo
           minEmptyHeight: 0,
           id: id || undefined,
           className: className || undefined,
-          style: getNodeStyle(props),
+          style: containerStyle,
           'aria-label': ariaLabel || undefined,
           'aria-labelledby': ariaLabelledBy || undefined,
           'aria-hidden': ariaHidden,
@@ -312,7 +355,7 @@ function TemplateContainer({ props, preview }: { props: JsonRecord; preview: boo
       ref: attachDragElement,
       id: id || undefined,
       className: className || undefined,
-      style: getNodeStyle(props),
+      style: containerStyle,
       'aria-label': ariaLabel || undefined,
       'aria-labelledby': ariaLabelledBy || undefined,
       'aria-hidden': ariaHidden,
@@ -462,6 +505,7 @@ function TemplateImage({ props }: { props: JsonRecord }) {
         sizes={getString(props.sizes) || undefined}
         className={combinedImageClassName || undefined}
         loading={props.priority === true ? 'eager' : 'lazy'}
+        decoding="async"
       />
       {overlayClassName && (
         <span aria-hidden="true" className={overlayClassName} style={toStyle(props.overlayStyle)} />
@@ -545,6 +589,7 @@ function TemplateHeader({ props, preview }: { props: JsonRecord; preview: boolea
                 src={brandLogo}
                 alt={getString(props.brandAriaLabel) || getString(props.brandTitle) || 'Logo'}
                 className={classes.brandLogo || 'mr-2.5 h-10 w-auto object-contain'}
+                decoding="async"
               />
             ) : (
               <span
@@ -1406,6 +1451,7 @@ function TemplateHeroSlider({ props, preview }: { props: JsonRecord; preview: bo
           src={slideImage}
           alt={getString(activeSlide.title) || 'Hero slide'}
           className="absolute inset-0 z-0 h-full w-full object-cover transition-opacity duration-700"
+          decoding="async"
         />
       )}
       <div
@@ -1569,6 +1615,7 @@ function TemplateVideoFeatureCard({ props, preview }: { props: JsonRecord; previ
               alt={posterAlt}
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
+              decoding="async"
             />
           )}
           <div
@@ -1635,6 +1682,7 @@ function TemplateReviewVideoBanner({ props, preview }: { props: JsonRecord; prev
             aria-hidden="true"
             className="h-full w-full object-cover"
             loading="lazy"
+            decoding="async"
           />
         )}
         <div aria-hidden="true" className={classes.overlay || 'absolute inset-0 bg-[#161616]/60'} />
@@ -1655,6 +1703,7 @@ function TemplateReviewVideoBanner({ props, preview }: { props: JsonRecord; prev
             alt={getString(props.heading) || 'Client review spotlight'}
             className="h-full w-full object-cover"
             loading="lazy"
+            decoding="async"
           />
           <div aria-hidden="true" className="absolute inset-0 bg-black/25" />
         </div>
@@ -1887,6 +1936,7 @@ function TemplateConsultationForm({ props, preview }: { props: JsonRecord; previ
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
           loading="lazy"
+          decoding="async"
         />
       )}
       <div
@@ -2110,6 +2160,7 @@ function TemplateTeamGrid({ props }: { props: JsonRecord }) {
                   src={imageSrc}
                   alt={getString(member.name)}
                   loading="lazy"
+                  decoding="async"
                   className={[
                     'h-full w-full',
                     classes.image ||
@@ -2329,6 +2380,7 @@ function TemplateCaseStudiesCarousel({ props, preview }: { props: JsonRecord; pr
                         src={imgSrc}
                         alt={getString(item.title)}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     )}
@@ -2453,6 +2505,7 @@ function TemplateTestimonialCarousel({ props, preview }: { props: JsonRecord; pr
           alt=""
           aria-hidden="true"
           loading="lazy"
+          decoding="async"
           className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
         />
       )}
@@ -2577,7 +2630,37 @@ function TemplateMapEmbed({ props, preview }: { props: JsonRecord; preview: bool
     props.className,
     'w-full relative h-[450px] sm:h-[500px] bg-[#f4f4f4] overflow-hidden scroll-mt-24'
   );
-  const { isEditing, attachDragElement } = getPuckMeta(props);
+  const { isEditing, puckContext, attachDragElement } = getPuckMeta(props);
+  const isCardPreview =
+    isRecord(puckContext?.metadata) && puckContext.metadata.isCardPreview === true;
+  const shouldUseStaticPreview = preview || isCardPreview;
+
+  const [isEditorIframeReady, setIsEditorIframeReady] = useState(() => !isEditing);
+
+  useEffect(() => {
+    if (!isEditing || shouldUseStaticPreview) {
+      return;
+    }
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(
+        () => {
+          setIsEditorIframeReady(true);
+        },
+        { timeout: 600 }
+      );
+      return () => {
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timerId = setTimeout(() => {
+      setIsEditorIframeReady(true);
+    }, 180);
+    return () => {
+      clearTimeout(timerId);
+    };
+  }, [isEditing, shouldUseStaticPreview]);
 
   let resolvedSrc = rawSrc;
   if (rawSrc && !rawSrc.includes('output=embed') && !rawSrc.includes('/maps/embed')) {
@@ -2591,6 +2674,9 @@ function TemplateMapEmbed({ props, preview }: { props: JsonRecord; preview: bool
     }
   }
 
+  const showLiveIframe =
+    !shouldUseStaticPreview && Boolean(resolvedSrc) && (!isEditing || isEditorIframeReady);
+
   return (
     <section
       ref={attachDragElement}
@@ -2599,7 +2685,7 @@ function TemplateMapEmbed({ props, preview }: { props: JsonRecord; preview: bool
       style={getNodeStyle(props)}
       data-template-node=""
     >
-      {preview || !resolvedSrc ? (
+      {!showLiveIframe ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#eceae6] text-[#666666]">
           <MapPin className="h-7 w-7 text-[#b5966d]" aria-hidden="true" />
           <span className="text-xs font-medium">{title}</span>
@@ -2762,6 +2848,7 @@ function TemplateArticleList({ props }: { props: JsonRecord }) {
                   src={imgSrc}
                   alt={getString(article.title)}
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </a>
@@ -2792,7 +2879,7 @@ function TemplateArticleList({ props }: { props: JsonRecord }) {
   );
 }
 
-export function TemplateNodeView({ node, preview = false }: { node: unknown; preview?: boolean }) {
+function TemplateNodeViewImpl({ node, preview = false }: { node: unknown; preview?: boolean }) {
   if (!isRecord(node) || typeof node.type !== 'string' || !isRecord(node.props)) {
     return null;
   }
@@ -2845,3 +2932,7 @@ export function TemplateNodeView({ node, preview = false }: { node: unknown; pre
       return getNodeContent(props.content, preview);
   }
 }
+
+export const TemplateNodeView = memo(TemplateNodeViewImpl);
+
+export default TemplateNodeView;
