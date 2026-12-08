@@ -11,16 +11,18 @@ import {
   ClientPartnerBlock,
   HeaderBlock,
   HeroSliderBlock,
-  ImageBlock,
   // PdfBlock,
-  TeamSliderBlock,
-  VideoBlock,
 } from '@/features/editor/components/blocks';
+import {
+  GalleryEditor,
+  MapEditor,
+  TeamsEditor,
+  VideoEditor,
+} from '@/features/editor/content-blocks';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
 import { MediaUploadInput } from '@/features/editor/components/MediaUploadField';
 import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
 import { Footer2, FooterSimple } from '@/features/editor/components/footer';
-import { MapBlock } from '@/features/editor/components/MapBlock';
 import { Stats1, Stats2 } from '@/features/editor/components/stats';
 import {
   ALIGN_OPTIONS,
@@ -857,7 +859,7 @@ const puckComponents: PuckConfig['components'] = {
       theme: 'light',
       layout: { padding: '48px' },
     },
-    render: (props) => <TeamSliderBlock {...props} />,
+    render: (props) => <TeamsEditor {...props} />,
   },
 
   ClientPartnerSection: {
@@ -1021,7 +1023,7 @@ const puckComponents: PuckConfig['components'] = {
       theme: 'light',
       layout: { padding: '48px' },
     },
-    render: (props) => <VideoBlock {...props} />,
+    render: (props) => <VideoEditor {...props} />,
   },
   ImageUpload: {
     label: 'Image Gallery',
@@ -1142,7 +1144,7 @@ const puckComponents: PuckConfig['components'] = {
       theme: 'light',
       layout: { padding: '48px' },
     },
-    render: (props) => <ImageBlock {...props} />,
+    render: (props) => <GalleryEditor {...props} />,
   },
 
   /*
@@ -1789,7 +1791,7 @@ const puckComponents: PuckConfig['components'] = {
       theme: 'light',
       layout: { padding: '48px' },
     },
-    render: (props) => <MapBlock {...props} />,
+    render: (props) => <MapEditor {...props} />,
   },
 
   FooterSimple: {
@@ -2703,23 +2705,6 @@ const templateNodeComponents: PuckConfig['components'] = {
       }
       return fields;
     },
-    resolveData: (data, { trigger }) => {
-      if (
-        trigger === 'insert' &&
-        data.props.text === undefined &&
-        (!Array.isArray(data.props.content) || data.props.content.length === 0)
-      ) {
-        return {
-          ...data,
-          props: {
-            ...data.props,
-            tag: data.props.tag ?? 'p',
-            text: 'New text',
-          },
-        };
-      }
-      return data;
-    },
     defaultProps: {},
     render: (props) => <TemplateNodeView node={{ type: 'TextNode', props }} />,
   },
@@ -2757,23 +2742,6 @@ const templateNodeComponents: PuckConfig['components'] = {
         return restFields;
       }
       return fields;
-    },
-    resolveData: (data, { trigger }) => {
-      if (
-        trigger === 'insert' &&
-        data.props.text === undefined &&
-        (!Array.isArray(data.props.content) || data.props.content.length === 0)
-      ) {
-        return {
-          ...data,
-          props: {
-            ...data.props,
-            text: 'Link label',
-            href: data.props.href ?? '#',
-          },
-        };
-      }
-      return data;
     },
     defaultProps: {},
     render: (props) => <TemplateNodeView node={{ type: 'LinkNode', props }} />,
