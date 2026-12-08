@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {
   ALIGN_OPTIONS,
   DEFAULT_LAYOUT,
+  DEFAULT_MEDIA_BLOCK_LAYOUT,
   DEFAULT_PADDING_BOX,
   IMAGE_ASPECT_RATIO_OPTIONS,
+  IMAGE_BOX_ASPECT_RATIO_OPTIONS,
   IMAGE_COLUMNS_OPTIONS,
   MAP_ASPECT_RATIO_OPTIONS,
-  MAP_HEIGHT_OPTIONS,
   MAP_LOCATION_MODE_OPTIONS,
   MAP_THEME_OPTIONS,
   // PDF_DISPLAY_MODE_OPTIONS,
@@ -15,6 +16,7 @@ import {
   SCROLL_DIRECTION_OPTIONS,
   TEAM_IMAGE_SHAPE_OPTIONS,
   VIDEO_ASPECT_RATIO_OPTIONS,
+  VIDEO_AUTOPLAY_OPTIONS,
   blockAlignField,
   getMapContainerClass,
   getTeamImageShapeClass,
@@ -29,14 +31,6 @@ void describe('field-options map configurations', () => {
       assert.strictEqual(MAP_LOCATION_MODE_OPTIONS.length, 2);
       const values = MAP_LOCATION_MODE_OPTIONS.map((opt) => opt.value);
       assert.deepStrictEqual(values, ['coordinates', 'link']);
-    });
-  });
-
-  void describe('MAP_HEIGHT_OPTIONS', () => {
-    void it('defines expected height options', () => {
-      assert.strictEqual(MAP_HEIGHT_OPTIONS.length, 4);
-      const values = MAP_HEIGHT_OPTIONS.map((opt) => opt.value);
-      assert.deepStrictEqual(values, ['sm', 'md', 'lg', 'full']);
     });
   });
 
@@ -58,26 +52,16 @@ void describe('field-options map configurations', () => {
 
   void describe('getMapContainerClass', () => {
     void it('maps explicit aspect ratios to corresponding aspect classes', () => {
-      assert.strictEqual(getMapContainerClass('sm', '16/9'), 'aspect-video w-full');
-      assert.strictEqual(getMapContainerClass('lg', '4/3'), 'aspect-[4/3] w-full');
-      assert.strictEqual(getMapContainerClass('full', '1/1'), 'aspect-square w-full');
+      assert.strictEqual(getMapContainerClass('16/9'), 'aspect-video w-full');
+      assert.strictEqual(getMapContainerClass('4/3'), 'aspect-[4/3] w-full');
+      assert.strictEqual(getMapContainerClass('1/1'), 'aspect-square w-full');
     });
 
-    void it('falls back to height classes when aspectRatio is auto', () => {
-      assert.strictEqual(getMapContainerClass('sm', 'auto'), 'h-64 w-full');
-      assert.strictEqual(getMapContainerClass('md', 'auto'), 'h-96 w-full');
-      assert.strictEqual(getMapContainerClass('lg', 'auto'), 'h-[32rem] w-full');
-      assert.strictEqual(getMapContainerClass('full', 'auto'), 'h-[40rem] w-full');
+    void it('uses a resizable default height for the auto ratio', () => {
+      assert.strictEqual(getMapContainerClass('auto'), 'h-96 w-full');
     });
 
-    void it('falls back to height classes when aspectRatio is undefined', () => {
-      assert.strictEqual(getMapContainerClass('sm'), 'h-64 w-full');
-      assert.strictEqual(getMapContainerClass('md'), 'h-96 w-full');
-      assert.strictEqual(getMapContainerClass('lg'), 'h-[32rem] w-full');
-      assert.strictEqual(getMapContainerClass('full'), 'h-[40rem] w-full');
-    });
-
-    void it('falls back to default md height when both height and aspectRatio are omitted', () => {
+    void it('uses the default height when the aspect ratio is omitted', () => {
       assert.strictEqual(getMapContainerClass(), 'h-96 w-full');
     });
   });
@@ -102,7 +86,11 @@ void describe('field-options map configurations', () => {
     void it('defines media upload block options for video, image, and pdf', () => {
       assert.deepStrictEqual(
         VIDEO_ASPECT_RATIO_OPTIONS.map((o) => o.value),
-        ['16/9', '21/9', '4/3', '1/1']
+        ['auto', '16/9', '21/9', '4/3', '1/1']
+      );
+      assert.deepStrictEqual(
+        VIDEO_AUTOPLAY_OPTIONS.map((o) => o.value),
+        ['off', 'on', 'in-view']
       );
       assert.deepStrictEqual(
         IMAGE_COLUMNS_OPTIONS.map((o) => o.value),
@@ -111,6 +99,14 @@ void describe('field-options map configurations', () => {
       assert.deepStrictEqual(
         IMAGE_ASPECT_RATIO_OPTIONS.map((o) => o.value),
         ['16/9', '4/3', '1/1', '3/4', 'auto']
+      );
+      assert.deepStrictEqual(
+        IMAGE_BOX_ASPECT_RATIO_OPTIONS.map((o) => o.value),
+        ['auto', '16/9', '4/3', '1/1', '3/4']
+      );
+      assert.deepStrictEqual(
+        IMAGE_BOX_ASPECT_RATIO_OPTIONS.map((o) => o.label),
+        ['Free form', '16:9 (Widescreen)', '4:3 (Standard)', '1:1 (Square)', '3:4 (Portrait)']
       );
       /*
       assert.deepStrictEqual(
@@ -134,6 +130,14 @@ void describe('DEFAULT_LAYOUT and layoutField', () => {
       widthPercent: 100,
       align: 'center',
     });
+  });
+
+  void it('drops media blocks in at 40% width and center alignment', () => {
+    assert.deepStrictEqual(DEFAULT_MEDIA_BLOCK_LAYOUT, {
+      ...DEFAULT_LAYOUT,
+      widthPercent: 40,
+    });
+    assert.strictEqual(DEFAULT_MEDIA_BLOCK_LAYOUT.align, 'center');
   });
 
   void it('wires paddingBox, widthPercent, and align fields into layoutField.objectFields', () => {

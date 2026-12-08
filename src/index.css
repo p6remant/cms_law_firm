@@ -224,3 +224,85 @@
   color: #94a3b8;
   pointer-events: none;
 }
+
+/*
+ * Columns block.
+ * The template lives in a custom property so the container queries below can
+ * swap it without overriding an inline style. Container queries are used
+ * instead of media queries because a Columns block can be narrower than the
+ * viewport when it sits inside a padded section.
+ *
+ * Rows are implicit: a 5-column grid with 8 cards renders as 5 + 3. Below
+ * 1024px the grid caps at three tracks per row, then two, then one, so five
+ * columns never get squeezed. The step templates only kick in when the
+ * authored count exceeds the cap, which is why a 3-column block keeps its
+ * custom ratios on tablets.
+ */
+.puck-columns-grid {
+  display: grid;
+  grid-template-columns: var(--puck-columns-template, repeat(2, minmax(0, 1fr)));
+  gap: var(--puck-columns-gap, 1rem);
+}
+
+/* `minmax(0, …)` tracks need `min-width: 0` children to stop media overflow. */
+.puck-columns-grid > * {
+  min-width: 0;
+}
+
+/* Row bands. Every band shares the column tracks and the same gap. */
+.puck-columns-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--puck-columns-gap, 1rem);
+}
+
+/* Editor-only column header strip, aligned to the authored tracks. */
+.puck-columns-header {
+  grid-template-columns: var(--puck-columns-template, repeat(2, minmax(0, 1fr)));
+  gap: var(--puck-columns-gap, 1rem);
+}
+
+/*
+ * Empty bands: the real drop target is still Puck's single grid dropzone, but
+ * its default dashed slab is hidden and replaced by one card per track, so the
+ * editor shows the same columns you will drop into.
+ */
+.puck-columns-frames {
+  display: grid;
+  grid-template-columns: var(--puck-columns-template, repeat(2, minmax(0, 1fr)));
+  gap: var(--puck-columns-gap, 1rem);
+}
+
+.puck-columns-frames > * {
+  min-width: 0;
+}
+
+.puck-columns-grid.puck-columns-band-framed:empty,
+[data-puck-dragging] .puck-columns-grid.puck-columns-band-framed:empty {
+  background: transparent;
+  outline: none;
+}
+
+/* The strip has its own chrome; Puck's overlay-portal hover outline is noise. */
+[data-puck-entry] [data-puck-overlay-portal].puck-columns-header:hover,
+[data-puck-entry] [data-puck-overlay-portal].puck-columns-header:focus-within {
+  outline: none !important;
+}
+
+@container (max-width: 1023.98px) {
+  .puck-columns-grid {
+    grid-template-columns: var(--puck-columns-step-lg, repeat(3, minmax(0, 1fr)));
+  }
+}
+
+@container (max-width: 767.98px) {
+  .puck-columns-grid {
+    grid-template-columns: var(--puck-columns-step-md, repeat(2, minmax(0, 1fr)));
+  }
+}
+
+@container (max-width: 639.98px) {
+  .puck-columns-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

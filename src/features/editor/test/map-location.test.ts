@@ -5,7 +5,6 @@ import {
   clampZoom,
   parseCoordinates,
   parseGoogleMapsUrl,
-  resolveDirectionsUrl,
   resolveMapEmbedUrl,
 } from '../utils/map-location.ts';
 
@@ -228,80 +227,6 @@ void describe('map-location utils', () => {
         zoom: 30,
       });
       assert.ok(highZoom.embedUrl?.includes('&z=20&'));
-    });
-  });
-
-  void describe('resolveDirectionsUrl', () => {
-    void it('generates coordinate-based directions URL', () => {
-      const url = resolveDirectionsUrl({
-        locationMode: 'coordinates',
-        latitude: 40.7128,
-        longitude: -74.006,
-      });
-
-      assert.strictEqual(url, 'https://www.google.com/maps/dir/?api=1&destination=40.7128,-74.006');
-    });
-
-    void it('generates address-based directions URL when coordinates are invalid', () => {
-      const url = resolveDirectionsUrl({
-        locationMode: 'coordinates',
-        latitude: 'invalid',
-        longitude: 'invalid',
-        address: '123 Main St, New York, NY',
-      });
-
-      assert.strictEqual(
-        url,
-        'https://www.google.com/maps/dir/?api=1&destination=123%20Main%20St%2C%20New%20York%2C%20NY'
-      );
-    });
-
-    void it('respects fallback precedence (coordinates > address > null)', () => {
-      const coordWins = resolveDirectionsUrl({
-        locationMode: 'coordinates',
-        latitude: 40.7128,
-        longitude: -74.006,
-        address: '123 Main St, New York, NY',
-      });
-      assert.strictEqual(
-        coordWins,
-        'https://www.google.com/maps/dir/?api=1&destination=40.7128,-74.006'
-      );
-
-      const addressWins = resolveDirectionsUrl({
-        locationMode: 'coordinates',
-        address: '123 Main St, New York, NY',
-      });
-      assert.strictEqual(
-        addressWins,
-        'https://www.google.com/maps/dir/?api=1&destination=123%20Main%20St%2C%20New%20York%2C%20NY'
-      );
-
-      const neither = resolveDirectionsUrl({
-        locationMode: 'coordinates',
-      });
-      assert.strictEqual(neither, null);
-    });
-
-    void it('handles link mode with parsed coordinates or address', () => {
-      const linkWithCoords = resolveDirectionsUrl({
-        locationMode: 'link',
-        googleMapsUrl:
-          'https://www.google.com/maps/place/Empire+State+Building/@40.7484,-73.9856,17z',
-      });
-      assert.strictEqual(
-        linkWithCoords,
-        'https://www.google.com/maps/dir/?api=1&destination=40.7484,-73.9856'
-      );
-
-      const linkWithQuery = resolveDirectionsUrl({
-        locationMode: 'link',
-        googleMapsUrl: 'https://maps.google.com/?q=Statue+of+Liberty',
-      });
-      assert.strictEqual(
-        linkWithQuery,
-        'https://www.google.com/maps/dir/?api=1&destination=Statue%20of%20Liberty'
-      );
     });
   });
 });

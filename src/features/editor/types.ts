@@ -105,15 +105,46 @@ export type GridProps = WithLayout<{
   items: Slot;
 }>;
 
-export type GridPresetProps = WithLayout<{
-  gap: number;
-  columnRatios?: number[];
-  col1: Slot;
-  col2?: Slot;
-  col3?: Slot;
-  col4?: Slot;
-  col5?: Slot;
-}>;
+export type ColumnsCount = 1 | 2 | 3 | 4 | 5;
+
+export type ColumnsAlignItems = 'start' | 'center' | 'end' | 'stretch';
+
+/**
+ * One slot per row. Every row shares the same column count, widths, gap, and
+ * alignment, so a 3 × 2 grid is three tracks across two bands. Rows are
+ * explicit (default 1) and capped at {@link MAX_COLUMN_ROWS}.
+ */
+export const COLUMNS_ROW_SLOT_KEYS = [
+  'row1',
+  'row2',
+  'row3',
+  'row4',
+  'row5',
+  'row6',
+  'row7',
+  'row8',
+  'row9',
+  'row10',
+  'row11',
+  'row12',
+] as const;
+
+export type ColumnsRowSlotKey = (typeof COLUMNS_ROW_SLOT_KEYS)[number];
+
+export type ColumnsRowSlots = {
+  [Key in ColumnsRowSlotKey]?: Slot;
+};
+
+export type ColumnsProps = WithLayout<
+  {
+    columnCount: ColumnsCount;
+    columnRatios?: number[];
+    gap: number;
+    alignItems: ColumnsAlignItems;
+    /** Visible row bands. Every band uses the same column tracks. */
+    rows: number;
+  } & ColumnsRowSlots
+>;
 
 export type SectionBlockProps = WithLayout<{
   anchorId?: string;
@@ -141,16 +172,11 @@ export type LinkBlockProps = WithLayout<{
   label?: string;
 }>;
 
-export type LinkBoxBlockProps = WithLayout<{
-  title: string;
-  description: string;
-  href: string;
-  target: '_self' | '_blank';
-}>;
-
 export type ImageBoxBlockProps = WithLayout<{
   imageUrl: string;
   alt: string;
+  /** 'auto' is Free form: width and height resize independently. */
+  aspectRatio?: ImageAspectRatio;
 }>;
 
 export type IconBlockProps = WithLayout<{
@@ -165,6 +191,7 @@ export type FormBlockProps = {
 
 export type FormInputBlockProps = {
   label: string;
+  name: string;
   placeholder: string;
   type: 'text' | 'email' | 'password' | 'number' | 'tel';
   required: boolean;
@@ -172,6 +199,7 @@ export type FormInputBlockProps = {
 
 export type FormTextareaBlockProps = {
   label: string;
+  name: string;
   placeholder: string;
   rows: number;
   required: boolean;
@@ -179,14 +207,10 @@ export type FormTextareaBlockProps = {
 
 export type FormSelectBlockProps = {
   label: string;
+  name: string;
   placeholder: string;
   options: string;
   required: boolean;
-};
-
-export type FormButtonBlockProps = {
-  label: string;
-  type: 'button' | 'submit' | 'reset';
 };
 
 export type FormLabelBlockProps = {
@@ -195,6 +219,7 @@ export type FormLabelBlockProps = {
 
 export type FormCheckboxBlockProps = {
   label: string;
+  name: string;
   checked: boolean;
 };
 
@@ -257,32 +282,77 @@ export type RichTextProps = WithLayout<{
   color?: string;
 }>;
 
-export type ButtonProps = WithLayout<{
+export type ButtonVariant = 'solid' | 'outline' | 'link' | 'ghost';
+
+export type ButtonColor = 'primary' | 'secondary' | 'danger' | 'warning' | 'light' | 'dark';
+
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+export type ButtonRadius = 'none' | 'sm' | 'md' | 'lg' | 'pill';
+
+export type ButtonIconPosition = 'start' | 'end';
+
+export type ButtonIconName =
+  | 'arrow-right'
+  | 'arrow-left'
+  | 'arrow-up-right'
+  | 'chevron-right'
+  | 'external-link'
+  | 'check'
+  | 'download'
+  | 'mail'
+  | 'phone'
+  | 'calendar'
+  | 'play'
+  | 'star'
+  | 'shield'
+  | 'user';
+
+export type ButtonAction = 'link' | 'anchor' | 'none';
+
+/** Visual properties shared by the basic Button and the Form Submit button. */
+export type ButtonStyleProps = {
   label: string;
-  href: string;
-  variant: 'primary' | 'secondary' | 'outline';
+  icon: ButtonIconName | '';
+  iconPosition: ButtonIconPosition;
+  variant: ButtonVariant;
+  color: ButtonColor;
+  size: ButtonSize;
+  borderRadius: ButtonRadius;
   align: TextAlign;
-}>;
+};
+
+export type ButtonProps = WithLayout<
+  ButtonStyleProps & {
+    action: ButtonAction;
+    href: string;
+    target: '_self' | '_blank';
+    anchorId: string;
+  }
+>;
+
+/**
+ * The Form Submit button owns its submission configuration. It never carries a
+ * link or anchor destination: clicking it submits the surrounding Form block.
+ */
+export type FormButtonBlockProps = ButtonStyleProps & {
+  submitMode: FormSubmitMode;
+  actionType: FormActionType;
+  redirectUrl: string;
+  successMessage: string;
+  errorMessage: string;
+};
 
 export type MapLocationMode = 'coordinates' | 'link';
-export type MapHeight = 'sm' | 'md' | 'lg' | 'full';
 export type MapAspectRatio = 'auto' | '16/9' | '4/3' | '1/1';
 
 export type MapProps = WithLayout<{
-  title: string;
-  eyebrow?: string;
-  description?: string;
-  address?: string;
   locationMode: MapLocationMode;
   latitude: number | string;
   longitude: number | string;
   googleMapsUrl?: string;
   zoom: number;
-  height: MapHeight;
   aspectRatio: MapAspectRatio;
-  showDirectionsButton: boolean;
-  directionsButtonLabel: string;
-  theme: 'dark' | 'light';
 }>;
 
 export type FormSubmitMode = 'action' | 'redirect';
@@ -532,21 +602,18 @@ export type ClientPartnerProps = WithLayout<{
 
 export type MediaType = 'video' | 'image' | 'pdf';
 
-export type VideoAspectRatio = '16/9' | '4/3' | '21/9' | '1/1';
+export type VideoAspectRatio = 'auto' | '16/9' | '4/3' | '21/9' | '1/1';
+
+export type VideoAutoplay = 'off' | 'on' | 'in-view';
 
 export type VideoBlockProps = WithLayout<{
-  eyebrow?: string;
-  title: string;
-  description?: string;
   videoUrl: string;
   posterUrl?: string;
-  caption?: string;
-  autoPlayOnScroll: boolean;
+  autoplay: VideoAutoplay;
   loop: boolean;
   muted: boolean;
   showControls: boolean;
   aspectRatio: VideoAspectRatio;
-  theme: 'light' | 'dark';
 }>;
 
 export type ImageAspectRatio = 'auto' | '16/9' | '4/3' | '1/1' | '3/4';
@@ -642,7 +709,6 @@ export type EditorComponentProps = {
   ImageUpload: ImageBlockProps;
   // PdfUpload: PdfBlockProps;
   // FeatureGrid: FeatureGridProps;
-  // Card: CardProps;
   // CTA: CTAProps;
   // FAQ: FAQProps;
   // Steps: StepsProps;
@@ -650,22 +716,10 @@ export type EditorComponentProps = {
   // Bento: BentoProps;
   Logos: LogosProps;
   Grid: GridProps;
-  GridPresetOneColumn: GridPresetProps;
-  GridPresetTwoColumns: GridPresetProps;
-  GridPresetThreeColumns: GridPresetProps;
-  GridPresetTwoColumnsThirtySeventy: GridPresetProps;
-  GridPresetTwoColumnsFiftyFifty: GridPresetProps;
-  GridPresetTwoColumnsTwentyFiveSeventyFive: GridPresetProps;
-  GridPresetTwoColumnsSeventyFiveTwentyFive: GridPresetProps;
-  GridPresetThreeColumnsFiftyTwentyFiveTwentyFive: GridPresetProps;
-  GridPresetThreeColumnsTwentyFiveFiftyTwentyFive: GridPresetProps;
-  GridPresetThreeColumnsTwentyFiveTwentyFiveFifty: GridPresetProps;
-  GridPresetFourColumns: GridPresetProps;
-  GridPresetFiveColumns: GridPresetProps;
+  Columns: ColumnsProps;
   SectionBlock: SectionBlockProps;
   DividerBlock: DividerBlockProps;
   LinkBlock: LinkBlockProps;
-  LinkBoxBlock: LinkBoxBlockProps;
   ImageBoxBlock: ImageBoxBlockProps;
   IconBlock: IconBlockProps;
   FormBlock: FormBlockProps;

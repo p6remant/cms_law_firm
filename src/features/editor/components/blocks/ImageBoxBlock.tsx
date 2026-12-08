@@ -1,15 +1,22 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { Pencil } from 'lucide-react';
 import { type PuckContext, useGetPuck } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
-import type { ImageBoxBlockProps } from '@/features/editor/types';
+import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
+import { ImageBoxBlockToolbar } from '@/features/editor/components/blocks/ImageBoxBlockToolbar';
+import { MediaBlockPlaceholder } from '@/features/editor/components/blocks/MediaBlockPlaceholder';
+import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
+import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
+import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
+import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
+import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
+import type { ImageAspectRatio, ImageBoxBlockProps } from '@/features/editor/types';
+import { getImageAspectRatioClass } from '@/features/editor/utils/media-utils';
 import {
-  getListeningDocuments,
-  isEventInsideRoot,
-  resolveDblClickTarget,
-  shouldActivateInlineEditOnEvent,
-  type ElementLike,
-} from '@/features/editor/utils/inline-text-utils';
+  isAspectRatioLocked,
+  measureMediaFrameHeight,
+  withoutMinHeight,
+} from '@/features/editor/utils/resize-aspect-utils';
 import { resolveMediaFileUrl } from '@/features/media/api/media-api';
 import { useMediaPicker } from '@/features/media/hooks/useMediaPicker';
 import type { WebsiteMediaItem } from '@/features/media/types';
@@ -20,51 +27,89 @@ type ImageBoxBlockComponentProps = ImageBoxBlockProps & {
   puck: PuckContext;
 };
 
-function resolveEventElement(target: unknown): ElementLike | null {
-  if (!target || typeof target !== 'object') return null;
-
-  const candidate = target as ElementLike;
-  if (typeof candidate.closest === 'function') {
-    return candidate;
-  }
-
-  const parentElement = (target as { parentElement?: ElementLike | null }).parentElement;
-  return parentElement && typeof parentElement.closest === 'function' ? parentElement : null;
-}
+type ImageBoxPatch = {
+  aspectRatio?: ImageAspectRatio;
+};
 
 /**
- * Empty-state placeholder shown in the editor until an image is chosen: a
- * neutral background with an uppercase IMAGE label. The public site never
- * renders this component.
+ * Empty-state placeholder shown in the editor until an image is chosen. Shared
+ * with the Video Box so both media blocks look identical when empty. The public
+ * site never renders this component.
  */
-export function ImageBoxPlaceholder() {
-  return (
-    <div
-      title="Double-click to choose an image"
-      aria-label="Image placeholder. Double-click to choose an image."
-      className="flex min-h-[220px] w-full flex-1 items-center justify-center border border-dashed border-slate-300 bg-slate-100 p-8 text-center"
-    >
-      <span className="text-sm font-semibold tracking-[0.25em] text-slate-400 uppercase select-none">
-        IMAGE
-      </span>
-    </div>
-  );
+export function ImageBoxPlaceholder({ className }: { className?: string } = {}) {
+  return <MediaBlockPlaceholder label="IMAGE" mediaNoun="image" className={className} />;
 }
 
-function ImageBoxPublic({ imageUrl, alt }: ImageBoxBlockProps) {
+function ImageBoxPublic({ imageUrl, alt, aspectRatio }: ImageBoxBlockProps) {
+  const isLocked = isAspectRatioLocked('ImageBoxBlock', { aspectRatio });
+
   return (
     <figure className="overflow-hidden rounded-lg border border-slate-200">
-      {imageUrl ? <img src={imageUrl} alt={alt} className="h-auto w-full object-cover" /> : null}
+      {imageUrl ? (
+        <img
+          src={imageUrl}
+          alt={alt}
+          className={cn('w-full object-cover', isLocked && getImageAspectRatioClass(aspectRatio))}
+        />
+      ) : null}
     </figure>
   );
 }
 
-function ImageBoxEditor({ id, imageUrl, alt, layout }: Omit<ImageBoxBlockComponentProps, 'puck'>) {
+function ImageBoxEditor({
+  id,
+  imageUrl,
+  alt,
+  aspectRatio,
+  layout,
+}: Omit<ImageBoxBlockComponentProps, 'puck'>) {
   const getPuck = useGetPuck();
   const openMediaPicker = useMediaPicker();
+  const updateProps = useBlockPropsUpdater(id);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Controls show as soon as the block is selected; double-click is a shortcut.
+  const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
+  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
 
-  const hasResizedHeight = typeof layout.minHeightPx === 'number' && layout.minHeightPx > 0;
+  const activateBlock = useCallback(() => {
+    selectBlock();
+    openToolbar();
+  }, [openToolbar, selectBlock]);
+
+  // Clicking the block keeps it selected (and its toolbar open) instead of
+  // letting Puck toggle the selection off on a repeat click.
+  useBlockClickSelection({ rootRef, onActivate: activateBlock });
+
+  const isLocked = isAspectRatioLocked('ImageBoxBlock', { aspectRatio });
+  const resolvedAspectRatio = aspectRatio ?? 'auto';
+  // The locked ratio owns the frame height, so a stored height must not add space.
+  const effectiveLayout = isLocked ? withoutMinHeight(layout) : layout;
+  const hasResizedHeight =
+    !isLocked && typeof layout.minHeightPx === 'number' && layout.minHeightPx > 0;
+  const aspectClass = getImageAspectRatioClass(resolvedAspectRatio);
+
+  const applyPatch = useCallback(
+    (patch: ImageBoxPatch) => {
+      if (!patch.aspectRatio) {
+        updateProps({ ...patch });
+        return;
+      }
+
+      // Switching back to free form starts from the height currently on screen
+      // instead of the placeholder default.
+      const measuredHeight =
+        patch.aspectRatio === 'auto' ? measureMediaFrameHeight(rootRef.current) : 0;
+
+      updateProps({
+        ...patch,
+        layout: {
+          ...layout,
+          minHeightPx: measuredHeight > 0 ? measuredHeight : undefined,
+        },
+      });
+    },
+    [layout, updateProps]
+  );
 
   const handleSelectImage = useCallback(
     (item: WebsiteMediaItem) => {
@@ -99,69 +144,23 @@ function ImageBoxEditor({ id, imageUrl, alt, layout }: Omit<ImageBoxBlockCompone
   );
 
   const openPicker = useCallback(() => {
-    const livePuck = getPuck();
-    const liveSelector = livePuck.getSelectorForId(id);
-    if (liveSelector) {
-      const currentSelector = livePuck.appState.ui.itemSelector;
-      const isAlreadySelected =
-        currentSelector?.index === liveSelector.index && currentSelector.zone === liveSelector.zone;
-      if (!isAlreadySelected) {
-        livePuck.dispatch({
-          type: 'setUi',
-          ui: { itemSelector: liveSelector },
-          recordHistory: false,
-        });
-      }
-    }
+    selectBlock();
     // Rendered by <MediaPickerProvider> at the app level so the dialog sits
     // above the editor shell instead of inside Puck's canvas iframe.
     openMediaPicker({
       selectedUrl: imageUrl,
       onSelect: handleSelectImage,
     });
-  }, [getPuck, handleSelectImage, id, imageUrl, openMediaPicker]);
+  }, [handleSelectImage, imageUrl, openMediaPicker, selectBlock]);
 
-  // Enter image selection on double-click. Delegated on the document so the
-  // handler survives Puck re-creating the DraggableComponent wrapper.
-  useEffect(() => {
-    const listeningDocs = getListeningDocuments(rootRef.current);
-    if (listeningDocs.length === 0) return;
-
-    const handleDblClick = (event: Event) => {
-      if (!shouldActivateInlineEditOnEvent(event)) return;
-
-      const liveRoot = rootRef.current;
-      if (!liveRoot) return;
-
-      const ourWrapper = resolveDblClickTarget(liveRoot);
-      const eventElement = resolveEventElement(event.target);
-      const eventWrapper = eventElement ? resolveDblClickTarget(eventElement) : null;
-
-      // Only the innermost block should claim the double-click so nested blocks
-      // inside a slot stay independent.
-      const isOurWrapper = ourWrapper !== liveRoot && eventWrapper === ourWrapper;
-      const targetNode = event.target as Node | null;
-      const isInsideRoot = Boolean(targetNode && isEventInsideRoot(targetNode, liveRoot));
-
-      if (!isInsideRoot && !isOurWrapper) return;
-
-      event.stopPropagation();
-      openPicker();
-    };
-
-    for (const doc of listeningDocs) {
-      doc.addEventListener('dblclick', handleDblClick, true);
-    }
-
-    return () => {
-      for (const doc of listeningDocs) {
-        doc.removeEventListener('dblclick', handleDblClick, true);
-      }
-    };
-  }, [openPicker]);
+  // Double-click keeps the picker shortcut; the toolbar already follows selection.
+  useBlockDoubleClick(rootRef, () => {
+    openToolbar();
+    openPicker();
+  });
 
   return (
-    <BlockLayout layout={layout} className="flex flex-col">
+    <BlockLayout layout={effectiveLayout} className="flex flex-col">
       <div ref={rootRef} className="relative flex w-full flex-1 flex-col">
         {imageUrl ? (
           <figure
@@ -173,13 +172,14 @@ function ImageBoxEditor({ id, imageUrl, alt, layout }: Omit<ImageBoxBlockCompone
             <div
               className={cn(
                 'relative overflow-hidden bg-slate-100',
-                hasResizedHeight && 'min-h-0 flex-1'
+                isLocked ? aspectClass : hasResizedHeight && 'min-h-0 flex-1'
               )}
+              data-media-frame={isLocked ? 'true' : undefined}
             >
               <img
                 src={imageUrl}
                 alt={alt}
-                className={cn('w-full object-cover', hasResizedHeight ? 'h-full' : 'h-auto')}
+                className={cn('w-full object-cover', (isLocked || hasResizedHeight) && 'h-full')}
               />
               <button
                 type="button"
@@ -192,8 +192,29 @@ function ImageBoxEditor({ id, imageUrl, alt, layout }: Omit<ImageBoxBlockCompone
             </div>
           </figure>
         ) : (
-          <ImageBoxPlaceholder />
+          <div
+            className={cn('relative flex flex-col', isLocked ? aspectClass : 'flex-1')}
+            data-media-frame={isLocked ? 'true' : undefined}
+          >
+            <ImageBoxPlaceholder className={isLocked ? 'absolute inset-0 min-h-0' : undefined} />
+          </div>
         )}
+
+        <FloatingBlockToolbar
+          anchorRef={rootRef}
+          open={isToolbarOpen}
+          onClose={closeToolbar}
+          ariaLabel="Image settings"
+          label="Image Box"
+          onDuplicate={canDuplicate ? duplicateBlock : undefined}
+          onDelete={canDelete ? deleteBlock : undefined}
+        >
+          <ImageBoxBlockToolbar
+            aspectRatio={resolvedAspectRatio}
+            onChangeImage={openPicker}
+            onChange={applyPatch}
+          />
+        </FloatingBlockToolbar>
       </div>
     </BlockLayout>
   );
@@ -201,8 +222,9 @@ function ImageBoxEditor({ id, imageUrl, alt, layout }: Omit<ImageBoxBlockCompone
 
 /**
  * Image Box block: shows an IMAGE placeholder in the editor until a media image
- * is picked, opens a library/upload picker on double-click, and keeps the
- * existing resizable layout behavior.
+ * is picked, shows its settings toolbar while selected, opens the picker on
+ * double-click, and lets the frame follow either a free-form size or a locked
+ * aspect ratio.
  */
 export function ImageBoxBlock({ puck, ...props }: ImageBoxBlockComponentProps) {
   if (!puck.isEditing) {

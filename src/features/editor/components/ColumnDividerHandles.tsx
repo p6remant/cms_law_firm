@@ -1,10 +1,13 @@
-import { type PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
+import { type PointerEvent as ReactPointerEvent, useLayoutEffect, useRef, useState } from 'react';
 import { useGetPuck, usePuck } from '@puckeditor/core';
 import {
+  MIN_COLUMN_PERCENT,
+  buildGridTemplateColumns,
+  clampColumnCount,
+  countGridTracks,
   formatDividerCenterLeft,
-  GRID_PRESET_DEFAULTS,
   normalizeColumnRatios,
-} from '@/features/editor/utils/grid-preset-utils';
+} from '@/features/editor/utils/columns-utils';
 import { cn } from '@/lib/utils';
 
 type DividerDragSession = {
@@ -17,8 +20,6 @@ type DividerDragSession = {
   totalRatio: number;
   hasChanged: boolean;
 };
-
-const MIN_COLUMN_PERCENT = 10;
 
 function getRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -36,23 +37,119 @@ type ColumnDividerHandlesProps = {
  * so col-resize cursor and pointer events override Puck's block drag behavior.
  */
 export function ColumnDividerHandles({ componentId, componentType }: ColumnDividerHandlesProps) {
-  const preset = GRID_PRESET_DEFAULTS[componentType];
   const getPuck = useGetPuck();
   const { getItemById } = usePuck();
   const item = getItemById(componentId);
   const containerRef = useRef<HTMLDivElement>(null);
   const dragSessionRef = useRef<DividerDragSession | null>(null);
+  const gridRefs = useRef<HTMLElement[]>([]);
+  const savedVarsRef = useRef<Record<string, string>[] | null>(null);
   const [activeDividerIndex, setActiveDividerIndex] = useState<number | null>(null);
+  const [gridTrackCount, setGridTrackCount] = useState<number | null>(null);
+  const [previewRatios, setPreviewRatios] = useState<number[] | null>(null);
 
-  if (!preset || preset.columns <= 1) {
+  const props = getRecord(item?.props);
+  const columns = clampColumnCount(props.columnCount);
+
+  // Below the step-down widths the grid wraps into multiple rows, so
+  // ratio-derived divider positions no longer line up with the tracks.
+  useLayoutEffect(() => {
+    if (componentType !== 'Columns' || columns <= 1) return;
+
+    const doc = containerRef.current?.ownerDocument;
+    const grid = doc?.querySelector<HTMLElement>(
+      `[data-puck-component="${CSS.escape(componentId)}"] .puck-columns-grid`
+    );
+    if (!grid) return;
+
+    const measure = () => {
+      const view = grid.ownerDocument.defaultView;
+      if (!view) return;
+      setGridTrackCount(countGridTracks(view.getComputedStyle(grid).gridTemplateColumns));
+    };
+
+    measure();
+
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => {
+      observer.disconnect();
+    };
+  }, [columns, componentId, componentType]);
+
+  if (componentType !== 'Columns') {
     return null;
   }
 
-  const columns = preset.columns;
-  const props = getRecord(item?.props);
+  if (columns <= 1) {
+    return null;
+  }
+
+  if (gridTrackCount !== null && gridTrackCount !== columns) {
+    return null;
+  }
+
   const gap = typeof props.gap === 'number' && Number.isFinite(props.gap) ? props.gap : 16;
-  const ratios = normalizeColumnRatios(props.columnRatios, columns, preset.defaultRatios);
+  const ratios = previewRatios ?? normalizeColumnRatios(props.columnRatios, columns);
   const totalRatio = ratios.reduce((sum, value) => sum + value, 0) || 100;
+
+  const GRID_TEMPLATE_VARS = [
+    '--puck-columns-template',
+    '--puck-columns-step-lg',
+    '--puck-columns-step-md',
+  ] as const;
+
+  /**
+   * Captures every row band and its authored template vars so a drag can
+   * preview tracks directly in the DOM without rewriting Puck data per frame.
+   */
+  const captureGrids = () => {
+    const doc = containerRef.current?.ownerDocument;
+    const grids = Array.from(
+      doc?.querySelectorAll<HTMLElement>(
+        `[data-puck-component="${CSS.escape(componentId)}"] .puck-columns-grid`
+      ) ?? []
+    );
+    gridRefs.current = grids;
+
+    savedVarsRef.current = grids.map((grid) => {
+      const saved: Record<string, string> = {};
+      for (const property of GRID_TEMPLATE_VARS) {
+        saved[property] = grid.style.getPropertyValue(property);
+      }
+      return saved;
+    });
+  };
+
+  const previewGrid = (nextRatios: number[]) => {
+    const template = buildGridTemplateColumns(nextRatios);
+    for (const grid of gridRefs.current) {
+      for (const property of GRID_TEMPLATE_VARS) {
+        grid.style.setProperty(property, template);
+      }
+    }
+  };
+
+  const restoreGrid = () => {
+    const saved = savedVarsRef.current;
+    if (saved) {
+      gridRefs.current.forEach((grid, index) => {
+        const gridVars = saved[index] ?? {};
+        for (const property of GRID_TEMPLATE_VARS) {
+          const value = gridVars[property] ?? '';
+          if (value) {
+            grid.style.setProperty(property, value);
+          } else {
+            grid.style.removeProperty(property);
+          }
+        }
+      });
+    }
+    gridRefs.current = [];
+    savedVarsRef.current = null;
+  };
 
   const commitRatios = (nextRatios: number[], recordHistory: boolean) => {
     const livePuck = getPuck();
@@ -108,6 +205,8 @@ export function ColumnDividerHandles({ componentId, componentType }: ColumnDivid
       totalRatio,
       hasChanged: false,
     };
+    captureGrids();
+    setPreviewRatios([...ratios]);
     setActiveDividerIndex(dividerIndex);
   };
 
@@ -143,7 +242,8 @@ export function ColumnDividerHandles({ componentId, componentType }: ColumnDivid
     session.latestRatios = nextRatios;
     session.hasChanged = true;
 
-    commitRatios(nextRatios, false);
+    setPreviewRatios(nextRatios);
+    previewGrid(nextRatios);
   };
 
   const finishDrag = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -153,6 +253,8 @@ export function ColumnDividerHandles({ componentId, componentType }: ColumnDivid
     e.stopPropagation();
     dragSessionRef.current = null;
     setActiveDividerIndex(null);
+    setPreviewRatios(null);
+    restoreGrid();
 
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {

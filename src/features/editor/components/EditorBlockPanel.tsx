@@ -5,7 +5,7 @@ import { BLOCK_CATEGORIES, toggleBlockCategory } from './block-categories.ts';
 
 export function EditorBlockPanel() {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
-    () => new Set(['basic'])
+    () => new Set(['basic', 'layout'])
   );
   const { getPermissions } = usePuck();
 

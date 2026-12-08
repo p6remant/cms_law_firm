@@ -21,6 +21,11 @@ import {
   getComponentWidthPercent,
   isLayoutResizableComponent,
 } from '@/features/editor/utils/layout-utils';
+import {
+  calculateLockedAspectResize,
+  isMediaAspectRatioBlockType,
+  resolveBlockAspectRatio,
+} from '@/features/editor/utils/resize-aspect-utils';
 import { cn } from '@/lib/utils';
 
 type BlockResizeOverlayProps = {
@@ -31,7 +36,7 @@ type BlockResizeOverlayProps = {
   componentType: string;
 };
 
-type ResizeHandleKind = 'right' | 'left' | 'bottom' | 'corner';
+type ResizeHandleKind = 'right' | 'left' | 'bottom' | 'corner' | 'corner-left';
 
 type ResizeDragSession = {
   kind: ResizeHandleKind;
@@ -44,6 +49,8 @@ type ResizeDragSession = {
   startRightPercent: number;
   align: TextAlign;
   containerWidth: number;
+  /** Locked width/height ratio, or null when the height resizes independently. */
+  ratio: number | null;
   latestWidthPercent: number;
   latestHeightPx: number;
   latestLeftPercent: number;
@@ -174,6 +181,13 @@ export function BlockResizeOverlay({
   const componentConfig = config.components[componentType];
   const hasLayout = isLayoutResizableComponent(componentConfig?.fields, currentItem);
   const permissions = currentItem ? getPermissions({ item: currentItem }) : undefined;
+  // Media blocks lock their frame to an aspect ratio; the ratio then owns the
+  // height, so only the bottom corners remain as resize handles.
+  const lockedRatio = resolveBlockAspectRatio(
+    componentType,
+    currentItem?.props as Record<string, unknown> | undefined
+  );
+  const isMediaBlock = isMediaAspectRatioBlockType(componentType);
   const canResize = Boolean(
     selector &&
     currentItem &&
@@ -193,8 +207,15 @@ export function BlockResizeOverlay({
   const activeKind: ResizeHandleKind | null = activeDrag !== null ? activeDrag.kind : null;
   const displayedWidthPercent =
     activeDrag !== null ? activeDrag.widthPercent : getComponentWidthPercent(currentItem);
+  // A locked ratio derives the height from the width, so there is no stored height to show.
   const displayedHeightPx =
-    activeDrag !== null ? activeDrag.heightPx : getComponentMinHeightPx(currentItem);
+    activeDrag !== null
+      ? activeDrag.heightPx
+      : lockedRatio === null
+        ? getComponentMinHeightPx(currentItem)
+        : 0;
+  const canDragHeight = lockedRatio === null;
+  const showBottomLeftCorner = isMediaBlock;
 
   // ─── Drag Lifecycle ───────────────────────────────────────────────────────
 
@@ -213,6 +234,7 @@ export function BlockResizeOverlay({
     const storedHeightPx = getComponentMinHeightPx(liveItem);
     const storedLeftPercent = getComponentMarginLeftPercent(liveItem);
     const align = getComponentAlign(liveItem);
+    const ratio = resolveBlockAspectRatio(componentType, liveItem.props as Record<string, unknown>);
 
     const containerWidth = measureResizeContainerWidth(
       e.currentTarget,
@@ -236,7 +258,7 @@ export function BlockResizeOverlay({
 
     // Determine starting pixel height for vertical/corner handles
     let effectiveStartHeight = storedHeightPx;
-    if (kind === 'bottom' || kind === 'corner') {
+    if (kind === 'bottom' || kind === 'corner' || kind === 'corner-left') {
       if (storedHeightPx <= DEFAULT_BLOCK_MIN_HEIGHT_PX) {
         const domHeight = measureBlockCurrentHeight(e.currentTarget, componentId);
         effectiveStartHeight =
@@ -271,6 +293,7 @@ export function BlockResizeOverlay({
       startRightPercent,
       align,
       containerWidth,
+      ratio,
       latestWidthPercent: startWidthPercent,
       latestHeightPx: effectiveStartHeight,
       latestLeftPercent: startLeftPercent,
@@ -328,16 +351,45 @@ export function BlockResizeOverlay({
       nextWidthPercent = session.startWidthPercent;
       nextLeftPercent = session.startLeftPercent;
     } else {
-      const deltaPercent = (deltaX / session.containerWidth) * 100;
-      nextWidthPercent = clampWidthPercent(session.startWidthPercent + deltaPercent);
-      if (session.startLeftPercent + nextWidthPercent > 100) {
-        nextWidthPercent = clampWidthPercent(100 - session.startLeftPercent);
+      if (session.ratio !== null) {
+        // Ratio-locked: width drives the height through CSS aspect-ratio, so
+        // only width (and the anchored left edge) is persisted.
+        const locked = calculateLockedAspectResize({
+          edge: session.kind === 'corner' ? 'right' : 'left',
+          startWidthPercent: session.startWidthPercent,
+          startLeftPercent: session.startLeftPercent,
+          startRightPercent: session.startRightPercent,
+          deltaX,
+          deltaY,
+          containerWidth: session.containerWidth,
+          ratio: session.ratio,
+        });
+        nextWidthPercent = locked.widthPercent;
+        nextLeftPercent = locked.leftPercent;
+        nextHeightPx = 0;
+      } else if (session.kind === 'corner-left') {
+        const deltaPercent = (deltaX / session.containerWidth) * 100;
+        nextLeftPercent = Math.max(
+          0,
+          Math.min(session.startRightPercent - 10, session.startLeftPercent + deltaPercent)
+        );
+        nextWidthPercent = clampWidthPercent(session.startRightPercent - nextLeftPercent);
+        nextHeightPx = calculateResizedHeightPx({
+          startHeightPx: session.startHeightPx,
+          deltaY,
+        });
+      } else {
+        const deltaPercent = (deltaX / session.containerWidth) * 100;
+        nextWidthPercent = clampWidthPercent(session.startWidthPercent + deltaPercent);
+        if (session.startLeftPercent + nextWidthPercent > 100) {
+          nextWidthPercent = clampWidthPercent(100 - session.startLeftPercent);
+        }
+        nextLeftPercent = session.startLeftPercent;
+        nextHeightPx = calculateResizedHeightPx({
+          startHeightPx: session.startHeightPx,
+          deltaY,
+        });
       }
-      nextLeftPercent = session.startLeftPercent;
-      nextHeightPx = calculateResizedHeightPx({
-        startHeightPx: session.startHeightPx,
-        deltaY,
-      });
     }
 
     setActiveDrag({ widthPercent: nextWidthPercent, heightPx: nextHeightPx, kind: session.kind });
@@ -397,7 +449,9 @@ export function BlockResizeOverlay({
     if (!liveSelector || !liveItem) return;
 
     const widthChanged = session.latestWidthPercent !== session.startWidthPercent;
-    const heightChanged = session.latestHeightPx !== session.startHeightPx;
+    // A locked ratio owns the height, so only compare it for free-form blocks.
+    const heightChanged =
+      session.ratio === null && session.latestHeightPx !== session.startHeightPx;
     const leftChanged = session.latestLeftPercent !== session.startLeftPercent;
 
     if (widthChanged || heightChanged || leftChanged) {
@@ -453,86 +507,99 @@ export function BlockResizeOverlay({
                 activeKind === 'right' && 'right-4 top-1/2 -translate-y-1/2',
                 activeKind === 'left' && 'left-4 top-1/2 -translate-y-1/2',
                 activeKind === 'bottom' && 'bottom-6 left-1/2 -translate-x-1/2',
-                activeKind === 'corner' && 'bottom-6 right-4'
+                activeKind === 'corner' && 'bottom-6 right-4',
+                activeKind === 'corner-left' && 'bottom-6 left-4'
               )}
             >
               {activeKind === 'right' || activeKind === 'left'
                 ? `${String(displayedWidthPercent)}%`
                 : activeKind === 'bottom'
                   ? `${String(displayedHeightPx)}px`
-                  : `${String(displayedWidthPercent)}% × ${String(displayedHeightPx)}px`}
+                  : displayedHeightPx > 0
+                    ? `${String(displayedWidthPercent)}% × ${String(displayedHeightPx)}px`
+                    : `${String(displayedWidthPercent)}%`}
             </div>
           )}
 
-          {/* Requirement 2: Full-length right border resize strip (cursor: ew-resize anywhere) */}
-          <button
-            type="button"
-            data-resize-handle="true"
-            aria-label="Resize block width from right"
-            title={`Resize width (${String(displayedWidthPercent)}%)`}
-            className="group pointer-events-auto absolute top-0 right-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-end"
-            onPointerDown={(e) => {
-              startDrag(e, 'right');
-            }}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishResize}
-            onPointerCancel={finishResize}
-            onClick={stopClick}
-          >
-            {/* Border hover highlight line */}
-            <div className="absolute inset-y-0 right-0 w-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
-            {/* Center visual handle pill */}
-            <div className="relative right-0 h-6 w-1 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
-          </button>
+          {/* Edge strips: width from either side, height from the bottom.
+              Hidden when a locked aspect ratio owns the frame size. */}
+          {canDragHeight && (
+            <>
+              {/* Requirement 2: Full-length right border resize strip (cursor: ew-resize anywhere) */}
+              <button
+                type="button"
+                data-resize-handle="true"
+                aria-label="Resize block width from right"
+                title={`Resize width (${String(displayedWidthPercent)}%)`}
+                className="group pointer-events-auto absolute top-0 right-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-end"
+                onPointerDown={(e) => {
+                  startDrag(e, 'right');
+                }}
+                onPointerMove={handlePointerMove}
+                onPointerUp={finishResize}
+                onPointerCancel={finishResize}
+                onClick={stopClick}
+              >
+                {/* Border hover highlight line */}
+                <div className="absolute inset-y-0 right-0 w-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
+                {/* Center visual handle pill */}
+                <div className="relative right-0 h-6 w-1 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
+              </button>
 
-          {/* Requirement 2: Full-length left border resize strip (cursor: ew-resize anywhere) */}
-          <button
-            type="button"
-            data-resize-handle="true"
-            aria-label="Resize block width from left"
-            title={`Resize width (${String(displayedWidthPercent)}%)`}
-            className="group pointer-events-auto absolute top-0 left-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-start"
-            onPointerDown={(e) => {
-              startDrag(e, 'left');
-            }}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishResize}
-            onPointerCancel={finishResize}
-            onClick={stopClick}
-          >
-            {/* Border hover highlight line */}
-            <div className="absolute inset-y-0 left-0 w-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
-            {/* Center visual handle pill */}
-            <div className="relative left-0 h-6 w-1 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
-          </button>
+              {/* Requirement 2: Full-length left border resize strip (cursor: ew-resize anywhere) */}
+              <button
+                type="button"
+                data-resize-handle="true"
+                aria-label="Resize block width from left"
+                title={`Resize width (${String(displayedWidthPercent)}%)`}
+                className="group pointer-events-auto absolute top-0 left-0 bottom-4 w-2.5 cursor-ew-resize touch-none select-none focus:outline-none flex items-center justify-start"
+                onPointerDown={(e) => {
+                  startDrag(e, 'left');
+                }}
+                onPointerMove={handlePointerMove}
+                onPointerUp={finishResize}
+                onPointerCancel={finishResize}
+                onClick={stopClick}
+              >
+                {/* Border hover highlight line */}
+                <div className="absolute inset-y-0 left-0 w-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
+                {/* Center visual handle pill */}
+                <div className="relative left-0 h-6 w-1 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
+              </button>
 
-          {/* Requirement 2: Full-width bottom border resize strip (cursor: ns-resize anywhere) */}
-          <button
-            type="button"
-            data-resize-handle="true"
-            aria-label="Resize block height"
-            title={`Resize height (${String(displayedHeightPx)}px)`}
-            className="group pointer-events-auto absolute bottom-0 left-0 right-4 h-2.5 cursor-ns-resize touch-none select-none focus:outline-none flex items-end justify-center"
-            onPointerDown={(e) => {
-              startDrag(e, 'bottom');
-            }}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishResize}
-            onPointerCancel={finishResize}
-            onClick={stopClick}
-          >
-            {/* Border hover highlight line */}
-            <div className="absolute inset-x-0 bottom-0 h-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
-            {/* Center visual handle pill */}
-            <div className="relative bottom-0 h-1 w-6 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
-          </button>
+              {/* Requirement 2: Full-width bottom border resize strip (cursor: ns-resize anywhere) */}
+              <button
+                type="button"
+                data-resize-handle="true"
+                aria-label="Resize block height"
+                title={`Resize height (${String(displayedHeightPx)}px)`}
+                className="group pointer-events-auto absolute bottom-0 left-0 right-4 h-2.5 cursor-ns-resize touch-none select-none focus:outline-none flex items-end justify-center"
+                onPointerDown={(e) => {
+                  startDrag(e, 'bottom');
+                }}
+                onPointerMove={handlePointerMove}
+                onPointerUp={finishResize}
+                onPointerCancel={finishResize}
+                onClick={stopClick}
+              >
+                {/* Border hover highlight line */}
+                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-transparent group-hover:bg-sky-500 transition-colors" />
+                {/* Center visual handle pill */}
+                <div className="relative bottom-0 h-1 w-6 rounded-full border border-neutral-300 bg-white shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50" />
+              </button>
+            </>
+          )}
 
           {/* Bottom-Right Corner Handle (cursor: nwse-resize) */}
           <button
             type="button"
             data-resize-handle="true"
-            aria-label="Resize block width and height"
-            title={`Resize (${String(displayedWidthPercent)}% × ${String(displayedHeightPx)}px)`}
+            aria-label="Resize block width and height from bottom right"
+            title={
+              displayedHeightPx > 0
+                ? `Resize (${String(displayedWidthPercent)}% × ${String(displayedHeightPx)}px)`
+                : `Resize width (${String(displayedWidthPercent)}%)`
+            }
             className="group pointer-events-auto absolute right-0 bottom-0 flex h-4 w-4 cursor-nwse-resize touch-none items-end justify-end select-none focus:outline-none"
             onPointerDown={(e) => {
               startDrag(e, 'corner');
@@ -572,6 +639,58 @@ export function BlockResizeOverlay({
               </svg>
             </div>
           </button>
+
+          {/* Bottom-Left Corner Handle (media blocks only, cursor: nesw-resize) */}
+          {showBottomLeftCorner && (
+            <button
+              type="button"
+              data-resize-handle="true"
+              aria-label="Resize block width and height from bottom left"
+              title={
+                displayedHeightPx > 0
+                  ? `Resize (${String(displayedWidthPercent)}% × ${String(displayedHeightPx)}px)`
+                  : `Resize width (${String(displayedWidthPercent)}%)`
+              }
+              className="group pointer-events-auto absolute bottom-0 left-0 flex h-4 w-4 cursor-nesw-resize touch-none items-end justify-start select-none focus:outline-none"
+              onPointerDown={(e) => {
+                startDrag(e, 'corner-left');
+              }}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishResize}
+              onPointerCancel={finishResize}
+              onClick={stopClick}
+            >
+              <div className="flex h-3.5 w-3.5 items-end justify-start rounded-tr-xs border-t border-r border-neutral-300 bg-white p-0.5 shadow-xs transition-colors group-hover:border-sky-500 group-hover:bg-sky-50">
+                <svg
+                  width="8"
+                  height="8"
+                  viewBox="0 0 8 8"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none block rotate-90 text-neutral-400 group-hover:text-sky-600"
+                >
+                  <line
+                    x1="1.5"
+                    y1="7.5"
+                    x2="7.5"
+                    y2="1.5"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="4.5"
+                    y1="7.5"
+                    x2="7.5"
+                    y2="4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+            </button>
+          )}
         </div>
       )}
     </>

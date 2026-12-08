@@ -26,14 +26,6 @@ export interface MapEmbedResult {
   errorMessage?: string;
 }
 
-export interface ResolveDirectionsOptions {
-  locationMode: MapLocationMode;
-  latitude?: number | string;
-  longitude?: number | string;
-  googleMapsUrl?: string;
-  address?: string;
-}
-
 export function clampZoom(zoom?: number | string | null): number {
   if (zoom === undefined || zoom === null) {
     return 15;
@@ -294,60 +286,4 @@ export function resolveMapEmbedUrl(options: ResolveMapEmbedOptions): MapEmbedRes
     isValid: false,
     errorMessage: 'Unable to resolve map location from the provided URL.',
   };
-}
-
-/**
- * Resolves an external Google Maps directions link for visitors.
- * Follows fallback precedence:
- * Valid coordinates > Valid address > URL destination query > Raw Google Maps link > null.
- */
-export function resolveDirectionsUrl(options: ResolveDirectionsOptions): string | null {
-  const { locationMode, latitude, longitude, googleMapsUrl, address } = options;
-  const trimmedAddress = address?.trim() || null;
-
-  if (locationMode === 'coordinates') {
-    const coords = parseCoordinates(latitude, longitude);
-    if (coords) {
-      return `https://www.google.com/maps/dir/?api=1&destination=${String(coords.lat)},${String(coords.lng)}`;
-    }
-    if (trimmedAddress) {
-      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(trimmedAddress)}`;
-    }
-    return null;
-  }
-
-  // locationMode === 'link'
-  if (googleMapsUrl && googleMapsUrl.trim()) {
-    const parsed = parseGoogleMapsUrl(googleMapsUrl);
-    if (parsed?.coordinates) {
-      return `https://www.google.com/maps/dir/?api=1&destination=${String(parsed.coordinates.lat)},${String(parsed.coordinates.lng)}`;
-    }
-    if (trimmedAddress) {
-      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(trimmedAddress)}`;
-    }
-    if (parsed?.query) {
-      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(parsed.query)}`;
-    }
-    if (!parsed?.isIframeSnippet) {
-      const trimmedUrl = googleMapsUrl.trim();
-      try {
-        const u = new URL(trimmedUrl.startsWith('http') ? trimmedUrl : `https://${trimmedUrl}`);
-        if (
-          u.hostname.includes('google.') ||
-          u.hostname.includes('goo.gl') ||
-          u.hostname.includes('maps.')
-        ) {
-          return u.toString();
-        }
-      } catch {
-        // invalid URL
-      }
-    }
-  }
-
-  if (trimmedAddress) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(trimmedAddress)}`;
-  }
-
-  return null;
 }

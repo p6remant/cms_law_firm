@@ -20,7 +20,6 @@ import {
   resolveCTA2Props,
 } from '../utils/cta-utils.ts';
 import { DEFAULT_FAQ2_DATA, resolveFAQ2Props } from '../utils/faq-utils.ts';
-import { resolveDirectionsUrl } from '../utils/map-location.ts';
 
 interface CrossRealmElementOptions {
   attributes?: Record<string, string>;
@@ -800,7 +799,7 @@ void describe('canvas-link-guard across CMS block categories', () => {
   });
 
   void describe('CTA, FAQ2, MapBlock, and template action links', () => {
-    void it('prevents navigation on CTA1, CTA2, FAQ2 contact CTA, Map directions, and template LinkNode/OrbitalShowcase/AccordionList links', () => {
+    void it('prevents navigation on CTA1, CTA2, FAQ2 contact CTA, and template LinkNode/OrbitalShowcase/AccordionList links', () => {
       const cta1 = resolveCTA1Props({
         ...DEFAULT_CTA1_DATA,
         actionType: 'button',
@@ -819,18 +818,12 @@ void describe('canvas-link-guard across CMS block categories', () => {
       });
       const cta2 = resolveCTA2Props(DEFAULT_CTA2_DATA);
       const faq2 = resolveFAQ2Props(DEFAULT_FAQ2_DATA);
-      const directionsUrl = resolveDirectionsUrl({
-        locationMode: 'coordinates',
-        latitude: 40.7128,
-        longitude: -74.006,
-      });
 
       assert.ok(cta1.primaryButton);
       assert.ok(cta1.secondaryButton);
       assert.ok(cta2.primaryButton);
       assert.ok(cta2.secondaryButton);
       assert.ok(faq2.contactCta);
-      assert.ok(directionsUrl);
 
       const linkNode = templateNodes.find(
         (node) => node.type === 'LinkNode' && typeof node.props.href === 'string'
@@ -899,13 +892,6 @@ void describe('canvas-link-guard across CMS block categories', () => {
           href: faq2.contactCta.buttonHref,
           target: faq2.contactCta.buttonTarget,
           label: faq2.contactCta.buttonText,
-        },
-        {
-          href: directionsUrl,
-          target: '_blank',
-          rel: 'noopener noreferrer',
-          label: 'Get Directions',
-          withIcon: true,
         },
         {
           href: linkNode.props.href,

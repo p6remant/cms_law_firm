@@ -6,6 +6,7 @@ import {
   getImageAspectRatioClass,
   // getPdfViewerHeightClass,
   getVideoAspectRatioClass,
+  resolveVideoAutoplay,
   resolveVideoSource,
   validateMediaFile,
 } from '../utils/media-utils.ts';
@@ -110,6 +111,7 @@ void describe('media-utils', () => {
       assert.strictEqual(getVideoAspectRatioClass('21/9'), 'aspect-[21/9] w-full');
       assert.strictEqual(getVideoAspectRatioClass('4/3'), 'aspect-[4/3] w-full');
       assert.strictEqual(getVideoAspectRatioClass('1/1'), 'aspect-square w-full');
+      assert.strictEqual(getVideoAspectRatioClass('auto'), 'h-96 w-full');
     });
 
     void it('maps image aspect ratios', () => {
@@ -125,5 +127,19 @@ void describe('media-utils', () => {
       assert.strictEqual(getPdfViewerHeightClass('lg'), 'h-[42rem] w-full');
     });
     */
+  });
+
+  void describe('resolveVideoAutoplay', () => {
+    void it('keeps an explicit autoplay mode', () => {
+      assert.strictEqual(resolveVideoAutoplay('on', false), 'on');
+      assert.strictEqual(resolveVideoAutoplay('off', true), 'off');
+      assert.strictEqual(resolveVideoAutoplay('in-view', undefined), 'in-view');
+    });
+
+    void it('maps the legacy autoPlayOnScroll flag when no mode is stored', () => {
+      assert.strictEqual(resolveVideoAutoplay(undefined, true), 'in-view');
+      assert.strictEqual(resolveVideoAutoplay(undefined, false), 'off');
+      assert.strictEqual(resolveVideoAutoplay(undefined, undefined), 'off');
+    });
   });
 });

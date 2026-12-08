@@ -7,21 +7,77 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Check, Image as ImageIcon, LoaderCircle, Search, Upload, X } from 'lucide-react';
+import { Check, Film, Image as ImageIcon, LoaderCircle, Search, Upload, X } from 'lucide-react';
 import { getMediaKind, resolveMediaFileUrl } from '../api/media-api.ts';
 import { useMediaLibrary } from '../hooks/useMediaLibrary.ts';
 import type { WebsiteMediaItem } from '../types.ts';
+import type { MediaPickerKind } from '../mediaPickerContext.ts';
 import { MediaThumbnail } from './MediaThumbnail.tsx';
 import { cn } from '@/lib/utils';
 
 const IMAGE_ACCEPT =
   'image/jpeg,image/png,image/webp,image/gif,image/svg+xml,image/avif,.jpg,.jpeg,.png,.webp,.gif,.svg,.avif';
+const VIDEO_ACCEPT = 'video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.webm,.ogg,.mov';
 const SKELETONS = [0, 1, 2, 3, 4, 5];
+
+const MEDIA_PICKER_COPY: Record<
+  MediaPickerKind,
+  {
+    title: string;
+    description: string;
+    searchPlaceholder: string;
+    dropLabel: string;
+    uploadingLabel: string;
+    formats: string;
+    emptyTitle: string;
+    emptySearchTitle: string;
+    uploadLink: string;
+    confirm: string;
+    closeLabel: string;
+    fileInputLabel: string;
+    unsupported: string;
+    tabLabel: string;
+  }
+> = {
+  image: {
+    title: 'Choose image',
+    description: 'Pick an image from your media library or upload a new one.',
+    searchPlaceholder: 'Search images',
+    dropLabel: 'Drop an image here',
+    uploadingLabel: 'Uploading image...',
+    formats: 'JPG, PNG, WebP, GIF, SVG, or AVIF.',
+    emptyTitle: 'Your library is empty',
+    emptySearchTitle: 'No matching images',
+    uploadLink: 'Upload an image',
+    confirm: 'Use image',
+    closeLabel: 'Close image picker',
+    fileInputLabel: 'Choose an image to upload',
+    unsupported: 'Unsupported file format. Please upload a JPG, PNG, WebP, GIF, or SVG image.',
+    tabLabel: 'Image source',
+  },
+  video: {
+    title: 'Choose video',
+    description: 'Pick a video from your media library or upload a new one.',
+    searchPlaceholder: 'Search videos',
+    dropLabel: 'Drop a video here',
+    uploadingLabel: 'Uploading video...',
+    formats: 'MP4, WebM, OGG, or MOV.',
+    emptyTitle: 'Your library has no videos',
+    emptySearchTitle: 'No matching videos',
+    uploadLink: 'Upload a video',
+    confirm: 'Use video',
+    closeLabel: 'Close video picker',
+    fileInputLabel: 'Choose a video to upload',
+    unsupported: 'Unsupported file format. Please upload an MP4, WebM, OGG, or MOV video.',
+    tabLabel: 'Video source',
+  },
+};
 
 type PickerTab = 'library' | 'upload';
 
 export type MediaPickerDialogProps = {
   selectedUrl?: string;
+  mediaType?: MediaPickerKind;
   onSelect: (item: WebsiteMediaItem) => void;
   onClose: () => void;
 };
@@ -31,28 +87,35 @@ function PickerSkeleton() {
     <div
       role="status"
       aria-label="Loading media"
-      className="animate-pulse overflow-hidden rounded-md border border-slate-200 bg-white"
+      className="flex h-full animate-pulse flex-col overflow-hidden rounded-md border border-slate-200 bg-white"
     >
-      <div className="aspect-[4/3] bg-slate-100" />
-      <div className="space-y-2 p-2.5">
+      <div className="min-h-0 flex-1 bg-slate-100" />
+      <div className="shrink-0 space-y-2 p-2.5">
         <div className="h-3 w-4/5 rounded bg-slate-200" />
       </div>
     </div>
   );
 }
 
-function isImageFile(file: File): boolean {
-  if (getMediaKind(file.name) === 'image') {
-    return true;
+function matchesRequestedKind(file: File, mediaType: MediaPickerKind): boolean {
+  const kind = getMediaKind(file.name);
+  if (kind) {
+    return kind === mediaType;
   }
-  return file.type.startsWith('image/');
+  return mediaType === 'video' ? file.type.startsWith('video/') : file.type.startsWith('image/');
 }
 
 /**
- * Modal media picker used by image blocks. Supports choosing an existing image
- * from the firm media library or uploading a new image, then confirming it.
+ * Modal media picker used by image and video blocks. Supports choosing an item
+ * from the firm media library or uploading a new one, then confirming it.
  */
-export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPickerDialogProps) {
+export function MediaPickerDialog({
+  selectedUrl,
+  mediaType = 'image',
+  onSelect,
+  onClose,
+}: MediaPickerDialogProps) {
+  const copy = MEDIA_PICKER_COPY[mediaType];
   const titleId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -80,25 +143,25 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
     upload,
   } = useMediaLibrary(true);
 
-  const images = useMemo(
-    () => media.filter((item) => getMediaKind(item.file) === 'image'),
-    [media]
+  const libraryItems = useMemo(
+    () => media.filter((item) => getMediaKind(item.file) === mediaType),
+    [media, mediaType]
   );
 
   const matchedUrlItem = useMemo(() => {
     if (!selectedUrl) return null;
-    return images.find((item) => resolveMediaFileUrl(item.file) === selectedUrl) ?? null;
-  }, [images, selectedUrl]);
+    return libraryItems.find((item) => resolveMediaFileUrl(item.file) === selectedUrl) ?? null;
+  }, [libraryItems, selectedUrl]);
 
   const matchedUploadItem = useMemo(() => {
     if (!pendingUploadName) return null;
-    return images.find((item) => item.name === pendingUploadName) ?? null;
-  }, [images, pendingUploadName]);
+    return libraryItems.find((item) => item.name === pendingUploadName) ?? null;
+  }, [libraryItems, pendingUploadName]);
 
-  // The block's current image and a freshly uploaded image are fallback
+  // The block's current media and a freshly uploaded item are fallback
   // selections; an explicit click always wins.
   const effectiveSelectedId = selectedId ?? matchedUploadItem?.id ?? matchedUrlItem?.id ?? null;
-  const selectedItem = images.find((item) => item.id === effectiveSelectedId) ?? null;
+  const selectedItem = libraryItems.find((item) => item.id === effectiveSelectedId) ?? null;
 
   useEffect(() => {
     searchRef.current?.focus();
@@ -147,8 +210,8 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
   }, [tab, hasNextPage, isLoading, isLoadingMore, loadMoreError, loadMore]);
 
   const handleUploadFile = async (file: File) => {
-    if (!isImageFile(file)) {
-      setUploadError('Unsupported file format. Please upload a JPG, PNG, WebP, GIF, or SVG image.');
+    if (!matchesRequestedKind(file, mediaType)) {
+      setUploadError(copy.unsupported);
       return;
     }
 
@@ -196,6 +259,7 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        data-media-picker-dialog="true"
         className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
         onMouseDown={(event) => {
           event.stopPropagation();
@@ -204,23 +268,22 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
         <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-slate-900">
-              Choose image
+              {copy.title}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Pick an image from your media library or upload a new one.
-            </p>
+            <p className="mt-0.5 text-xs text-slate-500">{copy.description}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close image picker"
+            aria-label={copy.closeLabel}
             className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div role="tablist" aria-label="Image source" className="flex shrink-0 gap-1 px-5 pt-3">
+        <div role="tablist" aria-label={copy.tabLabel} className="flex shrink-0 gap-1 px-5 pt-3">
+          {' '}
           {(
             [
               { id: 'library', label: 'Media library' },
@@ -263,8 +326,8 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                     onChange={(event) => {
                       setSearch(event.target.value);
                     }}
-                    placeholder="Search images"
-                    aria-label="Search images"
+                    placeholder={copy.searchPlaceholder}
+                    aria-label={copy.searchPlaceholder}
                     className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pr-9 pl-9 text-xs text-slate-900 transition placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
                   />
                   {search.length > 0 && (
@@ -273,7 +336,7 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                       onClick={() => {
                         setSearch('');
                       }}
-                      aria-label="Clear image search"
+                      aria-label={`Clear ${copy.searchPlaceholder.toLowerCase()}`}
                       className="absolute top-1/2 right-2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-emerald-700"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -285,7 +348,7 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
               <div
                 ref={scrollContainerRef}
                 aria-busy={isLoading || isLoadingMore}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5"
+                className="h-[28.25rem] max-h-full min-h-0 overflow-y-auto overscroll-contain p-5"
               >
                 {error && (
                   <div
@@ -293,7 +356,7 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                     className="mb-3 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
                   >
                     <p>{error}</p>
-                    {images.length === 0 && !isLoading && (
+                    {libraryItems.length === 0 && !isLoading && (
                       <button
                         type="button"
                         onClick={retry}
@@ -305,10 +368,10 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {isLoading && images.length === 0
+                <div className="grid auto-rows-[12.5rem] grid-cols-2 gap-3 sm:grid-cols-3">
+                  {isLoading && libraryItems.length === 0
                     ? SKELETONS.map((item) => <PickerSkeleton key={item} />)
-                    : images.map((item) => {
+                    : libraryItems.map((item) => {
                         const isSelected = effectiveSelectedId === item.id;
                         return (
                           <button
@@ -320,13 +383,13 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                               setSelectedId(item.id);
                             }}
                             className={cn(
-                              'group relative min-w-0 overflow-hidden rounded-md border bg-white text-left transition',
+                              'group relative flex h-full min-w-0 flex-col overflow-hidden rounded-md border bg-white text-left transition',
                               isSelected
                                 ? 'border-slate-900 ring-2 ring-slate-900 ring-offset-1'
                                 : 'border-slate-200 hover:border-slate-300'
                             )}
                           >
-                            <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                            <div className="relative min-h-0 flex-1 overflow-hidden bg-slate-100">
                               <MediaThumbnail item={item} />
                               {isSelected && (
                                 <span className="absolute top-2 right-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-white shadow">
@@ -334,7 +397,7 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                                 </span>
                               )}
                             </div>
-                            <span className="block truncate p-2.5 text-xs font-medium text-slate-800">
+                            <span className="block shrink-0 truncate p-2.5 text-xs font-medium text-slate-800">
                               {item.name}
                             </span>
                           </button>
@@ -347,11 +410,15 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                     ))}
                 </div>
 
-                {!isLoading && hasLoaded && images.length === 0 && !error && (
+                {!isLoading && hasLoaded && libraryItems.length === 0 && !error && (
                   <div className="flex min-h-52 flex-col items-center justify-center px-4 text-center">
-                    <ImageIcon aria-hidden="true" className="h-6 w-6 text-slate-400" />
+                    {mediaType === 'video' ? (
+                      <Film aria-hidden="true" className="h-6 w-6 text-slate-400" />
+                    ) : (
+                      <ImageIcon aria-hidden="true" className="h-6 w-6 text-slate-400" />
+                    )}
                     <h3 className="mt-3 text-sm font-medium text-slate-600">
-                      {search.trim() ? 'No matching images' : 'Your library is empty'}
+                      {search.trim() ? copy.emptySearchTitle : copy.emptyTitle}
                     </h3>
                     <button
                       type="button"
@@ -360,7 +427,7 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                       }}
                       className="mt-3 text-xs font-semibold text-emerald-700 underline underline-offset-2"
                     >
-                      Upload an image
+                      {copy.uploadLink}
                     </button>
                   </div>
                 )}
@@ -388,8 +455,8 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
               <input
                 ref={fileInputRef}
                 type="file"
-                accept={IMAGE_ACCEPT}
-                aria-label="Choose an image to upload"
+                accept={mediaType === 'video' ? VIDEO_ACCEPT : IMAGE_ACCEPT}
+                aria-label={copy.fileInputLabel}
                 className="sr-only"
                 onChange={handleFileInputChange}
               />
@@ -418,9 +485,9 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
                   )}
                 </div>
                 <p className="mt-4 text-sm font-semibold text-slate-800">
-                  {isUploading ? 'Uploading image...' : 'Drop an image here'}
+                  {isUploading ? copy.uploadingLabel : copy.dropLabel}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">JPG, PNG, WebP, GIF, SVG, or AVIF.</p>
+                <p className="mt-1 text-xs text-slate-500">{copy.formats}</p>
                 <button
                   type="button"
                   disabled={isUploading}
@@ -454,7 +521,7 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 px-5 py-3">
           <p className="min-w-0 truncate text-xs text-slate-500">
-            {selectedItem ? `Selected: ${selectedItem.name}` : 'No image selected'}
+            {selectedItem ? `Selected: ${selectedItem.name}` : 'Nothing selected'}
           </p>
           <div className="flex shrink-0 items-center gap-2.5">
             <button
@@ -470,7 +537,7 @@ export function MediaPickerDialog({ selectedUrl, onSelect, onClose }: MediaPicke
               onClick={handleConfirm}
               className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Use image
+              {copy.confirm}
             </button>
           </div>
         </footer>

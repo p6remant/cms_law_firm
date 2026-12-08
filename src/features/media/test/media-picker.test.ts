@@ -21,6 +21,23 @@ void describe('media picker dialog', () => {
     assert.match(markup, /Upload new/);
     assert.match(markup, /aria-label="Search images"/);
     assert.match(markup, /Use image/);
-    assert.match(markup, /No image selected/);
+    assert.match(markup, /Nothing selected/);
+    assert.match(markup, /auto-rows-\[12\.5rem\]/);
+    assert.match(markup, /h-\[28\.25rem\]/);
+  });
+
+  void it('renders video-specific copy when the picker is asked for videos', () => {
+    const markup = renderToStaticMarkup(
+      createElement(MediaPickerDialog, {
+        mediaType: 'video',
+        onSelect: () => undefined,
+        onClose: () => undefined,
+      })
+    );
+
+    assert.match(markup, /Choose video/);
+    assert.match(markup, /aria-label="Search videos"/);
+    assert.match(markup, /Use video/);
+    assert.match(markup, /data-media-picker-dialog="true"/);
   });
 });

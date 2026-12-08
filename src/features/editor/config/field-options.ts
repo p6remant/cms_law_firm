@@ -13,7 +13,6 @@ import type {
   ImageObjectFit,
   LayoutFieldProps,
   MapAspectRatio,
-  MapHeight,
   MapLocationMode,
   PaddingBoxValue,
   // PdfDisplayMode,
@@ -24,6 +23,7 @@ import type {
   TeamImageShape,
   TextAlign,
   VideoAspectRatio,
+  VideoAutoplay,
 } from '../types.ts';
 import {
   DEFAULT_BLOCK_ALIGNMENT,
@@ -67,15 +67,8 @@ export const MAP_LOCATION_MODE_OPTIONS: { label: string; value: MapLocationMode 
   { label: 'Google Maps Link', value: 'link' },
 ];
 
-export const MAP_HEIGHT_OPTIONS: { label: string; value: MapHeight }[] = [
-  { label: 'Small (256px)', value: 'sm' },
-  { label: 'Medium (384px)', value: 'md' },
-  { label: 'Large (512px)', value: 'lg' },
-  { label: 'Full (640px)', value: 'full' },
-];
-
 export const MAP_ASPECT_RATIO_OPTIONS: { label: string; value: MapAspectRatio }[] = [
-  { label: 'Auto (Use Height)', value: 'auto' },
+  { label: 'Free form', value: 'auto' },
   { label: '16:9 (Widescreen)', value: '16/9' },
   { label: '4:3 (Standard)', value: '4/3' },
   { label: '1:1 (Square)', value: '1/1' },
@@ -151,10 +144,17 @@ export const CLIENT_COLUMNS_OPTIONS: { label: string; value: 3 | 4 }[] = [
 ];
 
 export const VIDEO_ASPECT_RATIO_OPTIONS: { label: string; value: VideoAspectRatio }[] = [
+  { label: 'Free form', value: 'auto' },
   { label: '16:9 (Widescreen)', value: '16/9' },
   { label: '21:9 (Cinematic)', value: '21/9' },
   { label: '4:3 (Standard)', value: '4/3' },
   { label: '1:1 (Square)', value: '1/1' },
+];
+
+export const VIDEO_AUTOPLAY_OPTIONS: { label: string; value: VideoAutoplay }[] = [
+  { label: 'Off', value: 'off' },
+  { label: 'On', value: 'on' },
+  { label: 'When scrolled into view', value: 'in-view' },
 ];
 
 export const IMAGE_COLUMNS_OPTIONS: { label: string; value: 1 | 2 | 3 }[] = [
@@ -169,6 +169,15 @@ export const IMAGE_ASPECT_RATIO_OPTIONS: { label: string; value: ImageAspectRati
   { label: '1:1 (Square)', value: '1/1' },
   { label: '3:4 (Portrait)', value: '3/4' },
   { label: 'Auto (Original Ratio)', value: 'auto' },
+];
+
+/** Image Box ratios. `auto` means Free form, where width and height resize independently. */
+export const IMAGE_BOX_ASPECT_RATIO_OPTIONS: { label: string; value: ImageAspectRatio }[] = [
+  { label: 'Free form', value: 'auto' },
+  { label: '16:9 (Widescreen)', value: '16/9' },
+  { label: '4:3 (Standard)', value: '4/3' },
+  { label: '1:1 (Square)', value: '1/1' },
+  { label: '3:4 (Portrait)', value: '3/4' },
 ];
 
 export const IMAGE_OBJECT_FIT_OPTIONS: { label: string; value: ImageObjectFit }[] = [
@@ -215,6 +224,16 @@ export const DEFAULT_LAYOUT: LayoutFieldProps = {
   paddingBox: DEFAULT_PADDING_BOX,
   widthPercent: DEFAULT_BLOCK_WIDTH_PERCENT,
   align: DEFAULT_BLOCK_ALIGNMENT,
+};
+
+/**
+ * Insertion layout for the visual media blocks (Image Box, Video Box, Map).
+ * They drop in at 40% width and centered so a 1:1 frame does not fill the
+ * canvas; the user can still resize them afterwards.
+ */
+export const DEFAULT_MEDIA_BLOCK_LAYOUT: LayoutFieldProps = {
+  ...DEFAULT_LAYOUT,
+  widthPercent: 40,
 };
 
 export const paddingBoxField: CustomField<PaddingBoxValue | undefined> = {
@@ -284,27 +303,15 @@ export function getGridColumnsClass(columns: 2 | 3 | 4): string {
   return 'grid-cols-1 md:grid-cols-3';
 }
 
-export function getMapContainerClass(height?: MapHeight, aspectRatio?: MapAspectRatio): string {
-  if (aspectRatio && aspectRatio !== 'auto') {
-    switch (aspectRatio) {
-      case '16/9':
-        return 'aspect-video w-full';
-      case '4/3':
-        return 'aspect-[4/3] w-full';
-      case '1/1':
-        return 'aspect-square w-full';
-    }
-  }
-
-  switch (height) {
-    case 'sm':
-      return 'h-64 w-full';
-    case 'md':
-      return 'h-96 w-full';
-    case 'lg':
-      return 'h-[32rem] w-full';
-    case 'full':
-      return 'h-[40rem] w-full';
+export function getMapContainerClass(aspectRatio?: MapAspectRatio): string {
+  switch (aspectRatio) {
+    case '16/9':
+      return 'aspect-video w-full';
+    case '4/3':
+      return 'aspect-[4/3] w-full';
+    case '1/1':
+      return 'aspect-square w-full';
+    case 'auto':
     default:
       return 'h-96 w-full';
   }

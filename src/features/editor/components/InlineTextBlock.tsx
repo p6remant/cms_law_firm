@@ -3,7 +3,6 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -12,12 +11,12 @@ import { createPortal } from 'react-dom';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { InlineTextToolbar, type LinkTarget } from '@/features/editor/components/InlineTextToolbar';
 import { getTextAlignClass } from '@/features/editor/config/field-options';
+import { useFloatingToolbarPosition } from '@/features/editor/hooks/useFloatingToolbarPosition';
 import type { LinkBlockProps, TextAlign, TextProps } from '@/features/editor/types';
 import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
 import { resolveBlockAlignment } from '@/features/editor/utils/layout-utils';
 import {
   clampFontSizePx,
-  computeToolbarPosition,
   getListeningDocuments,
   hasInlineHtmlChanged,
   isEventInsideRoot,
@@ -31,7 +30,6 @@ import {
   shouldActivateInlineEditOnEvent,
   stripInlineAnchorTags,
   type ElementLike,
-  type ToolbarPosition,
 } from '@/features/editor/utils/inline-text-utils';
 import {
   type ActiveToolbarFormats,
@@ -54,12 +52,6 @@ type InlineTextBlockProps = TextProps & {
   target?: LinkTarget;
   /** Block-level anchor destination, used by the Link block. */
   anchorId?: string;
-};
-
-const INITIAL_TOOLBAR_POSITION: ToolbarPosition = {
-  top: -9999,
-  left: -9999,
-  placement: 'above',
 };
 
 const LINK_JUSTIFY_CLASS: Record<TextAlign, string> = {
@@ -216,7 +208,11 @@ function InlineTextEditor({
   const lastRecordedContentRef = useRef(content);
 
   const [isEditingInline, setIsEditingInline] = useState(false);
-  const [toolbarPosition, setToolbarPosition] = useState<ToolbarPosition>(INITIAL_TOOLBAR_POSITION);
+  const toolbarPosition = useFloatingToolbarPosition({
+    anchorRef: rootRef,
+    toolbarRef,
+    enabled: isEditingInline,
+  });
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -544,76 +540,6 @@ function InlineTextEditor({
       }
     };
   }, [isEditingInline, saveSelection]);
-
-  // Keep the floating toolbar anchored above the block, clamped and flipped when needed
-  useLayoutEffect(() => {
-    if (!isEditingInline) return;
-
-    const anchorEl = rootRef.current;
-    if (!anchorEl) return;
-
-    const view = anchorEl.ownerDocument.defaultView;
-    const requestFrame = view?.requestAnimationFrame.bind(view) ?? requestAnimationFrame;
-    const cancelFrame = view?.cancelAnimationFrame.bind(view) ?? cancelAnimationFrame;
-    let frame = 0;
-
-    const update = () => {
-      const toolbarEl = toolbarRef.current;
-      if (!toolbarEl) return;
-
-      const anchorRect = anchorEl.getBoundingClientRect();
-      const toolbarRect = toolbarEl.getBoundingClientRect();
-      const viewportWidth = view?.innerWidth ?? anchorEl.ownerDocument.documentElement.clientWidth;
-      const viewportHeight =
-        view?.innerHeight ?? anchorEl.ownerDocument.documentElement.clientHeight;
-
-      const next = computeToolbarPosition({
-        anchorTop: anchorRect.top,
-        anchorBottom: anchorRect.bottom,
-        anchorLeft: anchorRect.left,
-        anchorWidth: anchorRect.width,
-        toolbarWidth: toolbarRect.width,
-        toolbarHeight: toolbarRect.height,
-        viewportWidth,
-        viewportHeight,
-      });
-
-      setToolbarPosition((prev) =>
-        prev.top === next.top && prev.left === next.left && prev.placement === next.placement
-          ? prev
-          : next
-      );
-    };
-
-    const schedule = () => {
-      cancelFrame(frame);
-      frame = requestFrame(update);
-    };
-
-    update();
-
-    const listeningDocs = getListeningDocuments(anchorEl);
-    for (const doc of listeningDocs) {
-      doc.addEventListener('scroll', schedule, true);
-    }
-    view?.addEventListener('resize', schedule);
-
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
-    resizeObserver?.observe(anchorEl);
-    if (toolbarRef.current) {
-      resizeObserver?.observe(toolbarRef.current);
-    }
-
-    return () => {
-      cancelFrame(frame);
-      for (const doc of listeningDocs) {
-        doc.removeEventListener('scroll', schedule, true);
-      }
-      view?.removeEventListener('resize', schedule);
-      resizeObserver?.disconnect();
-    };
-  }, [isEditingInline]);
 
   const handleEditableKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     e.stopPropagation();

@@ -1,27 +1,128 @@
-import { MapPin, MapPinOff, Navigation } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { MapPin } from 'lucide-react';
+import { type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
+import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
+import {
+  MapBlockToolbar,
+  type MapBlockToolbarPatch,
+} from '@/features/editor/components/blocks/MapBlockToolbar';
 import { getMapContainerClass } from '@/features/editor/config/field-options';
-import type { MapProps } from '@/features/editor/types';
-import { resolveDirectionsUrl, resolveMapEmbedUrl } from '@/features/editor/utils/map-location';
+import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
+import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
+import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
+import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
+import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
+import type { MapAspectRatio, MapProps } from '@/features/editor/types';
+import { clampMinHeightPx } from '@/features/editor/utils/layout-utils';
+import {
+  isAspectRatioLocked,
+  measureMediaFrameHeight,
+  withoutMinHeight,
+} from '@/features/editor/utils/resize-aspect-utils';
+import { resolveMapEmbedUrl } from '@/features/editor/utils/map-location';
+import { cn } from '@/lib/utils';
 
-export function MapBlock({
-  title,
-  eyebrow,
-  description,
-  address,
+type MapBlockComponentProps = MapProps & {
+  id: string;
+  puck: PuckContext;
+};
+
+function resolveFrameHeight(layout: MapProps['layout'] | undefined): number {
+  return clampMinHeightPx(layout?.minHeightPx);
+}
+
+function resolveMapFrameClass(aspectRatio: MapAspectRatio, heightPx: number): string {
+  return heightPx > 0 ? 'w-full' : getMapContainerClass(aspectRatio);
+}
+
+function resolveMapFrameStyle(heightPx: number) {
+  return heightPx > 0 ? { height: `${String(heightPx)}px` } : undefined;
+}
+
+function MapBlockPublic({
   locationMode,
   latitude,
   longitude,
   googleMapsUrl,
   zoom,
-  height,
   aspectRatio,
-  showDirectionsButton,
-  directionsButtonLabel,
-  theme,
   layout,
 }: MapProps) {
-  const isDark = theme === 'dark';
+  const embedResult = resolveMapEmbedUrl({
+    locationMode,
+    latitude,
+    longitude,
+    googleMapsUrl,
+    zoom,
+  });
+
+  if (!embedResult.isValid || !embedResult.embedUrl) {
+    return null;
+  }
+
+  const isLocked = isAspectRatioLocked('Map', { aspectRatio });
+  const heightPx = isLocked ? 0 : resolveFrameHeight(layout);
+
+  return (
+    <BlockLayout layout={isLocked ? withoutMinHeight(layout) : layout}>
+      <div
+        className={cn(
+          'relative overflow-hidden border border-slate-200 bg-slate-100',
+          resolveMapFrameClass(aspectRatio, heightPx)
+        )}
+        data-media-frame="true"
+        style={resolveMapFrameStyle(heightPx)}
+      >
+        <iframe
+          src={embedResult.embedUrl}
+          title="Location map"
+          className="h-full w-full border-0"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        />
+      </div>
+    </BlockLayout>
+  );
+}
+
+function MapBlockEditor({
+  id,
+  locationMode,
+  latitude,
+  longitude,
+  googleMapsUrl,
+  zoom,
+  aspectRatio,
+  layout,
+}: Omit<MapBlockComponentProps, 'puck'>) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const updateProps = useBlockPropsUpdater(id);
+  // Controls show as soon as the block is selected; double-click is a shortcut.
+  const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
+  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
+  const [isLocationOpen, setIsLocationOpen] = useState(false);
+  const [wasToolbarOpen, setWasToolbarOpen] = useState(isToolbarOpen);
+
+  const activateBlock = useCallback(() => {
+    selectBlock();
+    openToolbar();
+  }, [openToolbar, selectBlock]);
+
+  // Clicking the block keeps it selected (and its toolbar open) instead of
+  // letting Puck toggle the selection off on a repeat click.
+  useBlockClickSelection({ rootRef, onActivate: activateBlock });
+
+  // The location editor is a shortcut detail, not something to pop open every
+  // time the map is selected, so it closes whenever the toolbar goes away.
+  // Adjusting during render avoids an extra paint with a stale open panel.
+  if (wasToolbarOpen !== isToolbarOpen) {
+    setWasToolbarOpen(isToolbarOpen);
+    if (!isToolbarOpen) {
+      setIsLocationOpen(false);
+    }
+  }
 
   const embedResult = resolveMapEmbedUrl({
     locationMode,
@@ -31,119 +132,103 @@ export function MapBlock({
     zoom,
   });
 
-  const directionsUrl = resolveDirectionsUrl({
-    locationMode,
-    latitude,
-    longitude,
-    googleMapsUrl,
-    address,
+  const isLocked = isAspectRatioLocked('Map', { aspectRatio });
+  const heightPx = isLocked ? 0 : resolveFrameHeight(layout);
+
+  const applyPatch = useCallback(
+    (patch: MapBlockToolbarPatch) => {
+      if (patch.aspectRatio) {
+        // A new aspect preset overrides a dragged height, so one control wins.
+        // Free form starts from the height currently on screen.
+        const measuredHeight =
+          patch.aspectRatio === 'auto' ? measureMediaFrameHeight(rootRef.current) : 0;
+        updateProps({
+          ...patch,
+          layout: {
+            ...layout,
+            minHeightPx: measuredHeight > 0 ? measuredHeight : undefined,
+          },
+        });
+        return;
+      }
+      updateProps({ ...patch });
+    },
+    [layout, updateProps]
+  );
+
+  useBlockDoubleClick(rootRef, () => {
+    openToolbar();
+    setIsLocationOpen(true);
   });
 
-  const hasHeaderContent = Boolean(eyebrow || title || description || address);
-
   return (
-    <section
-      className={
-        isDark
-          ? 'w-full border-b border-neutral-800 bg-neutral-950 text-white'
-          : 'w-full border-b border-slate-200 bg-white text-slate-900'
-      }
-    >
-      <BlockLayout layout={layout} className="mx-auto max-w-7xl px-6 py-12 sm:px-8 lg:px-12">
-        {hasHeaderContent && (
-          <div className="space-y-3">
-            {eyebrow && (
-              <p
-                className={`text-xs font-semibold tracking-widest uppercase ${
-                  isDark ? 'text-slate-400' : 'text-slate-500'
-                }`}
-              >
-                {eyebrow}
+    <BlockLayout layout={isLocked ? withoutMinHeight(layout) : layout}>
+      <div ref={rootRef} className="relative">
+        <div
+          className={cn(
+            'relative overflow-hidden border bg-slate-100',
+            embedResult.isValid ? 'border-slate-200' : 'border-dashed border-slate-300',
+            resolveMapFrameClass(aspectRatio, heightPx)
+          )}
+          data-media-frame="true"
+          style={resolveMapFrameStyle(heightPx)}
+        >
+          {embedResult.isValid && embedResult.embedUrl ? (
+            <iframe
+              src={embedResult.embedUrl}
+              title="Location map"
+              className="pointer-events-none h-full w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center text-slate-500">
+              <MapPin aria-hidden="true" className="h-8 w-8" />
+              <p className="text-sm font-semibold">Set a location</p>
+              <p className="max-w-xs text-xs text-slate-400">
+                Double-click the map to enter coordinates or paste a Google Maps link.
               </p>
-            )}
-            {title && (
-              <h2
-                className={`text-2xl font-bold tracking-tight sm:text-3xl ${
-                  isDark ? 'text-white' : 'text-slate-900'
-                }`}
-              >
-                {title}
-              </h2>
-            )}
-            {description && (
-              <p
-                className={`text-sm leading-relaxed sm:text-base ${
-                  isDark ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                {description}
-              </p>
-            )}
-            {address && (
-              <div
-                className={`flex items-start gap-2 text-sm ${
-                  isDark ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                <span>{address}</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className={hasHeaderContent ? 'mt-6' : undefined}>
-          <div
-            className={`${getMapContainerClass(height, aspectRatio)} relative overflow-hidden border ${
-              isDark ? 'border-neutral-800' : 'border-slate-200'
-            }`}
-          >
-            {embedResult.isValid && embedResult.embedUrl ? (
-              <iframe
-                src={embedResult.embedUrl}
-                title={title || 'Office Location Map'}
-                className="h-full w-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            ) : (
-              <div
-                className={`flex h-full w-full flex-col items-center justify-center border-dashed p-6 text-center ${
-                  isDark
-                    ? 'border-neutral-800 bg-neutral-900/60 text-slate-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-600'
-                }`}
-              >
-                <MapPinOff className="h-10 w-10 text-slate-400" />
-                <p className="mt-3 text-sm font-semibold">Map Preview Unavailable</p>
-                <p className="mt-1 max-w-md text-xs leading-relaxed opacity-80">
-                  {embedResult.errorMessage ||
-                    'Please enter valid coordinates or a Google Maps link to display the map.'}
-                </p>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
-        {showDirectionsButton && directionsUrl && (
-          <div className="mt-6 flex items-center justify-start">
-            <a
-              href={directionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors ${
-                isDark
-                  ? 'bg-white text-neutral-950 hover:bg-slate-100'
-                  : 'bg-slate-900 text-white hover:bg-slate-800'
-              }`}
-            >
-              <Navigation className="h-4 w-4" />
-              <span>{directionsButtonLabel || 'Get Directions'}</span>
-            </a>
-          </div>
-        )}
-      </BlockLayout>
-    </section>
+        <FloatingBlockToolbar
+          anchorRef={rootRef}
+          open={isToolbarOpen}
+          onClose={closeToolbar}
+          ariaLabel="Map settings"
+          label="Map"
+          onDuplicate={canDuplicate ? duplicateBlock : undefined}
+          onDelete={canDelete ? deleteBlock : undefined}
+        >
+          <MapBlockToolbar
+            locationMode={locationMode}
+            latitude={latitude}
+            longitude={longitude}
+            googleMapsUrl={googleMapsUrl}
+            zoom={zoom}
+            aspectRatio={aspectRatio}
+            isLocationOpen={isLocationOpen}
+            onLocationOpenChange={setIsLocationOpen}
+            onChange={applyPatch}
+          />
+        </FloatingBlockToolbar>
+      </div>
+    </BlockLayout>
   );
+}
+
+/**
+ * Map block: pure map embed with no heading, address, or directions chrome.
+ * Selecting it shows the location, zoom, and aspect controls; double-clicking
+ * opens the location editor directly.
+ */
+export function MapBlock({ puck, ...props }: MapBlockComponentProps) {
+  if (!puck.isEditing) {
+    return <MapBlockPublic {...props} />;
+  }
+
+  return <MapBlockEditor {...props} />;
 }

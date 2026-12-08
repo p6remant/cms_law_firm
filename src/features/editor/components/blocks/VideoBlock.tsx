@@ -1,203 +1,294 @@
-import { useRef } from 'react';
-import { Film, Maximize2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { useCallback, useRef } from 'react';
+import { Film } from 'lucide-react';
+import { type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
+import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
+import { MediaBlockPlaceholder } from '@/features/editor/components/blocks/MediaBlockPlaceholder';
+import { VideoBlockToolbar } from '@/features/editor/components/blocks/VideoBlockToolbar';
+import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
+import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
+import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
+import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
+import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import { useVideoScrollPlay } from '@/features/editor/hooks/useVideoScrollPlay';
-import type { VideoBlockProps } from '@/features/editor/types';
-import { getVideoAspectRatioClass, resolveVideoSource } from '@/features/editor/utils/media-utils';
+import type { VideoAspectRatio, VideoAutoplay, VideoBlockProps } from '@/features/editor/types';
+import {
+  getVideoAspectRatioClass,
+  resolveVideoAutoplay,
+  resolveVideoSource,
+} from '@/features/editor/utils/media-utils';
+import { clampMinHeightPx } from '@/features/editor/utils/layout-utils';
+import {
+  isAspectRatioLocked,
+  measureMediaFrameHeight,
+  withoutMinHeight,
+} from '@/features/editor/utils/resize-aspect-utils';
+import { resolveMediaFileUrl } from '@/features/media/api/media-api';
+import { useMediaPicker } from '@/features/media/hooks/useMediaPicker';
+import type { WebsiteMediaItem } from '@/features/media/types';
+import { cn } from '@/lib/utils';
 
-export function VideoBlock({
-  eyebrow,
-  title,
-  description,
+type VideoBlockComponentProps = VideoBlockProps & {
+  id: string;
+  puck: PuckContext;
+  /** Legacy prop from before the autoplay select; read-only migration input. */
+  autoPlayOnScroll?: boolean;
+};
+
+type VideoPatch = {
+  autoplay?: VideoAutoplay;
+  loop?: boolean;
+  muted?: boolean;
+  showControls?: boolean;
+  aspectRatio?: VideoAspectRatio;
+  layout?: VideoBlockProps['layout'];
+};
+
+function resolveFrameHeight(layout: VideoBlockProps['layout'] | undefined): number {
+  return clampMinHeightPx(layout?.minHeightPx);
+}
+
+function resolveFrameClass(aspectRatio: VideoAspectRatio, heightPx: number): string {
+  return heightPx > 0 ? 'w-full' : getVideoAspectRatioClass(aspectRatio);
+}
+
+function resolveFrameStyle(heightPx: number) {
+  return heightPx > 0 ? { height: `${String(heightPx)}px` } : undefined;
+}
+
+function VideoBlockPublic({
   videoUrl,
   posterUrl,
-  caption,
+  autoplay,
   autoPlayOnScroll,
   loop,
   muted,
   showControls,
   aspectRatio,
-  theme,
   layout,
-}: VideoBlockProps) {
-  const isDark = theme === 'dark';
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
-
+}: VideoBlockProps & { autoPlayOnScroll?: boolean }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const resolvedSource = resolveVideoSource(videoUrl);
-  const aspectClass = getVideoAspectRatioClass(aspectRatio);
+  const resolvedAutoplay = resolveVideoAutoplay(autoplay, autoPlayOnScroll);
 
-  const { isPlaying, isMuted, setIsPlaying, togglePlay, toggleMute } = useVideoScrollPlay({
+  const { isMuted, setIsPlaying } = useVideoScrollPlay({
     containerRef,
     videoRef,
     iframeRef,
     videoKind: resolvedSource.kind,
-    autoPlayOnScroll,
+    autoplay: resolvedAutoplay,
     initialMuted: muted,
     src: resolvedSource.src,
   });
 
-  const handleFullscreen = () => {
-    const el = videoRef.current ?? containerRef.current;
-    if (el && typeof el.requestFullscreen === 'function') {
-      void el.requestFullscreen();
-    }
-  };
+  if (!resolvedSource.isValid) {
+    return null;
+  }
 
-  const hasHeader = Boolean(eyebrow || title || description);
+  const isLocked = isAspectRatioLocked('VideoUpload', { aspectRatio });
+  const heightPx = isLocked ? 0 : resolveFrameHeight(layout);
 
   return (
-    <section
-      ref={containerRef}
-      className={`w-full border-b transition-colors ${
-        isDark
-          ? 'border-neutral-800 bg-neutral-950 text-white'
-          : 'border-slate-200 bg-white text-slate-900'
-      }`}
-    >
-      <BlockLayout layout={layout} className="mx-auto max-w-7xl px-6 py-12 sm:px-8 lg:px-12">
-        {hasHeader && (
-          <div className="mb-6 max-w-2xl space-y-2">
-            {eyebrow && (
-              <p
-                className={`text-xs font-semibold tracking-widest uppercase ${
-                  isDark ? 'text-slate-400' : 'text-slate-500'
-                }`}
-              >
-                {eyebrow}
-              </p>
-            )}
-            {title && <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>}
-            {description && (
-              <p
-                className={`text-sm leading-relaxed sm:text-base ${
-                  isDark ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                {description}
-              </p>
-            )}
-          </div>
+    <BlockLayout layout={isLocked ? withoutMinHeight(layout) : layout}>
+      <div
+        ref={containerRef}
+        className={cn(
+          'relative overflow-hidden border border-slate-200 bg-slate-950',
+          resolveFrameClass(aspectRatio, heightPx)
         )}
+        data-media-frame="true"
+        style={resolveFrameStyle(heightPx)}
+      >
+        {resolvedSource.kind === 'native' ? (
+          <video
+            ref={videoRef}
+            src={resolvedSource.src}
+            poster={posterUrl || undefined}
+            loop={loop}
+            muted={isMuted}
+            controls={showControls}
+            playsInline
+            preload="metadata"
+            onPlay={() => {
+              setIsPlaying(true);
+            }}
+            onPause={() => {
+              setIsPlaying(false);
+            }}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <iframe
+            ref={iframeRef}
+            src={resolvedSource.src}
+            title="Embedded video"
+            className="h-full w-full border-0"
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+            allowFullScreen
+          />
+        )}
+      </div>
+    </BlockLayout>
+  );
+}
 
+function VideoBlockEditor({
+  id,
+  videoUrl,
+  posterUrl,
+  autoplay,
+  autoPlayOnScroll,
+  loop,
+  muted,
+  showControls,
+  aspectRatio,
+  layout,
+}: Omit<VideoBlockComponentProps, 'puck'>) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const openMediaPicker = useMediaPicker();
+  const updateProps = useBlockPropsUpdater(id);
+  // Controls show as soon as the block is selected; double-click is a shortcut.
+  const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
+  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
+
+  const activateBlock = useCallback(() => {
+    selectBlock();
+    openToolbar();
+  }, [openToolbar, selectBlock]);
+
+  // Clicking the block keeps it selected (and its toolbar open) instead of
+  // letting Puck toggle the selection off on a repeat click.
+  useBlockClickSelection({ rootRef, onActivate: activateBlock });
+
+  const resolvedSource = resolveVideoSource(videoUrl);
+  const isLocked = isAspectRatioLocked('VideoUpload', { aspectRatio });
+  const heightPx = isLocked ? 0 : resolveFrameHeight(layout);
+
+  const applyPatch = useCallback(
+    (patch: VideoPatch) => {
+      if (patch.aspectRatio) {
+        // A new aspect preset overrides a dragged height, so one control wins.
+        // Free form starts from the height currently on screen.
+        const measuredHeight =
+          patch.aspectRatio === 'auto' ? measureMediaFrameHeight(rootRef.current) : 0;
+        updateProps({
+          ...patch,
+          layout: {
+            ...layout,
+            minHeightPx: measuredHeight > 0 ? measuredHeight : undefined,
+          },
+        });
+        return;
+      }
+      updateProps({ ...patch });
+    },
+    [layout, updateProps]
+  );
+
+  const handleSelectVideo = useCallback(
+    (item: WebsiteMediaItem) => {
+      const resolvedUrl = resolveMediaFileUrl(item.file);
+      if (!resolvedUrl) return;
+      updateProps({ videoUrl: resolvedUrl });
+    },
+    [updateProps]
+  );
+
+  const openPicker = useCallback(() => {
+    selectBlock();
+    openMediaPicker({
+      selectedUrl: videoUrl,
+      mediaType: 'video',
+      onSelect: handleSelectVideo,
+    });
+  }, [handleSelectVideo, openMediaPicker, selectBlock, videoUrl]);
+
+  useBlockDoubleClick(rootRef, () => {
+    openToolbar();
+    openPicker();
+  });
+
+  const heightClass = resolveFrameClass(aspectRatio, heightPx);
+  const frameStyle = resolveFrameStyle(heightPx);
+
+  return (
+    <BlockLayout layout={isLocked ? withoutMinHeight(layout) : layout}>
+      <div ref={rootRef} className="relative">
         <div
-          className={`group relative overflow-hidden border ${aspectClass} ${
-            isDark ? 'border-neutral-800 bg-neutral-900' : 'border-slate-200 bg-slate-950'
-          }`}
+          className={cn(
+            'relative overflow-hidden border bg-slate-900',
+            resolvedSource.isValid ? 'border-slate-200' : 'border-dashed border-slate-300',
+            heightClass
+          )}
+          data-media-frame="true"
+          style={frameStyle}
         >
-          {resolvedSource.isValid && resolvedSource.kind === 'native' && (
-            <>
-              <video
-                ref={videoRef}
-                src={resolvedSource.src}
-                poster={posterUrl || undefined}
-                loop={loop}
-                muted={isMuted}
-                controls={showControls}
-                playsInline
-                preload="metadata"
-                onPlay={() => {
-                  setIsPlaying(true);
-                }}
-                onPause={() => {
-                  setIsPlaying(false);
-                }}
-                className="h-full w-full object-cover"
-              />
+          {posterUrl ? (
+            <img
+              src={posterUrl}
+              alt=""
+              className="h-full w-full object-cover opacity-90"
+              draggable={false}
+            />
+          ) : null}
 
-              {/* Floating Quick Controls Bar */}
-              <div className="pointer-events-none absolute top-3 right-3 left-3 flex items-center justify-between gap-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                <div className="pointer-events-auto inline-flex items-center gap-1.5 border border-white/15 bg-black/70 px-2.5 py-1.5 text-xs font-medium text-white">
-                  <button
-                    type="button"
-                    onClick={togglePlay}
-                    aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                    className="inline-flex items-center gap-1 hover:text-slate-200"
-                  >
-                    {isPlaying ? (
-                      <Pause className="h-3.5 w-3.5" />
-                    ) : (
-                      <Play className="h-3.5 w-3.5" />
-                    )}
-                    <span>{isPlaying ? 'Pause' : 'Play'}</span>
-                  </button>
-                </div>
-
-                <div className="pointer-events-auto flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                    className="inline-flex items-center gap-1 border border-white/15 bg-black/70 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-black/85"
-                  >
-                    {isMuted ? (
-                      <>
-                        <VolumeX className="h-3.5 w-3.5" />
-                        <span>Muted</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 className="h-3.5 w-3.5" />
-                        <span>Sound On</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleFullscreen}
-                    aria-label="Fullscreen video"
-                    className="inline-flex items-center justify-center border border-white/15 bg-black/70 p-1.5 text-white transition-colors hover:bg-black/85"
-                  >
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
-
-          {resolvedSource.isValid &&
-            (resolvedSource.kind === 'youtube' || resolvedSource.kind === 'vimeo') && (
-              <iframe
-                ref={iframeRef}
-                src={resolvedSource.src}
-                title={title || 'Embedded Video'}
-                className="h-full w-full border-0"
-                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-                allowFullScreen
-              />
-            )}
-
-          {!resolvedSource.isValid && (
-            <div
-              className={`flex h-full w-full flex-col items-center justify-center p-8 text-center ${
-                isDark ? 'bg-neutral-900/60 text-slate-300' : 'bg-slate-50 text-slate-600'
-              }`}
-            >
-              <div
-                className={`flex h-14 w-14 items-center justify-center border ${
-                  isDark
-                    ? 'border-neutral-800 bg-neutral-900 text-slate-400'
-                    : 'border-slate-200 bg-white text-slate-500'
-                }`}
-              >
-                <Film className="h-7 w-7" />
-              </div>
-              <p className="mt-4 text-sm font-semibold">No Video Media Selected</p>
-              <p className="mt-1 max-w-md text-xs leading-relaxed opacity-80">
-                {resolvedSource.errorMessage}
-              </p>
+          {!posterUrl && resolvedSource.isValid ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900 text-slate-300">
+              <Film aria-hidden="true" className="h-8 w-8" />
+              <p className="text-xs font-medium">Video plays in preview</p>
             </div>
-          )}
+          ) : null}
+
+          {!resolvedSource.isValid && !posterUrl ? (
+            <MediaBlockPlaceholder
+              label="VIDEO"
+              mediaNoun="video"
+              className="absolute inset-0 min-h-0 border-0"
+            />
+          ) : null}
+
+          {!resolvedSource.isValid && posterUrl ? (
+            <div className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-[11px] font-medium text-white">
+              No video selected
+            </div>
+          ) : null}
         </div>
 
-        {caption && (
-          <div className="mt-3 text-xs">
-            <p className={isDark ? 'text-slate-400' : 'text-slate-500'}>{caption}</p>
-          </div>
-        )}
-      </BlockLayout>
-    </section>
+        <FloatingBlockToolbar
+          anchorRef={rootRef}
+          open={isToolbarOpen}
+          onClose={closeToolbar}
+          ariaLabel="Video settings"
+          label="Video Box"
+          onDuplicate={canDuplicate ? duplicateBlock : undefined}
+          onDelete={canDelete ? deleteBlock : undefined}
+        >
+          <VideoBlockToolbar
+            autoplay={resolveVideoAutoplay(autoplay, autoPlayOnScroll)}
+            loop={loop}
+            muted={muted}
+            showControls={showControls}
+            aspectRatio={aspectRatio}
+            onChangeVideo={openPicker}
+            onChange={applyPatch}
+          />
+        </FloatingBlockToolbar>
+      </div>
+    </BlockLayout>
   );
+}
+
+/**
+ * Video block: renders the configured video on the public site and in preview.
+ * In the editor it stays static (poster or placeholder), shows its settings
+ * toolbar when selected, and opens the media picker on double-click.
+ */
+export function VideoBlock({ puck, ...props }: VideoBlockComponentProps) {
+  if (!puck.isEditing) {
+    return <VideoBlockPublic {...props} />;
+  }
+
+  return <VideoBlockEditor {...props} />;
 }

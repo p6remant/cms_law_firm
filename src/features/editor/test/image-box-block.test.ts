@@ -7,6 +7,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { PuckContext } from '@puckeditor/core';
 import { ImageBoxBlock, ImageBoxPlaceholder } from '../components/blocks/ImageBoxBlock.tsx';
+import { ImageBoxBlockToolbar } from '../components/blocks/ImageBoxBlockToolbar.tsx';
+import { MediaBlockPlaceholder } from '../components/blocks/MediaBlockPlaceholder.tsx';
 import { DEFAULT_LAYOUT } from '../config/field-options.ts';
 import type { ImageBoxBlockProps } from '../types.ts';
 
@@ -15,6 +17,7 @@ function renderImageBox(overrides: Partial<ImageBoxBlockProps> = {}): string {
     id: 'image-box-1',
     imageUrl: '',
     alt: '',
+    aspectRatio: 'auto' as const,
     layout: DEFAULT_LAYOUT,
     ...overrides,
   };
@@ -37,6 +40,17 @@ void describe('image box block', () => {
     assert.doesNotMatch(markup, /Choose image/);
   });
 
+  void it('renders the shared VIDEO placeholder with the same frame styling', () => {
+    const markup = renderToStaticMarkup(
+      createElement(MediaBlockPlaceholder, { label: 'VIDEO', mediaNoun: 'video' })
+    );
+
+    assert.match(markup, />VIDEO</);
+    assert.match(markup, /bg-slate-100/);
+    assert.match(markup, /border-dashed/);
+    assert.match(markup, /Double-click to choose a video/);
+  });
+
   void it('renders only the chosen image on the public site', () => {
     const markup = renderImageBox({
       imageUrl: 'https://cdn.example.com/media/office.jpg',
@@ -55,6 +69,41 @@ void describe('image box block', () => {
 
     assert.doesNotMatch(markup, />IMAGE</);
     assert.doesNotMatch(markup, /Double-click this block/);
+  });
+
+  void it('applies the locked aspect ratio on the public site', () => {
+    const markup = renderImageBox({
+      imageUrl: 'https://cdn.example.com/media/office.jpg',
+      aspectRatio: '16/9',
+    });
+
+    assert.match(markup, /aspect-video/);
+  });
+
+  void it('leaves the image at its natural ratio in free form', () => {
+    const markup = renderImageBox({
+      imageUrl: 'https://cdn.example.com/media/office.jpg',
+      aspectRatio: 'auto',
+    });
+
+    assert.doesNotMatch(markup, /aspect-/);
+  });
+
+  void it('offers free form and fixed ratios in the editor toolbar', () => {
+    const markup = renderToStaticMarkup(
+      createElement(ImageBoxBlockToolbar, {
+        aspectRatio: '1/1',
+        onChangeImage: () => {},
+        onChange: () => {},
+      })
+    );
+
+    assert.match(markup, /Change image/);
+    assert.match(markup, /aria-label="Aspect ratio"/);
+    assert.match(markup, />Free form</);
+    assert.match(markup, /value="16\/9"/);
+    assert.match(markup, /value="1\/1"/);
+    assert.match(markup, /value="3\/4"/);
   });
 
   void it('wires the Image Box palette entry to the shared block component', () => {

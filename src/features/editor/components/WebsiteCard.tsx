@@ -11,6 +11,7 @@ import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
 import { Eye, Globe, Loader2, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import type { PuckPageData, Website } from '@/features/editor/types';
+import { migrateLegacyColumnsData } from '@/features/editor/utils/columns-utils';
 import {
   formatUpdatedDate,
   getWebsiteTitle,
@@ -157,10 +158,10 @@ export function WebsiteCard({
   };
 
   const data = normalizeWebsiteContent(website.content);
-  const previewData: PuckPageData = {
+  const previewData: PuckPageData = migrateLegacyColumnsData({
     ...data,
     content: data.content.slice(0, 6),
-  };
+  });
   const rootThemeVars = data.root.props?.themeVars;
   const rootThemeStyle =
     rootThemeVars && typeof rootThemeVars === 'object' && !Array.isArray(rootThemeVars)

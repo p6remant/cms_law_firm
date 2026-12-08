@@ -212,7 +212,10 @@ void describe('editor link guard isolation across CMS and public-instance', () =
       assert.notStrictEqual(buttonStart, -1);
       assert.notStrictEqual(mapStart, -1);
       const buttonSection = puckConfigSource.slice(buttonStart, mapStart);
-      assert.match(buttonSection, /<a[\s\S]*href=\{href\}/);
+      // The Button delegates to ButtonSurface with a sanitized destination, so
+      // anchors and links navigate naturally instead of calling preventDefault.
+      assert.match(buttonSection, /as=\{destination\.as\}/);
+      assert.match(buttonSection, /href=\{destination\.href \|\| undefined\}/);
       assert.strictEqual(buttonSection.includes('onClick'), false);
       assert.strictEqual(buttonSection.includes('preventDefault'), false);
 

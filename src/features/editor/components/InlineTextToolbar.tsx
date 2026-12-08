@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import type { TextAlign } from '@/features/editor/types';
+import { FLOATING_TOOLBAR_ACTIVE_CLASS } from '@/features/editor/components/FloatingBlockToolbar';
 import { FONT_FAMILY_OPTIONS } from '@/features/editor/config/field-options';
 import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
 import {
@@ -33,7 +34,8 @@ import {
 } from '@/features/editor/utils/inline-toolbar-utils';
 import { cn } from '@/lib/utils';
 
-const ACTIVE_TOOLBAR_BUTTON_CLASS = 'bg-sky-600/25 text-sky-300 ring-1 ring-sky-500/50';
+/** Shared flat gray active state, matching the media block toolbars. */
+const ACTIVE_TOOLBAR_BUTTON_CLASS = FLOATING_TOOLBAR_ACTIVE_CLASS;
 const TOOLBAR_BUTTON_CLASS =
   'inline-flex h-8 w-8 items-center justify-center rounded text-neutral-200 hover:bg-neutral-800 hover:text-white';
 const TOOLBAR_FIELD_CLASS =

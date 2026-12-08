@@ -27,7 +27,6 @@ export const headingIcon = new URL('./heading.svg', import.meta.url).href;
 export const textIcon = new URL('./text.svg', import.meta.url).href;
 export const richTextIcon = new URL('./rich-text.svg', import.meta.url).href;
 export const linkIcon = new URL('./link.svg', import.meta.url).href;
-export const linkBoxIcon = new URL('./link-box.svg', import.meta.url).href;
 export const buttonIcon = new URL('./button.svg', import.meta.url).href;
 export const imageIcon = new URL('./image.svg', import.meta.url).href;
 export const imageBoxIcon = new URL('./image-box.svg', import.meta.url).href;

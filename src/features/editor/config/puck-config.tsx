@@ -18,21 +18,26 @@ import {
   VideoBlock,
 } from '@/features/editor/components/blocks';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
+import {
+  createFormButtonActionFields,
+  resolveFormButtonActionFields,
+} from '@/features/editor/config/form-action-fields';
 import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import { MediaUploadInput } from '@/features/editor/components/MediaUploadField';
+import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
 import { Footer2, FooterSimple } from '@/features/editor/components/footer';
 import { MapBlock } from '@/features/editor/components/MapBlock';
 import { Stats1, Stats2 } from '@/features/editor/components/stats';
+import { isAspectRatioLocked, withoutMinHeight } from '@/features/editor/utils/resize-aspect-utils';
 import {
   ALIGN_OPTIONS,
   AUTO_SCROLL_INTERVAL_OPTIONS,
   BOOLEAN_RADIO_OPTIONS,
   CLIENT_COLUMNS_OPTIONS,
   DEFAULT_LAYOUT,
+  DEFAULT_MEDIA_BLOCK_LAYOUT,
   FONT_FAMILY_OPTIONS,
-  FORM_ACTION_TYPE_OPTIONS,
-  FORM_SUBMIT_MODE_OPTIONS,
   MAP_THEME_OPTIONS,
   getGridColumnsClass,
   getTextAlignClass,
@@ -41,7 +46,6 @@ import {
   IMAGE_OBJECT_FIT_OPTIONS,
   layoutField,
   MAP_ASPECT_RATIO_OPTIONS,
-  MAP_HEIGHT_OPTIONS,
   MAP_LOCATION_MODE_OPTIONS,
   // PDF_DISPLAY_MODE_OPTIONS,
   // PDF_PREVIEW_HEIGHT_OPTIONS,
@@ -51,6 +55,7 @@ import {
   TEAM_CARDS_PER_VIEW_OPTIONS,
   TEAM_IMAGE_SHAPE_OPTIONS,
   VIDEO_ASPECT_RATIO_OPTIONS,
+  VIDEO_AUTOPLAY_OPTIONS,
 } from '@/features/editor/config/field-options';
 import {
   type CmsEditorComponentProps,
@@ -93,7 +98,6 @@ import {
   FEATURE_ICON_NAMES,
 } from '../utils/feature-utils';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
-import { resolveFormSubmitMode } from '../utils/form-utils';
 import { isTemplateHeroSliderProps } from '../utils/layout-utils';
 
 function createMediaUploadField<T extends string | undefined = string>(options: {
@@ -353,53 +357,6 @@ const featureItemsField: ArrayField<FeatureItem[]> = {
   },
 };
 
-const FORM_BUTTON_ACTION_FIELD_KEYS = new Set(['submitMode', 'actionType', 'redirectUrl']);
-
-/**
- * Creates shared Puck inspector field definitions for form submit mode, action type, and redirect link.
- */
-function createFormButtonActionFields() {
-  return {
-    submitMode: {
-      type: 'radio' as const,
-      label: 'Submit Mode',
-      options: FORM_SUBMIT_MODE_OPTIONS,
-    },
-    actionType: {
-      type: 'select' as const,
-      label: 'Action Type',
-      options: FORM_ACTION_TYPE_OPTIONS,
-    },
-    redirectUrl: {
-      type: 'text' as const,
-      label: 'Custom Redirect Link',
-      placeholder: 'https://example.com/thank-you or /thank-you',
-    },
-  };
-}
-
-/**
- * Filters form button action fields in Puck resolveFields based on visibility and active submit mode.
- */
-function resolveFormButtonActionFields<TFields extends Record<string, unknown>>(
-  fields: TFields,
-  submitMode: unknown,
-  showControls = true
-): TFields {
-  if (!showControls) {
-    return Object.fromEntries(
-      Object.entries(fields).filter(([key]) => !FORM_BUTTON_ACTION_FIELD_KEYS.has(key))
-    ) as TFields;
-  }
-
-  const mode = resolveFormSubmitMode(submitMode);
-  const hiddenFieldKey = mode === 'redirect' ? 'actionType' : 'redirectUrl';
-
-  return Object.fromEntries(
-    Object.entries(fields).filter(([key]) => key !== hiddenFieldKey)
-  ) as TFields;
-}
-
 type ResizableRenderProps = {
   id: string;
   layout?: Partial<LayoutFieldProps>;
@@ -442,9 +399,15 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
           if (key === 'HeroSlider' && isTemplateHeroSliderProps(props)) {
             return <OriginalRender {...props} />;
           }
+
+          const layout = isLayoutFieldValue(props.layout) ? props.layout : undefined;
+          // A locked aspect ratio owns the frame height, so a stale dragged
+          // height must not add empty space below the media frame.
+          const ratioLocked = isAspectRatioLocked(key, props);
+
           return (
             <BlockWidthWrapper
-              layout={isLayoutFieldValue(props.layout) ? props.layout : undefined}
+              layout={ratioLocked ? withoutMinHeight(layout) : layout}
               fitContent={fitContent}
               dragRef={props.puck?.dragRef}
             >
@@ -472,6 +435,10 @@ const puckCategories: PuckConfig['categories'] = {
     title: 'Sections',
     components: ['Feature1', 'Feature2', 'TeamSection', 'CTA1', 'CTA2', 'FAQ1', 'FAQ2'],
   },
+  layout: {
+    title: 'Layout',
+    components: ['Columns'],
+  },
   socialProof: {
     title: 'Social Proof',
     components: ['ClientPartnerSection', 'Logos', 'Stats1', 'Stats2'],
@@ -492,7 +459,6 @@ const puckCategories: PuckConfig['categories'] = {
       'Heading',
       'Text',
       'RichText',
-      'Button',
     ],
   },
   footer: {
@@ -960,11 +926,8 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   VideoUpload: {
-    label: 'Video',
+    label: 'Video Box',
     fields: {
-      eyebrow: { type: 'text', label: 'Eyebrow', contentEditable: true },
-      title: { type: 'text', label: 'Title', contentEditable: true },
-      description: { type: 'textarea', label: 'Description', contentEditable: true },
       videoUrl: createMediaUploadField({
         label: 'Video File / URL',
         mediaType: 'video',
@@ -975,11 +938,10 @@ const puckComponents: PuckConfig['components'] = {
         mediaType: 'image',
         placeholder: 'Paste poster thumbnail image URL...',
       }),
-      caption: { type: 'text', label: 'Caption', contentEditable: true },
-      autoPlayOnScroll: {
-        type: 'radio',
-        label: 'Autoplay on Scroll',
-        options: BOOLEAN_RADIO_OPTIONS,
+      autoplay: {
+        type: 'select',
+        label: 'Autoplay',
+        options: VIDEO_AUTOPLAY_OPTIONS,
       },
       loop: {
         type: 'radio',
@@ -1001,30 +963,20 @@ const puckComponents: PuckConfig['components'] = {
         label: 'Aspect Ratio',
         options: VIDEO_ASPECT_RATIO_OPTIONS,
       },
-      theme: {
-        type: 'radio',
-        label: 'Theme',
-        options: MAP_THEME_OPTIONS,
-      },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
         content={
           <>
-            {fields.eyebrow}
-            {fields.title}
-            {fields.description}
             {fields.videoUrl}
             {fields.posterUrl}
-            {fields.caption}
           </>
         }
         appearance={
           <>
-            {fields.theme}
+            {fields.autoplay}
             {fields.aspectRatio}
-            {fields.autoPlayOnScroll}
             {fields.loop}
             {fields.muted}
             {fields.showControls}
@@ -1034,22 +986,14 @@ const puckComponents: PuckConfig['components'] = {
       />
     ),
     defaultProps: {
-      eyebrow: 'FIRM OVERVIEW',
-      title: 'Inside Our Global Litigation & Advisory Practice',
-      description:
-        'Watch how our multidisciplinary legal teams navigate high-stakes corporate transactions and courtroom advocacy. Video automatically plays as visitors scroll to this section.',
-      videoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-      posterUrl:
-        'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1400&q=80',
-      caption: 'Vanguard Legal LLP — Annual Practice Overview & Client Impact Briefing',
-      autoPlayOnScroll: true,
+      videoUrl: '',
+      posterUrl: '',
+      autoplay: 'in-view',
       loop: true,
       muted: true,
       showControls: true,
-      aspectRatio: '16/9',
-      theme: 'light',
-      layout: { padding: '48px' },
+      aspectRatio: '1/1',
+      layout: DEFAULT_MEDIA_BLOCK_LAYOUT,
     },
     render: (props) => <VideoBlock {...props} />,
   },
@@ -1446,9 +1390,11 @@ const puckComponents: PuckConfig['components'] = {
       items: [],
       layout: DEFAULT_LAYOUT,
     },
-    render: ({ columns, gap, items: Items, layout }) => (
+    render: ({ columns, gap, layout, puck }) => (
       <BlockLayout layout={layout}>
-        <Items
+        <PuckSlot
+          puck={puck}
+          zone="items"
           style={{ gap: `${String(gap)}px` }}
           className={`grid ${getGridColumnsClass(columns)}`}
         />
@@ -1500,7 +1446,7 @@ const puckComponents: PuckConfig['components'] = {
       items: [],
       layout: DEFAULT_LAYOUT,
     },
-    render: ({ direction, justify, gap, items: Items, layout }) => {
+    render: ({ direction, justify, gap, layout, puck }) => {
       const justifyClass =
         justify === 'center'
           ? 'justify-center'
@@ -1511,7 +1457,9 @@ const puckComponents: PuckConfig['components'] = {
 
       return (
         <BlockLayout layout={layout}>
-          <Items
+          <PuckSlot
+            puck={puck}
+            zone="items"
             style={{ gap: `${String(gap)}px` }}
             className={`flex ${directionClass} ${justifyClass}`}
           />
@@ -1683,144 +1631,67 @@ const puckComponents: PuckConfig['components'] = {
     ),
   },
 
-  Button: {
-    label: 'Button',
-    fields: {
-      label: { type: 'text', label: 'Label', contentEditable: true },
-      href: { type: 'text', label: 'URL' },
-      variant: {
-        type: 'radio',
-        label: 'Variant',
-        options: [
-          { label: 'Primary', value: 'primary' },
-          { label: 'Secondary', value: 'secondary' },
-          { label: 'Outline', value: 'outline' },
-        ],
-      },
-      align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        content={
-          <>
-            {fields.label}
-            {fields.href}
-          </>
-        }
-        appearance={
-          <>
-            {fields.variant}
-            {fields.align}
-            {fields.layout}
-          </>
-        }
-      />
-    ),
-    defaultProps: {
-      label: 'Try Puck Cloud →',
-      href: '#',
-      variant: 'primary',
-      align: 'center',
-      layout: DEFAULT_LAYOUT,
-    },
-    render: ({ label, href, variant, align, layout }) => {
-      const variantClass =
-        variant === 'secondary'
-          ? 'bg-white text-slate-900 border border-slate-200'
-          : variant === 'outline'
-            ? 'border border-slate-400 text-slate-900 bg-transparent'
-            : 'bg-slate-900 text-white';
-
-      return (
-        <BlockLayout layout={layout} className={getTextAlignClass(align)}>
-          <a
-            href={href}
-            onClick={(e) => {
-              e.preventDefault();
-            }}
-            className={`inline-flex items-center px-4 py-2 text-xs font-semibold transition ${variantClass}`}
-          >
-            {label}
-          </a>
-        </BlockLayout>
-      );
-    },
-  },
-
   Map: {
     label: 'Map',
     fields: {
-      eyebrow: { type: 'text', label: 'Eyebrow' },
-      title: { type: 'text', label: 'Title' },
-      description: { type: 'textarea', label: 'Description' },
-      address: { type: 'textarea', label: 'Address' },
       locationMode: {
         type: 'radio',
         label: 'Location Source',
         options: MAP_LOCATION_MODE_OPTIONS,
       },
-      latitude: { type: 'text', label: 'Latitude' },
-      longitude: { type: 'text', label: 'Longitude' },
-      googleMapsUrl: { type: 'text', label: 'Google Maps URL / Embed' },
-      zoom: { type: 'number', label: 'Zoom Level', min: 1, max: 20 },
-      height: { type: 'select', label: 'Height', options: MAP_HEIGHT_OPTIONS },
-      aspectRatio: { type: 'select', label: 'Aspect Ratio', options: MAP_ASPECT_RATIO_OPTIONS },
-      showDirectionsButton: {
-        type: 'radio',
-        label: 'Directions Button',
-        options: [
-          { label: 'Show', value: true },
-          { label: 'Hide', value: false },
-        ],
+      latitude: {
+        type: 'number',
+        label: 'Latitude',
+        min: -90,
+        max: 90,
+        step: 0.0001,
       },
-      directionsButtonLabel: { type: 'text', label: 'Button Label' },
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
+      longitude: {
+        type: 'number',
+        label: 'Longitude',
+        min: -180,
+        max: 180,
+        step: 0.0001,
+      },
+      googleMapsUrl: { type: 'textarea', label: 'Google Maps Link / Embed' },
+      zoom: { type: 'number', label: 'Zoom Level', min: 1, max: 20, step: 1 },
+      aspectRatio: { type: 'select', label: 'Aspect Ratio', options: MAP_ASPECT_RATIO_OPTIONS },
       layout: layoutField,
+    },
+    resolveFields: (data, { fields }) => {
+      const mode = data.props.locationMode === 'link' ? 'link' : 'coordinates';
+      const hiddenFieldKeys = mode === 'link' ? ['latitude', 'longitude'] : ['googleMapsUrl'];
+      return Object.fromEntries(
+        Object.entries(fields).filter(([key]) => !hiddenFieldKeys.includes(key))
+      ) as typeof fields;
     },
     renderFields: ({ fields }) => (
       <FieldTabs
         content={
           <>
-            {fields.eyebrow}
-            {fields.title}
-            {fields.description}
-            {fields.address}
             {fields.locationMode}
             {fields.latitude}
             {fields.longitude}
             {fields.googleMapsUrl}
-            {fields.directionsButtonLabel}
           </>
         }
         appearance={
           <>
-            {fields.theme}
-            {fields.height}
-            {fields.aspectRatio}
             {fields.zoom}
-            {fields.showDirectionsButton}
+            {fields.aspectRatio}
             {fields.layout}
           </>
         }
       />
     ),
     defaultProps: {
-      title: 'Office Location',
-      eyebrow: 'VISIT US',
-      description: 'Visit our law firm headquarters for in-person consultation and case reviews.',
-      address: '123 Legal Avenue, Suite 400, New York, NY 10001',
       locationMode: 'coordinates',
       latitude: 40.7128,
       longitude: -74.006,
       googleMapsUrl: '',
       zoom: 15,
-      height: 'md',
-      aspectRatio: '16/9',
-      showDirectionsButton: true,
-      directionsButtonLabel: 'Get Directions',
-      theme: 'light',
-      layout: { padding: '48px' },
+      aspectRatio: '1/1',
+      layout: DEFAULT_MEDIA_BLOCK_LAYOUT,
     },
     render: (props) => <MapBlock {...props} />,
   },

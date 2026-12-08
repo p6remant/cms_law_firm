@@ -3,6 +3,7 @@ import type {
   MediaType,
   // PdfPreviewHeight,
   VideoAspectRatio,
+  VideoAutoplay,
 } from '@/features/editor/types';
 
 export type ResolvedVideoSource = {
@@ -168,6 +169,18 @@ export function resolveVideoSource(rawUrl?: string): ResolvedVideoSource {
   };
 }
 
+/**
+ * Resolves the autoplay mode, falling back to the legacy `autoPlayOnScroll`
+ * boolean that saved video nodes still carry.
+ */
+export function resolveVideoAutoplay(
+  autoplay: VideoAutoplay | undefined,
+  legacyAutoPlayOnScroll: boolean | undefined
+): VideoAutoplay {
+  if (autoplay) return autoplay;
+  return legacyAutoPlayOnScroll ? 'in-view' : 'off';
+}
+
 export function getVideoAspectRatioClass(aspectRatio?: VideoAspectRatio): string {
   switch (aspectRatio) {
     case '4/3':
@@ -176,6 +189,8 @@ export function getVideoAspectRatioClass(aspectRatio?: VideoAspectRatio): string
       return 'aspect-[21/9] w-full';
     case '1/1':
       return 'aspect-square w-full';
+    case 'auto':
+      return 'h-96 w-full';
     case '16/9':
     default:
       return 'aspect-video w-full';

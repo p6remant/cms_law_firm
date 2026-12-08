@@ -4,6 +4,7 @@ import { puckConfig } from '@/features/editor/config/puck-config';
 import { getWebsite } from '@/features/editor/api/website-api';
 import type { PuckPageData } from '@/features/editor/types';
 import { isPreviewOrEditorContext } from '@/features/editor/utils/form-utils';
+import { migrateLegacyColumnsData } from '@/features/editor/utils/columns-utils';
 import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
   DEFAULT_PAGE_DATA,
@@ -78,6 +79,8 @@ export function PuckPageRenderer({
   }, [data]);
 
   const resolvedIsPreview = isPreview ?? isPreviewOrEditorContext();
+  // Preview renders published data directly, so migrate legacy Columns here too.
+  const resolvedData = useMemo(() => migrateLegacyColumnsData(data), [data]);
   const trimmedWebsiteId = websiteId?.trim() ?? '';
   const renderMetadata = useMemo<Record<string, unknown>>(
     () => ({
@@ -114,13 +117,13 @@ export function PuckPageRenderer({
     );
   }
 
-  const isEmpty = !Array.isArray(data.content) || data.content.length === 0;
+  const isEmpty = !Array.isArray(resolvedData.content) || resolvedData.content.length === 0;
 
   if (isEmpty) {
     return (
       <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white px-4 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
-          {getPageTitle(data)}
+          {getPageTitle(resolvedData)}
         </h1>
         <p className="mt-2 text-sm text-neutral-500">
           This page does not have any content yet. Add components in the editor and click Save.
@@ -129,7 +132,7 @@ export function PuckPageRenderer({
     );
   }
 
-  const rootThemeVars = data.root.props?.themeVars;
+  const rootThemeVars = resolvedData.root.props?.themeVars;
   const rootThemeStyle =
     rootThemeVars && typeof rootThemeVars === 'object' && !Array.isArray(rootThemeVars)
       ? (rootThemeVars as CSSProperties)
@@ -140,7 +143,7 @@ export function PuckPageRenderer({
       style={rootThemeStyle}
       className="min-h-screen w-full bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink has-[[data-template-node]]:antialiased"
     >
-      <Render config={puckConfig as PuckCoreConfig} data={data} metadata={renderMetadata} />
+      <Render config={puckConfig as PuckCoreConfig} data={resolvedData} metadata={renderMetadata} />
     </div>
   );
 }

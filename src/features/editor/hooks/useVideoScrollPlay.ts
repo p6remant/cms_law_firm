@@ -1,11 +1,12 @@
 import { type RefObject, useCallback, useEffect, useState } from 'react';
+import type { VideoAutoplay } from '@/features/editor/types';
 
 export type UseVideoScrollPlayOptions = {
   containerRef: RefObject<HTMLElement | null>;
   videoRef: RefObject<HTMLVideoElement | null>;
   iframeRef?: RefObject<HTMLIFrameElement | null>;
   videoKind: 'native' | 'youtube' | 'vimeo' | 'empty';
-  autoPlayOnScroll: boolean;
+  autoplay: VideoAutoplay;
   initialMuted: boolean;
   src: string;
 };
@@ -15,7 +16,7 @@ export function useVideoScrollPlay({
   videoRef,
   iframeRef,
   videoKind,
-  autoPlayOnScroll,
+  autoplay,
   initialMuted,
   src,
 }: UseVideoScrollPlayOptions) {
@@ -59,7 +60,7 @@ export function useVideoScrollPlay({
         await videoEl.play();
         setIsPlaying(true);
       } catch {
-        // Browsers require muted attribute for programmatic scroll-triggered autoplay
+        // Browsers require muted attribute for programmatic autoplay
         videoEl.muted = true;
         setMuteOverride({ baseMuted: initialMuted, muted: true });
         try {
@@ -104,6 +105,23 @@ export function useVideoScrollPlay({
     }
   }, [isMuted, initialMuted, videoRef]);
 
+  // Autoplay "On": start as soon as the block mounts, regardless of visibility.
+  useEffect(() => {
+    if (autoplay !== 'on' || videoKind === 'empty') return;
+
+    const view = containerRef.current?.ownerDocument.defaultView;
+    const requestFrame = view?.requestAnimationFrame.bind(view) ?? requestAnimationFrame;
+    const cancelFrame = view?.cancelAnimationFrame.bind(view) ?? cancelAnimationFrame;
+    const frame = requestFrame(() => {
+      void playVideo();
+    });
+
+    return () => {
+      cancelFrame(frame);
+    };
+  }, [containerRef, autoplay, videoKind, src, playVideo]);
+
+  // Autoplay "When scrolled into view": play while visible, pause when it leaves.
   useEffect(() => {
     const element = containerRef.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
@@ -116,7 +134,7 @@ export function useVideoScrollPlay({
         const visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
         setIsInView(visible);
 
-        if (!autoPlayOnScroll) return;
+        if (autoplay !== 'in-view') return;
 
         if (visible) {
           void playVideo();
@@ -134,7 +152,7 @@ export function useVideoScrollPlay({
     return () => {
       observer.disconnect();
     };
-  }, [containerRef, autoPlayOnScroll, playVideo, pauseVideo, src]);
+  }, [containerRef, autoplay, playVideo, pauseVideo, src]);
 
   return {
     isInView,

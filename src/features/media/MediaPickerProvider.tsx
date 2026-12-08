@@ -34,6 +34,7 @@ export function MediaPickerProvider({ children }: { children: ReactNode }) {
       {request && (
         <MediaPickerDialog
           selectedUrl={request.selectedUrl}
+          mediaType={request.mediaType}
           onSelect={handleSelect}
           onClose={closeMediaPicker}
         />

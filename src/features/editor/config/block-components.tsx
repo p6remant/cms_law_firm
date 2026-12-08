@@ -1,20 +1,31 @@
 import { ArrowRight, Check, Mail, Phone, ShieldCheck, Star, type LucideIcon } from 'lucide-react';
-import type { ComponentConfig, PuckComponent } from '@puckeditor/core';
+import type { PuckComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
+import { ColumnsBlock } from '@/features/editor/components/ColumnsBlock';
 import { EditorSlotBox } from '@/features/editor/components/EditorSlotBox';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
-import { GridPresetRenderer } from '@/features/editor/components/GridPresetRenderer';
 import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import {
   ALIGN_OPTIONS,
   DEFAULT_LAYOUT,
+  DEFAULT_MEDIA_BLOCK_LAYOUT,
   fitContentLayoutField,
   layoutField,
 } from '@/features/editor/config/field-options';
 import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
+import {
+  LEGACY_COLUMN_KEYS,
+  MAX_ROW_COUNT,
+  MIN_ROW_COUNT,
+  equalColumnRatios,
+  normalizeColumnsData,
+} from '@/features/editor/utils/columns-utils';
+import { COLUMNS_ROW_SLOT_KEYS } from '@/features/editor/types';
 import type {
   AccordionBlockProps,
   AccordionGroupBlockProps,
+  ButtonProps,
+  ColumnsProps,
   DividerBlockProps,
   FormButtonBlockProps,
   FormCheckboxBlockProps,
@@ -23,13 +34,32 @@ import type {
   FormRadioBlockProps,
   FormSelectBlockProps,
   FormTextareaBlockProps,
-  GridPresetProps,
   IconBlockProps,
-  LinkBoxBlockProps,
   NavbarBlockProps,
   PuckConfig,
 } from '@/features/editor/types';
 import { ImageBoxBlock } from '@/features/editor/components/blocks';
+import { ButtonBlock } from '@/features/editor/components/blocks/ButtonBlock';
+import { FormBlockView } from '@/features/editor/components/blocks/FormBlockView';
+import { SubmitButtonBlock } from '@/features/editor/components/blocks/SubmitButtonBlock';
+import {
+  BUTTON_ACTION_OPTIONS,
+  BUTTON_COLOR_OPTIONS,
+  BUTTON_ICON_OPTIONS,
+  BUTTON_ICON_POSITION_OPTIONS,
+  BUTTON_RADIUS_OPTIONS,
+  BUTTON_SIZE_OPTIONS,
+  BUTTON_VARIANT_OPTIONS,
+} from '@/features/editor/config/button-styles';
+import {
+  createFormButtonActionFields,
+  resolveFormButtonActionFields,
+} from '@/features/editor/config/form-action-fields';
+import {
+  normalizeButtonProps,
+  normalizeSubmitButtonProps,
+} from '@/features/editor/utils/button-utils';
+import { resolveFieldName } from '@/features/editor/utils/form-payload';
 
 const iconComponents: Record<IconBlockProps['icon'], LucideIcon> = {
   star: Star,
@@ -40,42 +70,40 @@ const iconComponents: Record<IconBlockProps['icon'], LucideIcon> = {
   arrow: ArrowRight,
 };
 
-const gridPreset = (
-  label: string,
-  columns: 1 | 2 | 3 | 4 | 5,
-  defaultRatios?: readonly number[]
-) => {
-  const resolvedRatios =
-    defaultRatios && defaultRatios.length === columns
-      ? [...defaultRatios]
-      : Array.from({ length: columns }, () => Math.round((100 / columns) * 10) / 10);
+const COLUMN_COUNT_OPTIONS = [
+  { label: '1 column', value: 1 },
+  { label: '2 columns', value: 2 },
+  { label: '3 columns', value: 3 },
+  { label: '4 columns', value: 4 },
+  { label: '5 columns', value: 5 },
+];
 
-  return {
-    label,
-    fields: {
-      col1: { type: 'slot' as const, label: 'Column 1' },
-      ...(columns >= 2 ? { col2: { type: 'slot' as const, label: 'Column 2' } } : {}),
-      ...(columns >= 3 ? { col3: { type: 'slot' as const, label: 'Column 3' } } : {}),
-      ...(columns >= 4 ? { col4: { type: 'slot' as const, label: 'Column 4' } } : {}),
-      ...(columns >= 5 ? { col5: { type: 'slot' as const, label: 'Column 5' } } : {}),
-      gap: { type: 'number' as const, label: 'Gap (px)', min: 0, max: 64 },
-      layout: layoutField,
-    },
-    defaultProps: {
-      gap: 16,
-      columnRatios: resolvedRatios,
-      col1: [],
-      ...(columns >= 2 ? { col2: [] } : {}),
-      ...(columns >= 3 ? { col3: [] } : {}),
-      ...(columns >= 4 ? { col4: [] } : {}),
-      ...(columns >= 5 ? { col5: [] } : {}),
-      layout: DEFAULT_LAYOUT,
-    },
-    render: ((props) => (
-      <GridPresetRenderer {...props} columns={columns} defaultRatios={resolvedRatios} />
-    )) satisfies PuckComponent<GridPresetProps>,
-  } satisfies ComponentConfig<GridPresetProps>;
-};
+const COLUMNS_ALIGN_OPTIONS = [
+  { label: 'Top', value: 'start' },
+  { label: 'Center', value: 'center' },
+  { label: 'Bottom', value: 'end' },
+  { label: 'Stretch', value: 'stretch' },
+];
+
+/**
+ * One slot field per row. Slot fields render nothing in the fields panel, so
+ * only the `Rows` number control is visible; the extra fields just register the
+ * drop zones for each band.
+ */
+const COLUMNS_ROW_FIELDS = COLUMNS_ROW_SLOT_KEYS.reduce<
+  Record<string, { type: 'slot'; label: string }>
+>((fields, key, index) => {
+  fields[key] = { type: 'slot', label: `Row ${String(index + 1)}` };
+  return fields;
+}, {});
+
+const COLUMNS_ROW_DEFAULTS = COLUMNS_ROW_SLOT_KEYS.reduce<Record<string, unknown[]>>(
+  (defaults, key) => {
+    defaults[key] = [];
+    return defaults;
+  },
+  {}
+);
 
 function parseLines(value: string) {
   return value
@@ -95,30 +123,44 @@ function parseLines(value: string) {
 }
 
 export const blockComponents: PuckConfig['components'] = {
-  GridPresetOneColumn: gridPreset('1 Column', 1, [100]),
-  GridPresetTwoColumns: gridPreset('2 Columns', 2, [50, 50]),
-  GridPresetThreeColumns: gridPreset('3 Columns', 3, [33.3, 33.3, 33.4]),
-  GridPresetTwoColumnsThirtySeventy: gridPreset('2 Columns 3/7', 2, [30, 70]),
-  GridPresetTwoColumnsFiftyFifty: gridPreset('2 Columns 50/50', 2, [50, 50]),
-  GridPresetTwoColumnsTwentyFiveSeventyFive: gridPreset('2 Columns 25/75', 2, [25, 75]),
-  GridPresetTwoColumnsSeventyFiveTwentyFive: gridPreset('2 Columns 75/25', 2, [75, 25]),
-  GridPresetThreeColumnsFiftyTwentyFiveTwentyFive: gridPreset(
-    '3 Columns 50/25/25',
-    3,
-    [50, 25, 25]
-  ),
-  GridPresetThreeColumnsTwentyFiveFiftyTwentyFive: gridPreset(
-    '3 Columns 25/50/25',
-    3,
-    [25, 50, 25]
-  ),
-  GridPresetThreeColumnsTwentyFiveTwentyFiveFifty: gridPreset(
-    '3 Columns 25/25/50',
-    3,
-    [25, 25, 50]
-  ),
-  GridPresetFourColumns: gridPreset('4 Columns', 4, [25, 25, 25, 25]),
-  GridPresetFiveColumns: gridPreset('5 Columns', 5, [20, 20, 20, 20, 20]),
+  Columns: {
+    label: 'Columns',
+    fields: {
+      columnCount: { type: 'select', label: 'Columns', options: COLUMN_COUNT_OPTIONS },
+      rows: { type: 'number', label: 'Rows', min: MIN_ROW_COUNT, max: MAX_ROW_COUNT },
+      gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      alignItems: { type: 'select', label: 'Vertical alignment', options: COLUMNS_ALIGN_OPTIONS },
+      ...COLUMNS_ROW_FIELDS,
+      layout: layoutField,
+    },
+    defaultProps: {
+      columnCount: 2,
+      columnRatios: equalColumnRatios(2),
+      gap: 16,
+      alignItems: 'stretch',
+      rows: 1,
+      ...COLUMNS_ROW_DEFAULTS,
+      layout: DEFAULT_LAYOUT,
+    },
+    // Migrates the old fixed `col1…col5` layout and the single `items` slot
+    // into explicit row bands.
+    resolveData: (data) => {
+      const rawProps = data.props as unknown as Record<string, unknown>;
+      const patch = normalizeColumnsData(rawProps);
+      if (!patch) return data;
+
+      const legacyKeys = new Set<string>([...LEGACY_COLUMN_KEYS, 'stackAt']);
+      const nextProps: Record<string, unknown> = Object.fromEntries(
+        Object.entries(rawProps).filter(([key]) => !legacyKeys.has(key))
+      );
+
+      return {
+        ...data,
+        props: { ...nextProps, ...patch } as unknown as ColumnsProps,
+      };
+    },
+    render: ((props) => <ColumnsBlock {...props} />) satisfies PuckComponent<ColumnsProps>,
+  },
   SectionBlock: {
     label: 'Section',
     fields: {
@@ -127,7 +169,7 @@ export const blockComponents: PuckConfig['components'] = {
       layout: layoutField,
     },
     defaultProps: { anchorId: '', items: [], layout: DEFAULT_LAYOUT },
-    render: ({ anchorId, items: Items, layout, puck }) => {
+    render: ({ anchorId, layout, puck }) => {
       const resolvedId = sanitizeAnchorId(anchorId);
 
       return (
@@ -138,7 +180,7 @@ export const blockComponents: PuckConfig['components'] = {
                 #{resolvedId}
               </span>
             ) : null}
-            <EditorSlotBox slot={Items} isEditing={puck.isEditing} />
+            <EditorSlotBox puck={puck} zone="items" isEditing={puck.isEditing} />
           </section>
         </BlockLayout>
       );
@@ -231,42 +273,99 @@ export const blockComponents: PuckConfig['components'] = {
       />
     ),
   },
-  LinkBoxBlock: {
-    label: 'Link Box',
+  Button: {
+    label: 'Button',
     fields: {
-      title: { type: 'text', label: 'Title' },
-      description: { type: 'textarea', label: 'Description' },
-      href: { type: 'text', label: 'URL' },
+      label: { type: 'text', label: 'Label' },
+      icon: { type: 'select', label: 'Icon', options: BUTTON_ICON_OPTIONS },
+      iconPosition: {
+        type: 'radio',
+        label: 'Icon position',
+        options: BUTTON_ICON_POSITION_OPTIONS,
+      },
+      action: { type: 'radio', label: 'Action', options: BUTTON_ACTION_OPTIONS },
+      href: { type: 'text', label: 'URL', placeholder: 'https://example.com or /page' },
       target: {
-        type: 'select',
+        type: 'radio',
         label: 'Open link',
         options: [
           { label: 'Same tab', value: '_self' },
           { label: 'New tab', value: '_blank' },
         ],
       },
-      layout: layoutField,
+      anchorId: { type: 'text', label: 'Anchor ID' },
+      variant: { type: 'radio', label: 'Variant', options: BUTTON_VARIANT_OPTIONS },
+      color: { type: 'select', label: 'Color', options: BUTTON_COLOR_OPTIONS },
+      size: { type: 'radio', label: 'Size', options: BUTTON_SIZE_OPTIONS },
+      borderRadius: { type: 'select', label: 'Border radius', options: BUTTON_RADIUS_OPTIONS },
+      align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      layout: fitContentLayoutField,
     },
-    defaultProps: {
-      title: 'Link title',
-      description: 'Add a short description.',
-      href: '#',
-      target: '_self',
-      layout: DEFAULT_LAYOUT,
+    resolveFields: (data, { fields }) => {
+      const action = data.props.action;
+      const hiddenFieldKeys =
+        action === 'link'
+          ? ['anchorId']
+          : action === 'anchor'
+            ? ['href', 'target']
+            : ['href', 'target', 'anchorId'];
+
+      return Object.fromEntries(
+        Object.entries(fields).filter(([key]) => !hiddenFieldKeys.includes(key))
+      ) as typeof fields;
     },
-    render: ({ title, description, href, target, layout }: LinkBoxBlockProps) => (
-      <BlockLayout layout={layout}>
-        <a
-          href={href}
-          target={target}
-          rel={target === '_blank' ? 'noreferrer' : undefined}
-          className="block rounded-lg border border-slate-200 p-4 text-slate-900 no-underline transition hover:border-slate-300"
-        >
-          <h3 className="font-semibold">{title}</h3>
-          <p className="mt-1 text-sm text-slate-600">{description}</p>
-        </a>
-      </BlockLayout>
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        content={
+          <>
+            {fields.label}
+            {fields.icon}
+            {fields.iconPosition}
+            {fields.action}
+            {fields.href}
+            {fields.target}
+            {fields.anchorId}
+          </>
+        }
+        appearance={
+          <>
+            {fields.variant}
+            {fields.color}
+            {fields.size}
+            {fields.borderRadius}
+            {fields.align}
+            {fields.layout}
+          </>
+        }
+      />
     ),
+    defaultProps: {
+      label: 'Button',
+      icon: '',
+      iconPosition: 'end',
+      variant: 'solid',
+      color: 'primary',
+      size: 'md',
+      borderRadius: 'md',
+      align: 'left',
+      action: 'none',
+      href: '',
+      target: '_self',
+      anchorId: '',
+      // Fit blocks hug their content and are not width-resizable.
+      layout: { ...DEFAULT_LAYOUT, fitContent: true },
+    },
+    resolveData: (data) => {
+      const rawProps = data.props as unknown as Record<string, unknown>;
+      const patch = normalizeButtonProps(rawProps);
+      if (Object.keys(patch).length === 0) return data;
+
+      return {
+        ...data,
+        props: { ...rawProps, ...patch } as unknown as ButtonProps,
+      };
+    },
+    render: (props) => <ButtonBlock {...props} />,
   },
   ImageBoxBlock: {
     label: 'Image Box',
@@ -278,7 +377,8 @@ export const blockComponents: PuckConfig['components'] = {
     defaultProps: {
       imageUrl: '',
       alt: '',
-      layout: DEFAULT_LAYOUT,
+      aspectRatio: '1/1',
+      layout: DEFAULT_MEDIA_BLOCK_LAYOUT,
     },
     render: (props) => <ImageBoxBlock {...props} />,
   },
@@ -318,16 +418,17 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Form',
     fields: { items: { type: 'slot', label: 'Form fields' } },
     defaultProps: { items: [] },
-    render: ({ items: Items }) => (
-      <div role="group" aria-label="Form" className="space-y-4">
-        <Items />
-      </div>
-    ),
+    render: (props) => <FormBlockView {...props} />,
   },
   FormInputBlock: {
     label: 'Input',
     fields: {
       label: { type: 'text', label: 'Label' },
+      name: {
+        type: 'text',
+        label: 'Field name',
+        placeholder: 'Auto from the label, e.g. email',
+      },
       placeholder: { type: 'text', label: 'Placeholder' },
       type: {
         type: 'select',
@@ -349,11 +450,18 @@ export const blockComponents: PuckConfig['components'] = {
         ],
       },
     },
-    defaultProps: { label: 'Name', placeholder: 'Enter a value', type: 'text', required: false },
-    render: ({ label, placeholder, type, required }: FormInputBlockProps) => (
+    defaultProps: {
+      label: 'Name',
+      name: '',
+      placeholder: 'Enter a value',
+      type: 'text',
+      required: false,
+    },
+    render: ({ label, name, placeholder, type, required }: FormInputBlockProps) => (
       <label className="block space-y-1 text-sm font-medium text-slate-700">
         <span>{label}</span>
         <input
+          name={type === 'email' && !name.trim() ? 'email' : resolveFieldName(name, label, 'field')}
           type={type}
           placeholder={placeholder}
           required={required}
@@ -366,6 +474,11 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Textarea',
     fields: {
       label: { type: 'text', label: 'Label' },
+      name: {
+        type: 'text',
+        label: 'Field name',
+        placeholder: 'Auto from the label, e.g. message',
+      },
       placeholder: { type: 'text', label: 'Placeholder' },
       rows: { type: 'number', label: 'Rows', min: 2, max: 12 },
       required: {
@@ -379,14 +492,16 @@ export const blockComponents: PuckConfig['components'] = {
     },
     defaultProps: {
       label: 'Message',
+      name: '',
       placeholder: 'Enter a message',
       rows: 4,
       required: false,
     },
-    render: ({ label, placeholder, rows, required }: FormTextareaBlockProps) => (
+    render: ({ label, name, placeholder, rows, required }: FormTextareaBlockProps) => (
       <label className="block space-y-1 text-sm font-medium text-slate-700">
         <span>{label}</span>
         <textarea
+          name={resolveFieldName(name, label, 'field')}
           placeholder={placeholder}
           rows={rows}
           required={required}
@@ -399,6 +514,11 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Select',
     fields: {
       label: { type: 'text', label: 'Label' },
+      name: {
+        type: 'text',
+        label: 'Field name',
+        placeholder: 'Auto from the label, e.g. subject',
+      },
       placeholder: { type: 'text', label: 'Placeholder' },
       options: { type: 'textarea', label: 'Options (one per line)' },
       required: {
@@ -412,14 +532,16 @@ export const blockComponents: PuckConfig['components'] = {
     },
     defaultProps: {
       label: 'Choose an option',
+      name: '',
       placeholder: 'Select an option',
       options: 'First option\nSecond option',
       required: false,
     },
-    render: ({ label, placeholder, options, required }: FormSelectBlockProps) => (
+    render: ({ label, name, placeholder, options, required }: FormSelectBlockProps) => (
       <label className="block space-y-1 text-sm font-medium text-slate-700">
         <span>{label}</span>
         <select
+          name={resolveFieldName(name, label, 'field')}
           required={required}
           defaultValue=""
           className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
@@ -437,28 +559,89 @@ export const blockComponents: PuckConfig['components'] = {
     ),
   },
   FormButtonBlock: {
-    label: 'Button',
+    label: 'Submit button',
     fields: {
       label: { type: 'text', label: 'Label' },
-      type: {
-        type: 'select',
-        label: 'Button type',
-        options: [
-          { label: 'Button', value: 'button' },
-          { label: 'Submit', value: 'submit' },
-          { label: 'Reset', value: 'reset' },
-        ],
+      icon: { type: 'select', label: 'Icon', options: BUTTON_ICON_OPTIONS },
+      iconPosition: {
+        type: 'radio',
+        label: 'Icon position',
+        options: BUTTON_ICON_POSITION_OPTIONS,
+      },
+      variant: { type: 'radio', label: 'Variant', options: BUTTON_VARIANT_OPTIONS },
+      color: { type: 'select', label: 'Color', options: BUTTON_COLOR_OPTIONS },
+      size: { type: 'radio', label: 'Size', options: BUTTON_SIZE_OPTIONS },
+      borderRadius: { type: 'select', label: 'Border radius', options: BUTTON_RADIUS_OPTIONS },
+      align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      ...createFormButtonActionFields(),
+      successMessage: {
+        type: 'text',
+        label: 'Success message',
+        placeholder: 'Thank you for your submission.',
+      },
+      errorMessage: {
+        type: 'text',
+        label: 'Error message',
+        placeholder: 'Unable to submit form. Please try again.',
       },
     },
-    defaultProps: { label: 'Submit', type: 'button' },
-    render: ({ label, type }: FormButtonBlockProps) => (
-      <button
-        type={type}
-        className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
-      >
-        {label}
-      </button>
+    resolveFields: (data, { fields }) =>
+      resolveFormButtonActionFields(fields, data.props.submitMode),
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        content={
+          <>
+            {fields.label}
+            {fields.icon}
+            {fields.iconPosition}
+            {fields.submitMode}
+            {fields.actionType}
+            {fields.redirectUrl}
+            {fields.successMessage}
+            {fields.errorMessage}
+          </>
+        }
+        appearance={
+          <>
+            {fields.variant}
+            {fields.color}
+            {fields.size}
+            {fields.borderRadius}
+            {fields.align}
+          </>
+        }
+      />
     ),
+    defaultProps: {
+      label: 'Submit',
+      icon: '',
+      iconPosition: 'end',
+      variant: 'solid',
+      color: 'primary',
+      size: 'md',
+      borderRadius: 'md',
+      align: 'left',
+      submitMode: 'action',
+      actionType: 'contact',
+      redirectUrl: '',
+      successMessage: '',
+      errorMessage: '',
+    },
+    // Dropping the old `type` dropdown turns every saved node into a real submit.
+    resolveData: (data) => {
+      const rawProps = data.props as unknown as Record<string, unknown>;
+      const patch = normalizeSubmitButtonProps(rawProps);
+      const hasLegacyType = 'type' in rawProps;
+      if (Object.keys(patch).length === 0 && !hasLegacyType) return data;
+      const nextProps = Object.fromEntries(
+        Object.entries(rawProps).filter(([key]) => key !== 'type')
+      );
+      return {
+        ...data,
+        props: { ...nextProps, ...patch } as unknown as FormButtonBlockProps,
+      };
+    },
+    render: (props) => <SubmitButtonBlock {...props} />,
   },
   FormLabelBlock: {
     label: 'Label',
@@ -472,6 +655,11 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Checkbox',
     fields: {
       label: { type: 'text', label: 'Label' },
+      name: {
+        type: 'text',
+        label: 'Field name',
+        placeholder: 'Auto from the label, e.g. consent',
+      },
       checked: {
         type: 'radio',
         label: 'Checked by default',
@@ -481,10 +669,14 @@ export const blockComponents: PuckConfig['components'] = {
         ],
       },
     },
-    defaultProps: { label: 'I agree', checked: false },
-    render: ({ label, checked }: FormCheckboxBlockProps) => (
+    defaultProps: { label: 'I agree', name: '', checked: false },
+    render: ({ label, name, checked }: FormCheckboxBlockProps) => (
       <label className="flex items-center gap-2 text-sm text-slate-700">
-        <input type="checkbox" defaultChecked={checked} />
+        <input
+          name={resolveFieldName(name, label, 'consent')}
+          type="checkbox"
+          defaultChecked={checked}
+        />
         <span>{label}</span>
       </label>
     ),

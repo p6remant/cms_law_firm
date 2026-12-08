@@ -21,18 +21,13 @@ void describe('editor block and template panels', () => {
       BLOCK_CATEGORIES.find((category) => category.id === id)?.items.map((item) => item.label);
 
     assert.deepEqual(categoryItems('basic'), [
-      '1 Column',
-      '2 Columns',
-      '3 Columns',
-      '2 Columns 3/7',
       'Section',
       'Divider',
       'Text',
       'Link',
-      'Link Box',
       'Button',
       'Image Box',
-      'Video',
+      'Video Box',
       'Map',
       'Icon',
     ]);
@@ -41,24 +36,13 @@ void describe('editor block and template panels', () => {
       'Input',
       'Textarea',
       'Select',
-      'Button',
+      'Submit button',
       'Label',
       'Checkbox',
       'Radio',
     ]);
     assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion', 'Accordion Group']);
-    assert.deepEqual(categoryItems('layout'), [
-      '1 Column',
-      '2 Columns 50/50',
-      '2 Columns 25/75',
-      '2 Columns 75/25',
-      '3 Columns',
-      '3 Columns 50/25/25',
-      '3 Columns 25/50/25',
-      '3 Columns 25/25/50',
-      '4 Columns',
-      '5 Columns',
-    ]);
+    assert.deepEqual(categoryItems('layout'), ['Columns']);
     const paletteItems = BLOCK_CATEGORIES.flatMap((category) => category.items);
     const basicItems = BLOCK_CATEGORIES.find((category) => category.id === 'basic')?.items ?? [];
     const layoutItems = BLOCK_CATEGORIES.find((category) => category.id === 'layout')?.items ?? [];
@@ -66,15 +50,10 @@ void describe('editor block and template panels', () => {
       (category) => category.items
     );
     const blockIconFiles: Record<string, string> = {
-      GridPresetOneColumn: 'column-1.svg',
-      GridPresetTwoColumns: 'columns-2-equal.svg',
-      GridPresetThreeColumns: 'columns-3-equal.svg',
-      GridPresetTwoColumnsThirtySeventy: 'columns-2-30-70.svg',
       SectionBlock: 'section.svg',
       DividerBlock: 'divider.svg',
       Text: 'text.svg',
       LinkBlock: 'link.svg',
-      LinkBoxBlock: 'link-box.svg',
       Button: 'button.svg',
       ImageBoxBlock: 'image-box.svg',
       VideoUpload: 'video.svg',
@@ -101,16 +80,7 @@ void describe('editor block and template panels', () => {
       );
     }
     const layoutIconFiles: Record<string, string> = {
-      GridPresetOneColumn: 'layout-1-column.svg',
-      GridPresetTwoColumnsFiftyFifty: 'layout-2-columns-50-50.svg',
-      GridPresetTwoColumnsTwentyFiveSeventyFive: 'layout-2-columns-25-75.svg',
-      GridPresetTwoColumnsSeventyFiveTwentyFive: 'layout-2-columns-75-25.svg',
-      GridPresetThreeColumns: 'layout-3-columns.svg',
-      GridPresetThreeColumnsFiftyTwentyFiveTwentyFive: 'layout-3-columns-50-25-25.svg',
-      GridPresetThreeColumnsTwentyFiveFiftyTwentyFive: 'layout-3-columns-25-50-25.svg',
-      GridPresetThreeColumnsTwentyFiveTwentyFiveFifty: 'layout-3-columns-25-25-50.svg',
-      GridPresetFourColumns: 'layout-4-columns.svg',
-      GridPresetFiveColumns: 'layout-5-columns.svg',
+      Columns: 'layout-2-columns-50-50.svg',
     };
     for (const [componentName, iconFile] of Object.entries(layoutIconFiles)) {
       const item = layoutItems.find((entry) => entry.name === componentName);
