@@ -78,7 +78,16 @@ void describe('editor link guard isolation across CMS and public-instance', () =
       const puckJsxStart = source.indexOf(PUCK_COMPONENT_TAG, puckEditorMatch.index);
       assert.notStrictEqual(puckJsxStart, -1, 'Expected Puck component call inside PuckEditor');
       const puckJsxSlice = source.slice(puckJsxStart);
-      assert.match(puckJsxSlice, /overrides=\{\{[\s\S]*iframe:\s*EditorCanvasIframe/);
+      const hasInlineIframeOverride = /overrides=\{\{[\s\S]*iframe:\s*EditorCanvasIframe/.test(
+        puckJsxSlice
+      );
+      const hasModuleIframeOverride =
+        /const\s+PUCK_OVERRIDES\b[\s\S]*?iframe:\s*EditorCanvasIframe/.test(source) &&
+        /overrides=\{PUCK_OVERRIDES\}/.test(puckJsxSlice);
+      assert.ok(
+        hasInlineIframeOverride || hasModuleIframeOverride,
+        'Expected Puck overrides to wire EditorCanvasIframe to overrides.iframe'
+      );
     });
 
     void it('confirms PuckEditor.tsx is the sole Puck component call site across cms/src', () => {
@@ -106,7 +115,7 @@ void describe('editor link guard isolation across CMS and public-instance', () =
       const rendererSource = readFileSync(rendererPath, 'utf8');
       assert.match(
         rendererSource,
-        /import\s*\{[^}]*\bRender\b[^}]*\}\s*from\s*['"]@puckeditor\/core['"]/
+        /import\s*\{[^}]*\bRender\b[^}]*\}\s*from\s*['"]@puckeditor\/core(?:\/rsc)?['"]/
       );
       assert.match(rendererSource, /<Render\b/);
       assert.strictEqual(

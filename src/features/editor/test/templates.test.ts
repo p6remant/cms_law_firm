@@ -19,6 +19,7 @@ import {
   resolveFooter2Props,
 } from '../utils/footer-utils.ts';
 import { isLayoutResizableComponent, isTemplateHeroSliderProps } from '../utils/layout-utils.ts';
+import { resolveInsertedTemplateNodeDefaults } from '../utils/template-insert-defaults.ts';
 import type { Footer2Props } from '../types.ts';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
@@ -298,6 +299,108 @@ void describe('editor templates (Template A & Template B)', () => {
         templatesRouteSource.includes('<TemplatePreviewModal') &&
           templatesRouteSource.includes('onPreview={setSelectedTemplate}'),
         'Expected templates route to connect TemplateCard onPreview to TemplatePreviewModal'
+      );
+    });
+  });
+
+  void describe('Puck editor canvas performance configuration & insert defaults', () => {
+    void it('populates insert defaults for empty TextNode and LinkNode without touching existing template nodes', () => {
+      const insertedText = resolveInsertedTemplateNodeDefaults({
+        type: 'TextNode',
+        props: { id: 'TextNode-1' },
+      });
+      assert.deepStrictEqual(insertedText, {
+        type: 'TextNode',
+        props: { id: 'TextNode-1', tag: 'p', text: 'New text' },
+      });
+
+      const insertedHeading = resolveInsertedTemplateNodeDefaults({
+        type: 'TextNode',
+        props: { id: 'TextNode-2', tag: 'h2', content: [] },
+      });
+      assert.deepStrictEqual(insertedHeading, {
+        type: 'TextNode',
+        props: { id: 'TextNode-2', tag: 'h2', content: [], text: 'New text' },
+      });
+
+      assert.strictEqual(
+        resolveInsertedTemplateNodeDefaults({
+          type: 'TextNode',
+          props: {
+            id: 'h1-9',
+            content: [{ type: 'TextNode', props: { id: 'span-1', text: 'A' } }],
+          },
+        }),
+        null
+      );
+      assert.strictEqual(
+        resolveInsertedTemplateNodeDefaults({
+          type: 'TextNode',
+          props: { id: 'txt-existing', text: '' },
+        }),
+        null
+      );
+
+      const insertedLink = resolveInsertedTemplateNodeDefaults({
+        type: 'LinkNode',
+        props: { id: 'LinkNode-1' },
+      });
+      assert.deepStrictEqual(insertedLink, {
+        type: 'LinkNode',
+        props: { id: 'LinkNode-1', text: 'Link label', href: '#' },
+      });
+
+      assert.strictEqual(
+        resolveInsertedTemplateNodeDefaults({
+          type: 'LinkNode',
+          props: {
+            id: 'topbar-logo-link',
+            href: '#',
+            content: [{ type: 'ImageNode', props: { id: 'logo-1', src: '/logo.png' } }],
+          },
+        }),
+        null
+      );
+    });
+
+    void it('uses official Puck performance patterns (no-external.css, waitForStyles: false, virtualization, createUsePuck, zero resolveData)', () => {
+      const puckEditorSource = readFileSync(
+        resolve(currentDir, '../components/PuckEditor.tsx'),
+        'utf8'
+      );
+      const overlaySource = readFileSync(
+        resolve(currentDir, '../components/BlockResizeOverlay.tsx'),
+        'utf8'
+      );
+      const puckConfigSource = readFileSync(
+        resolve(currentDir, '../config/puck-config.tsx'),
+        'utf8'
+      );
+
+      assert.ok(
+        puckEditorSource.includes('@puckeditor/core/no-external.css') &&
+          !puckEditorSource.includes('@puckeditor/core/puck.css'),
+        'Expected PuckEditor to import @puckeditor/core/no-external.css instead of puck.css'
+      );
+      assert.ok(
+        puckEditorSource.includes('waitForStyles: false'),
+        'Expected PuckEditor to disable blocking iframe waitForStyles'
+      );
+      assert.ok(
+        puckEditorSource.includes('_experimentalVirtualization'),
+        'Expected PuckEditor to enable root dropzone virtualization'
+      );
+      assert.ok(
+        puckEditorSource.includes('createUsePuck') && !/\busePuck\b/.test(puckEditorSource),
+        'Expected PuckEditor to use selector-based createUsePuck instead of bare usePuck'
+      );
+      assert.ok(
+        overlaySource.includes('createUsePuck') && !/\busePuck\b/.test(overlaySource),
+        'Expected BlockResizeOverlay to use selector-based createUsePuck instead of bare usePuck'
+      );
+      assert.ok(
+        !puckConfigSource.includes('resolveData:'),
+        'Expected puck-config.tsx to avoid per-node resolveData overhead on template mount'
       );
     });
   });
