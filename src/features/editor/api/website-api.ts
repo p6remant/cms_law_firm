@@ -13,6 +13,41 @@ import type {
   Website,
 } from '../types.ts';
 
+const PRIMED_WEBSITE_TTL_MS = 45_000;
+const primedWebsiteMap = new Map<string, { website: Website; expiresAt: number }>();
+
+/**
+ * Seeds a short-lived in-memory handoff cache so navigating from "Use template"
+ * or "Edit website" into `/editor/$id` mounts `<Puck />` in 0ms without blocking
+ * behind a second full-screen loading spinner while `GET /website/:id/` refreshes.
+ */
+export function primeWebsiteCache(website: Website): void {
+  const id = website.id.trim();
+  if (!id) {
+    return;
+  }
+  primedWebsiteMap.set(id, {
+    website,
+    expiresAt: Date.now() + PRIMED_WEBSITE_TTL_MS,
+  });
+}
+
+export function peekPrimedWebsite(id: string): Website | null {
+  const trimmedId = id.trim();
+  if (!trimmedId) {
+    return null;
+  }
+  const entry = primedWebsiteMap.get(trimmedId);
+  if (!entry) {
+    return null;
+  }
+  if (Date.now() > entry.expiresAt) {
+    primedWebsiteMap.delete(trimmedId);
+    return null;
+  }
+  return entry.website;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -89,7 +124,9 @@ export async function getWebsite(id: string): Promise<Website> {
   const response = await apiClient<unknown>(WEBSITE_ENDPOINTS.DETAIL(id), {
     method: 'GET',
   });
-  return parseWebsite(response);
+  const parsed = parseWebsite(response);
+  primeWebsiteCache(parsed);
+  return parsed;
 }
 
 export async function createWebsite(payload: CreateWebsiteRequest): Promise<Website> {
@@ -97,7 +134,9 @@ export async function createWebsite(payload: CreateWebsiteRequest): Promise<Webs
     method: 'POST',
     body: JSON.stringify(normalizeWebsitePayload(payload, true)),
   });
-  return parseWebsite(response);
+  const parsed = parseWebsite(response);
+  primeWebsiteCache(parsed);
+  return parsed;
 }
 
 export async function updateWebsite(id: string, payload: UpdateWebsiteRequest): Promise<Website> {
@@ -105,7 +144,9 @@ export async function updateWebsite(id: string, payload: UpdateWebsiteRequest): 
     method: 'PUT',
     body: JSON.stringify(normalizeWebsitePayload(payload)),
   });
-  return parseWebsite(response);
+  const parsed = parseWebsite(response);
+  primeWebsiteCache(parsed);
+  return parsed;
 }
 
 export async function patchWebsite(
@@ -116,7 +157,9 @@ export async function patchWebsite(
     method: 'PATCH',
     body: JSON.stringify(normalizeWebsitePayload(payload)),
   });
-  return parseWebsite(response);
+  const parsed = parseWebsite(response);
+  primeWebsiteCache(parsed);
+  return parsed;
 }
 
 function parsePublishResponse(
@@ -198,4 +241,5 @@ export async function deleteWebsite(id: string): Promise<void> {
   if (!response.ok) {
     throw new ApiError(`Delete failed with status ${String(response.status)}`, response.status);
   }
+  primedWebsiteMap.delete(id.trim());
 }

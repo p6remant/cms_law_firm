@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
-import type { EditorTemplate } from '@/features/editor/api/template-api';
-import { createWebsite } from '@/features/editor/api/website-api';
+import { useNavigate, useRouter } from '@tanstack/react-router';
+import { ensureFullEditorTemplate, type EditorTemplate } from '@/features/editor/api/template-api';
+import { createWebsite, primeWebsiteCache } from '@/features/editor/api/website-api';
 
 export interface UseCreateWebsiteFromTemplateReturn {
   isCreating: boolean;
@@ -11,6 +11,7 @@ export interface UseCreateWebsiteFromTemplateReturn {
 
 export function useCreateWebsiteFromTemplate(): UseCreateWebsiteFromTemplateReturn {
   const navigate = useNavigate();
+  const router = useRouter();
   const isCreatingRef = useRef(false);
   const lifecycleRef = useRef(0);
   const [isCreating, setIsCreating] = useState(false);
@@ -34,11 +35,25 @@ export function useCreateWebsiteFromTemplate(): UseCreateWebsiteFromTemplateRetu
       setIsCreating(true);
       setError(null);
 
+      // Preload `/editor/$id` JS/CSS chunks in parallel with template & API resolution
+      const editorPreloadPromise = router
+        .preloadRoute({
+          to: '/editor/$id',
+          params: { id: 'preload' },
+        })
+        .catch(() => undefined);
+
       try {
-        const website = await createWebsite({
-          content: template.puckData,
-          status: 'DRAFT',
-        });
+        const fullTemplate = await ensureFullEditorTemplate(template);
+        const [website] = await Promise.all([
+          createWebsite({
+            content: fullTemplate.puckData,
+            status: 'DRAFT',
+          }),
+          editorPreloadPromise,
+        ]);
+        primeWebsiteCache(website);
+
         if (lifecycleRef.current !== lifecycle) {
           return;
         }
@@ -67,7 +82,7 @@ export function useCreateWebsiteFromTemplate(): UseCreateWebsiteFromTemplateRetu
         }
       }
     },
-    [navigate]
+    [navigate, router]
   );
 
   return { isCreating, error, createFromTemplate };

@@ -25,49 +25,6 @@
       "--color-accent-dark": "#a3845b",
       "--color-line": "#e7e7e7",
       "--color-line-dark": "#383838"
-    },
-    "classes": {
-      "body": "min-h-screen flex flex-col bg-white text-charcoal font-sans antialiased selection:bg-gold selection:text-white",
-      "skipLink": "sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-charcoal focus:text-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium",
-      "pageWrapper": "min-h-screen flex flex-col bg-white text-charcoal selection:bg-gold selection:text-white",
-      "main": "flex-1",
-      "launcherMain": "min-h-screen bg-off-white text-charcoal py-14 sm:py-20",
-      "launcherContainer": "mx-auto max-w-[1200px] px-6 sm:px-8",
-      "launcherHeader": "max-w-3xl border-b border-gray-200 pb-10",
-      "launcherEyebrowWrapper": "inline-flex items-center gap-3",
-      "launcherEyebrowDot": "h-1.5 w-1.5 rounded-full bg-gold",
-      "launcherEyebrowText": "text-[11px] font-bold uppercase tracking-[0.2em] text-gold",
-      "launcherEyebrowLine": "h-px w-10 bg-gold/40",
-      "launcherHeading": "mt-4 font-sans text-4xl sm:text-5xl font-bold tracking-tight text-charcoal",
-      "launcherDescription": "mt-4 text-base leading-relaxed text-muted",
-      "launcherHighlightText": "font-semibold text-charcoal",
-      "launcherCodeText": "text-xs bg-gray-100 px-1.5 py-0.5 border border-gray-200 text-charcoal",
-      "launcherSection": "mt-12",
-      "launcherGrid": "grid grid-cols-1 lg:grid-cols-12 gap-8",
-      "cardArticle": "lg:col-span-8 flex flex-col justify-between border border-gray-200 bg-white shadow-xs transition-all duration-200 hover:border-gold/60 hover:shadow-md",
-      "cardPreviewLink": "group relative block overflow-hidden border-b border-gray-200 bg-[#eae6e1]",
-      "cardPreviewOverlay": "absolute inset-0 z-20",
-      "cardPreviewBox": "relative h-64 sm:h-80 w-full overflow-hidden",
-      "cardPreviewScale": "pointer-events-none origin-top-left scale-[0.42] sm:scale-[0.52] w-[238%] sm:w-[192%]",
-      "cardPreviewGradient": "pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#161616]/80 via-[#161616]/30 to-transparent",
-      "cardBadgePosition": "absolute top-4 left-4 flex items-center gap-2",
-      "cardBadge": "rounded-[2px] bg-gold px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white shadow-xs",
-      "cardBody": "flex flex-1 flex-col justify-between p-6 sm:p-8",
-      "cardTopRow": "flex flex-wrap items-center justify-between gap-2",
-      "cardIdentityGroup": "flex items-center gap-3",
-      "cardEmblem": "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-off-white text-gold",
-      "cardEmblemIcon": "h-5 w-5",
-      "cardMetaLabel": "block text-[10px] font-bold uppercase tracking-[0.18em] text-gold",
-      "cardTitle": "font-sans text-2xl sm:text-3xl font-bold text-charcoal",
-      "cardTagBadge": "border border-gray-200 bg-off-white px-2.5 py-1 text-xs text-charcoal",
-      "cardDescription": "mt-4 text-sm sm:text-base leading-relaxed text-muted",
-      "cardHighlightsList": "mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-gray-200 pt-5 text-xs text-charcoal/90",
-      "cardHighlightItem": "flex items-center gap-2",
-      "cardHighlightDot": "h-1.5 w-1.5 shrink-0 rounded-full bg-gold",
-      "cardFooter": "mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-gray-200 pt-5",
-      "cardFooterNote": "text-xs text-muted",
-      "cardOpenButton": "group inline-flex items-center justify-center gap-3 rounded-[2px] bg-gold px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-gold-hover",
-      "cardOpenButtonArrow": "transition-transform group-hover:translate-x-0.5"
     }
   },
   "puckData": {
@@ -225,12 +182,36 @@
           "brandHref": "#home",
           "brandAriaLabel": "Cognia - Attorneys at Law",
           "links": [
-            { "id": "home", "label": "Home", "href": "#home" },
-            { "id": "about-us", "label": "About Us", "href": "#about-us" },
-            { "id": "practices", "label": "Practice Areas", "href": "#practices" },
-            { "id": "our-team", "label": "Our Team", "href": "#our-team" },
-            { "id": "cases", "label": "Case Studies", "href": "#cases" },
-            { "id": "contact", "label": "Contact", "href": "#contact" }
+            {
+              "id": "home",
+              "label": "Home",
+              "href": "#home"
+            },
+            {
+              "id": "about-us",
+              "label": "About Us",
+              "href": "#about-us"
+            },
+            {
+              "id": "practices",
+              "label": "Practice Areas",
+              "href": "#practices"
+            },
+            {
+              "id": "our-team",
+              "label": "Our Team",
+              "href": "#our-team"
+            },
+            {
+              "id": "cases",
+              "label": "Case Studies",
+              "href": "#cases"
+            },
+            {
+              "id": "contact",
+              "label": "Contact",
+              "href": "#contact"
+            }
           ],
           "trackedSectionIds": ["home", "about-us", "practices", "our-team", "cases", "contact"],
           "ctaLabel": "FREE CONSULTATION",
@@ -1458,10 +1439,22 @@
                           "subtitleTag": "TEAM",
                           "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
                           "socials": [
-                            { "platform": "facebook", "href": "https://facebook.com" },
-                            { "platform": "linkedin", "href": "https://linkedin.com" },
-                            { "platform": "pinterest", "href": "https://pinterest.com" },
-                            { "platform": "twitter", "href": "https://twitter.com" }
+                            {
+                              "platform": "facebook",
+                              "href": "https://facebook.com"
+                            },
+                            {
+                              "platform": "linkedin",
+                              "href": "https://linkedin.com"
+                            },
+                            {
+                              "platform": "pinterest",
+                              "href": "https://pinterest.com"
+                            },
+                            {
+                              "platform": "twitter",
+                              "href": "https://twitter.com"
+                            }
                           ]
                         },
                         {
@@ -1472,10 +1465,22 @@
                           "subtitleTag": "TEAM",
                           "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
                           "socials": [
-                            { "platform": "facebook", "href": "https://facebook.com" },
-                            { "platform": "linkedin", "href": "https://linkedin.com" },
-                            { "platform": "pinterest", "href": "https://pinterest.com" },
-                            { "platform": "twitter", "href": "https://twitter.com" }
+                            {
+                              "platform": "facebook",
+                              "href": "https://facebook.com"
+                            },
+                            {
+                              "platform": "linkedin",
+                              "href": "https://linkedin.com"
+                            },
+                            {
+                              "platform": "pinterest",
+                              "href": "https://pinterest.com"
+                            },
+                            {
+                              "platform": "twitter",
+                              "href": "https://twitter.com"
+                            }
                           ]
                         },
                         {
@@ -1486,10 +1491,22 @@
                           "subtitleTag": "TEAM",
                           "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
                           "socials": [
-                            { "platform": "facebook", "href": "https://facebook.com" },
-                            { "platform": "linkedin", "href": "https://linkedin.com" },
-                            { "platform": "pinterest", "href": "https://pinterest.com" },
-                            { "platform": "twitter", "href": "https://twitter.com" }
+                            {
+                              "platform": "facebook",
+                              "href": "https://facebook.com"
+                            },
+                            {
+                              "platform": "linkedin",
+                              "href": "https://linkedin.com"
+                            },
+                            {
+                              "platform": "pinterest",
+                              "href": "https://pinterest.com"
+                            },
+                            {
+                              "platform": "twitter",
+                              "href": "https://twitter.com"
+                            }
                           ]
                         },
                         {
@@ -1500,10 +1517,22 @@
                           "subtitleTag": "TEAM",
                           "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
                           "socials": [
-                            { "platform": "facebook", "href": "https://facebook.com" },
-                            { "platform": "linkedin", "href": "https://linkedin.com" },
-                            { "platform": "pinterest", "href": "https://pinterest.com" },
-                            { "platform": "twitter", "href": "https://twitter.com" }
+                            {
+                              "platform": "facebook",
+                              "href": "https://facebook.com"
+                            },
+                            {
+                              "platform": "linkedin",
+                              "href": "https://linkedin.com"
+                            },
+                            {
+                              "platform": "pinterest",
+                              "href": "https://pinterest.com"
+                            },
+                            {
+                              "platform": "twitter",
+                              "href": "https://twitter.com"
+                            }
                           ]
                         },
                         {
@@ -1514,10 +1543,22 @@
                           "subtitleTag": "TEAM",
                           "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
                           "socials": [
-                            { "platform": "facebook", "href": "https://facebook.com" },
-                            { "platform": "linkedin", "href": "https://linkedin.com" },
-                            { "platform": "pinterest", "href": "https://pinterest.com" },
-                            { "platform": "twitter", "href": "https://twitter.com" }
+                            {
+                              "platform": "facebook",
+                              "href": "https://facebook.com"
+                            },
+                            {
+                              "platform": "linkedin",
+                              "href": "https://linkedin.com"
+                            },
+                            {
+                              "platform": "pinterest",
+                              "href": "https://pinterest.com"
+                            },
+                            {
+                              "platform": "twitter",
+                              "href": "https://twitter.com"
+                            }
                           ]
                         },
                         {
@@ -1528,10 +1569,22 @@
                           "subtitleTag": "TEAM",
                           "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
                           "socials": [
-                            { "platform": "facebook", "href": "https://facebook.com" },
-                            { "platform": "linkedin", "href": "https://linkedin.com" },
-                            { "platform": "pinterest", "href": "https://pinterest.com" },
-                            { "platform": "twitter", "href": "https://twitter.com" }
+                            {
+                              "platform": "facebook",
+                              "href": "https://facebook.com"
+                            },
+                            {
+                              "platform": "linkedin",
+                              "href": "https://linkedin.com"
+                            },
+                            {
+                              "platform": "pinterest",
+                              "href": "https://pinterest.com"
+                            },
+                            {
+                              "platform": "twitter",
+                              "href": "https://twitter.com"
+                            }
                           ]
                         }
                       ],
@@ -1663,10 +1716,22 @@
                             "heading": "Cognia’s Skills",
                             "description": "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into specialized corporate practice, courtroom arbitration, and unparalleled client representation.",
                             "skills": [
-                              { "name": "Practice Area", "percent": 80 },
-                              { "name": "Happy Customer", "percent": 100 },
-                              { "name": "Firm Size", "percent": 70 },
-                              { "name": "Success Case", "percent": 90 }
+                              {
+                                "name": "Practice Area",
+                                "percent": 80
+                              },
+                              {
+                                "name": "Happy Customer",
+                                "percent": 100
+                              },
+                              {
+                                "name": "Firm Size",
+                                "percent": 70
+                              },
+                              {
+                                "name": "Success Case",
+                                "percent": 90
+                              }
                             ],
                             "styles": {
                               "classes": {
@@ -2533,20 +2598,47 @@
             {
               "title": "Practice Areas",
               "links": [
-                { "label": "Family Violence", "href": "#practices" },
-                { "label": "Car Accident Insurance", "href": "#practices" },
-                { "label": "Public Company Fraud", "href": "#practices" },
-                { "label": "Privacy Matter", "href": "#practices" },
-                { "label": "Failure of Apple Acquisition", "href": "#practices" }
+                {
+                  "label": "Family Violence",
+                  "href": "#practices"
+                },
+                {
+                  "label": "Car Accident Insurance",
+                  "href": "#practices"
+                },
+                {
+                  "label": "Public Company Fraud",
+                  "href": "#practices"
+                },
+                {
+                  "label": "Privacy Matter",
+                  "href": "#practices"
+                },
+                {
+                  "label": "Failure of Apple Acquisition",
+                  "href": "#practices"
+                }
               ]
             },
             {
               "title": "Featured Cases",
               "links": [
-                { "label": "Giving Million Air Its Wings", "href": "#cases" },
-                { "label": "Making Sure It's Closed", "href": "#cases" },
-                { "label": "Nighmare on Wall Street", "href": "#cases" },
-                { "label": "MaTix Tax Invation", "href": "#cases" }
+                {
+                  "label": "Giving Million Air Its Wings",
+                  "href": "#cases"
+                },
+                {
+                  "label": "Making Sure It's Closed",
+                  "href": "#cases"
+                },
+                {
+                  "label": "Nighmare on Wall Street",
+                  "href": "#cases"
+                },
+                {
+                  "label": "MaTix Tax Invation",
+                  "href": "#cases"
+                }
               ]
             }
           ],
@@ -2589,11 +2681,26 @@
           ],
           "copyrightNotice": "Copyright 2026 Cognia, All Right Reserved",
           "bottomLinks": [
-            { "label": "Home", "href": "#home" },
-            { "label": "Cases", "href": "#cases" },
-            { "label": "About", "href": "#about-us" },
-            { "label": "Legal", "href": "#practices" },
-            { "label": "Contact", "href": "#contact" }
+            {
+              "label": "Home",
+              "href": "#home"
+            },
+            {
+              "label": "Cases",
+              "href": "#cases"
+            },
+            {
+              "label": "About",
+              "href": "#about-us"
+            },
+            {
+              "label": "Legal",
+              "href": "#practices"
+            },
+            {
+              "label": "Contact",
+              "href": "#contact"
+            }
           ],
           "showBackToTop": false
         }

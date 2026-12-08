@@ -1,0 +1,1311 @@
+[
+  {
+    "id": "template-a",
+    "name": "Template A",
+    "subtitle": "Law Chambers & Legal Research — Full-Service Law Firm",
+    "description": "Editorial Nepali & English legal chambers template featuring an interactive orbital practice areas hub, chronological firm history, expandable statutory mandates, partner profiles, categorized legal FAQs, Supreme Court judgment index, and chambers directory.",
+    "badge": "Editorial Legal Theme",
+    "location": "Ramshah Path, Kathmandu, Nepal",
+    "established": "2055 B.S. (1998 A.D.)",
+    "highlights": [
+      "Interactive 5-Slot Orbital Practice Areas Hub",
+      "13 Expandable Nepali Statutory Practice Mandates",
+      "Categorized Legal FAQ & NKP Judgment Archive",
+      "Partner Profiles & Kathmandu Chambers Directory"
+    ],
+    "themeStyles": {
+      "vars": {
+        "--color-paper": "#f7f6f2",
+        "--color-paper-alt": "#efece6",
+        "--color-surface": "#ffffff",
+        "--color-dark": "#20211f",
+        "--color-dark-alt": "#181917",
+        "--color-ink": "#191919",
+        "--color-muted": "#66645f",
+        "--color-accent": "#1b633e",
+        "--color-accent-dark": "#144d30",
+        "--color-line": "#dcd9d1",
+        "--color-line-dark": "#343532"
+      }
+    },
+    "previewPuckData": {
+      "root": {
+        "props": {
+          "title": "Law Chambers & Legal Research | Advocates & Legal Consultants — Kathmandu",
+          "description": "Law Chambers & Legal Research is an established full-service law firm in Kathmandu, Nepal, providing constitutional litigation, corporate advisory, civil and criminal representation, and statutory research.",
+          "themeVars": {
+            "--color-paper": "#f7f6f2",
+            "--color-paper-alt": "#efece6",
+            "--color-surface": "#ffffff",
+            "--color-dark": "#20211f",
+            "--color-dark-alt": "#181917",
+            "--color-ink": "#191919",
+            "--color-muted": "#66645f",
+            "--color-accent": "#1b633e",
+            "--color-accent-dark": "#144d30",
+            "--color-line": "#dcd9d1",
+            "--color-line-dark": "#343532"
+          }
+        }
+      },
+      "content": [
+        {
+          "type": "NavHeader",
+          "props": {
+            "id": "nav-header-1",
+            "brandTitle": "Law Chambers",
+            "brandSubtitle": "Law Firm & Research Center",
+            "brandSecondarySubtitle": "ल चेम्बर्स एण्ड रिसर्च सेन्टर",
+            "brandHref": "#top",
+            "brandAriaLabel": "Law Chambers & Legal Research — Back to top",
+            "links": [
+              { "id": "firm", "label": "The Firm", "href": "#the-firm" },
+              { "id": "practice", "label": "Practice", "href": "#practice-areas" },
+              { "id": "foreword", "label": "Foreword", "href": "#foreword" },
+              { "id": "partners", "label": "Partners", "href": "#partners" },
+              { "id": "questions", "label": "Questions", "href": "#questions" }
+            ],
+            "trackedSectionIds": [
+              "the-firm",
+              "practice-areas",
+              "foreword",
+              "partners",
+              "questions"
+            ],
+            "ctaLabel": "Contact the Firm",
+            "ctaHref": "#contact",
+            "mobileCtaLabel": "Contact the Firm →",
+            "mobileFooterLine1": "Ramshah Path, Putalisadak, Kathmandu",
+            "mobileFooterLine2": "+977 (01) 4258910",
+            "styles": {
+              "vars": {
+                "--color-surface": "#ffffff",
+                "--color-paper": "#f7f6f2",
+                "--color-ink": "#191919",
+                "--color-muted": "#66645f",
+                "--color-accent": "#1b633e",
+                "--color-accent-dark": "#144d30",
+                "--color-line": "#dcd9d1"
+              },
+              "classes": {
+                "header": "sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-xs border-b border-line/80 transition-colors",
+                "container": "mx-auto max-w-7xl px-6 sm:px-8 lg:px-12",
+                "bar": "flex h-20 items-center justify-between gap-6",
+                "brandLink": "group flex items-center gap-3.5 focus-visible:outline-accent",
+                "emblem": "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-paper text-accent transition-colors group-hover:border-accent",
+                "emblemIcon": "h-6 w-6",
+                "brandTextCol": "flex flex-col",
+                "brandTitle": "font-serif text-xl sm:text-[1.4rem] font-semibold leading-none tracking-tight text-ink",
+                "brandSubtitle": "mt-1 text-[9.5px] font-medium uppercase tracking-[0.18em] text-muted",
+                "brandSecondarySubtitle": "mt-0.5 font-devanagari text-[10px] tracking-wide text-muted/85",
+                "desktopNav": "hidden md:flex items-center gap-7 lg:gap-8",
+                "navLinkBase": "relative py-1 text-[13.5px] font-normal transition-colors",
+                "navLinkActive": "text-accent font-medium after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-accent",
+                "navLinkInactive": "text-ink/80 hover:text-accent",
+                "desktopActionWrapper": "hidden md:flex items-center",
+                "desktopCtaButton": "inline-flex items-center justify-center rounded-[3px] bg-accent px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-surface transition-colors hover:bg-accent-dark",
+                "mobileToggleBtn": "inline-flex md:hidden items-center justify-center border border-line px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] text-ink hover:border-accent transition-colors",
+                "mobileDrawer": "md:hidden border-t border-line bg-surface px-6 py-6 sm:px-8",
+                "mobileNavList": "flex flex-col divide-y divide-line/70",
+                "mobileNavLink": "flex items-center justify-between py-3.5 text-base font-medium text-ink hover:text-accent transition-colors",
+                "mobileNavIndex": "font-serif text-xs text-muted",
+                "mobileDrawerFooter": "mt-6 pt-4 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+                "mobileAddressBox": "text-xs text-muted",
+                "mobileAddressSecondary": "mt-0.5",
+                "mobileCtaButton": "inline-flex items-center justify-center rounded-[3px] bg-accent px-5 py-3 text-xs font-medium uppercase tracking-[0.15em] text-surface hover:bg-accent-dark transition-colors"
+              }
+            }
+          }
+        },
+        {
+          "type": "Container",
+          "props": {
+            "id": "section-18",
+            "as": "section",
+            "className": "relative overflow-hidden border-b border-line bg-[#F3F5F2] py-16 sm:py-20 lg:py-24",
+            "anchorId": "top",
+            "ariaLabelledBy": "hero-heading",
+            "style": {
+              "--color-paper": "#F3F5F2",
+              "--color-surface": "#ffffff",
+              "--color-ink": "#191919",
+              "--color-muted": "#66645f",
+              "--color-accent": "#1b633e",
+              "--color-accent-dark": "#144d30",
+              "--color-line": "#dcd9d1"
+            },
+            "content": [
+              {
+                "type": "ImageNode",
+                "props": {
+                  "id": "img-1",
+                  "src": "/images/banner.jpeg",
+                  "alt": "",
+                  "wrapperClassName": "pointer-events-none absolute inset-0 z-0",
+                  "imageClassName": "object-cover object-right opacity-25 mix-blend-multiply",
+                  "fill": true,
+                  "priority": true,
+                  "sizes": "100vw",
+                  "overlayClassName": "absolute inset-0",
+                  "overlayStyle": {
+                    "background": "linear-gradient(90deg, rgba(244,246,243,0.96) 0%, rgba(244,246,243,0.88) 48%, rgba(235,241,237,0.78) 100%)"
+                  }
+                }
+              },
+              {
+                "type": "TextNode",
+                "props": {
+                  "id": "div-2",
+                  "tag": "div",
+                  "text": "न्याय",
+                  "className": "pointer-events-none select-none absolute top-4 right-6 sm:right-12 lg:right-20 z-0 font-devanagari text-7xl sm:text-8xl lg:text-[7.5rem] font-semibold tracking-tight text-accent/10 leading-none",
+                  "ariaHidden": true
+                }
+              },
+              {
+                "type": "Container",
+                "props": {
+                  "id": "div-17",
+                  "as": "div",
+                  "className": "relative z-10 mx-auto max-w-7xl px-6 sm:px-8 lg:px-12",
+                  "content": [
+                    {
+                      "type": "Container",
+                      "props": {
+                        "id": "div-16",
+                        "as": "div",
+                        "className": "grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center",
+                        "content": [
+                          {
+                            "type": "Container",
+                            "props": {
+                              "id": "div-15",
+                              "as": "div",
+                              "className": "lg:col-span-6",
+                              "content": [
+                                {
+                                  "type": "Container",
+                                  "props": {
+                                    "id": "div-6",
+                                    "as": "div",
+                                    "className": "inline-flex items-center gap-3",
+                                    "content": [
+                                      {
+                                        "type": "TextNode",
+                                        "props": {
+                                          "id": "span-3",
+                                          "tag": "span",
+                                          "text": "",
+                                          "className": "h-1.5 w-1.5 rounded-full bg-accent",
+                                          "ariaHidden": true
+                                        }
+                                      },
+                                      {
+                                        "type": "TextNode",
+                                        "props": {
+                                          "id": "span-4",
+                                          "tag": "span",
+                                          "text": "Ramshah Path, Kathmandu",
+                                          "className": "text-[11px] font-medium uppercase tracking-[0.2em] text-accent"
+                                        }
+                                      },
+                                      {
+                                        "type": "TextNode",
+                                        "props": {
+                                          "id": "span-5",
+                                          "tag": "span",
+                                          "text": "",
+                                          "className": "h-px w-10 bg-accent/40",
+                                          "ariaHidden": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "h1-9",
+                                    "tag": "h1",
+                                    "className": "mt-6 font-serif text-5xl sm:text-6xl xl:text-[4.35rem] leading-[1.06] tracking-tight",
+                                    "anchorId": "hero-heading",
+                                    "content": [
+                                      {
+                                        "type": "TextNode",
+                                        "props": {
+                                          "id": "span-7",
+                                          "tag": "span",
+                                          "text": "Defending for",
+                                          "className": "block font-semibold text-ink"
+                                        }
+                                      },
+                                      {
+                                        "type": "TextNode",
+                                        "props": {
+                                          "id": "span-8",
+                                          "tag": "span",
+                                          "text": "impartial justice.",
+                                          "className": "mt-1 block italic font-normal text-accent"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "Container",
+                                  "props": {
+                                    "id": "div-10",
+                                    "as": "div",
+                                    "className": "mt-7 h-[2px] w-14 bg-accent",
+                                    "ariaHidden": true
+                                  }
+                                },
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "p-11",
+                                    "tag": "p",
+                                    "text": "A full-service law firm practising in Nepal since 1998 — in the courts, and in the drafting of the statutes those courts apply.",
+                                    "className": "mt-6 max-w-lg text-[15px] sm:text-base leading-[1.75] text-muted"
+                                  }
+                                },
+                                {
+                                  "type": "Container",
+                                  "props": {
+                                    "id": "div-14",
+                                    "as": "div",
+                                    "className": "mt-9 flex flex-wrap items-center gap-4",
+                                    "content": [
+                                      {
+                                        "type": "LinkNode",
+                                        "props": {
+                                          "id": "link-12",
+                                          "href": "#contact",
+                                          "className": "group inline-flex items-center gap-3 rounded-[3px] bg-accent px-6 py-3.5 text-[11px] font-medium uppercase tracking-[0.16em] text-surface shadow-xs transition-colors hover:bg-accent-dark",
+                                          "text": "Contact the Firm",
+                                          "arrow": "right",
+                                          "arrowClassName": "transition-transform group-hover:translate-x-0.5"
+                                        }
+                                      },
+                                      {
+                                        "type": "LinkNode",
+                                        "props": {
+                                          "id": "link-13",
+                                          "href": "#practice-areas",
+                                          "className": "group inline-flex items-center gap-3 rounded-[3px] border border-accent/35 bg-surface/60 px-6 py-3.5 text-[11px] font-medium uppercase tracking-[0.16em] text-accent backdrop-blur-xs transition-colors hover:border-accent hover:bg-surface",
+                                          "text": "Our Practice",
+                                          "arrow": "right",
+                                          "arrowClassName": "transition-transform group-hover:translate-x-0.5"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "OrbitalShowcase",
+                            "props": {
+                              "id": "orbital-showcase-1",
+                              "centerTopLabel": "Law Chambers",
+                              "centerMainLabel": "Practice\nAreas",
+                              "centerHref": "#practice-areas",
+                              "mobileViewAllLabel": "View All →",
+                              "initialStartIndex": 6,
+                              "rotateIntervalMs": 3200,
+                              "slots": [
+                                {
+                                  "positionClass": "top-[2%] left-1/2 -translate-x-1/2",
+                                  "floatDelay": "0s",
+                                  "floatDuration": "4.4s"
+                                },
+                                {
+                                  "positionClass": "top-[29%] right-[-2%]",
+                                  "floatDelay": "0.7s",
+                                  "floatDuration": "4.8s"
+                                },
+                                {
+                                  "positionClass": "bottom-[5%] right-[5%]",
+                                  "floatDelay": "1.4s",
+                                  "floatDuration": "4.2s"
+                                },
+                                {
+                                  "positionClass": "bottom-[1%] left-[9%]",
+                                  "floatDelay": "2.1s",
+                                  "floatDuration": "4.6s"
+                                },
+                                {
+                                  "positionClass": "top-[27%] left-[-2%]",
+                                  "floatDelay": "2.8s",
+                                  "floatDuration": "5.0s"
+                                }
+                              ],
+                              "items": [
+                                {
+                                  "id": "pa-01",
+                                  "number": "01",
+                                  "label": "Business & Corporate",
+                                  "href": "#pa-business-and-corporate-law"
+                                },
+                                {
+                                  "id": "pa-02",
+                                  "number": "02",
+                                  "label": "Civil Law",
+                                  "href": "#pa-civil-law"
+                                },
+                                {
+                                  "id": "pa-03",
+                                  "number": "03",
+                                  "label": "Criminal Defence",
+                                  "href": "#pa-criminal-defence"
+                                },
+                                {
+                                  "id": "pa-04",
+                                  "number": "04",
+                                  "label": "Family Law",
+                                  "href": "#pa-family-law"
+                                },
+                                {
+                                  "id": "pa-05",
+                                  "number": "05",
+                                  "label": "Divorce Law",
+                                  "href": "#pa-divorce-law"
+                                },
+                                {
+                                  "id": "pa-06",
+                                  "number": "06",
+                                  "label": "Tort Litigation",
+                                  "href": "#pa-tort-litigation"
+                                },
+                                {
+                                  "id": "pa-07",
+                                  "number": "07",
+                                  "label": "Employment & Labour",
+                                  "href": "#pa-employment-and-labour-law"
+                                },
+                                {
+                                  "id": "pa-08",
+                                  "number": "08",
+                                  "label": "Cybercrime & IT",
+                                  "href": "#pa-cybercrime-and-it-law"
+                                },
+                                {
+                                  "id": "pa-09",
+                                  "number": "09",
+                                  "label": "Consumer Protection",
+                                  "href": "#pa-consumer-protection-law"
+                                },
+                                {
+                                  "id": "pa-10",
+                                  "number": "10",
+                                  "label": "Immigration",
+                                  "href": "#pa-immigration-law"
+                                },
+                                {
+                                  "id": "pa-11",
+                                  "number": "11",
+                                  "label": "Foreign Investment",
+                                  "href": "#pa-foreign-direct-investment"
+                                },
+                                {
+                                  "id": "pa-12",
+                                  "number": "12",
+                                  "label": "Intellectual Property",
+                                  "href": "#pa-intellectual-property-law"
+                                },
+                                {
+                                  "id": "pa-13",
+                                  "number": "13",
+                                  "label": "Secretarial & Compliance",
+                                  "href": "#pa-secretarial-and-compliance"
+                                }
+                              ],
+                              "styles": {
+                                "classes": {
+                                  "wrapper": "lg:col-span-6",
+                                  "orbitalContainer": "relative mx-auto hidden sm:block aspect-square w-full max-w-[490px] xl:max-w-[520px]",
+                                  "outerRing": "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[78%] w-[78%] rounded-full border border-accent/18",
+                                  "innerRing": "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[64%] w-[64%] rounded-full border border-dashed border-accent/30",
+                                  "haloRing": "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[39%] w-[39%] rounded-full bg-accent/10",
+                                  "centerHub": "group absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 flex h-[36%] w-[36%] flex-col items-center justify-center rounded-full bg-accent text-center text-surface shadow-[0_14px_34px_rgba(27,99,62,0.28)] transition-transform duration-300 hover:scale-[1.03]",
+                                  "centerHubTopLabel": "text-[9.5px] font-medium uppercase tracking-[0.26em] text-surface/85",
+                                  "centerHubMainLabel": "mt-1.5 font-serif text-2xl xl:text-[1.7rem] italic leading-[1.15]",
+                                  "orbitalSlotBase": "absolute z-20",
+                                  "orbitalFloatWrapper": "animate-hero-float",
+                                  "orbitalCard": "group flex min-h-[96px] w-[184px] xl:w-[196px] flex-col justify-center rounded-[10px] border border-line/50 bg-surface px-5 py-4 shadow-[0_10px_28px_rgba(25,25,25,0.08)] transition-colors duration-200 hover:border-accent/45 hover:shadow-[0_14px_34px_rgba(27,99,62,0.14)]",
+                                  "orbitalCardNumber": "block font-sans text-[11px] font-semibold tracking-[0.16em] text-accent",
+                                  "orbitalCardTitle": "mt-1.5 block font-serif text-[18px] xl:text-[19px] font-semibold italic leading-[1.22] text-ink group-hover:text-accent transition-colors",
+                                  "mobileContainer": "sm:hidden",
+                                  "mobileHeaderBar": "mb-4 flex items-center justify-between rounded-lg bg-accent px-5 py-4 text-surface",
+                                  "mobileHeaderTopLabel": "block text-[10px] uppercase tracking-[0.22em] text-surface/80",
+                                  "mobileHeaderTitle": "font-serif text-2xl italic",
+                                  "mobileHeaderLink": "text-xs uppercase tracking-[0.15em] underline underline-offset-4",
+                                  "mobileCardsGrid": "grid grid-cols-1 gap-3",
+                                  "mobileCard": "animate-hero-float group rounded-[10px] border border-line/70 bg-surface px-4 py-3.5 shadow-sm transition-colors duration-200 hover:border-accent",
+                                  "mobileCardNumber": "block text-[10px] font-semibold tracking-[0.15em] text-accent",
+                                  "mobileCardTitle": "mt-1 block font-serif text-lg font-semibold italic text-ink group-hover:text-accent"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Container",
+          "props": {
+            "id": "section-77",
+            "as": "section",
+            "className": "border-b border-line py-14 sm:py-16 lg:py-20",
+            "ariaLabelledBy": "practice-highlights-heading",
+            "style": {
+              "--color-paper": "#f7f6f2",
+              "--color-paper-alt": "#efece6",
+              "--color-ink": "#191919",
+              "--color-muted": "#66645f",
+              "--color-accent": "#1b633e",
+              "--color-line": "#dcd9d1"
+            },
+            "content": [
+              {
+                "type": "Container",
+                "props": {
+                  "id": "div-76",
+                  "as": "div",
+                  "className": "mx-auto max-w-7xl px-6 sm:px-8 lg:px-12",
+                  "content": [
+                    {
+                      "type": "Container",
+                      "props": {
+                        "id": "div-75",
+                        "as": "div",
+                        "className": "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start",
+                        "content": [
+                          {
+                            "type": "Container",
+                            "props": {
+                              "id": "div-22",
+                              "as": "div",
+                              "className": "lg:col-span-4",
+                              "content": [
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "p-19",
+                                    "tag": "p",
+                                    "text": "Law Chambers · Core Mandates",
+                                    "className": "text-xs font-medium uppercase tracking-[0.18em] text-accent"
+                                  }
+                                },
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "h2-20",
+                                    "tag": "h2",
+                                    "text": "Principal areas of statutory & courtroom practice.",
+                                    "className": "mt-3 font-serif text-2xl sm:text-3xl font-normal text-ink leading-snug",
+                                    "anchorId": "practice-highlights-heading"
+                                  }
+                                },
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "p-21",
+                                    "tag": "p",
+                                    "text": "Select a principal practice group below to examine the governing Nepali statute and scope of representation.",
+                                    "className": "mt-3 text-sm leading-relaxed text-muted"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "Container",
+                            "props": {
+                              "id": "div-74",
+                              "as": "div",
+                              "className": "lg:col-span-8",
+                              "content": [
+                                {
+                                  "type": "Container",
+                                  "props": {
+                                    "id": "ol-73",
+                                    "as": "ol",
+                                    "className": "divide-y divide-line border-t border-b border-line",
+                                    "content": [
+                                      {
+                                        "type": "Container",
+                                        "props": {
+                                          "id": "li-32",
+                                          "as": "li",
+                                          "content": [
+                                            {
+                                              "type": "LinkNode",
+                                              "props": {
+                                                "id": "link-31",
+                                                "href": "#pa-employment-and-labour-law",
+                                                "className": "group py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6 transition-colors hover:bg-paper-alt/60 px-2 -mx-2",
+                                                "content": [
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-27",
+                                                      "as": "div",
+                                                      "className": "flex items-baseline gap-4 sm:gap-6",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-23",
+                                                            "tag": "span",
+                                                            "text": "07",
+                                                            "className": "font-serif text-sm font-medium text-accent tabular-nums"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "Container",
+                                                          "props": {
+                                                            "id": "div-26",
+                                                            "as": "div",
+                                                            "content": [
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "span-24",
+                                                                  "tag": "span",
+                                                                  "text": "Employment & Labour",
+                                                                  "className": "font-serif text-xl sm:text-2xl text-ink group-hover:text-accent transition-colors"
+                                                                }
+                                                              },
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "p-25",
+                                                                  "tag": "p",
+                                                                  "text": "Employment contracts, HR bylaws, SSF compliance, and Labour Court disputes.",
+                                                                  "className": "mt-0.5 text-xs text-muted"
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-30",
+                                                      "as": "div",
+                                                      "className": "flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0 shrink-0",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-28",
+                                                            "tag": "span",
+                                                            "text": "Labour Act, 2074 (2017)",
+                                                            "className": "text-xs font-medium text-muted"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-29",
+                                                            "tag": "span",
+                                                            "text": "→",
+                                                            "className": "text-xs text-ink group-hover:translate-x-1 group-hover:text-accent transition-transform",
+                                                            "ariaHidden": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "type": "Container",
+                                        "props": {
+                                          "id": "li-42",
+                                          "as": "li",
+                                          "content": [
+                                            {
+                                              "type": "LinkNode",
+                                              "props": {
+                                                "id": "link-41",
+                                                "href": "#pa-cybercrime-and-it-law",
+                                                "className": "group py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6 transition-colors hover:bg-paper-alt/60 px-2 -mx-2",
+                                                "content": [
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-37",
+                                                      "as": "div",
+                                                      "className": "flex items-baseline gap-4 sm:gap-6",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-33",
+                                                            "tag": "span",
+                                                            "text": "08",
+                                                            "className": "font-serif text-sm font-medium text-accent tabular-nums"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "Container",
+                                                          "props": {
+                                                            "id": "div-36",
+                                                            "as": "div",
+                                                            "content": [
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "span-34",
+                                                                  "tag": "span",
+                                                                  "text": "Cybercrime & IT",
+                                                                  "className": "font-serif text-xl sm:text-2xl text-ink group-hover:text-accent transition-colors"
+                                                                }
+                                                              },
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "p-35",
+                                                                  "tag": "p",
+                                                                  "text": "Cyber offences, digital evidence, data privacy, and technology contracts.",
+                                                                  "className": "mt-0.5 text-xs text-muted"
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-40",
+                                                      "as": "div",
+                                                      "className": "flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0 shrink-0",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-38",
+                                                            "tag": "span",
+                                                            "text": "Electronic Transactions Act, 2063",
+                                                            "className": "text-xs font-medium text-muted"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-39",
+                                                            "tag": "span",
+                                                            "text": "→",
+                                                            "className": "text-xs text-ink group-hover:translate-x-1 group-hover:text-accent transition-transform",
+                                                            "ariaHidden": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "type": "Container",
+                                        "props": {
+                                          "id": "li-52",
+                                          "as": "li",
+                                          "content": [
+                                            {
+                                              "type": "LinkNode",
+                                              "props": {
+                                                "id": "link-51",
+                                                "href": "#pa-consumer-protection-law",
+                                                "className": "group py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6 transition-colors hover:bg-paper-alt/60 px-2 -mx-2",
+                                                "content": [
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-47",
+                                                      "as": "div",
+                                                      "className": "flex items-baseline gap-4 sm:gap-6",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-43",
+                                                            "tag": "span",
+                                                            "text": "09",
+                                                            "className": "font-serif text-sm font-medium text-accent tabular-nums"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "Container",
+                                                          "props": {
+                                                            "id": "div-46",
+                                                            "as": "div",
+                                                            "content": [
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "span-44",
+                                                                  "tag": "span",
+                                                                  "text": "Consumer Protection",
+                                                                  "className": "font-serif text-xl sm:text-2xl text-ink group-hover:text-accent transition-colors"
+                                                                }
+                                                              },
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "p-45",
+                                                                  "tag": "p",
+                                                                  "text": "Product liability, regulatory inspections, and market competition claims.",
+                                                                  "className": "mt-0.5 text-xs text-muted"
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-50",
+                                                      "as": "div",
+                                                      "className": "flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0 shrink-0",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-48",
+                                                            "tag": "span",
+                                                            "text": "Consumer Protection Act, 2075",
+                                                            "className": "text-xs font-medium text-muted"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-49",
+                                                            "tag": "span",
+                                                            "text": "→",
+                                                            "className": "text-xs text-ink group-hover:translate-x-1 group-hover:text-accent transition-transform",
+                                                            "ariaHidden": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "type": "Container",
+                                        "props": {
+                                          "id": "li-62",
+                                          "as": "li",
+                                          "content": [
+                                            {
+                                              "type": "LinkNode",
+                                              "props": {
+                                                "id": "link-61",
+                                                "href": "#pa-immigration-law",
+                                                "className": "group py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6 transition-colors hover:bg-paper-alt/60 px-2 -mx-2",
+                                                "content": [
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-57",
+                                                      "as": "div",
+                                                      "className": "flex items-baseline gap-4 sm:gap-6",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-53",
+                                                            "tag": "span",
+                                                            "text": "10",
+                                                            "className": "font-serif text-sm font-medium text-accent tabular-nums"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "Container",
+                                                          "props": {
+                                                            "id": "div-56",
+                                                            "as": "div",
+                                                            "content": [
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "span-54",
+                                                                  "tag": "span",
+                                                                  "text": "Immigration",
+                                                                  "className": "font-serif text-xl sm:text-2xl text-ink group-hover:text-accent transition-colors"
+                                                                }
+                                                              },
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "p-55",
+                                                                  "tag": "p",
+                                                                  "text": "Business and investor visas, work permits, and NRN statutory rights.",
+                                                                  "className": "mt-0.5 text-xs text-muted"
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-60",
+                                                      "as": "div",
+                                                      "className": "flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0 shrink-0",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-58",
+                                                            "tag": "span",
+                                                            "text": "Immigration Act, 2049 · NRN Act",
+                                                            "className": "text-xs font-medium text-muted"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-59",
+                                                            "tag": "span",
+                                                            "text": "→",
+                                                            "className": "text-xs text-ink group-hover:translate-x-1 group-hover:text-accent transition-transform",
+                                                            "ariaHidden": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "type": "Container",
+                                        "props": {
+                                          "id": "li-72",
+                                          "as": "li",
+                                          "content": [
+                                            {
+                                              "type": "LinkNode",
+                                              "props": {
+                                                "id": "link-71",
+                                                "href": "#pa-foreign-direct-investment",
+                                                "className": "group py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6 transition-colors hover:bg-paper-alt/60 px-2 -mx-2",
+                                                "content": [
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-67",
+                                                      "as": "div",
+                                                      "className": "flex items-baseline gap-4 sm:gap-6",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-63",
+                                                            "tag": "span",
+                                                            "text": "11",
+                                                            "className": "font-serif text-sm font-medium text-accent tabular-nums"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "Container",
+                                                          "props": {
+                                                            "id": "div-66",
+                                                            "as": "div",
+                                                            "content": [
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "span-64",
+                                                                  "tag": "span",
+                                                                  "text": "Foreign Investment",
+                                                                  "className": "font-serif text-xl sm:text-2xl text-ink group-hover:text-accent transition-colors"
+                                                                }
+                                                              },
+                                                              {
+                                                                "type": "TextNode",
+                                                                "props": {
+                                                                  "id": "p-65",
+                                                                  "tag": "p",
+                                                                  "text": "Department of Industry approvals, NRB repatriation, and cross-border structuring.",
+                                                                  "className": "mt-0.5 text-xs text-muted"
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "type": "Container",
+                                                    "props": {
+                                                      "id": "div-70",
+                                                      "as": "div",
+                                                      "className": "flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0 shrink-0",
+                                                      "content": [
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-68",
+                                                            "tag": "span",
+                                                            "text": "FITTA, 2075 (2019)",
+                                                            "className": "text-xs font-medium text-muted"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "TextNode",
+                                                          "props": {
+                                                            "id": "span-69",
+                                                            "tag": "span",
+                                                            "text": "→",
+                                                            "className": "text-xs text-ink group-hover:translate-x-1 group-hover:text-accent transition-transform",
+                                                            "ariaHidden": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "template-b",
+    "name": "Template B",
+    "subtitle": "Cognia Attorneys at Law — Corporate, Commercial & Litigation",
+    "description": "Neoclassical dark-and-gold law firm single-page template featuring a multi-slide hero carousel, overlapping executive story card, video spotlight, 3-pillar core principles, counter statistics, 6-card practice areas grid, dark library consultation form, attorney profiles with skill progress bars, case studies carousel, client testimonials, FAQ accordion, and Kathmandu chambers directory.",
+    "badge": "Classical Corporate Theme",
+    "location": "Babarmahal, Ramshah Path, Kathmandu, Nepal",
+    "established": "20+ Years of Excellence",
+    "highlights": [
+      "Neoclassical Full-Bleed Hero Slider & Floating Executive Card",
+      "6 Practice Areas Grid & Dark Library Consultation Form",
+      "6-Attorney Team Grid, Skill Progress Bars & Case Studies Carousel",
+      "Client Testimonials Slider, Dark FAQ Accordion & Interactive Map"
+    ],
+    "themeStyles": {
+      "vars": {
+        "--color-paper": "#ffffff",
+        "--color-paper-alt": "#f8f9fa",
+        "--color-surface": "#ffffff",
+        "--color-dark": "#1a1a1a",
+        "--color-dark-alt": "#161616",
+        "--color-ink": "#1a1a1a",
+        "--color-muted": "#7c7c7c",
+        "--color-accent": "#b5966d",
+        "--color-accent-dark": "#a3845b",
+        "--color-line": "#e7e7e7",
+        "--color-line-dark": "#383838"
+      }
+    },
+    "previewPuckData": {
+      "root": {
+        "props": {
+          "title": "Cognia Attorneys at Law – Advocates & Legal Consultants, Kathmandu, Nepal",
+          "description": "Premier corporate, commercial, and litigation law firm in Kathmandu, Nepal. Specialized counsel in foreign direct investment (FDI), banking regulation, land law, and Supreme Court appellate advocacy.",
+          "themeVars": {
+            "--color-paper": "#ffffff",
+            "--color-paper-alt": "#f8f9fa",
+            "--color-surface": "#ffffff",
+            "--color-dark": "#1a1a1a",
+            "--color-dark-alt": "#161616",
+            "--color-ink": "#1a1a1a",
+            "--color-muted": "#7c7c7c",
+            "--color-accent": "#b5966d",
+            "--color-accent-dark": "#a3845b",
+            "--color-line": "#e7e7e7",
+            "--color-line-dark": "#383838"
+          }
+        }
+      },
+      "content": [
+        {
+          "type": "Container",
+          "props": {
+            "id": "topbar-1",
+            "as": "div",
+            "anchorId": "home",
+            "className": "hidden lg:block bg-white border-b border-gray-100 py-6",
+            "content": [
+              {
+                "type": "Container",
+                "props": {
+                  "id": "topbar-inner",
+                  "as": "div",
+                  "className": "max-w-[1200px] mx-auto px-4 flex items-center justify-between gap-6",
+                  "content": [
+                    {
+                      "type": "LinkNode",
+                      "props": {
+                        "id": "topbar-logo-link",
+                        "href": "#home",
+                        "className": "flex items-center group",
+                        "content": [
+                          {
+                            "type": "ImageNode",
+                            "props": {
+                              "id": "topbar-logo-img",
+                              "src": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                              "alt": "Cognia - Attorneys at Law",
+                              "width": 260,
+                              "height": 70,
+                              "priority": true,
+                              "imageClassName": "h-12 sm:h-14 lg:h-[56px] w-auto object-contain transition-all duration-200"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Container",
+                      "props": {
+                        "id": "topbar-indicators",
+                        "as": "div",
+                        "className": "flex flex-wrap items-center justify-center lg:justify-end gap-6 sm:gap-8",
+                        "content": [
+                          {
+                            "type": "Container",
+                            "props": {
+                              "id": "topbar-phone",
+                              "as": "div",
+                              "className": "flex items-center space-x-3",
+                              "content": [
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "topbar-phone-label",
+                                    "tag": "span",
+                                    "text": "Phone",
+                                    "className": "block text-xs font-bold text-[#1a1a1a] leading-none mb-1"
+                                  }
+                                },
+                                {
+                                  "type": "LinkNode",
+                                  "props": {
+                                    "id": "topbar-phone-link",
+                                    "href": "tel:+977 1-4256789",
+                                    "text": "+977 1-4256789",
+                                    "className": "text-xs text-[#7c7c7c] hover:text-[#b5966d] transition-colors"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "Container",
+                            "props": {
+                              "id": "topbar-email",
+                              "as": "div",
+                              "className": "flex items-center space-x-3",
+                              "content": [
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "topbar-email-label",
+                                    "tag": "span",
+                                    "text": "Contact Email",
+                                    "className": "block text-xs font-bold text-[#1a1a1a] leading-none mb-1"
+                                  }
+                                },
+                                {
+                                  "type": "LinkNode",
+                                  "props": {
+                                    "id": "topbar-email-link",
+                                    "href": "mailto:contact@cognialaw.com.np",
+                                    "text": "contact@cognialaw.com.np",
+                                    "className": "text-xs text-[#7c7c7c] hover:text-[#b5966d] transition-colors"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "Container",
+                            "props": {
+                              "id": "topbar-hours",
+                              "as": "div",
+                              "className": "flex items-center space-x-3 hidden sm:flex",
+                              "content": [
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "topbar-hours-label",
+                                    "tag": "span",
+                                    "text": "Working Hours",
+                                    "className": "block text-xs font-bold text-[#1a1a1a] leading-none mb-1"
+                                  }
+                                },
+                                {
+                                  "type": "TextNode",
+                                  "props": {
+                                    "id": "topbar-hours-value",
+                                    "tag": "span",
+                                    "text": "Sun - Fri : 10:00 - 17:00 (Sat: Closed)",
+                                    "className": "text-xs text-[#7c7c7c]"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "NavHeader",
+          "props": {
+            "id": "navbar-1",
+            "brandTitle": "Cognia",
+            "brandSubtitle": "Attorneys at Law",
+            "brandLogo": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+            "brandHref": "#home",
+            "brandAriaLabel": "Cognia - Attorneys at Law",
+            "links": [
+              { "id": "home", "label": "Home", "href": "#home" },
+              { "id": "about-us", "label": "About Us", "href": "#about-us" },
+              { "id": "practices", "label": "Practice Areas", "href": "#practices" },
+              { "id": "our-team", "label": "Our Team", "href": "#our-team" },
+              { "id": "cases", "label": "Case Studies", "href": "#cases" },
+              { "id": "contact", "label": "Contact", "href": "#contact" }
+            ],
+            "trackedSectionIds": ["home", "about-us", "practices", "our-team", "cases", "contact"],
+            "ctaLabel": "FREE CONSULTATION",
+            "ctaHref": "#consultation",
+            "mobileCtaLabel": "FREE CONSULTATION",
+            "mobileFooterLine1": "Babarmahal, Ramshah Path, Kathmandu, Nepal",
+            "mobileFooterLine2": "+977 1-4256789",
+            "styles": {
+              "vars": {
+                "--color-surface": "#f7f7f7",
+                "--color-paper": "#ffffff",
+                "--color-ink": "#262626",
+                "--color-muted": "#8e8e8e",
+                "--color-accent": "#b5966d",
+                "--color-accent-dark": "#a3845b",
+                "--color-line": "#e7e7e7"
+              },
+              "classes": {
+                "header": "sticky top-0 z-40 w-full bg-[#f7f7f7] border-y border-[#e7e7e7] transition-all duration-300",
+                "container": "max-w-[1200px] mx-auto px-4",
+                "bar": "flex h-[78px] items-center justify-between",
+                "brandLink": "lg:hidden flex items-center group",
+                "desktopNav": "hidden lg:flex items-center space-x-7 xl:space-x-8",
+                "navLinkBase": "text-[15px] font-medium font-sans capitalize transition-colors cursor-pointer",
+                "navLinkActive": "text-[#262626] font-semibold",
+                "navLinkInactive": "text-[#8e8e8e] hover:text-[#b5966d]",
+                "desktopActionWrapper": "hidden lg:flex items-center",
+                "desktopCtaButton": "bg-[#b5966d] hover:bg-[#a3845b] text-white px-7 py-3 text-xs font-bold uppercase tracking-wider rounded-[3px] transition-all",
+                "mobileToggleBtn": "lg:hidden w-9 h-9 border border-[#222222]/80 hover:border-[#b5966d] rounded-[2px] flex items-center justify-center text-[#222222]",
+                "mobileDrawer": "lg:hidden bg-[#1e1e1e] text-white px-6 py-6",
+                "mobileNavList": "flex flex-col divide-y divide-white/10",
+                "mobileNavLink": "py-3.5 font-sans text-[13px] font-bold tracking-[0.14em] uppercase text-white/90 hover:text-[#b5966d]",
+                "mobileCtaButton": "mt-4 inline-flex items-center justify-center bg-[#b5966d] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white"
+              }
+            }
+          }
+        },
+        {
+          "type": "HeroSlider",
+          "props": {
+            "id": "hero-exact-1",
+            "anchorId": "home-section",
+            "autoplayDurationMs": 6500,
+            "slides": [
+              {
+                "id": "slide-1",
+                "title": "Cognia Law Associates",
+                "subtitle": "Premier Corporate & Litigation Law Firm in Kathmandu, Nepal.\nWith more than 20 years of courtroom and transactional excellence.",
+                "buttonText": "CONTACT NOW",
+                "buttonHref": "#contact",
+                "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg"
+              },
+              {
+                "id": "slide-2",
+                "title": "High-Impact Legal Advisory in Nepal",
+                "subtitle": "Strategic appellate advocacy before the Supreme Court and specialized\ncounsel for commercial enterprises, foreign investors, and financial institutions.",
+                "buttonText": "OUR PRACTICES",
+                "buttonHref": "#practices",
+                "image": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg"
+              }
+            ],
+            "styles": {
+              "classes": {
+                "section": "relative w-full min-h-[580px] sm:min-h-[620px] lg:min-h-[680px] flex items-center bg-[#eae6e1] overflow-hidden select-none",
+                "overlay": "absolute inset-0 z-10 bg-white/25 backdrop-blur-[0.5px] pointer-events-none",
+                "contentContainer": "relative z-20 max-w-[1200px] mx-auto w-full px-6 sm:px-12 lg:px-16 pt-16 pb-36 lg:pb-44",
+                "accentBar": "w-12 h-[3px] bg-[#1a1a1a] mb-6",
+                "title": "font-sans text-4xl sm:text-5xl lg:text-[62px] text-[#1a1a1a] font-bold leading-[1.15] mb-6 tracking-tight",
+                "subtitle": "font-sans text-sm sm:text-base text-[#1a1a1a]/80 leading-relaxed whitespace-pre-line mb-8 max-w-xl",
+                "ctaButton": "inline-flex items-center space-x-3 bg-[#b5966d] hover:bg-[#a3845b] text-white px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] rounded-[2px] transition-all"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]
