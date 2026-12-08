@@ -256,12 +256,6 @@
   gap: var(--puck-columns-gap, 1rem);
 }
 
-/* Editor-only column header strip, aligned to the authored tracks. */
-.puck-columns-header {
-  grid-template-columns: var(--puck-columns-template, repeat(2, minmax(0, 1fr)));
-  gap: var(--puck-columns-gap, 1rem);
-}
-
 /*
  * Empty bands: the real drop target is still Puck's single grid dropzone, but
  * its default dashed slab is hidden and replaced by one card per track, so the
@@ -281,12 +275,6 @@
 [data-puck-dragging] .puck-columns-grid.puck-columns-band-framed:empty {
   background: transparent;
   outline: none;
-}
-
-/* The strip has its own chrome; Puck's overlay-portal hover outline is noise. */
-[data-puck-entry] [data-puck-overlay-portal].puck-columns-header:hover,
-[data-puck-entry] [data-puck-overlay-portal].puck-columns-header:focus-within {
-  outline: none !important;
 }
 
 @container (max-width: 1023.98px) {

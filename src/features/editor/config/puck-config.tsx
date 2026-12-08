@@ -1,6 +1,6 @@
 import { type ComponentType, type CSSProperties } from 'react';
 import type { CustomField } from '@puckeditor/core';
-import { type ArrayField, type ObjectField, type PuckContext } from '@puckeditor/core';
+import { FieldTab, type ArrayField, type ObjectField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { BlockWidthWrapper } from '@/features/editor/components/BlockWidthWrapper';
 import { blockComponents } from '@/features/editor/config/block-components';
@@ -18,6 +18,7 @@ import {
   VideoBlock,
 } from '@/features/editor/components/blocks';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
+import { RowBlock } from '@/editor-kit/blocks/row/RowBlock';
 import {
   createFormButtonActionFields,
   resolveFormButtonActionFields,
@@ -25,6 +26,7 @@ import {
 import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import { MediaUploadInput } from '@/features/editor/components/MediaUploadField';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
+import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
 import { Footer2, FooterSimple } from '@/features/editor/components/footer';
 import { MapBlock } from '@/features/editor/components/MapBlock';
@@ -72,6 +74,7 @@ import {
   type HeroSlideItem,
   type LayoutFieldProps,
   type MediaType,
+  type NavItem,
   type PuckConfig,
   type PuckPageData,
   type SocialLinkItem,
@@ -250,19 +253,19 @@ const FAQ_ALLOW_MULTIPLE_OPTIONS: { label: string; value: boolean }[] = [
   { label: 'Multiple', value: true },
 ];
 
-const faqItemsField: ArrayField<FAQItem[]> = {
-  type: 'array',
+const faqItemsField: CustomField<FAQItem[]> = createRepeaterField<FAQItem>({
   label: 'FAQ Items',
-  getItemSummary: (item) => item.question || 'FAQ Item',
-  defaultItemProps: {
+  defaultItem: {
     question: 'New question?',
     answer: 'Provide a clear, concise answer here.',
   },
-  arrayFields: {
-    question: { type: 'text', label: 'Question' },
-    answer: { type: 'textarea', label: 'Answer' },
-  },
-};
+  getSummary: (item) => item.question || 'FAQ Item',
+  addLabel: 'Add question',
+  fields: [
+    { type: 'text', key: 'question', label: 'Question' },
+    { type: 'textarea', key: 'answer', label: 'Answer' },
+  ],
+});
 
 const faqContactCtaField: ObjectField<FAQContactCTAProps> = {
   type: 'object',
@@ -283,24 +286,24 @@ const faqContactCtaField: ObjectField<FAQContactCTAProps> = {
   },
 };
 
-const statItemsField: ArrayField<StatItem[]> = {
-  type: 'array',
+const statItemsField: CustomField<StatItem[]> = createRepeaterField<StatItem>({
   label: 'Metrics',
-  getItemSummary: (item) =>
-    item.value && item.label
-      ? `${item.value} — ${item.label}`
-      : item.label || item.value || 'Metric',
-  defaultItemProps: {
+  defaultItem: {
     value: '95%',
     label: 'New Metric',
     description: 'Brief supporting context for this figure.',
   },
-  arrayFields: {
-    value: { type: 'text', label: 'Metric Value' },
-    label: { type: 'text', label: 'Metric Label' },
-    description: { type: 'textarea', label: 'Supporting Note (Optional)' },
-  },
-};
+  getSummary: (item) =>
+    item.value && item.label
+      ? `${item.value} — ${item.label}`
+      : item.label || item.value || 'Metric',
+  addLabel: 'Add metric',
+  fields: [
+    { type: 'text', key: 'value', label: 'Metric Value' },
+    { type: 'text', key: 'label', label: 'Metric Label' },
+    { type: 'textarea', key: 'description', label: 'Supporting Note (Optional)' },
+  ],
+});
 
 const FEATURE_COLUMNS_OPTIONS: { label: string; value: 2 | 3 | 4 }[] = [
   { label: '2 Columns', value: 2 },
@@ -337,25 +340,37 @@ const FEATURE_ICON_OPTIONS: { label: string; value: FeatureIconName }[] = FEATUR
   })
 );
 
-const featureItemsField: ArrayField<FeatureItem[]> = {
-  type: 'array',
+const featureItemsField: CustomField<FeatureItem[]> = createRepeaterField<FeatureItem>({
   label: 'Feature Items',
-  getItemSummary: (item) => item.title || 'Feature Item',
-  defaultItemProps: {
+  defaultItem: {
     icon: 'check-circle',
     title: 'New Feature',
     description: 'Describe how this capability supports clear execution.',
   },
-  arrayFields: {
-    icon: {
+  getSummary: (item) => item.title || 'Feature Item',
+  addLabel: 'Add feature card',
+  fields: [
+    {
       type: 'select',
+      key: 'icon',
       label: 'Icon',
       options: FEATURE_ICON_OPTIONS,
     },
-    title: { type: 'text', label: 'Title' },
-    description: { type: 'textarea', label: 'Description' },
-  },
-};
+    { type: 'text', key: 'title', label: 'Title' },
+    { type: 'textarea', key: 'description', label: 'Description' },
+  ],
+});
+
+const headerNavItemsField: CustomField<NavItem[]> = createRepeaterField<NavItem>({
+  label: 'Navigation Links',
+  defaultItem: { label: 'New link', href: '#section' },
+  getSummary: (item) => item.label || 'Nav Item',
+  addLabel: 'Add nav link',
+  fields: [
+    { type: 'text', key: 'label', label: 'Label' },
+    { type: 'text', key: 'href', label: 'Link URL / Anchor' },
+  ],
+});
 
 type ResizableRenderProps = {
   id: string;
@@ -476,18 +491,9 @@ const puckComponents: PuckConfig['components'] = {
     fields: {
       brandName: { type: 'text', label: 'Brand Name', contentEditable: true },
       logoUrl: { type: 'text', label: 'Logo URL' },
-      navItems: {
-        type: 'array',
-        label: 'Navigation Links',
-        getItemSummary: (item) => item.label || 'Nav Item',
-        defaultItemProps: {
-          label: 'Practice Areas',
-        },
-        arrayFields: {
-          label: { type: 'text', label: 'Label', contentEditable: true },
-        },
-      },
+      navItems: headerNavItemsField,
       ctaLabel: { type: 'text', label: 'CTA Label', contentEditable: true },
+      ctaHref: { type: 'text', label: 'CTA Link URL / Anchor' },
       showCta: {
         type: 'radio',
         label: 'Show CTA',
@@ -513,6 +519,7 @@ const puckComponents: PuckConfig['components'] = {
             {fields.logoUrl}
             {fields.navItems}
             {fields.ctaLabel}
+            {fields.ctaHref}
           </>
         }
         appearance={
@@ -529,13 +536,14 @@ const puckComponents: PuckConfig['components'] = {
       brandName: 'Vanguard Legal LLP',
       logoUrl: '',
       navItems: [
-        { label: 'Practice Areas' },
-        { label: 'Our Attorneys' },
-        { label: 'Case Results' },
-        { label: 'Insights' },
-        { label: 'Contact' },
+        { label: 'Practice Areas', href: '#practice-areas' },
+        { label: 'Our Attorneys', href: '#our-attorneys' },
+        { label: 'Case Results', href: '#case-results' },
+        { label: 'Insights', href: '#insights' },
+        { label: 'Contact', href: '#contact' },
       ],
       ctaLabel: 'Book Consultation',
+      ctaHref: '#contact',
       showCta: true,
       sticky: false,
       theme: 'light',
@@ -1357,7 +1365,7 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   Grid: {
-    label: 'Grid',
+    label: 'Grid (legacy)',
     fields: {
       items: { type: 'slot' },
       columns: {
@@ -1390,20 +1398,31 @@ const puckComponents: PuckConfig['components'] = {
       items: [],
       layout: DEFAULT_LAYOUT,
     },
-    render: ({ columns, gap, layout, puck }) => (
-      <BlockLayout layout={layout}>
-        <PuckSlot
-          puck={puck}
-          zone="items"
-          style={{ gap: `${String(gap)}px` }}
-          className={`grid ${getGridColumnsClass(columns)}`}
-        />
-      </BlockLayout>
-    ),
+    render: ({ columns, gap, layout, puck, items }) => {
+      const className = `grid ${getGridColumnsClass(columns)}`;
+      const style = { gap: `${String(gap)}px` };
+      const Items = items;
+
+      return (
+        <BlockLayout layout={layout}>
+          {puck.isEditing ? (
+            <PuckSlot
+              puck={puck}
+              zone="items"
+              style={style}
+              className={className}
+              minEmptyHeight={40}
+            />
+          ) : (
+            <Items style={style} className={className} />
+          )}
+        </BlockLayout>
+      );
+    },
   },
 
   Flex: {
-    label: 'Flex',
+    label: 'Row / Stack',
     fields: {
       items: { type: 'slot' },
       direction: {
@@ -1420,52 +1439,58 @@ const puckComponents: PuckConfig['components'] = {
         options: [
           { label: 'Start', value: 'start' },
           { label: 'Center', value: 'center' },
+          { label: 'End', value: 'end' },
           { label: 'Space Between', value: 'between' },
         ],
       },
+      alignItems: {
+        type: 'select',
+        label: 'Align items',
+        options: [
+          { label: 'Top', value: 'start' },
+          { label: 'Center', value: 'center' },
+          { label: 'Bottom', value: 'end' },
+          { label: 'Stretch', value: 'stretch' },
+        ],
+      },
       gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      distribution: {
+        type: 'radio',
+        label: 'Distribution',
+        options: [
+          { label: 'Auto', value: 'auto' },
+          { label: 'Zones', value: 'zones' },
+        ],
+      },
+      sticky: {
+        type: 'radio',
+        label: 'Sticky',
+        options: BOOLEAN_RADIO_OPTIONS,
+      },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
-      <FieldTabs
-        content={fields.items}
-        appearance={
-          <>
-            {fields.direction}
-            {fields.justify}
-            {fields.gap}
-            {fields.layout}
-          </>
-        }
-      />
+      <FieldTab label="Style">
+        {fields.direction}
+        {fields.justify}
+        {fields.alignItems}
+        {fields.gap}
+        {fields.distribution}
+        {fields.sticky}
+        {fields.layout}
+      </FieldTab>
     ),
     defaultProps: {
       direction: 'row',
       justify: 'start',
+      alignItems: 'stretch',
+      distribution: 'auto',
+      sticky: false,
       gap: 16,
       items: [],
       layout: DEFAULT_LAYOUT,
     },
-    render: ({ direction, justify, gap, layout, puck }) => {
-      const justifyClass =
-        justify === 'center'
-          ? 'justify-center'
-          : justify === 'between'
-            ? 'justify-between'
-            : 'justify-start';
-      const directionClass = direction === 'column' ? 'flex-col' : 'flex-row flex-wrap';
-
-      return (
-        <BlockLayout layout={layout}>
-          <PuckSlot
-            puck={puck}
-            zone="items"
-            style={{ gap: `${String(gap)}px` }}
-            className={`flex ${directionClass} ${justifyClass}`}
-          />
-        </BlockLayout>
-      );
-    },
+    render: (props) => <RowBlock {...props} />,
   },
 
   Space: {

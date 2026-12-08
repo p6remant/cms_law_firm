@@ -200,6 +200,7 @@ function MapBlockEditor({
           onClose={closeToolbar}
           ariaLabel="Map settings"
           label="Map"
+          componentId={id}
           onDuplicate={canDuplicate ? duplicateBlock : undefined}
           onDelete={canDelete ? deleteBlock : undefined}
         >

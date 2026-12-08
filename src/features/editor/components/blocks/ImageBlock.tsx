@@ -108,7 +108,7 @@ export function ImageBlock({
                       </>
                     ) : (
                       <div
-                        className={`flex min-h-52 w-full flex-col items-center justify-center p-6 text-center ${
+                        className={`flex min-h-20 w-full flex-col items-center justify-center p-6 text-center ${
                           isDark ? 'text-slate-400' : 'text-slate-500'
                         }`}
                       >

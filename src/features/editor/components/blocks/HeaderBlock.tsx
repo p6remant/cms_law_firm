@@ -3,11 +3,22 @@ import { Menu, Scale, X } from 'lucide-react';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import type { HeaderProps } from '@/features/editor/types';
 
+function getNavigationHref(label: string, href?: string): string {
+  if (href) return href;
+
+  const anchor = label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `#${anchor}`;
+}
+
 export function HeaderBlock({
   brandName,
   logoUrl,
   navItems,
   ctaLabel,
+  ctaHref,
   showCta,
   sticky,
   theme,
@@ -15,6 +26,7 @@ export function HeaderBlock({
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isDark = theme === 'dark';
+  const resolvedCtaHref = ctaHref?.trim() || '#contact';
 
   return (
     <header
@@ -47,22 +59,22 @@ export function HeaderBlock({
 
           <nav className="hidden items-center gap-8 md:flex">
             {navItems.map((item, idx) => (
-              <button
+              <a
                 key={`${item.label}-${String(idx)}`}
-                type="button"
+                href={getNavigationHref(item.label, item.href)}
                 className={`text-sm font-medium transition-colors ${
                   isDark ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {item.label}
-              </button>
+              </a>
             ))}
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
             {showCta && ctaLabel && (
-              <button
-                type="button"
+              <a
+                href={resolvedCtaHref}
                 className={`inline-flex items-center px-5 py-2.5 text-sm font-semibold transition-colors ${
                   isDark
                     ? 'bg-white text-neutral-950 hover:bg-slate-100'
@@ -70,7 +82,7 @@ export function HeaderBlock({
                 }`}
               >
                 {ctaLabel}
-              </button>
+              </a>
             )}
           </div>
 
@@ -98,9 +110,9 @@ export function HeaderBlock({
           >
             <nav className="flex flex-col space-y-1">
               {navItems.map((item, idx) => (
-                <button
+                <a
                   key={`mobile-${item.label}-${String(idx)}`}
-                  type="button"
+                  href={getNavigationHref(item.label, item.href)}
                   className={`px-3 py-2 text-left text-sm font-medium ${
                     isDark
                       ? 'text-slate-300 hover:bg-neutral-900 hover:text-white'
@@ -108,19 +120,19 @@ export function HeaderBlock({
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               ))}
             </nav>
             {showCta && ctaLabel && (
               <div className="pt-2">
-                <button
-                  type="button"
-                  className={`w-full px-4 py-2.5 text-center text-sm font-semibold ${
+                <a
+                  href={resolvedCtaHref}
+                  className={`block w-full px-4 py-2.5 text-center text-sm font-semibold ${
                     isDark ? 'bg-white text-neutral-950' : 'bg-slate-900 text-white'
                   }`}
                 >
                   {ctaLabel}
-                </button>
+                </a>
               </div>
             )}
           </div>

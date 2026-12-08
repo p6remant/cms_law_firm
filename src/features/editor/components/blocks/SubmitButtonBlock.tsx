@@ -204,6 +204,7 @@ function SubmitButtonEditor({
         onClose={closeToolbar}
         ariaLabel="Submit button settings"
         label="Submit button"
+        componentId={id}
         onDuplicate={canDuplicate ? duplicateBlock : undefined}
         onDelete={canDelete ? deleteBlock : undefined}
       >

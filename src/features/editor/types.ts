@@ -105,6 +105,69 @@ export type GridProps = WithLayout<{
   items: Slot;
 }>;
 
+/**
+ * A nestable vertical container. Unlike a Columns band cell, a Column owns its
+ * own slot, so it can hold one or many blocks, accept another Column/Row, and
+ * be targeted directly when dropping content.
+ */
+export type ColumnBlockProps = WithLayout<{
+  items: Slot;
+  gap: number;
+  /** Cross-axis alignment inside the column (left/center/right). */
+  horizontalAlign: ColumnsAlignItems;
+  /** Main-axis alignment inside the column (top/center/bottom). */
+  verticalAlign: ColumnsAlignItems;
+  backgroundColor?: string;
+  borderWidth?: number;
+  borderColor?: string;
+  borderRadius?: number;
+  boxShadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+}>;
+
+export type RowDistribution = 'auto' | 'zones';
+
+export type RowProps = WithLayout<{
+  items: Slot;
+  direction: 'row' | 'column';
+  justify: 'start' | 'center' | 'end' | 'between';
+  alignItems: ColumnsAlignItems;
+  gap: number;
+  distribution: RowDistribution;
+  sticky: boolean;
+}>;
+
+export type GridBlockProps = WithLayout<{
+  items: Slot;
+  columns: 1 | 2 | 3 | 4 | 5;
+  gap: number;
+}>;
+
+export type NavLinkItem = {
+  label: string;
+  href: string;
+  target?: '_self' | '_blank';
+};
+
+export type NavLinksBlockProps = WithLayout<{
+  items: NavLinkItem[];
+  direction: 'row' | 'column';
+  gap: number;
+  align: 'start' | 'center' | 'end';
+  wrap: boolean;
+  size: 'sm' | 'base' | 'lg';
+}>;
+
+export type AccordionItem = {
+  label: string;
+  description: string;
+};
+
+export type AccordionIcon = 'chevron' | 'plus-minus' | 'arrow';
+
+export type SectionPosition = 'static' | 'relative' | 'absolute' | 'fixed' | 'sticky';
+export type SectionShadow = 'none' | 'sm' | 'md' | 'lg' | 'xl';
+export type SectionWidthMode = 'fill' | 'fit';
+
 export type ColumnsCount = 1 | 2 | 3 | 4 | 5;
 
 export type ColumnsAlignItems = 'start' | 'center' | 'end' | 'stretch';
@@ -179,7 +242,17 @@ export type SectionBlockProps = WithLayout<{
   borderStyle?: SectionBorderStyle;
   borderColor?: string;
   borderRadius?: number;
+  borderRadiusFull?: boolean;
   heightMode?: SectionHeightMode;
+  position?: SectionPosition;
+  insetTop?: number;
+  insetRight?: number;
+  insetBottom?: number;
+  insetLeft?: number;
+  zIndex?: number;
+  overflow?: 'visible' | 'hidden';
+  boxShadow?: SectionShadow;
+  widthMode?: SectionWidthMode;
   items: Slot;
 }>;
 
@@ -276,16 +349,14 @@ export type AccordionBlockProps = {
   content: string;
 };
 
-export type AccordionGroupBlockProps = {
-  items: string;
-};
-
-export type FlexProps = WithLayout<{
-  direction: 'row' | 'column';
-  justify: 'start' | 'center' | 'between';
-  gap: number;
-  items: Slot;
+export type AccordionGroupBlockProps = WithLayout<{
+  items: AccordionItem[];
+  allowMultipleOpen: boolean;
+  expandIcon: AccordionIcon;
+  defaultOpenIndex: number;
 }>;
+
+export type FlexProps = RowProps;
 
 export type SpaceProps = {
   size: SpacingValue;
@@ -560,6 +631,7 @@ export type TeamImageShape = 'rounded' | 'square' | 'rectangle';
 
 export type NavItem = {
   label: string;
+  href?: string;
 };
 
 export type HeaderProps = WithLayout<{
@@ -567,6 +639,7 @@ export type HeaderProps = WithLayout<{
   logoUrl?: string;
   navItems: NavItem[];
   ctaLabel: string;
+  ctaHref?: string;
   showCta: boolean;
   sticky: boolean;
   theme: 'light' | 'dark';
@@ -753,6 +826,9 @@ export type EditorComponentProps = {
   Logos: LogosProps;
   Grid: GridProps;
   Columns: ColumnsProps;
+  ColumnBlock: ColumnBlockProps;
+  GridBlock: GridBlockProps;
+  NavLinksBlock: NavLinksBlockProps;
   SectionBlock: SectionBlockProps;
   DividerBlock: DividerBlockProps;
   LinkBlock: LinkBlockProps;

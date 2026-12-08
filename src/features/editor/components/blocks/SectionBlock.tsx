@@ -45,7 +45,17 @@ type ResolvedSectionProps = {
   borderStyle: SectionBorderStyle;
   borderColor: string;
   borderRadius: number;
+  borderRadiusFull: boolean;
   heightMode: SectionHeightMode;
+  position: NonNullable<SectionBlockProps['position']>;
+  insetTop?: number;
+  insetRight?: number;
+  insetBottom?: number;
+  insetLeft?: number;
+  zIndex?: number;
+  overflow: 'visible' | 'hidden';
+  boxShadow: NonNullable<SectionBlockProps['boxShadow']>;
+  widthMode: NonNullable<SectionBlockProps['widthMode']>;
 };
 
 /**
@@ -61,7 +71,17 @@ function resolveSectionProps(props: Partial<SectionBlockProps>): ResolvedSection
     borderStyle: normalizeSectionBorderStyle(props.borderStyle),
     borderColor: props.borderColor ?? '',
     borderRadius: clampSectionBorderRadius(props.borderRadius),
+    borderRadiusFull: props.borderRadiusFull === true,
     heightMode: normalizeSectionHeightMode(props.heightMode),
+    position: props.position ?? 'static',
+    insetTop: props.insetTop,
+    insetRight: props.insetRight,
+    insetBottom: props.insetBottom,
+    insetLeft: props.insetLeft,
+    zIndex: props.zIndex,
+    overflow: props.overflow === 'hidden' ? 'hidden' : 'visible',
+    boxShadow: props.boxShadow ?? 'none',
+    widthMode: props.widthMode === 'fit' ? 'fit' : 'fill',
   };
 }
 
@@ -73,10 +93,14 @@ function SectionBlockPublic({ items, layout, ...props }: SectionBlockContentProp
   return (
     <section
       id={resolvedAnchorId || undefined}
-      className={cn('relative w-full', resolveSectionSurfaceClass(resolved.background))}
+      className={cn(
+        'relative',
+        resolved.widthMode === 'fit' ? 'w-fit' : 'w-full',
+        resolveSectionSurfaceClass(resolved.background)
+      )}
       style={resolveSectionStyle({ ...resolved, layout })}
     >
-      {Slot ? <Slot /> : null}
+      <div className="flex min-h-0 flex-1 flex-col">{Slot ? <Slot /> : null}</div>
     </section>
   );
 }
@@ -100,7 +124,11 @@ function SectionBlockEditor({
       <section
         ref={rootRef}
         id={resolvedAnchorId || undefined}
-        className={cn('relative w-full', resolveSectionSurfaceClass(resolved.background))}
+        className={cn(
+          'relative',
+          resolved.widthMode === 'fit' ? 'w-fit' : 'w-full',
+          resolveSectionSurfaceClass(resolved.background)
+        )}
         style={resolveSectionStyle({ ...resolved, layout })}
       >
         {resolvedAnchorId && isSelected ? (
@@ -109,7 +137,9 @@ function SectionBlockEditor({
           </span>
         ) : null}
 
-        <EditorSlotBox puck={puck} zone="items" isEditing={puck.isEditing} />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <EditorSlotBox puck={puck} zone="items" isEditing={puck.isEditing} />
+        </div>
       </section>
 
       <FloatingBlockToolbar
@@ -118,6 +148,7 @@ function SectionBlockEditor({
         onClose={closeToolbar}
         ariaLabel="Section settings"
         label="Section"
+        componentId={id}
         onDuplicate={canDuplicate ? duplicateBlock : undefined}
         onDelete={canDelete ? deleteBlock : undefined}
       >

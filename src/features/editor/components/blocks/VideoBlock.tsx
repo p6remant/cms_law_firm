@@ -262,6 +262,7 @@ function VideoBlockEditor({
           onClose={closeToolbar}
           ariaLabel="Video settings"
           label="Video Box"
+          componentId={id}
           onDuplicate={canDuplicate ? duplicateBlock : undefined}
           onDelete={canDelete ? deleteBlock : undefined}
         >

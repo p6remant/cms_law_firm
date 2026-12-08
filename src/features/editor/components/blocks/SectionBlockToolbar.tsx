@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useGetPuck, usePuck } from '@puckeditor/core';
 import { Anchor, SlidersHorizontal, X } from 'lucide-react';
 import { ColorSwatchPopover } from '@/features/editor/components/ColorSwatchPopover';
 import {
@@ -83,6 +84,9 @@ export function SectionBlockToolbar({
   const [openPopover, setOpenPopover] = useState<OpenPopover>(null);
   const [anchorDraft, setAnchorDraft] = useState('');
   const anchorInputId = useId();
+  const getPuck = useGetPuck();
+  const { appState } = usePuck();
+  const isStylePanelActive = appState.ui.rightSideBarVisible && appState.ui.fieldTab === 'Style';
 
   const sanitizedAnchor = sanitizeAnchorId(anchorId);
   const sanitizedDraft = sanitizeAnchorId(anchorDraft);
@@ -264,16 +268,25 @@ export function SectionBlockToolbar({
     <div className="relative">
       <button
         type="button"
-        aria-label="Section style"
-        aria-haspopup="dialog"
-        aria-expanded={openPopover === 'style'}
-        title="Spacing, border and radius"
+        aria-label="Open section style panel"
+        title="Open the Style panel"
         onClick={() => {
-          togglePopover('style');
+          const live = getPuck();
+          const selector = live.getSelectorForId(componentId);
+          if (!selector) return;
+          live.dispatch({
+            type: 'setUi',
+            ui: {
+              itemSelector: selector,
+              rightSideBarVisible: true,
+              fieldTab: 'Style',
+            },
+            recordHistory: false,
+          });
         }}
         className={cn(
           FLOATING_TOOLBAR_BUTTON_CLASS,
-          openPopover === 'style' && FLOATING_TOOLBAR_ACTIVE_CLASS
+          isStylePanelActive && FLOATING_TOOLBAR_ACTIVE_CLASS
         )}
       >
         <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
@@ -417,6 +430,23 @@ export function SectionBlockToolbar({
       <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
       {backgroundControl}
       {styleControl}
+      <button
+        type="button"
+        onClick={() => {
+          onChange({
+            position: 'fixed',
+            insetRight: 24,
+            insetBottom: 24,
+            borderRadiusFull: true,
+            widthMode: 'fit',
+            boxShadow: 'lg',
+          });
+        }}
+        className={FLOATING_TOOLBAR_BUTTON_CLASS}
+        title="Make this section a floating bottom-right container"
+      >
+        Float
+      </button>
       <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
 
       <label className="flex items-center gap-1.5">

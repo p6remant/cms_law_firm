@@ -1,4 +1,4 @@
-import { Copy, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, CornerLeftUp, Trash2 } from 'lucide-react';
 import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useFloatingToolbarPosition } from '@/features/editor/hooks/useFloatingToolbarPosition';
 import {
   getListeningDocuments,
@@ -49,6 +50,11 @@ type FloatingBlockToolbarProps = {
   className?: string;
   /** Block name shown in a small font at the start of the toolbar. */
   label?: string;
+  /**
+   * Block node id. When set, the toolbar adds Select parent and Move up/down
+   * actions wired to the live Puck tree.
+   */
+  componentId?: string;
   onDuplicate?: () => void;
   onDelete?: () => void;
   children: ReactNode;
@@ -67,12 +73,22 @@ export function FloatingBlockToolbar({
   ariaLabel,
   className,
   label,
+  componentId,
   onDuplicate,
   onDelete,
   children,
 }: FloatingBlockToolbarProps) {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const {
+    canMoveUp,
+    canMoveDown,
+    moveBlockUp,
+    moveBlockDown,
+    canSelectParent,
+    parentLabel,
+    selectParent,
+  } = useBlockToolbarActions(componentId ?? '');
   const position = useFloatingToolbarPosition({
     anchorRef,
     toolbarRef,
@@ -124,6 +140,42 @@ export function FloatingBlockToolbar({
     };
   }, [anchorRef, open, onClose]);
 
+  // Alt+Arrow reorders the selected block without leaving the toolbar/inputs.
+  useEffect(() => {
+    if (!open || !componentId) return;
+
+    const doc = anchorRef.current?.ownerDocument;
+    if (!doc) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey) return;
+
+      const target = event.target as HTMLElement | null;
+      const tagName = target?.tagName;
+      if (
+        tagName === 'INPUT' ||
+        tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (event.key === 'ArrowUp' && canMoveUp) {
+        event.preventDefault();
+        moveBlockUp();
+      } else if (event.key === 'ArrowDown' && canMoveDown) {
+        event.preventDefault();
+        moveBlockDown();
+      }
+    };
+
+    doc.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      doc.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, [anchorRef, canMoveDown, canMoveUp, componentId, moveBlockDown, moveBlockUp, open]);
+
   if (!open || !portalTarget) return null;
 
   const stopEventPropagation = (
@@ -153,10 +205,21 @@ export function FloatingBlockToolbar({
         className
       )}
     >
-      {label ? (
+      {label || canSelectParent ? (
         <>
-          <span className={FLOATING_TOOLBAR_TITLE_CLASS}>{label}</span>
-          {onDuplicate || onDelete ? (
+          {label ? <span className={FLOATING_TOOLBAR_TITLE_CLASS}>{label}</span> : null}
+          {canSelectParent ? (
+            <button
+              type="button"
+              aria-label={parentLabel ? `Select parent ${parentLabel}` : 'Select parent block'}
+              title={parentLabel ? `Select parent (${parentLabel})` : 'Select parent'}
+              onClick={selectParent}
+              className={FLOATING_TOOLBAR_ICON_BUTTON_CLASS}
+            >
+              <CornerLeftUp aria-hidden="true" className="h-4 w-4" />
+            </button>
+          ) : null}
+          {componentId || onDuplicate || onDelete ? (
             <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
           ) : null}
         </>
@@ -164,9 +227,39 @@ export function FloatingBlockToolbar({
 
       {children}
 
-      {onDuplicate || onDelete ? (
+      {componentId || onDuplicate || onDelete ? (
         <>
           <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
+          {componentId ? (
+            <>
+              <button
+                type="button"
+                aria-label="Move block up"
+                title="Move up (Alt+↑)"
+                disabled={!canMoveUp}
+                onClick={moveBlockUp}
+                className={cn(
+                  FLOATING_TOOLBAR_ICON_BUTTON_CLASS,
+                  'disabled:cursor-not-allowed disabled:opacity-40'
+                )}
+              >
+                <ArrowUp aria-hidden="true" className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Move block down"
+                title="Move down (Alt+↓)"
+                disabled={!canMoveDown}
+                onClick={moveBlockDown}
+                className={cn(
+                  FLOATING_TOOLBAR_ICON_BUTTON_CLASS,
+                  'disabled:cursor-not-allowed disabled:opacity-40'
+                )}
+              >
+                <ArrowDown aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </>
+          ) : null}
           {onDuplicate ? (
             <button
               type="button"

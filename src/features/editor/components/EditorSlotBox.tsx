@@ -24,11 +24,7 @@ export function EditorSlotBox({ puck, zone, isEditing, className }: EditorSlotBo
       puck={puck}
       zone={zone}
       minEmptyHeight={isEditing ? 64 : undefined}
-      className={cn(
-        'min-w-0',
-        isEditing && 'rounded outline-1 outline-dashed outline-slate-300/90',
-        className
-      )}
+      className={cn('min-w-0', className)}
     />
   );
 }

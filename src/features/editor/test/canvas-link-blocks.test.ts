@@ -601,7 +601,7 @@ void describe('canvas-link-guard across CMS block categories', () => {
         assert.strictEqual(enterEvent.defaultPrevented, true);
       }
 
-      // HeaderBlock renders non-link <button type="button"> items and mobile toggle buttons.
+      // Header navigation/CTA are links (guarded above); its mobile toggle stays a button.
       const headerBlockEl = el('header', { parentElement: harness.draggable });
       const navButton = el('button', {
         attributes: { type: 'button' },

@@ -154,7 +154,24 @@ export type ResolveSectionStyleParams = {
   borderStyle?: unknown;
   borderColor?: string;
   borderRadius?: unknown;
+  borderRadiusFull?: unknown;
   heightMode?: unknown;
+  position?: unknown;
+  insetTop?: unknown;
+  insetRight?: unknown;
+  insetBottom?: unknown;
+  insetLeft?: unknown;
+  zIndex?: unknown;
+  overflow?: unknown;
+  boxShadow?: unknown;
+  widthMode?: unknown;
+};
+
+const SHADOW_VALUE: Record<string, string> = {
+  sm: '0 1px 2px rgb(15 23 42 / 0.08)',
+  md: '0 8px 24px rgb(15 23 42 / 0.12)',
+  lg: '0 18px 48px rgb(15 23 42 / 0.18)',
+  xl: '0 28px 72px rgb(15 23 42 / 0.22)',
 };
 
 /**
@@ -174,13 +191,53 @@ export function resolveSectionStyle({
   borderStyle,
   borderColor,
   borderRadius,
+  borderRadiusFull,
   heightMode,
+  position,
+  insetTop,
+  insetRight,
+  insetBottom,
+  insetLeft,
+  zIndex,
+  overflow,
+  boxShadow,
+  widthMode,
 }: ResolveSectionStyleParams): CSSProperties {
   const resolvedBackground = normalizeSectionBackground(background);
   const resolvedBorderWidth = clampSectionBorderWidth(borderWidth);
   const radius = clampSectionBorderRadius(borderRadius);
+  const resolvedPosition =
+    position === 'relative' ||
+    position === 'absolute' ||
+    position === 'fixed' ||
+    position === 'sticky'
+      ? position
+      : 'static';
 
-  const style: CSSProperties = { ...resolveBlockLayoutStyle(layout, { applyWidth: false }) };
+  const style: CSSProperties = {
+    ...resolveBlockLayoutStyle(layout, { applyWidth: false }),
+    display: 'flex',
+    flexDirection: 'column',
+    position: resolvedPosition,
+    width: widthMode === 'fit' ? 'fit-content' : '100%',
+  };
+
+  if (resolvedPosition !== 'static') {
+    if (typeof insetTop === 'number' && Number.isFinite(insetTop))
+      style.top = `${String(Math.round(insetTop))}px`;
+    if (typeof insetRight === 'number' && Number.isFinite(insetRight))
+      style.right = `${String(Math.round(insetRight))}px`;
+    if (typeof insetBottom === 'number' && Number.isFinite(insetBottom))
+      style.bottom = `${String(Math.round(insetBottom))}px`;
+    if (typeof insetLeft === 'number' && Number.isFinite(insetLeft))
+      style.left = `${String(Math.round(insetLeft))}px`;
+    if (typeof zIndex === 'number' && Number.isFinite(zIndex)) style.zIndex = Math.round(zIndex);
+  }
+
+  if (overflow === 'hidden') style.overflow = 'hidden';
+  if (typeof boxShadow === 'string' && SHADOW_VALUE[boxShadow]) {
+    style.boxShadow = SHADOW_VALUE[boxShadow];
+  }
 
   if (normalizeSectionHeightMode(heightMode) === 'fill') {
     // One control wins: a fill screen height ignores a stored pixel height.
@@ -202,7 +259,9 @@ export function resolveSectionStyle({
       borderColor && borderColor.trim().length > 0 ? borderColor.trim() : 'currentColor';
   }
 
-  if (radius > 0) {
+  if (borderRadiusFull === true) {
+    style.borderRadius = '9999px';
+  } else if (radius > 0) {
     style.borderRadius = `${String(radius)}px`;
   }
 

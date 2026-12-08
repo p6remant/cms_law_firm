@@ -111,6 +111,7 @@ function ButtonBlockEditor({
           onClose={closeToolbar}
           ariaLabel="Button settings"
           label="Button"
+          componentId={id}
           onDuplicate={canDuplicate ? duplicateBlock : undefined}
           onDelete={canDelete ? deleteBlock : undefined}
         >

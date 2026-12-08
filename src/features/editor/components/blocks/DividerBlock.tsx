@@ -72,6 +72,7 @@ function DividerBlockEditor({ id, layout, ...props }: Omit<DividerBlockComponent
           onClose={closeToolbar}
           ariaLabel="Divider settings"
           label="Divider"
+          componentId={id}
           onDuplicate={canDuplicate ? duplicateBlock : undefined}
           onDelete={canDelete ? deleteBlock : undefined}
         >

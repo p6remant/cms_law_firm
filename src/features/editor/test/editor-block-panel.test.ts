@@ -10,7 +10,7 @@ import { editorOutlinePlugin, editorTemplatePlugin } from '../editorPlugins.tsx'
 const testDir = dirname(fileURLToPath(import.meta.url));
 const cmsRootDir = resolve(testDir, '../../../..');
 
-void describe('editor block and template panels', () => {
+void describe('editor block panel', () => {
   void it('groups the requested draggable blocks into their palette categories', () => {
     assert.deepEqual(
       BLOCK_CATEGORIES.map((category) => category.label),
@@ -26,6 +26,7 @@ void describe('editor block and template panels', () => {
       'Spacer',
       'Text',
       'Link',
+      'Nav Links',
       'Button',
       'Image Box',
       'Video Box',
@@ -42,8 +43,8 @@ void describe('editor block and template panels', () => {
       'Checkbox',
       'Radio',
     ]);
-    assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion', 'Accordion Group']);
-    assert.deepEqual(categoryItems('layout'), ['Columns']);
+    assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion']);
+    assert.deepEqual(categoryItems('layout'), ['Row / Stack', 'Column', 'Grid', 'Columns']);
     const paletteItems = BLOCK_CATEGORIES.flatMap((category) => category.items);
     const basicItems = BLOCK_CATEGORIES.find((category) => category.id === 'basic')?.items ?? [];
     const layoutItems = BLOCK_CATEGORIES.find((category) => category.id === 'layout')?.items ?? [];
@@ -70,7 +71,6 @@ void describe('editor block and template panels', () => {
       FormCheckboxBlock: 'checkbox.svg',
       FormRadioBlock: 'radio.svg',
       NavbarBlock: 'navbar.svg',
-      AccordionBlock: 'accordion.svg',
       AccordionGroupBlock: 'accordion-group.svg',
     };
     for (const [componentName, iconFile] of Object.entries(blockIconFiles)) {
@@ -96,7 +96,7 @@ void describe('editor block and template panels', () => {
     assert.ok(
       paletteItems.every((item) => typeof item.icon === 'string' && item.icon.endsWith('.svg'))
     );
-    assert.ok(!paletteItems.some((item) => ['Grid', 'Flex', 'Contact1'].includes(item.name)));
+    assert.ok(!paletteItems.some((item) => ['Grid'].includes(item.name)));
 
     const paletteSource = readFileSync(
       resolve(cmsRootDir, 'src/features/editor/config/puck-config.tsx'),
@@ -108,6 +108,16 @@ void describe('editor block and template panels', () => {
       'utf8'
     );
     assert.ok(/primitiveBlocks:\s*\{\s*visible:\s*false/.test(configSource));
+    assert.ok(/Flex:\s*\{/.test(configSource), 'Flex should remain registered in puck-config');
+
+    const blockComponentsSource = readFileSync(
+      resolve(cmsRootDir, 'src/features/editor/config/block-components.tsx'),
+      'utf8'
+    );
+    assert.ok(
+      /ColumnBlock:\s*\{/.test(blockComponentsSource),
+      'ColumnBlock should be registered in block-components'
+    );
   });
 
   void it('allows multiple accordions to remain open independently', () => {

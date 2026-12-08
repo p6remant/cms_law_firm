@@ -1,4 +1,5 @@
 import { ArrowRight, Check, Mail, Phone, ShieldCheck, Star, type LucideIcon } from 'lucide-react';
+import { FieldTab } from '@puckeditor/core';
 import type { PuckComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { ColumnsBlock } from '@/features/editor/components/ColumnsBlock';
@@ -31,9 +32,13 @@ import {
 import { COLUMNS_ROW_SLOT_KEYS } from '@/features/editor/types';
 import type {
   AccordionBlockProps,
-  AccordionGroupBlockProps,
+  AccordionItem,
   ButtonProps,
+  ColumnBlockProps,
   ColumnsProps,
+  GridBlockProps,
+  NavLinkItem,
+  NavLinksBlockProps,
   FormButtonBlockProps,
   FormCheckboxBlockProps,
   FormInputBlockProps,
@@ -45,7 +50,16 @@ import type {
   NavbarBlockProps,
   PuckConfig,
 } from '@/features/editor/types';
-import { DividerBlock, ImageBoxBlock, SectionBlock } from '@/features/editor/components/blocks';
+import {
+  ColumnBlock,
+  DividerBlock,
+  ImageBoxBlock,
+  SectionBlock,
+} from '@/features/editor/components/blocks';
+import { AccordionBlock } from '@/editor-kit/blocks/accordion/AccordionBlock';
+import { GridBlock } from '@/editor-kit/blocks/grid/GridBlock';
+import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
+import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { ButtonBlock } from '@/features/editor/components/blocks/ButtonBlock';
 import { FormBlockView } from '@/features/editor/components/blocks/FormBlockView';
 import { SubmitButtonBlock } from '@/features/editor/components/blocks/SubmitButtonBlock';
@@ -92,6 +106,19 @@ const COLUMNS_ALIGN_OPTIONS = [
   { label: 'Stretch', value: 'stretch' },
 ];
 
+const DEFAULT_SECTION_LAYOUT = {
+  ...DEFAULT_LAYOUT,
+  paddingBox: { mode: 'all' as const, top: 8, right: 8, bottom: 8, left: 8 },
+};
+
+const BOX_SHADOW_OPTIONS = [
+  { label: 'None', value: 'none' },
+  { label: 'Small', value: 'sm' },
+  { label: 'Medium', value: 'md' },
+  { label: 'Large', value: 'lg' },
+  { label: 'Extra large', value: 'xl' },
+];
+
 /**
  * One slot field per row. Slot fields render nothing in the fields panel, so
  * only the `Rows` number control is visible; the extra fields just register the
@@ -111,6 +138,37 @@ const COLUMNS_ROW_DEFAULTS = COLUMNS_ROW_SLOT_KEYS.reduce<Record<string, unknown
   },
   {}
 );
+
+const navLinksItemsField = createRepeaterField<NavLinkItem>({
+  label: 'Links',
+  defaultItem: { label: 'New link', href: '#section', target: '_self' },
+  getSummary: (item) => item.label || 'Link',
+  addLabel: 'Add link',
+  fields: [
+    { type: 'text', key: 'label', label: 'Label' },
+    { type: 'text', key: 'href', label: 'URL / Anchor' },
+    {
+      type: 'select',
+      key: 'target',
+      label: 'Open link',
+      options: [
+        { label: 'Same tab', value: '_self' },
+        { label: 'New tab', value: '_blank' },
+      ],
+    },
+  ],
+});
+
+const accordionItemsField = createRepeaterField<AccordionItem>({
+  label: 'Accordion items',
+  defaultItem: { label: 'New item', description: 'Add the answer or supporting copy.' },
+  getSummary: (item) => item.label || 'Accordion item',
+  addLabel: 'Add item',
+  fields: [
+    { type: 'text', key: 'label', label: 'Label' },
+    { type: 'textarea', key: 'description', label: 'Description' },
+  ],
+});
 
 function parseLines(value: string) {
   return value
@@ -168,6 +226,159 @@ export const blockComponents: PuckConfig['components'] = {
     },
     render: ((props) => <ColumnsBlock {...props} />) satisfies PuckComponent<ColumnsProps>,
   },
+  GridBlock: {
+    label: 'Grid',
+    fields: {
+      items: { type: 'slot', label: 'Cards' },
+      columns: {
+        type: 'select',
+        label: 'Cards per row',
+        options: [
+          { label: '1', value: 1 },
+          { label: '2', value: 2 },
+          { label: '3', value: 3 },
+          { label: '4', value: 4 },
+          { label: '5', value: 5 },
+        ],
+      },
+      gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      layout: layoutField,
+    },
+    renderFields: ({ fields }) => (
+      <FieldTab label="Style">
+        {fields.columns}
+        {fields.gap}
+        {fields.layout}
+      </FieldTab>
+    ),
+    defaultProps: {
+      items: [],
+      columns: 3,
+      gap: 16,
+      layout: DEFAULT_LAYOUT,
+    },
+    render: ((props) => <GridBlock {...props} />) satisfies PuckComponent<GridBlockProps>,
+  },
+  NavLinksBlock: {
+    label: 'Nav Links',
+    fields: {
+      items: navLinksItemsField,
+      direction: {
+        type: 'radio',
+        label: 'Direction',
+        options: [
+          { label: 'Horizontal', value: 'row' },
+          { label: 'Vertical', value: 'column' },
+        ],
+      },
+      gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      align: {
+        type: 'select',
+        label: 'Alignment',
+        options: [
+          { label: 'Left', value: 'start' },
+          { label: 'Center', value: 'center' },
+          { label: 'Right', value: 'end' },
+        ],
+      },
+      wrap: {
+        type: 'radio',
+        label: 'Wrap links',
+        options: [
+          { label: 'Yes', value: true },
+          { label: 'No', value: false },
+        ],
+      },
+      size: {
+        type: 'select',
+        label: 'Size',
+        options: [
+          { label: 'Small', value: 'sm' },
+          { label: 'Medium', value: 'base' },
+          { label: 'Large', value: 'lg' },
+        ],
+      },
+      layout: fitContentLayoutField,
+    },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        content={fields.items}
+        appearance={
+          <>
+            {fields.direction}
+            {fields.gap}
+            {fields.align}
+            {fields.wrap}
+            {fields.size}
+            {fields.layout}
+          </>
+        }
+      />
+    ),
+    defaultProps: {
+      items: [
+        { label: 'Home', href: '#home', target: '_self' },
+        { label: 'About', href: '#about', target: '_self' },
+        { label: 'Contact', href: '#contact', target: '_self' },
+      ],
+      direction: 'row',
+      gap: 24,
+      align: 'start',
+      wrap: true,
+      size: 'base',
+      layout: { ...DEFAULT_LAYOUT, fitContent: true },
+    },
+    render: ((props) => <NavLinksBlock {...props} />) satisfies PuckComponent<NavLinksBlockProps>,
+  },
+  ColumnBlock: {
+    label: 'Column',
+    fields: {
+      items: { type: 'slot', label: 'Content' },
+      gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      horizontalAlign: {
+        type: 'select',
+        label: 'Horizontal alignment',
+        options: COLUMNS_ALIGN_OPTIONS,
+      },
+      verticalAlign: {
+        type: 'select',
+        label: 'Vertical alignment',
+        options: COLUMNS_ALIGN_OPTIONS,
+      },
+      backgroundColor: { type: 'text', label: 'Background colour' },
+      borderWidth: { type: 'number', label: 'Border width (px)', min: 0, max: 8 },
+      borderColor: { type: 'text', label: 'Border colour' },
+      borderRadius: { type: 'number', label: 'Corner radius (px)', min: 0, max: 32 },
+      boxShadow: { type: 'select', label: 'Shadow', options: BOX_SHADOW_OPTIONS },
+      layout: layoutField,
+    },
+    renderFields: ({ fields }) => (
+      <FieldTab label="Style">
+        {fields.gap}
+        {fields.horizontalAlign}
+        {fields.verticalAlign}
+        {fields.backgroundColor}
+        {fields.borderWidth}
+        {fields.borderColor}
+        {fields.borderRadius}
+        {fields.boxShadow}
+        {fields.layout}
+      </FieldTab>
+    ),
+    defaultProps: {
+      items: [],
+      gap: 0,
+      horizontalAlign: 'stretch',
+      verticalAlign: 'start',
+      backgroundColor: '',
+      borderWidth: 0,
+      borderColor: '',
+      borderRadius: 0,
+      boxShadow: 'none',
+      layout: DEFAULT_LAYOUT,
+    },
+    render: ((props) => <ColumnBlock {...props} />) satisfies PuckComponent<ColumnBlockProps>,
+  },
   SectionBlock: {
     label: 'Section',
     fields: {
@@ -191,6 +402,47 @@ export const blockComponents: PuckConfig['components'] = {
         max: MAX_SECTION_BORDER_RADIUS,
         step: 1,
       },
+      borderRadiusFull: {
+        type: 'radio',
+        label: 'Full radius',
+        options: [
+          { label: 'No', value: false },
+          { label: 'Yes', value: true },
+        ],
+      },
+      boxShadow: { type: 'select', label: 'Shadow', options: BOX_SHADOW_OPTIONS },
+      widthMode: {
+        type: 'radio',
+        label: 'Width',
+        options: [
+          { label: 'Fill', value: 'fill' },
+          { label: 'Fit content', value: 'fit' },
+        ],
+      },
+      position: {
+        type: 'select',
+        label: 'Position',
+        options: [
+          { label: 'Static', value: 'static' },
+          { label: 'Relative', value: 'relative' },
+          { label: 'Sticky', value: 'sticky' },
+          { label: 'Fixed', value: 'fixed' },
+          { label: 'Absolute', value: 'absolute' },
+        ],
+      },
+      insetTop: { type: 'number', label: 'Top offset (px)' },
+      insetRight: { type: 'number', label: 'Right offset (px)' },
+      insetBottom: { type: 'number', label: 'Bottom offset (px)' },
+      insetLeft: { type: 'number', label: 'Left offset (px)' },
+      zIndex: { type: 'number', label: 'Z-index' },
+      overflow: {
+        type: 'radio',
+        label: 'Overflow',
+        options: [
+          { label: 'Visible', value: 'visible' },
+          { label: 'Hidden', value: 'hidden' },
+        ],
+      },
       items: { type: 'slot', label: 'Content' },
       layout: layoutField,
     },
@@ -210,26 +462,27 @@ export const blockComponents: PuckConfig['components'] = {
       ) as typeof fields;
     },
     renderFields: ({ fields }) => (
-      <FieldTabs
-        content={
-          <>
-            {fields.anchorId}
-            {fields.items}
-          </>
-        }
-        appearance={
-          <>
-            {fields.background}
-            {fields.backgroundColor}
-            {fields.heightMode}
-            {fields.borderWidth}
-            {fields.borderStyle}
-            {fields.borderColor}
-            {fields.borderRadius}
-            {fields.layout}
-          </>
-        }
-      />
+      <FieldTab label="Style">
+        {fields.anchorId}
+        {fields.background}
+        {fields.backgroundColor}
+        {fields.heightMode}
+        {fields.borderWidth}
+        {fields.borderStyle}
+        {fields.borderColor}
+        {fields.borderRadius}
+        {fields.borderRadiusFull}
+        {fields.boxShadow}
+        {fields.widthMode}
+        {fields.position}
+        {fields.insetTop}
+        {fields.insetRight}
+        {fields.insetBottom}
+        {fields.insetLeft}
+        {fields.zIndex}
+        {fields.overflow}
+        {fields.layout}
+      </FieldTab>
     ),
     defaultProps: {
       anchorId: '',
@@ -240,8 +493,18 @@ export const blockComponents: PuckConfig['components'] = {
       borderStyle: 'solid',
       borderColor: '',
       borderRadius: 0,
+      borderRadiusFull: false,
+      boxShadow: 'none',
+      widthMode: 'fill',
+      position: 'static',
+      insetTop: undefined,
+      insetRight: undefined,
+      insetBottom: undefined,
+      insetLeft: undefined,
+      zIndex: undefined,
+      overflow: 'visible',
       items: [],
-      layout: DEFAULT_LAYOUT,
+      layout: DEFAULT_SECTION_LAYOUT,
     },
     render: (props) => <SectionBlock {...props} />,
   },
@@ -789,7 +1052,7 @@ export const blockComponents: PuckConfig['components'] = {
     ),
   },
   AccordionBlock: {
-    label: 'Accordion',
+    label: 'Accordion Item',
     fields: {
       title: { type: 'text', label: 'Title' },
       content: { type: 'textarea', label: 'Content' },
@@ -803,18 +1066,56 @@ export const blockComponents: PuckConfig['components'] = {
     ),
   },
   AccordionGroupBlock: {
-    label: 'Accordion Group',
-    fields: { items: { type: 'textarea', label: 'Items (title|content per line)' } },
-    defaultProps: { items: 'First question|First answer\nSecond question|Second answer' },
-    render: ({ items }: AccordionGroupBlockProps) => (
-      <div>
-        {parseLines(items).map((item) => (
-          <details key={`${item.label}-${item.value}`} className="border-b border-slate-200 py-3">
-            <summary className="cursor-pointer font-medium text-slate-900">{item.label}</summary>
-            <p className="pt-3 text-sm text-slate-600">{item.value}</p>
-          </details>
-        ))}
-      </div>
+    label: 'Accordion',
+    fields: {
+      items: accordionItemsField,
+      allowMultipleOpen: {
+        type: 'radio',
+        label: 'Open mode',
+        options: [
+          { label: 'Single', value: false },
+          { label: 'Multiple', value: true },
+        ],
+      },
+      expandIcon: {
+        type: 'select',
+        label: 'Expand icon',
+        options: [
+          { label: 'Chevron', value: 'chevron' },
+          { label: 'Plus / minus', value: 'plus-minus' },
+          { label: 'Arrow', value: 'arrow' },
+        ],
+      },
+      defaultOpenIndex: { type: 'number', label: 'Default open index', min: -1 },
+      layout: layoutField,
+    },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        content={
+          <>
+            {fields.items}
+            {fields.defaultOpenIndex}
+          </>
+        }
+        appearance={
+          <>
+            {fields.allowMultipleOpen}
+            {fields.expandIcon}
+            {fields.layout}
+          </>
+        }
+      />
     ),
+    defaultProps: {
+      items: [
+        { label: 'First question', description: 'First answer.' },
+        { label: 'Second question', description: 'Second answer.' },
+      ],
+      allowMultipleOpen: false,
+      expandIcon: 'chevron',
+      defaultOpenIndex: -1,
+      layout: DEFAULT_LAYOUT,
+    },
+    render: (props) => <AccordionBlock {...props} />,
   },
 };

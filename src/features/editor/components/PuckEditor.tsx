@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Puck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
+import { Puck, useGetPuck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
 import { AlertTriangle, ArrowLeft, Check, Globe, Loader2, Pencil, Save } from 'lucide-react';
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
@@ -441,6 +441,8 @@ function EditorCanvasIframe({
   children: React.ReactNode;
   document?: Document;
 }) {
+  const getPuck = useGetPuck();
+
   useEffect(() => {
     if (!document) {
       return;
@@ -455,6 +457,38 @@ function EditorCanvasIframe({
       },
     });
   }, [document]);
+
+  // Clicking the empty canvas blurs the previous inline editor and clears the
+  // selected block, instead of leaving the last block focused.
+  useEffect(() => {
+    if (!document) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target || typeof target.closest !== 'function') return;
+      if (
+        target.closest(
+          '[data-puck-component], [data-puck-overlay], [data-puck-overlay-portal], [role="toolbar"], [data-media-picker-dialog], [data-resize-handle="true"], [data-column-menu-panel]'
+        )
+      ) {
+        return;
+      }
+
+      const active = document.activeElement as HTMLElement | null;
+      active?.blur();
+
+      getPuck().dispatch({
+        type: 'setUi',
+        ui: { itemSelector: null },
+        recordHistory: false,
+      });
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+    };
+  }, [document, getPuck]);
 
   return <>{children}</>;
 }

@@ -206,6 +206,7 @@ function ImageBoxEditor({
           onClose={closeToolbar}
           ariaLabel="Image settings"
           label="Image Box"
+          componentId={id}
           onDuplicate={canDuplicate ? duplicateBlock : undefined}
           onDelete={canDelete ? deleteBlock : undefined}
         >

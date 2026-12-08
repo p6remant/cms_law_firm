@@ -23,7 +23,7 @@ export function MediaBlockPlaceholder({
       title={`Double-click to choose a ${mediaNoun}`}
       aria-label={`${label} placeholder. Double-click to choose a ${mediaNoun}.`}
       className={cn(
-        'flex min-h-[220px] w-full flex-1 items-center justify-center border border-dashed border-slate-300 bg-slate-100 p-8 text-center',
+        'flex min-h-20 w-full flex-1 items-center justify-center border border-dashed border-slate-300 bg-slate-100 p-8 text-center',
         className
       )}
     >

@@ -1,15 +1,17 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   accordionGroupIcon,
-  accordionIcon,
   buttonIcon,
   checkboxIcon,
+  columnOneIcon,
   dividerIcon,
   formIcon,
   iconBlockIcon,
   imageBoxIcon,
   inputIcon,
   labelIcon,
+  layoutOneColumnIcon,
+  layoutThreeColumnsIcon,
   layoutTwoColumnsFiftyFiftyIcon,
   linkIcon,
   mapIcon,
@@ -34,6 +36,14 @@ type BlockCategory = {
   }[];
 };
 
+/**
+ * Basic building blocks for customizing a page. Prebuilt sections (Header,
+ * Hero, Feature, CTA, FAQ, Stats, Contact, Footer) stay in the separate
+ * Template panel — this palette is deliberately primitives only.
+ *
+ * Layout now includes real structural primitives: Row / Stack (flex) and a
+ * nestable Column, alongside the flat ratio Columns grid.
+ */
 export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
   {
     id: 'basic',
@@ -44,6 +54,7 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
       { name: 'Space', label: 'Spacer', icon: spacerIcon },
       { name: 'Text', label: 'Text', icon: textIcon },
       { name: 'LinkBlock', label: 'Link', icon: linkIcon },
+      { name: 'NavLinksBlock', label: 'Nav Links', icon: linkIcon },
       { name: 'Button', label: 'Button', icon: buttonIcon },
       { name: 'ImageBoxBlock', label: 'Image Box', icon: imageBoxIcon },
       { name: 'VideoUpload', label: 'Video Box', icon: videoIcon },
@@ -70,14 +81,18 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
     label: 'Extra',
     items: [
       { name: 'NavbarBlock', label: 'Navbar', icon: navbarIcon },
-      { name: 'AccordionBlock', label: 'Accordion', icon: accordionIcon },
-      { name: 'AccordionGroupBlock', label: 'Accordion Group', icon: accordionGroupIcon },
+      { name: 'AccordionGroupBlock', label: 'Accordion', icon: accordionGroupIcon },
     ],
   },
   {
     id: 'layout',
     label: 'Layout',
-    items: [{ name: 'Columns', label: 'Columns', icon: layoutTwoColumnsFiftyFiftyIcon }],
+    items: [
+      { name: 'Flex', label: 'Row / Stack', icon: layoutOneColumnIcon },
+      { name: 'ColumnBlock', label: 'Column', icon: columnOneIcon },
+      { name: 'GridBlock', label: 'Grid', icon: layoutThreeColumnsIcon },
+      { name: 'Columns', label: 'Columns', icon: layoutTwoColumnsFiftyFiftyIcon },
+    ],
   },
 ];
 
