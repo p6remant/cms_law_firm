@@ -199,6 +199,15 @@
  * which would override the cell's own Horizontal alignment options, so the cell
  * owns margin placement for its blocks.
  */
+/*
+ * Media drag & drop: the slot under the pointer while a media card is dragged.
+ */
+.cms-media-drop-target {
+  outline: 2px dashed var(--color-accent, #1b633e) !important;
+  outline-offset: -2px !important;
+  background-color: color-mix(in srgb, var(--color-accent, #1b633e) 8%, transparent) !important;
+}
+
 .cms-cell-content > *,
 .cms-section-content > * {
   margin-left: 0 !important;

@@ -6,6 +6,7 @@ import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { toast } from 'react-toastify';
 import { BlockResizeOverlay } from '@/features/editor/components/BlockResizeOverlay';
 import { MediaActionBar } from '@/features/editor/components/MediaActionBar';
+import { MediaDropLayer } from '@/features/editor/components/MediaDropLayer';
 import { PublishWebsiteModal } from '@/features/editor/components/PublishWebsiteModal';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import { editorBlockPlugin } from '@/features/editor/editorBlockPlugin';
@@ -490,7 +491,12 @@ function EditorCanvasIframe({
     };
   }, [document, getPuck]);
 
-  return <>{children}</>;
+  return (
+    <>
+      <MediaDropLayer document={document} />
+      {children}
+    </>
+  );
 }
 
 export function PuckEditor({ websiteId }: { websiteId: string }) {

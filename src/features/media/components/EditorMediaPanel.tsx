@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { Image as ImageIcon, LoaderCircle, Search, Trash2, Upload, X } from 'lucide-react';
 import { useMediaLibrary } from '../hooks/useMediaLibrary.ts';
-import { getMediaKind } from '../api/media-api.ts';
+import { getMediaKind, resolveMediaFileUrl } from '../api/media-api.ts';
+import { writeMediaDragPayload } from '../drag.ts';
 import type { WebsiteMediaItem } from '../types.ts';
 import { MediaThumbnail } from './MediaThumbnail.tsx';
 
@@ -34,8 +35,30 @@ function MediaCard({
   isBusy: boolean;
   onDelete: (item: WebsiteMediaItem) => void;
 }) {
+  const handleDragStart = (event: DragEvent<HTMLElement>) => {
+    // Pressing the delete control must never start a drag.
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button')) {
+      event.preventDefault();
+      return;
+    }
+
+    const url = resolveMediaFileUrl(item.file);
+    const kind = getMediaKind(item.file);
+    if (!url || !kind) {
+      event.preventDefault();
+      return;
+    }
+
+    writeMediaDragPayload(event.dataTransfer, { url, kind, name: item.name });
+  };
+
   return (
-    <article className="group min-w-0 overflow-hidden rounded-md border border-slate-200 bg-white transition hover:border-slate-300">
+    <article
+      draggable={!isBusy}
+      onDragStart={handleDragStart}
+      className="group min-w-0 cursor-grab overflow-hidden rounded-md border border-slate-200 bg-white transition hover:border-slate-300 active:cursor-grabbing"
+    >
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
         <MediaThumbnail item={item} />
         <button
