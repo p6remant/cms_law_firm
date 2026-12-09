@@ -4,6 +4,7 @@ import { type CSSProperties, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { PuckContext } from '@puckeditor/core';
 import { RowBlock } from '@/editor-kit/blocks/row/RowBlock';
+import { ColumnGroupBlock } from '@/editor-kit/blocks/column-group/ColumnGroupBlock';
 import { GridBlock } from '@/editor-kit/blocks/grid/GridBlock';
 import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
 import { AccordionBlock } from '@/editor-kit/blocks/accordion/AccordionBlock';
@@ -22,7 +23,7 @@ const publicPuck = {
 const layout = { padding: '0px' as const };
 
 void describe('editor-kit container rendering', () => {
-  void it('renders Row with auto distribution', () => {
+  void it('renders Row with the requested justification', () => {
     const markup = renderToStaticMarkup(
       createElement(RowBlock, {
         id: 'row-1',
@@ -31,8 +32,6 @@ void describe('editor-kit container rendering', () => {
         direction: 'row',
         justify: 'between',
         alignItems: 'center',
-        distribution: 'auto',
-        sticky: false,
         gap: 16,
         layout,
       })
@@ -41,6 +40,26 @@ void describe('editor-kit container rendering', () => {
     assert.match(markup, /data-test-slot="true"/);
     assert.match(markup, /justify-between/);
     assert.match(markup, /items-center/);
+  });
+
+  void it('renders a Column collection as a wrapping flex container', () => {
+    const markup = renderToStaticMarkup(
+      createElement(ColumnGroupBlock, {
+        id: 'column-1',
+        puck: publicPuck,
+        items: TestSlot as never,
+        direction: 'row',
+        justify: 'between',
+        alignItems: 'center',
+        gap: 24,
+        layout,
+      })
+    );
+
+    assert.match(markup, /data-test-slot="true"/);
+    assert.match(markup, /flex-wrap/);
+    assert.match(markup, /justify-between/);
+    assert.match(markup, /gap:24px/);
   });
 
   void it('renders Grid with the requested track count', () => {

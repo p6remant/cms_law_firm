@@ -1,4 +1,12 @@
-import { ArrowDown, ArrowUp, Copy, CornerLeftUp, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Copy,
+  CornerLeftUp,
+  Trash2,
+} from 'lucide-react';
 import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
@@ -55,6 +63,8 @@ type FloatingBlockToolbarProps = {
    * actions wired to the live Puck tree.
    */
   componentId?: string;
+  /** Arrow direction for the reorder buttons. Defaults to vertical. */
+  moveAxis?: 'vertical' | 'horizontal';
   onDuplicate?: () => void;
   onDelete?: () => void;
   children: ReactNode;
@@ -74,6 +84,7 @@ export function FloatingBlockToolbar({
   className,
   label,
   componentId,
+  moveAxis = 'vertical',
   onDuplicate,
   onDelete,
   children,
@@ -167,6 +178,12 @@ export function FloatingBlockToolbar({
       } else if (event.key === 'ArrowDown' && canMoveDown) {
         event.preventDefault();
         moveBlockDown();
+      } else if (moveAxis === 'horizontal' && event.key === 'ArrowLeft' && canMoveUp) {
+        event.preventDefault();
+        moveBlockUp();
+      } else if (moveAxis === 'horizontal' && event.key === 'ArrowRight' && canMoveDown) {
+        event.preventDefault();
+        moveBlockDown();
       }
     };
 
@@ -174,7 +191,7 @@ export function FloatingBlockToolbar({
     return () => {
       doc.removeEventListener('keydown', handleKeyDown, true);
     };
-  }, [anchorRef, canMoveDown, canMoveUp, componentId, moveBlockDown, moveBlockUp, open]);
+  }, [anchorRef, canMoveDown, canMoveUp, componentId, moveAxis, moveBlockDown, moveBlockUp, open]);
 
   if (!open || !portalTarget) return null;
 
@@ -234,8 +251,8 @@ export function FloatingBlockToolbar({
             <>
               <button
                 type="button"
-                aria-label="Move block up"
-                title="Move up (Alt+↑)"
+                aria-label={moveAxis === 'horizontal' ? 'Move block left' : 'Move block up'}
+                title={moveAxis === 'horizontal' ? 'Move left (Alt+←)' : 'Move up (Alt+↑)'}
                 disabled={!canMoveUp}
                 onClick={moveBlockUp}
                 className={cn(
@@ -243,12 +260,16 @@ export function FloatingBlockToolbar({
                   'disabled:cursor-not-allowed disabled:opacity-40'
                 )}
               >
-                <ArrowUp aria-hidden="true" className="h-4 w-4" />
+                {moveAxis === 'horizontal' ? (
+                  <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                ) : (
+                  <ArrowUp aria-hidden="true" className="h-4 w-4" />
+                )}
               </button>
               <button
                 type="button"
-                aria-label="Move block down"
-                title="Move down (Alt+↓)"
+                aria-label={moveAxis === 'horizontal' ? 'Move block right' : 'Move block down'}
+                title={moveAxis === 'horizontal' ? 'Move right (Alt+→)' : 'Move down (Alt+↓)'}
                 disabled={!canMoveDown}
                 onClick={moveBlockDown}
                 className={cn(
@@ -256,7 +277,11 @@ export function FloatingBlockToolbar({
                   'disabled:cursor-not-allowed disabled:opacity-40'
                 )}
               >
-                <ArrowDown aria-hidden="true" className="h-4 w-4" />
+                {moveAxis === 'horizontal' ? (
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                ) : (
+                  <ArrowDown aria-hidden="true" className="h-4 w-4" />
+                )}
               </button>
             </>
           ) : null}

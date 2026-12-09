@@ -19,6 +19,8 @@ import {
   getComponentMarginLeftPercent,
   getComponentMinHeightPx,
   getComponentWidthPercent,
+  isFitContentLayout,
+  isGrowLayout,
   isLayoutResizableComponent,
 } from '@/features/editor/utils/layout-utils';
 import {
@@ -150,6 +152,36 @@ function measureBlockCurrentLeftPercent(
 }
 
 /**
+ * Measures how much of its container a block currently occupies. Used for cells
+ * whose stored layout derives the width from flex (`grow`) or content (`fit`),
+ * so the first resize drag starts from what is actually on screen instead of
+ * jumping to a stored 100%.
+ */
+function measureBlockCurrentWidthPercent(
+  buttonEl: HTMLElement,
+  componentId: string,
+  containerWidth: number
+): number | null {
+  if (!Number.isFinite(containerWidth) || containerWidth <= 0) {
+    return null;
+  }
+
+  const ownerDoc = buttonEl.ownerDocument;
+  const escapedId = CSS.escape(componentId);
+  const blockEl = ownerDoc.querySelector<HTMLElement>(`[data-puck-component="${escapedId}"]`);
+  if (!blockEl) {
+    return null;
+  }
+
+  const width = blockEl.getBoundingClientRect().width;
+  if (width <= 0) {
+    return null;
+  }
+
+  return clampWidthPercent((width * 100) / containerWidth);
+}
+
+/**
  * Renders full-edge interactive resize borders over layout-enabled blocks in /editor:
  *   1. Displays ONLY when the block is selected (`isSelected === true`).
  *   2. Hovering anywhere along the border displays resize cursor and allows dragging.
@@ -182,7 +214,12 @@ export function BlockResizeOverlay({
   const selector = getSelectorForId(componentId);
   const currentItem = selector ? getItemById(componentId) : undefined;
   const componentConfig = config.components[componentType];
-  const hasLayout = isLayoutResizableComponent(componentConfig?.fields, currentItem);
+  // Cells resize even while their width comes from flex grow or fit-content:
+  // the drag rebuilds the layout without those flags, so there is something to
+  // write. Every other block keeps the stricter check.
+  const hasLayout = isLayoutResizableComponent(componentConfig?.fields, currentItem, {
+    allowDerivedWidth: componentType === 'ColumnBlock',
+  });
   const permissions = currentItem ? getPermissions({ item: currentItem }) : undefined;
   // Media blocks lock their frame to an aspect ratio; the ratio then owns the
   // height, so only the bottom corners remain as resize handles.
@@ -246,6 +283,10 @@ export function BlockResizeOverlay({
     const align = getComponentAlign(liveItem);
     const ratio = resolveBlockAspectRatio(componentType, liveItem.props as Record<string, unknown>);
 
+    const derivedWidthLayout = (liveItem.props as { layout?: unknown }).layout;
+    const widthComesFromLayout =
+      isGrowLayout(derivedWidthLayout) || isFitContentLayout(derivedWidthLayout);
+
     const containerWidth = measureResizeContainerWidth(
       e.currentTarget,
       componentId,
@@ -253,18 +294,25 @@ export function BlockResizeOverlay({
     );
     if (!Number.isFinite(containerWidth) || containerWidth <= 0) return;
 
+    // A grow/fit cell has no meaningful stored percentage, so seed the drag from
+    // its rendered width. Without this the first drag would snap to 100%.
+    const measuredWidthPercent = widthComesFromLayout
+      ? measureBlockCurrentWidthPercent(e.currentTarget, componentId, containerWidth)
+      : null;
+    const dragStartWidthPercent = measuredWidthPercent ?? startWidthPercent;
+
     // Anchor calculation:
     // Determine the exact current left position of the block.
     // If marginLeftPercent was already explicitly set, use it; otherwise measure from the DOM.
     let startLeftPercent = storedLeftPercent;
-    if (startLeftPercent === 0 && startWidthPercent < 100) {
+    if (startLeftPercent === 0 && dragStartWidthPercent < 100) {
       startLeftPercent = measureBlockCurrentLeftPercent(
         e.currentTarget,
         componentId,
         containerWidth
       );
     }
-    const startRightPercent = Math.min(100, startLeftPercent + startWidthPercent);
+    const startRightPercent = Math.min(100, startLeftPercent + dragStartWidthPercent);
 
     // Determine starting pixel height for vertical/corner handles. A stored
     // min-height below the content height cannot shrink the block, so the drag
@@ -299,7 +347,7 @@ export function BlockResizeOverlay({
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
-      startWidthPercent,
+      startWidthPercent: dragStartWidthPercent,
       startHeightPx: effectiveStartHeight,
       startLeftPercent,
       startRightPercent,
@@ -309,7 +357,7 @@ export function BlockResizeOverlay({
       heightLocked:
         ratio !== null ||
         isVerticallyLockedBlock(componentType, liveItem.props as Record<string, unknown>),
-      latestWidthPercent: startWidthPercent,
+      latestWidthPercent: dragStartWidthPercent,
       latestHeightPx: effectiveStartHeight,
       latestLeftPercent: startLeftPercent,
       hasChanged: false,
@@ -317,7 +365,7 @@ export function BlockResizeOverlay({
     };
 
     setActiveDrag({
-      widthPercent: startWidthPercent,
+      widthPercent: dragStartWidthPercent,
       heightPx: effectiveStartHeight,
       kind,
     });

@@ -35,6 +35,7 @@ import type {
   AccordionItem,
   ButtonProps,
   ColumnBlockProps,
+  ColumnGroupBlockProps,
   ColumnsProps,
   GridBlockProps,
   NavLinkItem,
@@ -47,6 +48,7 @@ import type {
   FormSelectBlockProps,
   FormTextareaBlockProps,
   IconBlockProps,
+  LogoBlockProps,
   NavbarBlockProps,
   PuckConfig,
 } from '@/features/editor/types';
@@ -57,9 +59,17 @@ import {
   SectionBlock,
 } from '@/features/editor/components/blocks';
 import { AccordionBlock } from '@/editor-kit/blocks/accordion/AccordionBlock';
+import { ColumnGroupBlock } from '@/editor-kit/blocks/column-group/ColumnGroupBlock';
 import { GridBlock } from '@/editor-kit/blocks/grid/GridBlock';
+import { LogoBlock } from '@/editor-kit/blocks/logo/LogoBlock';
+import {
+  GROWING_BOX_LAYOUT,
+  COLUMN_BOX_DEFAULT_ITEMS,
+} from '@/editor-kit/blocks/column/box-defaults';
+import { NAVBAR_DEFAULT_PROPS } from '@/editor-kit/blocks/navbar/navbar-preset';
 import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
 import { createRepeaterField } from '@/features/editor/config/repeater-field';
+import { createMediaUploadField } from '@/features/editor/config/media-field';
 import { ButtonBlock } from '@/features/editor/components/blocks/ButtonBlock';
 import { FormBlockView } from '@/features/editor/components/blocks/FormBlockView';
 import { SubmitButtonBlock } from '@/features/editor/components/blocks/SubmitButtonBlock';
@@ -187,6 +197,146 @@ function parseLines(value: string) {
     });
 }
 
+const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock']> = {
+  label: 'Section',
+  fields: {
+    anchorId: { type: 'text', label: 'Anchor ID' },
+    background: { type: 'select', label: 'Background', options: SECTION_BACKGROUND_OPTIONS },
+    backgroundColor: { type: 'text', label: 'Custom background' },
+    heightMode: { type: 'select', label: 'Height', options: SECTION_HEIGHT_MODE_OPTIONS },
+    borderWidth: {
+      type: 'number',
+      label: 'Border width (px)',
+      min: 0,
+      max: MAX_SECTION_BORDER_WIDTH,
+      step: 1,
+    },
+    borderStyle: { type: 'select', label: 'Border style', options: SECTION_BORDER_STYLE_OPTIONS },
+    borderColor: { type: 'text', label: 'Border colour' },
+    borderRadius: {
+      type: 'number',
+      label: 'Corner radius (px)',
+      min: 0,
+      max: MAX_SECTION_BORDER_RADIUS,
+      step: 1,
+    },
+    borderRadiusFull: {
+      type: 'radio',
+      label: 'Full radius',
+      options: [
+        { label: 'No', value: false },
+        { label: 'Yes', value: true },
+      ],
+    },
+    boxShadow: { type: 'select', label: 'Shadow', options: BOX_SHADOW_OPTIONS },
+    widthMode: {
+      type: 'radio',
+      label: 'Width',
+      options: [
+        { label: 'Fill', value: 'fill' },
+        { label: 'Fit content', value: 'fit' },
+      ],
+    },
+    position: {
+      type: 'select',
+      label: 'Position',
+      options: [
+        { label: 'Static', value: 'static' },
+        { label: 'Relative', value: 'relative' },
+        { label: 'Sticky', value: 'sticky' },
+        { label: 'Fixed', value: 'fixed' },
+        { label: 'Absolute', value: 'absolute' },
+      ],
+    },
+    insetTop: { type: 'number', label: 'Top offset (px)' },
+    insetRight: { type: 'number', label: 'Right offset (px)' },
+    insetBottom: { type: 'number', label: 'Bottom offset (px)' },
+    insetLeft: { type: 'number', label: 'Left offset (px)' },
+    zIndex: { type: 'number', label: 'Z-index' },
+    overflow: {
+      type: 'radio',
+      label: 'Overflow',
+      options: [
+        { label: 'Visible', value: 'visible' },
+        { label: 'Hidden', value: 'hidden' },
+      ],
+    },
+    items: { type: 'slot', label: 'Content' },
+    layout: layoutField,
+  },
+  resolveFields: (data, { fields }) => {
+    const background = normalizeSectionBackground(data.props.background);
+    const borderWidth = clampSectionBorderWidth(data.props.borderWidth);
+    const hiddenFieldKeys = new Set<string>();
+
+    if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
+    if (borderWidth <= 0) {
+      hiddenFieldKeys.add('borderStyle');
+      hiddenFieldKeys.add('borderColor');
+    }
+
+    return Object.fromEntries(
+      Object.entries(fields).filter(([key]) => !hiddenFieldKeys.has(key))
+    ) as typeof fields;
+  },
+  renderFields: ({ fields }) => (
+    <FieldTab label="Style">
+      {fields.anchorId}
+      {fields.background}
+      {fields.backgroundColor}
+      {fields.heightMode}
+      {fields.borderWidth}
+      {fields.borderStyle}
+      {fields.borderColor}
+      {fields.borderRadius}
+      {fields.borderRadiusFull}
+      {fields.boxShadow}
+      {fields.widthMode}
+      {fields.position}
+      {fields.insetTop}
+      {fields.insetRight}
+      {fields.insetBottom}
+      {fields.insetLeft}
+      {fields.zIndex}
+      {fields.overflow}
+      {fields.layout}
+    </FieldTab>
+  ),
+  defaultProps: {
+    anchorId: '',
+    background: 'none',
+    backgroundColor: '',
+    heightMode: 'auto',
+    borderWidth: 0,
+    borderStyle: 'solid',
+    borderColor: '',
+    borderRadius: 0,
+    borderRadiusFull: false,
+    boxShadow: 'none',
+    widthMode: 'fill',
+    position: 'static',
+    insetTop: undefined,
+    insetRight: undefined,
+    insetBottom: undefined,
+    insetLeft: undefined,
+    zIndex: undefined,
+    overflow: 'visible',
+    items: [],
+    layout: DEFAULT_SECTION_LAYOUT,
+  },
+  render: (props) => <SectionBlock {...props} />,
+};
+
+/**
+ * The Navbar reuses the Section styling controls but is a page landmark only:
+ * it has no anchor input, so nothing can deep-link to it or clash with another
+ * anchor on the page.
+ */
+const sectionFields = sectionComponentConfig.fields ?? {};
+const navbarFields = Object.fromEntries(
+  Object.entries(sectionFields).filter(([key]) => key !== 'anchorId')
+) as typeof sectionComponentConfig.fields;
+
 export const blockComponents: PuckConfig['components'] = {
   Columns: {
     label: 'Columns',
@@ -263,6 +413,11 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Nav Links',
     fields: {
       items: navLinksItemsField,
+      ariaLabel: {
+        type: 'text',
+        label: 'Accessible name',
+        placeholder: 'Navigation',
+      },
       direction: {
         type: 'radio',
         label: 'Direction',
@@ -302,7 +457,12 @@ export const blockComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
-        content={fields.items}
+        content={
+          <>
+            {fields.items}
+            {fields.ariaLabel}
+          </>
+        }
         appearance={
           <>
             {fields.direction}
@@ -326,12 +486,14 @@ export const blockComponents: PuckConfig['components'] = {
       align: 'start',
       wrap: true,
       size: 'base',
+      ariaLabel: 'Navigation',
+      color: '',
       layout: { ...DEFAULT_LAYOUT, fitContent: true },
     },
     render: ((props) => <NavLinksBlock {...props} />) satisfies PuckComponent<NavLinksBlockProps>,
   },
   ColumnBlock: {
-    label: 'Column',
+    label: 'Box',
     fields: {
       items: { type: 'slot', label: 'Content' },
       gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
@@ -375,95 +537,72 @@ export const blockComponents: PuckConfig['components'] = {
       borderColor: '',
       borderRadius: 0,
       boxShadow: 'none',
-      layout: DEFAULT_LAYOUT,
+      // New boxes share their Column's row until the collection switches to
+      // Custom widths.
+      layout: { ...GROWING_BOX_LAYOUT },
     },
     render: ((props) => <ColumnBlock {...props} />) satisfies PuckComponent<ColumnBlockProps>,
   },
-  SectionBlock: {
-    label: 'Section',
+  ColumnGroupBlock: {
+    label: 'Column',
     fields: {
-      anchorId: { type: 'text', label: 'Anchor ID' },
-      background: { type: 'select', label: 'Background', options: SECTION_BACKGROUND_OPTIONS },
-      backgroundColor: { type: 'text', label: 'Custom background' },
-      heightMode: { type: 'select', label: 'Height', options: SECTION_HEIGHT_MODE_OPTIONS },
-      borderWidth: {
-        type: 'number',
-        label: 'Border width (px)',
-        min: 0,
-        max: MAX_SECTION_BORDER_WIDTH,
-        step: 1,
-      },
-      borderStyle: { type: 'select', label: 'Border style', options: SECTION_BORDER_STYLE_OPTIONS },
-      borderColor: { type: 'text', label: 'Border colour' },
-      borderRadius: {
-        type: 'number',
-        label: 'Corner radius (px)',
-        min: 0,
-        max: MAX_SECTION_BORDER_RADIUS,
-        step: 1,
-      },
-      borderRadiusFull: {
+      items: { type: 'slot', label: 'Boxes' },
+      direction: {
         type: 'radio',
-        label: 'Full radius',
+        label: 'Direction',
         options: [
-          { label: 'No', value: false },
-          { label: 'Yes', value: true },
+          { label: 'Row', value: 'row' },
+          { label: 'Column', value: 'column' },
         ],
       },
-      boxShadow: { type: 'select', label: 'Shadow', options: BOX_SHADOW_OPTIONS },
-      widthMode: {
-        type: 'radio',
-        label: 'Width',
-        options: [
-          { label: 'Fill', value: 'fill' },
-          { label: 'Fit content', value: 'fit' },
-        ],
-      },
-      position: {
+      justify: {
         type: 'select',
-        label: 'Position',
+        label: 'Justify',
         options: [
-          { label: 'Static', value: 'static' },
-          { label: 'Relative', value: 'relative' },
-          { label: 'Sticky', value: 'sticky' },
-          { label: 'Fixed', value: 'fixed' },
-          { label: 'Absolute', value: 'absolute' },
+          { label: 'Start', value: 'start' },
+          { label: 'Center', value: 'center' },
+          { label: 'End', value: 'end' },
+          { label: 'Space between', value: 'between' },
         ],
       },
-      insetTop: { type: 'number', label: 'Top offset (px)' },
-      insetRight: { type: 'number', label: 'Right offset (px)' },
-      insetBottom: { type: 'number', label: 'Bottom offset (px)' },
-      insetLeft: { type: 'number', label: 'Left offset (px)' },
-      zIndex: { type: 'number', label: 'Z-index' },
-      overflow: {
-        type: 'radio',
-        label: 'Overflow',
-        options: [
-          { label: 'Visible', value: 'visible' },
-          { label: 'Hidden', value: 'hidden' },
-        ],
+      alignItems: {
+        type: 'select',
+        label: 'Cross-axis alignment',
+        options: COLUMNS_ALIGN_OPTIONS,
       },
-      items: { type: 'slot', label: 'Content' },
+      gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
       layout: layoutField,
-    },
-    resolveFields: (data, { fields }) => {
-      const background = normalizeSectionBackground(data.props.background);
-      const borderWidth = clampSectionBorderWidth(data.props.borderWidth);
-      const hiddenFieldKeys = new Set<string>();
-
-      if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
-      if (borderWidth <= 0) {
-        hiddenFieldKeys.add('borderStyle');
-        hiddenFieldKeys.add('borderColor');
-      }
-
-      return Object.fromEntries(
-        Object.entries(fields).filter(([key]) => !hiddenFieldKeys.has(key))
-      ) as typeof fields;
     },
     renderFields: ({ fields }) => (
       <FieldTab label="Style">
-        {fields.anchorId}
+        {fields.direction}
+        {fields.justify}
+        {fields.alignItems}
+        {fields.gap}
+        {fields.layout}
+      </FieldTab>
+    ),
+    defaultProps: {
+      // A Column always drops in with one Box so the block is usable straight
+      // away and the collection toolbar has something to distribute.
+      items: COLUMN_BOX_DEFAULT_ITEMS,
+      direction: 'row',
+      justify: 'start',
+      alignItems: 'stretch',
+      gap: 16,
+      layout: DEFAULT_LAYOUT,
+    },
+    render: ((props) => (
+      <ColumnGroupBlock {...props} />
+    )) satisfies PuckComponent<ColumnGroupBlockProps>,
+  },
+  SectionBlock: sectionComponentConfig,
+  Navbar: {
+    ...sectionComponentConfig,
+    label: 'Navbar',
+    fields: navbarFields,
+    renderFields: ({ fields }) => (
+      <FieldTab label="Style">
         {fields.background}
         {fields.backgroundColor}
         {fields.heightMode}
@@ -484,29 +623,8 @@ export const blockComponents: PuckConfig['components'] = {
         {fields.layout}
       </FieldTab>
     ),
-    defaultProps: {
-      anchorId: '',
-      background: 'none',
-      backgroundColor: '',
-      heightMode: 'auto',
-      borderWidth: 0,
-      borderStyle: 'solid',
-      borderColor: '',
-      borderRadius: 0,
-      borderRadiusFull: false,
-      boxShadow: 'none',
-      widthMode: 'fill',
-      position: 'static',
-      insetTop: undefined,
-      insetRight: undefined,
-      insetBottom: undefined,
-      insetLeft: undefined,
-      zIndex: undefined,
-      overflow: 'visible',
-      items: [],
-      layout: DEFAULT_SECTION_LAYOUT,
-    },
-    render: (props) => <SectionBlock {...props} />,
+    defaultProps: NAVBAR_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Navbar" />,
   },
   DividerBlock: {
     label: 'Divider',
@@ -1027,8 +1145,58 @@ export const blockComponents: PuckConfig['components'] = {
       </label>
     ),
   },
+  LogoBlock: {
+    label: 'Logo',
+    fields: {
+      text: { type: 'text', label: 'Text' },
+      imageUrl: createMediaUploadField({ label: 'Logo image', mediaType: 'image' }),
+      alt: { type: 'text', label: 'Image alt text' },
+      href: { type: 'text', label: 'Link URL / Anchor', placeholder: '/, #home, https://...' },
+      target: {
+        type: 'radio',
+        label: 'Open link',
+        options: [
+          { label: 'Same tab', value: '_self' },
+          { label: 'New tab', value: '_blank' },
+        ],
+      },
+      heightPx: { type: 'number', label: 'Image height (px)', min: 8, max: 96, step: 1 },
+      layout: fitContentLayoutField,
+    },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        content={
+          <>
+            {fields.text}
+            {fields.imageUrl}
+            {fields.alt}
+            {fields.href}
+            {fields.target}
+          </>
+        }
+        appearance={
+          <>
+            {fields.heightPx}
+            {fields.layout}
+          </>
+        }
+      />
+    ),
+    defaultProps: {
+      text: 'Brand',
+      imageUrl: '',
+      alt: '',
+      href: '/',
+      target: '_self',
+      heightPx: 32,
+      layout: { ...DEFAULT_LAYOUT, fitContent: true },
+    },
+    render: ((props) => <LogoBlock {...props} />) satisfies PuckComponent<LogoBlockProps>,
+  },
   NavbarBlock: {
-    label: 'Navbar',
+    // Legacy monolithic navbar kept registered so pages created before the
+    // primitive-based Navbar preset still render. Hidden from the palette.
+    label: 'Navbar (legacy)',
     fields: {
       brand: { type: 'text', label: 'Brand' },
       links: { type: 'textarea', label: 'Links (label|URL per line)' },

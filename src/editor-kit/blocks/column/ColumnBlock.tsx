@@ -1,14 +1,16 @@
 import { type CSSProperties, useRef } from 'react';
 import type { PuckContext, SlotComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
-import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
-import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
+import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { ColumnBlockProps, ColumnsAlignItems } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
-import { ColumnBlockToolbar } from '@/editor-kit/blocks/column/ColumnBlockToolbar';
+import { ColumnBoxControls } from '@/editor-kit/blocks/column/ColumnBoxControls';
+import {
+  EDITOR_CELL_CONTROLS_STRIP_PX,
+  EDITOR_CELL_MIN_PX,
+} from '@/editor-kit/blocks/column/box-defaults';
 
 type ColumnBlockContentProps = Omit<ColumnBlockProps, 'items'> & {
   items?: SlotComponent;
@@ -85,7 +87,7 @@ function ColumnBlockPublic(props: ColumnBlockContentProps) {
   const horizontalAlign = resolveAlign(props.horizontalAlign);
   const verticalAlign = resolveAlign(props.verticalAlign);
   const className = cn(
-    'flex w-full min-w-0 flex-col',
+    'cms-cell-content flex w-full min-w-0 flex-col',
     ITEMS_CLASS[horizontalAlign],
     JUSTIFY_CLASS[verticalAlign]
   );
@@ -109,58 +111,71 @@ function ColumnBlockPublic(props: ColumnBlockContentProps) {
 function ColumnBlockEditor(props: ColumnBlockComponentProps) {
   const { id, puck, layout } = props;
   const rootRef = useRef<HTMLDivElement>(null);
-  const updateProps = useBlockPropsUpdater(id);
-  const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
+  const { isSelected, isToolbarOpen, closeToolbar, openToolbar, selectBlock } =
+    useSelectedBlockToolbar(id);
+  const activate = () => {
+    selectBlock();
+    openToolbar();
+  };
+  // Clicking the cell's surface selects it and opens its toolbar, the same way
+  // Section, Button and Logo behave. Nested blocks keep priority because their
+  // own click guards stop the press first.
+  useBlockClickSelection({ rootRef, onActivate: activate });
   const resolvedGap = resolveGap(props.gap);
+  const horizontalAlign = resolveAlign(props.horizontalAlign);
+  const verticalAlign = resolveAlign(props.verticalAlign);
   const className = cn(
-    'flex w-full min-w-0 flex-col',
-    ITEMS_CLASS[resolveAlign(props.horizontalAlign)],
-    JUSTIFY_CLASS[resolveAlign(props.verticalAlign)]
+    // `cms-cell-content` lets the cell own where its blocks sit: fit-width
+    // children carry auto margins that would otherwise ignore the alignment.
+    'cms-cell-content flex w-full min-w-0 flex-col',
+    ITEMS_CLASS[horizontalAlign],
+    JUSTIFY_CLASS[verticalAlign]
   );
 
   return (
-    <>
-      <div
-        ref={rootRef}
-        className={cn('w-full min-w-0', SHADOW_CLASS[props.boxShadow ?? 'none'])}
-        style={cardStyle(props)}
-      >
-        <BlockLayout layout={layout}>
-          <PuckSlot
-            puck={puck}
-            zone="items"
-            className={className}
-            style={{ gap: `${String(resolvedGap)}px` }}
-            minEmptyHeight={40}
-          />
-        </BlockLayout>
-      </div>
-
-      <FloatingBlockToolbar
+    <div
+      ref={rootRef}
+      className={cn('group/box relative w-full min-w-0', SHADOW_CLASS[props.boxShadow ?? 'none'])}
+      style={cardStyle(props)}
+    >
+      <ColumnBoxControls
+        id={id}
         anchorRef={rootRef}
-        open={isToolbarOpen}
-        onClose={closeToolbar}
-        ariaLabel="Column settings"
-        label="Column"
-        componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
-      >
-        <ColumnBlockToolbar
-          horizontalAlign={props.horizontalAlign}
-          verticalAlign={props.verticalAlign}
-          gap={resolvedGap}
-          layout={layout}
-          onChange={(patch) => {
-            updateProps(patch);
+        selected={isSelected}
+        toolbarOpen={isToolbarOpen}
+        onOpenToolbar={activate}
+        onCloseToolbar={closeToolbar}
+        horizontalAlign={props.horizontalAlign}
+        verticalAlign={props.verticalAlign}
+        layout={layout}
+      />
+
+      <BlockLayout layout={layout}>
+        <PuckSlot
+          puck={puck}
+          zone="items"
+          className={className}
+          // The top strip keeps nested blocks below the pinned corner controls
+          // instead of underneath them. The minimum height gives the vertical
+          // alignment options free space to distribute.
+          style={{
+            gap: `${String(resolvedGap)}px`,
+            paddingTop: `${String(EDITOR_CELL_CONTROLS_STRIP_PX)}px`,
+            minHeight: `${String(EDITOR_CELL_MIN_PX)}px`,
           }}
+          minEmptyHeight={48}
         />
-      </FloatingBlockToolbar>
-    </>
+      </BlockLayout>
+    </div>
   );
 }
 
+/**
+ * Box: one cell inside a Column collection. The block is a flex item so its
+ * layout width (equal share, percentage, or fit) decides how much of the row it
+ * takes. While editing it shows a pinned drag handle in the top-left corner and
+ * an action menu in the top-right; content stays underneath both.
+ */
 export function ColumnBlock({ puck, ...props }: ColumnBlockComponentProps) {
   if (!puck.isEditing) {
     return <ColumnBlockPublic {...props} />;

@@ -1,17 +1,6 @@
 import {
-  AlignCenterHorizontal,
-  AlignCenterVertical,
-  AlignEndHorizontal,
-  AlignEndVertical,
-  AlignStartHorizontal,
-  AlignStartVertical,
-} from 'lucide-react';
-import {
   FLOATING_TOOLBAR_ACTIVE_CLASS,
-  FLOATING_TOOLBAR_DIVIDER_CLASS,
   FLOATING_TOOLBAR_FIELD_CLASS,
-  FLOATING_TOOLBAR_ICON_BUTTON_CLASS,
-  FLOATING_TOOLBAR_LABEL_CLASS,
 } from '@/features/editor/components/FloatingBlockToolbar';
 import type {
   ColumnBlockProps,
@@ -19,153 +8,151 @@ import type {
   LayoutFieldProps,
 } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
+import {
+  BOX_EQUAL_VALUE,
+  BOX_FIT_VALUE,
+  BOX_WIDTH_OPTIONS,
+  resolveWidthValue,
+} from '@/editor-kit/blocks/column/box-width';
 
 type ColumnBlockToolbarProps = {
   horizontalAlign: ColumnsAlignItems;
   verticalAlign: ColumnsAlignItems;
-  gap: number;
   layout?: Partial<LayoutFieldProps>;
   onChange: (patch: Partial<ColumnBlockProps>) => void;
 };
 
-const HORIZONTAL: { value: ColumnsAlignItems; icon: typeof AlignStartHorizontal; label: string }[] =
-  [
-    { value: 'start', icon: AlignStartHorizontal, label: 'Align left' },
-    { value: 'center', icon: AlignCenterHorizontal, label: 'Align center' },
-    { value: 'end', icon: AlignEndHorizontal, label: 'Align right' },
-    { value: 'stretch', icon: AlignStartHorizontal, label: 'Stretch width' },
-  ];
-
-const VERTICAL: { value: ColumnsAlignItems; icon: typeof AlignStartVertical; label: string }[] = [
-  { value: 'start', icon: AlignStartVertical, label: 'Align top' },
-  { value: 'center', icon: AlignCenterVertical, label: 'Align middle' },
-  { value: 'end', icon: AlignEndVertical, label: 'Align bottom' },
+const HORIZONTAL_OPTIONS: { label: string; value: ColumnsAlignItems }[] = [
+  { label: 'Left', value: 'start' },
+  { label: 'Center', value: 'center' },
+  { label: 'Right', value: 'end' },
+  { label: 'Stretch', value: 'stretch' },
 ];
 
-const WIDTH_PRESETS = [100, 75, 50, 33, 25];
+const VERTICAL_OPTIONS: { label: string; value: ColumnsAlignItems }[] = [
+  { label: 'Top', value: 'start' },
+  { label: 'Middle', value: 'center' },
+  { label: 'Bottom', value: 'end' },
+];
 
+const MENU_GROUP_LABEL_CLASS = 'pb-1 text-[11px] font-medium text-neutral-400';
+
+function OptionRow<T extends string>({
+  label,
+  options,
+  value,
+  onSelect,
+}: {
+  label: string;
+  options: { label: string; value: T }[];
+  value: T;
+  onSelect: (next: T) => void;
+}) {
+  return (
+    <div>
+      <p className={MENU_GROUP_LABEL_CLASS}>{label}</p>
+      <div className="flex gap-1" role="group" aria-label={label}>
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={value === option.value}
+            onClick={() => {
+              onSelect(option.value);
+            }}
+            className={cn(
+              'inline-flex h-7 flex-1 items-center justify-center rounded px-1 text-[11px] font-medium transition',
+              value === option.value
+                ? FLOATING_TOOLBAR_ACTIVE_CLASS
+                : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Alignment and width panel for a Box cell. Reorder, duplicate and delete live
+ * on the cell's floating toolbar, so this panel only holds the properties that
+ * would crowd it out.
+ */
 export function ColumnBlockToolbar({
   horizontalAlign,
   verticalAlign,
-  gap,
   layout,
   onChange,
 }: ColumnBlockToolbarProps) {
+  const widthValue = resolveWidthValue(layout);
+
+  const applyWidth = (next: string) => {
+    if (next === BOX_EQUAL_VALUE) {
+      onChange({ layout: { ...layout, grow: true, fitContent: false } });
+      return;
+    }
+    if (next === BOX_FIT_VALUE) {
+      onChange({ layout: { ...layout, grow: false, fitContent: true } });
+      return;
+    }
+    const numeric = Number(next);
+    onChange({
+      layout: {
+        ...layout,
+        grow: false,
+        widthPercent: Number.isFinite(numeric) ? numeric : 100,
+        fitContent: false,
+        marginLeftPercent: undefined,
+      },
+    });
+  };
+
   return (
-    <>
-      <div className="flex items-center gap-0.5" role="group" aria-label="Horizontal alignment">
-        {HORIZONTAL.map((option) => {
-          const Icon = option.icon;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-label={option.label}
-              title={option.label}
-              onClick={() => {
-                onChange({ horizontalAlign: option.value });
-              }}
-              className={cn(
-                FLOATING_TOOLBAR_ICON_BUTTON_CLASS,
-                horizontalAlign === option.value && FLOATING_TOOLBAR_ACTIVE_CLASS
-              )}
-            >
-              <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex w-full flex-col gap-3">
+      <OptionRow
+        label="Horizontal"
+        options={HORIZONTAL_OPTIONS}
+        value={horizontalAlign}
+        onSelect={(next) => {
+          onChange({ horizontalAlign: next });
+        }}
+      />
 
-      <div className="flex items-center gap-0.5" role="group" aria-label="Vertical alignment">
-        {VERTICAL.map((option) => {
-          const Icon = option.icon;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-label={option.label}
-              title={option.label}
-              onClick={() => {
-                onChange({ verticalAlign: option.value });
-              }}
-              className={cn(
-                FLOATING_TOOLBAR_ICON_BUTTON_CLASS,
-                verticalAlign === option.value && FLOATING_TOOLBAR_ACTIVE_CLASS
-              )}
-            >
-              <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-            </button>
-          );
-        })}
-      </div>
+      <OptionRow
+        label="Vertical"
+        options={VERTICAL_OPTIONS}
+        value={verticalAlign}
+        onSelect={(next) => {
+          onChange({ verticalAlign: next });
+        }}
+      />
 
-      <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
-
-      <label className="flex items-center gap-1.5">
-        <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Gap</span>
-        <input
-          type="number"
-          min={0}
-          max={64}
-          step={1}
-          aria-label="Column gap in pixels"
-          value={gap}
+      <label className="flex flex-col gap-1">
+        <span className={MENU_GROUP_LABEL_CLASS}>Width</span>
+        <select
+          aria-label="Box width"
+          value={widthValue}
           onChange={(event) => {
-            const next = Number(event.target.value);
-            onChange({ gap: Number.isFinite(next) ? Math.min(64, Math.max(0, next)) : 0 });
+            applyWidth(event.target.value);
           }}
-          className={cn('w-14', FLOATING_TOOLBAR_FIELD_CLASS)}
-        />
-      </label>
-
-      <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
-
-      <div className="flex items-center gap-0.5" role="group" aria-label="Column width">
-        {WIDTH_PRESETS.map((width) => (
-          <button
-            key={width}
-            type="button"
-            aria-label={`Set column width to ${String(width)} percent`}
-            title={`${String(width)}%`}
-            onClick={() => {
-              onChange({
-                layout: {
-                  ...layout,
-                  widthPercent: width,
-                  fitContent: false,
-                },
-              });
-            }}
-            className={cn(
-              FLOATING_TOOLBAR_ICON_BUTTON_CLASS,
-              'w-auto px-1 text-[10px] tabular-nums',
-              layout &&
-                layout.widthPercent === width &&
-                layout.fitContent !== true &&
-                FLOATING_TOOLBAR_ACTIVE_CLASS
-            )}
-          >
-            {width}%
-          </button>
-        ))}
-        <button
-          type="button"
-          aria-label="Fit column to content"
-          title="Fit to content"
-          onClick={() => {
-            onChange({
-              layout: { ...layout, fitContent: true },
-            });
-          }}
-          className={cn(
-            FLOATING_TOOLBAR_ICON_BUTTON_CLASS,
-            'w-auto px-1 text-[10px]',
-            layout?.fitContent && FLOATING_TOOLBAR_ACTIVE_CLASS
-          )}
+          className={cn(FLOATING_TOOLBAR_FIELD_CLASS, 'w-full tabular-nums')}
         >
-          Fit
-        </button>
-      </div>
-    </>
+          <option value={BOX_EQUAL_VALUE}>Equal share</option>
+          {BOX_WIDTH_OPTIONS.map((width) => (
+            <option key={width} value={String(width)}>
+              {width}%
+            </option>
+          ))}
+          {widthValue !== BOX_EQUAL_VALUE &&
+          widthValue !== BOX_FIT_VALUE &&
+          !BOX_WIDTH_OPTIONS.some((width) => String(width) === widthValue) ? (
+            <option value={widthValue}>{widthValue}%</option>
+          ) : null}
+          <option value={BOX_FIT_VALUE}>Fit</option>
+        </select>
+      </label>
+    </div>
   );
 }

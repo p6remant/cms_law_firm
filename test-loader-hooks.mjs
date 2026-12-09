@@ -6,7 +6,7 @@
  * strip TypeScript syntax using Node's built-in stripTypeScriptTypes, return as 'module'.
  */
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { resolve as resolvePath, extname } from 'node:path';
+import { resolve as resolvePath, extname, join } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import ts from 'typescript';
@@ -30,7 +30,13 @@ export function resolve(specifier, context, nextResolve) {
     const basePath = resolvePath(projectRoot, 'src', relativePath);
     let absolutePath = basePath;
     if (!extname(basePath)) {
-      const candidates = [`${basePath}.ts`, `${basePath}.tsx`];
+      const candidates = [
+        `${basePath}.ts`,
+        `${basePath}.tsx`,
+        // Mirror the bundler: a bare folder import resolves to its index file.
+        join(basePath, 'index.ts'),
+        join(basePath, 'index.tsx'),
+      ];
       absolutePath = candidates.find((candidate) => existsSync(candidate)) ?? candidates[0];
     }
     return nextResolve(pathToFileURL(absolutePath).href, context);

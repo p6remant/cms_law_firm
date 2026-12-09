@@ -37,6 +37,14 @@ export interface ResolveBlockLayoutStyleOptions {
   applyWidth?: boolean;
 }
 
+/**
+ * Options for {@link isLayoutResizableComponent}. Cells opt into `allowDerivedWidth`
+ * because a resize drag replaces their flex-derived width with a stored one.
+ */
+export interface LayoutResizableOptions {
+  allowDerivedWidth?: boolean;
+}
+
 export interface ResizableComponentData {
   type: string;
   props: {
@@ -94,6 +102,15 @@ export function isFitContentLayout(layout: unknown): boolean {
 }
 
 /**
+ * Returns true when a layout shares its parent flex row equally with siblings.
+ * Grow wins over every stored width so a box can switch modes without losing
+ * the percentage it would fall back to.
+ */
+export function isGrowLayout(layout: unknown): boolean {
+  return isLayoutRecord(layout) && layout.grow === true;
+}
+
+/**
  * Rounds and clamps an unknown width value into the supported 10-100 percentage range,
  * defaulting invalid or missing values to 100.
  */
@@ -143,6 +160,18 @@ export function resolveBlockWidthStyle(
   const widthPercent = clampWidthPercent(layout?.widthPercent);
   const align = resolveBlockAlignment(layout?.align);
   const isResized = widthPercent < MAX_BLOCK_WIDTH_PERCENT;
+
+  // Grow blocks share the parent flex row: a zero basis plus flex-grow splits
+  // the leftover space evenly, which is the only way three boxes plus gaps fit
+  // without percentage rounding leaving a ragged edge.
+  if (isGrowLayout(layout)) {
+    return {
+      widthPercent: MAX_BLOCK_WIDTH_PERCENT,
+      align,
+      isResized: true,
+      style: { flex: '1 1 0%', minWidth: 0 },
+    };
+  }
 
   // Fit blocks hug their content, ignore the percentage width slider, and keep
   // their horizontal position through the same auto margins used when resized.
@@ -458,13 +487,23 @@ export function isTemplateHeroSliderProps(props?: Record<string, unknown> | null
  */
 export function isLayoutResizableComponent(
   fields?: Record<string, unknown> | null,
-  item?: ResizableComponentData | null
+  item?: ResizableComponentData | null,
+  options: LayoutResizableOptions = {}
 ): boolean {
   if (item?.type === 'HeroSlider' && isTemplateHeroSliderProps(item.props)) {
     return false;
   }
-  if (isFitContentLayout(item?.props.layout)) {
-    return false;
+  if (!options.allowDerivedWidth) {
+    if (isFitContentLayout(item?.props.layout)) {
+      return false;
+    }
+    // An equal-share box normally derives its width from its siblings, so a
+    // width drag would have nothing to write. Cells opt in: the drag rebuilds
+    // the layout without `grow`/`fitContent`, turning the cell into a custom
+    // width and handing control to the Column's Widths setting.
+    if (isGrowLayout(item?.props.layout)) {
+      return false;
+    }
   }
 
   // Layouts without a percentage width control are fit-to-content and not resizable.

@@ -1,13 +1,11 @@
 import { Columns3, Rows3 } from 'lucide-react';
 import {
   FLOATING_TOOLBAR_ACTIVE_CLASS,
-  FLOATING_TOOLBAR_BUTTON_CLASS,
-  FLOATING_TOOLBAR_DIVIDER_CLASS,
   FLOATING_TOOLBAR_FIELD_CLASS,
   FLOATING_TOOLBAR_ICON_BUTTON_CLASS,
   FLOATING_TOOLBAR_LABEL_CLASS,
 } from '@/features/editor/components/FloatingBlockToolbar';
-import type { ColumnsAlignItems, RowDistribution, RowProps } from '@/features/editor/types';
+import type { ColumnsAlignItems, RowProps } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
 
 type RowBlockToolbarProps = {
@@ -15,11 +13,7 @@ type RowBlockToolbarProps = {
   justify: RowProps['justify'];
   alignItems: ColumnsAlignItems;
   gap: number;
-  distribution: RowDistribution;
-  sticky: boolean;
   onChange: (patch: Partial<RowProps>) => void;
-  onAddColumn: () => void;
-  onDuplicateColumn: () => void;
 };
 
 const ALIGN_OPTIONS: { label: string; value: ColumnsAlignItems }[] = [
@@ -36,16 +30,16 @@ const JUSTIFY_OPTIONS: { label: string; value: RowProps['justify'] }[] = [
   { label: 'Space between', value: 'between' },
 ];
 
+/**
+ * Toolbar for Row & Stack: a plain flex container. Structural actions
+ * (duplicate, delete, reorder) come from `FloatingBlockToolbar`.
+ */
 export function RowBlockToolbar({
   direction,
   justify,
   alignItems,
   gap,
-  distribution,
-  sticky,
   onChange,
-  onAddColumn,
-  onDuplicateColumn,
 }: RowBlockToolbarProps) {
   return (
     <>
@@ -79,8 +73,6 @@ export function RowBlockToolbar({
           <Rows3 aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
-
-      <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
 
       <label className="flex items-center gap-1.5">
         <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Justify</span>
@@ -134,54 +126,6 @@ export function RowBlockToolbar({
           className={cn('w-16', FLOATING_TOOLBAR_FIELD_CLASS)}
         />
       </label>
-
-      <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
-
-      <label className="flex items-center gap-1.5">
-        <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Distribution</span>
-        <select
-          aria-label="Row distribution"
-          value={distribution}
-          onChange={(event) => {
-            onChange({ distribution: event.target.value as RowDistribution });
-          }}
-          className={FLOATING_TOOLBAR_FIELD_CLASS}
-        >
-          <option value="auto">Auto</option>
-          <option value="zones">Zones</option>
-        </select>
-      </label>
-
-      <label className="flex items-center gap-1.5">
-        <input
-          type="checkbox"
-          checked={sticky}
-          onChange={(event) => {
-            onChange({ sticky: event.target.checked });
-          }}
-          className="h-3.5 w-3.5 rounded border-neutral-600 bg-neutral-800"
-        />
-        <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Sticky</span>
-      </label>
-
-      <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
-
-      <button
-        type="button"
-        onClick={onAddColumn}
-        className={cn(FLOATING_TOOLBAR_BUTTON_CLASS, 'text-sky-300 hover:text-sky-200')}
-        title="Add a Column block"
-      >
-        + Column
-      </button>
-      <button
-        type="button"
-        onClick={onDuplicateColumn}
-        className={cn(FLOATING_TOOLBAR_BUTTON_CLASS, 'text-neutral-300')}
-        title="Duplicate the last column"
-      >
-        Duplicate
-      </button>
     </>
   );
 }

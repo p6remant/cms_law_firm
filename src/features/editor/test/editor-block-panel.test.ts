@@ -44,7 +44,7 @@ void describe('editor block panel', () => {
       'Radio',
     ]);
     assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion']);
-    assert.deepEqual(categoryItems('layout'), ['Row / Stack', 'Column', 'Grid', 'Columns']);
+    assert.deepEqual(categoryItems('layout'), ['Row & Stack', 'Column']);
     const paletteItems = BLOCK_CATEGORIES.flatMap((category) => category.items);
     const basicItems = BLOCK_CATEGORIES.find((category) => category.id === 'basic')?.items ?? [];
     const layoutItems = BLOCK_CATEGORIES.find((category) => category.id === 'layout')?.items ?? [];
@@ -70,7 +70,7 @@ void describe('editor block panel', () => {
       FormLabelBlock: 'label.svg',
       FormCheckboxBlock: 'checkbox.svg',
       FormRadioBlock: 'radio.svg',
-      NavbarBlock: 'navbar.svg',
+      Navbar: 'navbar.svg',
       AccordionGroupBlock: 'accordion-group.svg',
     };
     for (const [componentName, iconFile] of Object.entries(blockIconFiles)) {
@@ -82,7 +82,8 @@ void describe('editor block panel', () => {
       );
     }
     const layoutIconFiles: Record<string, string> = {
-      Columns: 'layout-2-columns-50-50.svg',
+      Flex: 'layout-1-column.svg',
+      ColumnGroupBlock: 'column-1.svg',
     };
     for (const [componentName, iconFile] of Object.entries(layoutIconFiles)) {
       const item = layoutItems.find((entry) => entry.name === componentName);
@@ -96,7 +97,7 @@ void describe('editor block panel', () => {
     assert.ok(
       paletteItems.every((item) => typeof item.icon === 'string' && item.icon.endsWith('.svg'))
     );
-    assert.ok(!paletteItems.some((item) => ['Grid'].includes(item.name)));
+    assert.ok(!paletteItems.some((item) => ['Grid', 'GridBlock'].includes(item.name)));
 
     const paletteSource = readFileSync(
       resolve(cmsRootDir, 'src/features/editor/config/puck-config.tsx'),

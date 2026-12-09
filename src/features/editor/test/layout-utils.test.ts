@@ -174,6 +174,24 @@ void describe('layout-utils', () => {
       });
     });
 
+    void it('shares the parent flex row when grow is set', () => {
+      // Grow wins over a stored percentage so a box can move between Equal and
+      // Custom without losing the width it would fall back to.
+      assert.deepStrictEqual(resolveBlockWidthStyle({ grow: true, widthPercent: 25 }), {
+        widthPercent: 100,
+        align: 'center',
+        isResized: true,
+        style: { flex: '1 1 0%', minWidth: 0 },
+      });
+
+      assert.deepStrictEqual(resolveBlockWidthStyle({ grow: true, fitContent: true }), {
+        widthPercent: 100,
+        align: 'center',
+        isResized: true,
+        style: { flex: '1 1 0%', minWidth: 0 },
+      });
+    });
+
     void it('fits content width with a max-width and alignment margins when fitContent is set', () => {
       assert.deepStrictEqual(resolveBlockWidthStyle({ fitContent: true, align: 'left' }), {
         widthPercent: 100,
@@ -673,6 +691,55 @@ void describe('layout-utils', () => {
         false
       );
       assert.strictEqual(isLayoutResizableComponent(undefined, linkItem), false);
+    });
+
+    void it('returns false for equal-share boxes that grow with their siblings', () => {
+      const box: ResizableComponentData = {
+        type: 'ColumnBlock',
+        props: { id: 'ColumnBlock-1', layout: { grow: true } },
+      };
+
+      assert.strictEqual(isLayoutResizableComponent({ layout: { type: 'object' } }, box), false);
+    });
+
+    void it('lets cells resize while their width is derived from flex or content', () => {
+      const fields = {
+        layout: { type: 'object', objectFields: { widthPercent: { type: 'number' } } },
+      };
+      const growBox: ResizableComponentData = {
+        type: 'ColumnBlock',
+        props: { id: 'ColumnBlock-1', layout: { grow: true } },
+      };
+      const fitBox: ResizableComponentData = {
+        type: 'ColumnBlock',
+        props: { id: 'ColumnBlock-2', layout: { fitContent: true } },
+      };
+
+      assert.strictEqual(
+        isLayoutResizableComponent(fields, growBox, { allowDerivedWidth: true }),
+        true
+      );
+      assert.strictEqual(
+        isLayoutResizableComponent(fields, fitBox, { allowDerivedWidth: true }),
+        true
+      );
+      // Without the opt-in the derived-width rule still applies.
+      assert.strictEqual(isLayoutResizableComponent(fields, growBox), false);
+      assert.strictEqual(isLayoutResizableComponent(fields, fitBox), false);
+    });
+
+    void it('still rejects derived-width opt-in for components without a layout', () => {
+      const spaceItem: ResizableComponentData = {
+        type: 'Space',
+        props: { id: 'Space-1', size: '24px' },
+      };
+
+      assert.strictEqual(
+        isLayoutResizableComponent({ size: { type: 'select' } }, spaceItem, {
+          allowDerivedWidth: true,
+        }),
+        false
+      );
     });
 
     void it('returns false when the layout field has no percentage width control', () => {

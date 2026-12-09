@@ -10,6 +10,7 @@ import type {
   SectionBackground,
   SectionBlockProps,
   SectionBorderStyle,
+  SectionContentAlign,
   SectionHeightMode,
 } from '@/features/editor/types';
 import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
@@ -35,6 +36,8 @@ type SectionBlockContentProps = Omit<SectionBlockProps, 'items'> & {
 type SectionBlockComponentProps = SectionBlockContentProps & {
   id: string;
   puck: PuckContext;
+  /** Block name shown in the floating toolbar. Defaults to `Section`. */
+  toolbarLabel?: string;
 };
 
 type ResolvedSectionProps = {
@@ -47,6 +50,7 @@ type ResolvedSectionProps = {
   borderRadius: number;
   borderRadiusFull: boolean;
   heightMode: SectionHeightMode;
+  contentAlign?: SectionContentAlign;
   position: NonNullable<SectionBlockProps['position']>;
   insetTop?: number;
   insetRight?: number;
@@ -57,6 +61,35 @@ type ResolvedSectionProps = {
   boxShadow: NonNullable<SectionBlockProps['boxShadow']>;
   widthMode: NonNullable<SectionBlockProps['widthMode']>;
 };
+
+/**
+ * Normalizes the stored content alignment. Anything unrecognised keeps the
+ * legacy behaviour (each block positions itself), which is why the value can
+ * stay undefined.
+ */
+function normalizeSectionContentAlign(value: unknown): SectionContentAlign | undefined {
+  return value === 'start' || value === 'center' || value === 'end' ? value : undefined;
+}
+
+const CONTENT_ALIGN_CLASS: Record<SectionContentAlign, string> = {
+  start: 'items-start',
+  center: 'items-center',
+  end: 'items-end',
+};
+
+/**
+ * Classes for the element that directly holds the section's blocks. Left
+ * undefined when no alignment was chosen so existing sections keep their layout.
+ */
+function sectionContentClass(contentAlign?: SectionContentAlign): string | undefined {
+  if (!contentAlign) {
+    return undefined;
+  }
+
+  // `cms-section-content` lets the section own placement: auto margins on the
+  // blocks would otherwise override the flex alignment.
+  return cn('cms-section-content flex flex-col', CONTENT_ALIGN_CLASS[contentAlign]);
+}
 
 /**
  * Normalizes stored props on read so pages saved before these properties existed
@@ -73,6 +106,7 @@ function resolveSectionProps(props: Partial<SectionBlockProps>): ResolvedSection
     borderRadius: clampSectionBorderRadius(props.borderRadius),
     borderRadiusFull: props.borderRadiusFull === true,
     heightMode: normalizeSectionHeightMode(props.heightMode),
+    contentAlign: normalizeSectionContentAlign(props.contentAlign),
     position: props.position ?? 'static',
     insetTop: props.insetTop,
     insetRight: props.insetRight,
@@ -88,6 +122,7 @@ function resolveSectionProps(props: Partial<SectionBlockProps>): ResolvedSection
 function SectionBlockPublic({ items, layout, ...props }: SectionBlockContentProps) {
   const resolved = resolveSectionProps(props);
   const resolvedAnchorId = sanitizeAnchorId(resolved.anchorId);
+  const contentClass = sectionContentClass(resolved.contentAlign);
   const Slot = items;
 
   return (
@@ -100,7 +135,9 @@ function SectionBlockPublic({ items, layout, ...props }: SectionBlockContentProp
       )}
       style={resolveSectionStyle({ ...resolved, layout })}
     >
-      <div className="flex min-h-0 flex-1 flex-col">{Slot ? <Slot /> : null}</div>
+      <div className="flex min-h-0 flex-1 flex-col">
+        {Slot ? <Slot className={contentClass} /> : null}
+      </div>
     </section>
   );
 }
@@ -109,6 +146,7 @@ function SectionBlockEditor({
   id,
   puck,
   layout,
+  toolbarLabel = 'Section',
   ...props
 }: Omit<SectionBlockComponentProps, 'items'>) {
   const rootRef = useRef<HTMLElement>(null);
@@ -138,7 +176,12 @@ function SectionBlockEditor({
         ) : null}
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <EditorSlotBox puck={puck} zone="items" isEditing={puck.isEditing} />
+          <EditorSlotBox
+            puck={puck}
+            zone="items"
+            isEditing={puck.isEditing}
+            className={sectionContentClass(resolved.contentAlign)}
+          />
         </div>
       </section>
 
@@ -146,8 +189,8 @@ function SectionBlockEditor({
         anchorRef={rootRef}
         open={isToolbarOpen}
         onClose={closeToolbar}
-        ariaLabel="Section settings"
-        label="Section"
+        ariaLabel={`${toolbarLabel} settings`}
+        label={toolbarLabel}
         componentId={id}
         onDuplicate={canDuplicate ? duplicateBlock : undefined}
         onDelete={canDelete ? deleteBlock : undefined}
@@ -157,12 +200,11 @@ function SectionBlockEditor({
           anchorId={resolved.anchorId}
           background={resolved.background}
           backgroundColor={resolved.backgroundColor}
-          borderWidth={resolved.borderWidth}
-          borderStyle={resolved.borderStyle}
-          borderColor={resolved.borderColor}
-          borderRadius={resolved.borderRadius}
           heightMode={resolved.heightMode}
+          contentAlign={resolved.contentAlign}
           layout={layout}
+          // A Navbar is a landmark only, so it never offers an anchor.
+          showAnchor={toolbarLabel !== 'Navbar'}
           onChange={(patch) => {
             updateProps(patch);
           }}

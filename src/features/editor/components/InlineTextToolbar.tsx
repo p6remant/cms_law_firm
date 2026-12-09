@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, Ref } from 'react';
 import {
   AlignCenter,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { TextAlign } from '@/features/editor/types';
 import { FLOATING_TOOLBAR_ACTIVE_CLASS } from '@/features/editor/components/FloatingBlockToolbar';
+import { ToolbarPopover } from '@/features/editor/components/ToolbarPopover';
 import { FONT_FAMILY_OPTIONS } from '@/features/editor/config/field-options';
 import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
 import {
@@ -171,9 +172,13 @@ export function InlineTextToolbar({
     onAlignChange(align);
   };
 
+  const linkTriggerRef = useRef<HTMLButtonElement>(null);
+  const anchorTriggerRef = useRef<HTMLButtonElement>(null);
+
   const linkControl = (
-    <div className="relative">
+    <>
       <button
+        ref={linkTriggerRef}
         type="button"
         title="Insert link"
         aria-label="Insert link"
@@ -196,94 +201,86 @@ export function InlineTextToolbar({
       >
         <Link2 className="h-4 w-4" />
       </button>
-      {showLinkInput && (
-        <div
-          role="dialog"
-          aria-label="Link"
-          className="absolute top-9 left-0 z-50 w-[302px] rounded-md border border-neutral-700 bg-neutral-900 p-3 shadow-xl"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-neutral-100">Link</h3>
-            <button
-              type="button"
-              aria-label="Close link editor"
-              onClick={closeLinkPopover}
-              className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          <label
-            htmlFor={linkUrlInputId}
-            className="mt-3 block text-xs font-medium text-neutral-200"
+      <ToolbarPopover triggerRef={linkTriggerRef} open={showLinkInput} label="Link" width={302}>
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-medium text-neutral-100">Link</h3>
+          <button
+            type="button"
+            aria-label="Close link editor"
+            onClick={closeLinkPopover}
+            className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
           >
-            URL
-          </label>
-          <input
-            id={linkUrlInputId}
-            type="url"
-            autoFocus
-            value={linkUrl}
-            onChange={(event) => {
-              setLinkUrl(event.target.value);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                handleApplyLink();
-              } else if (event.key === 'Escape') {
-                event.preventDefault();
-                event.stopPropagation();
-                closeLinkPopover();
-              }
-            }}
-            placeholder="eg. https://google.com"
-            className={cn('mt-1.5', TOOLBAR_FIELD_CLASS)}
-          />
-
-          <label
-            htmlFor={linkTargetSelectId}
-            className="mt-3 block text-xs font-medium text-neutral-200"
-          >
-            Open Link In
-          </label>
-          <div className="relative mt-1.5">
-            <select
-              id={linkTargetSelectId}
-              value={linkTarget}
-              onChange={(event) => {
-                setLinkTarget(event.target.value === '_blank' ? '_blank' : '_self');
-              }}
-              className={cn('appearance-none pr-8', TOOLBAR_FIELD_CLASS)}
-            >
-              <option value="_self">Current window</option>
-              <option value="_blank">New window</option>
-            </select>
-            <ChevronDown
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-neutral-400"
-            />
-          </div>
-
-          <div className="mt-4 flex items-center justify-end">
-            <button
-              type="button"
-              disabled={!linkUrl.trim()}
-              onClick={handleApplyLink}
-              className={TOOLBAR_SUBMIT_CLASS}
-            >
-              Submit
-            </button>
-          </div>
+            <X className="h-4 w-4" />
+          </button>
         </div>
-      )}
-    </div>
+
+        <label htmlFor={linkUrlInputId} className="mt-3 block text-xs font-medium text-neutral-200">
+          URL
+        </label>
+        <input
+          id={linkUrlInputId}
+          type="url"
+          autoFocus
+          value={linkUrl}
+          onChange={(event) => {
+            setLinkUrl(event.target.value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              handleApplyLink();
+            } else if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              closeLinkPopover();
+            }
+          }}
+          placeholder="eg. https://google.com"
+          className={cn('mt-1.5', TOOLBAR_FIELD_CLASS)}
+        />
+
+        <label
+          htmlFor={linkTargetSelectId}
+          className="mt-3 block text-xs font-medium text-neutral-200"
+        >
+          Open Link In
+        </label>
+        <div className="relative mt-1.5">
+          <select
+            id={linkTargetSelectId}
+            value={linkTarget}
+            onChange={(event) => {
+              setLinkTarget(event.target.value === '_blank' ? '_blank' : '_self');
+            }}
+            className={cn('appearance-none pr-8', TOOLBAR_FIELD_CLASS)}
+          >
+            <option value="_self">Current window</option>
+            <option value="_blank">New window</option>
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-neutral-400"
+          />
+        </div>
+
+        <div className="mt-4 flex items-center justify-end">
+          <button
+            type="button"
+            disabled={!linkUrl.trim()}
+            onClick={handleApplyLink}
+            className={TOOLBAR_SUBMIT_CLASS}
+          >
+            Submit
+          </button>
+        </div>
+      </ToolbarPopover>
+    </>
   );
 
   const anchorControl = (
-    <div className="relative">
+    <>
       <button
+        ref={anchorTriggerRef}
         type="button"
         title="Set anchor"
         aria-label="Set anchor"
@@ -304,70 +301,66 @@ export function InlineTextToolbar({
       >
         <Anchor className="h-4 w-4" />
       </button>
-      {showAnchorInput && (
-        <div
-          role="dialog"
-          aria-label="Anchor"
-          className="absolute top-9 left-0 z-50 w-[260px] rounded-md border border-neutral-700 bg-neutral-900 p-3 shadow-xl"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-neutral-100">Anchor</h3>
-            <button
-              type="button"
-              aria-label="Close anchor editor"
-              onClick={closeAnchorPopover}
-              className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          <label
-            htmlFor={anchorInputId}
-            className="mt-3 block text-xs font-medium text-neutral-200"
+      <ToolbarPopover
+        triggerRef={anchorTriggerRef}
+        open={showAnchorInput}
+        label="Anchor"
+        width={260}
+      >
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-medium text-neutral-100">Anchor</h3>
+          <button
+            type="button"
+            aria-label="Close anchor editor"
+            onClick={closeAnchorPopover}
+            className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
           >
-            Anchor ID
-          </label>
-          <input
-            id={anchorInputId}
-            type="text"
-            autoFocus
-            value={anchorDraft}
-            onChange={(event) => {
-              setAnchorDraft(event.target.value);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                handleApplyAnchor();
-              } else if (event.key === 'Escape') {
-                event.preventDefault();
-                event.stopPropagation();
-                closeAnchorPopover();
-              }
-            }}
-            placeholder="eg. pricing"
-            className={cn('mt-1.5', TOOLBAR_FIELD_CLASS)}
-          />
-
-          <p className="mt-1.5 text-[11px] text-neutral-500">
-            Links to this block use{' '}
-            <span className="font-mono text-neutral-300">#{sanitizedAnchorDraft || 'anchor'}</span>.
-          </p>
-
-          <div className="mt-4 flex items-center justify-end">
-            <button
-              type="button"
-              disabled={!sanitizedAnchorDraft}
-              onClick={handleApplyAnchor}
-              className={TOOLBAR_SUBMIT_CLASS}
-            >
-              Save
-            </button>
-          </div>
+            <X className="h-4 w-4" />
+          </button>
         </div>
-      )}
-    </div>
+
+        <label htmlFor={anchorInputId} className="mt-3 block text-xs font-medium text-neutral-200">
+          Anchor ID
+        </label>
+        <input
+          id={anchorInputId}
+          type="text"
+          autoFocus
+          value={anchorDraft}
+          onChange={(event) => {
+            setAnchorDraft(event.target.value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              handleApplyAnchor();
+            } else if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              closeAnchorPopover();
+            }
+          }}
+          placeholder="eg. pricing"
+          className={cn('mt-1.5', TOOLBAR_FIELD_CLASS)}
+        />
+
+        <p className="mt-1.5 text-[11px] text-neutral-500">
+          Links to this block use{' '}
+          <span className="font-mono text-neutral-300">#{sanitizedAnchorDraft || 'anchor'}</span>.
+        </p>
+
+        <div className="mt-4 flex items-center justify-end">
+          <button
+            type="button"
+            disabled={!sanitizedAnchorDraft}
+            onClick={handleApplyAnchor}
+            className={TOOLBAR_SUBMIT_CLASS}
+          >
+            Save
+          </button>
+        </div>
+      </ToolbarPopover>
+    </>
   );
 
   const unlinkControl = (

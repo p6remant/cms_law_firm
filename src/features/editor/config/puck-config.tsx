@@ -18,13 +18,14 @@ import {
   VideoBlock,
 } from '@/features/editor/components/blocks';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
+import { MediaUploadInput } from '@/features/editor/components/MediaUploadField';
 import { RowBlock } from '@/editor-kit/blocks/row/RowBlock';
+import { EDITOR_CELL_MIN_PX } from '@/editor-kit/blocks/column/box-defaults';
 import {
   createFormButtonActionFields,
   resolveFormButtonActionFields,
 } from '@/features/editor/config/form-action-fields';
 import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
-import { MediaUploadInput } from '@/features/editor/components/MediaUploadField';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
@@ -59,6 +60,7 @@ import {
   VIDEO_ASPECT_RATIO_OPTIONS,
   VIDEO_AUTOPLAY_OPTIONS,
 } from '@/features/editor/config/field-options';
+import { createMediaUploadField } from '@/features/editor/config/media-field';
 import {
   type CmsEditorComponentProps,
   type CTAActionType,
@@ -73,7 +75,6 @@ import {
   type FooterLinkItem,
   type HeroSlideItem,
   type LayoutFieldProps,
-  type MediaType,
   type NavItem,
   type PuckConfig,
   type PuckPageData,
@@ -102,29 +103,6 @@ import {
 } from '../utils/feature-utils';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
 import { isTemplateHeroSliderProps } from '../utils/layout-utils';
-
-function createMediaUploadField<T extends string | undefined = string>(options: {
-  label: string;
-  mediaType: MediaType;
-  placeholder?: string;
-}): CustomField<T> {
-  return {
-    type: 'custom',
-    label: options.label,
-    render: ({ value, onChange, readOnly }) => (
-      <MediaUploadInput
-        label={options.label}
-        mediaType={options.mediaType}
-        value={typeof value === 'string' ? value : ''}
-        onChange={(nextValue) => {
-          onChange(nextValue as T);
-        }}
-        placeholder={options.placeholder}
-        readOnly={readOnly}
-      />
-    ),
-  };
-}
 
 const footerSocialLinksField: ArrayField<SocialLinkItem[]> = {
   type: 'array',
@@ -419,12 +397,26 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
           // A locked aspect ratio owns the frame height, so a stale dragged
           // height must not add empty space below the media frame.
           const ratioLocked = isAspectRatioLocked(key, props);
+          // A Box cell is a slot child that needs a comfortable floor while
+          // editing: its corner controls need room, and a tiny drag rect makes
+          // reordering jumpy.
+          const cellFloorPx =
+            key === 'ColumnBlock' && props.puck?.isEditing === true
+              ? EDITOR_CELL_MIN_PX
+              : undefined;
 
           return (
             <BlockWidthWrapper
               layout={ratioLocked ? withoutMinHeight(layout) : layout}
               fitContent={fitContent}
+              alignMode={key === 'ColumnBlock' ? 'none' : 'margins'}
+              // The wrapper is the block root Puck drags and marks. A Box keeps
+              // its grip affordance, but the ref must not move to that nested
+              // button: the drag rect would collapse to 24px and Puck would stop
+              // finding the cell as a direct child of its slot.
               dragRef={props.puck?.dragRef}
+              minWidthPx={cellFloorPx}
+              minHeightPx={cellFloorPx}
             >
               <OriginalRender {...props} />
             </BlockWidthWrapper>
@@ -1422,7 +1414,7 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   Flex: {
-    label: 'Row / Stack',
+    label: 'Row & Stack',
     fields: {
       items: { type: 'slot' },
       direction: {
@@ -1454,19 +1446,6 @@ const puckComponents: PuckConfig['components'] = {
         ],
       },
       gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
-      distribution: {
-        type: 'radio',
-        label: 'Distribution',
-        options: [
-          { label: 'Auto', value: 'auto' },
-          { label: 'Zones', value: 'zones' },
-        ],
-      },
-      sticky: {
-        type: 'radio',
-        label: 'Sticky',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1475,8 +1454,6 @@ const puckComponents: PuckConfig['components'] = {
         {fields.justify}
         {fields.alignItems}
         {fields.gap}
-        {fields.distribution}
-        {fields.sticky}
         {fields.layout}
       </FieldTab>
     ),
@@ -1484,8 +1461,6 @@ const puckComponents: PuckConfig['components'] = {
       direction: 'row',
       justify: 'start',
       alignItems: 'stretch',
-      distribution: 'auto',
-      sticky: false,
       gap: 16,
       items: [],
       layout: DEFAULT_LAYOUT,

@@ -13,10 +13,26 @@ type BlockWidthWrapperProps = {
   layout?: Partial<LayoutFieldProps>;
   /** Forces fit-to-content regardless of the stored layout value. */
   fitContent?: boolean;
+  /**
+   * How the block is positioned inside its parent. `margins` uses auto margins
+   * to centre a resized block; `none` lets the block flow as a flex item, which
+   * is what Box cells need inside a Column collection.
+   */
+  alignMode?: 'margins' | 'none';
   dragRef?: ((element: Element | null) => void) | null;
+  /**
+   * Edit-only floor for the block footprint. Applied after the resolved layout
+   * so it also beats the `minWidth: 0` that grow boxes carry.
+   */
+  minWidthPx?: number;
+  minHeightPx?: number;
   className?: string;
   children: ReactNode;
 };
+
+function toPositivePx(value: number | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+}
 
 /**
  * Applies percentage width, horizontal alignment, and optional minHeight at the block render
@@ -25,21 +41,31 @@ type BlockWidthWrapperProps = {
 export function BlockWidthWrapper({
   layout,
   fitContent = false,
+  alignMode = 'margins',
   dragRef,
+  minWidthPx,
+  minHeightPx,
   className,
   children,
 }: BlockWidthWrapperProps) {
   const resolvedLayout =
     fitContent && !isFitContentLayout(layout) ? { ...layout, fitContent: true } : layout;
   const { isResized, style } = resolveBlockWidthStyle(resolvedLayout);
-  const minHeightPx = clampMinHeightPx(resolvedLayout?.minHeightPx);
+  const storedMinHeightPx = clampMinHeightPx(resolvedLayout?.minHeightPx);
+  // A cell floor never shrinks a taller height the user set themselves.
+  const effectiveMinHeightPx = Math.max(storedMinHeightPx, toPositivePx(minHeightPx));
   const heightStyle =
-    minHeightPx > DEFAULT_BLOCK_MIN_HEIGHT_PX ? { minHeight: `${String(minHeightPx)}px` } : {};
+    effectiveMinHeightPx > DEFAULT_BLOCK_MIN_HEIGHT_PX
+      ? { minHeight: `${String(effectiveMinHeightPx)}px` }
+      : {};
+  const widthStyle =
+    toPositivePx(minWidthPx) > 0 ? { minWidth: `${String(toPositivePx(minWidthPx))}px` } : {};
+  const alignStyle = alignMode === 'none' ? { marginLeft: undefined, marginRight: undefined } : {};
 
   return (
     <div
       ref={dragRef ?? undefined}
-      style={{ ...style, ...heightStyle }}
+      style={{ ...style, ...alignStyle, ...heightStyle, ...widthStyle }}
       className={cn(!isResized && 'w-full', 'min-w-0', className)}
     >
       <BlockWidthAppliedContext.Provider value={true}>{children}</BlockWidthAppliedContext.Provider>

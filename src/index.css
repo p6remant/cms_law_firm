@@ -174,6 +174,37 @@
   cursor: text !important;
 }
 
+/*
+ * Box corner controls. Puck disables pointer events on every descendant of a
+ * block, so the drag handle and the ellipsis need an explicit opt-in.
+ */
+[data-puck-component] [data-box-controls='true'],
+[data-puck-component] [data-box-controls='true'] * {
+  pointer-events: auto !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* The cell root carries the generic pointer cursor; the grip stays a grab. */
+[data-box-controls='true'] [data-puck-drag-handle] {
+  cursor: grab !important;
+}
+
+[data-box-controls='true'] [data-puck-drag-handle]:active {
+  cursor: grabbing !important;
+}
+
+/*
+ * Cell content alignment. Fit-width blocks centre themselves with auto margins,
+ * which would override the cell's own Horizontal alignment options, so the cell
+ * owns margin placement for its blocks.
+ */
+.cms-cell-content > *,
+.cms-section-content > * {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
 .cms-inline-text h1 {
   font-size: 2.25em;
   font-weight: 700;

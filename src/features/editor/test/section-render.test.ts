@@ -203,6 +203,22 @@ void describe('published section markup', () => {
     assert.doesNotMatch(markup, /bg-/);
   });
 
+  void it('aligns the section content only when an alignment is chosen', () => {
+    function TestSlot({ className }: { className?: string }) {
+      return createElement('div', { className, 'data-test-slot': 'true' });
+    }
+
+    const centred = publicSection({ contentAlign: 'center', items: TestSlot as never });
+
+    assert.match(centred, /cms-section-content/);
+    assert.match(centred, /items-center/);
+
+    const legacy = publicSection({ items: TestSlot as never });
+
+    assert.doesNotMatch(legacy, /cms-section-content/);
+    assert.doesNotMatch(legacy, /items-center/);
+  });
+
   void it('writes a custom background and border as inline styles', () => {
     const markup = publicSection({
       background: 'custom',

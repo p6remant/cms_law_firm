@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Minus, MapPin, Plus, X } from 'lucide-react';
 import {
   FLOATING_TOOLBAR_ACTIVE_CLASS,
@@ -8,6 +8,7 @@ import {
   FLOATING_TOOLBAR_LABEL_CLASS,
   FLOATING_TOOLBAR_SUBMIT_CLASS,
 } from '@/features/editor/components/FloatingBlockToolbar';
+import { ToolbarPopover } from '@/features/editor/components/ToolbarPopover';
 import { MAP_ASPECT_RATIO_OPTIONS } from '@/features/editor/config/field-options';
 import type { MapAspectRatio, MapLocationMode } from '@/features/editor/types';
 import { clampZoom, resolveMapEmbedUrl } from '@/features/editor/utils/map-location';
@@ -54,6 +55,7 @@ export function MapBlockToolbar({
   const [draftLatitude, setDraftLatitude] = useState(String(latitude));
   const [draftLongitude, setDraftLongitude] = useState(String(longitude));
   const [draftUrl, setDraftUrl] = useState(googleMapsUrl ?? '');
+  const locationTriggerRef = useRef<HTMLButtonElement>(null);
 
   const resolvedZoom = clampZoom(zoom);
 
@@ -99,8 +101,9 @@ export function MapBlockToolbar({
 
   return (
     <>
-      <div className="relative">
+      <div>
         <button
+          ref={locationTriggerRef}
           type="button"
           aria-label="Map location"
           aria-expanded={isLocationOpen}
@@ -114,131 +117,130 @@ export function MapBlockToolbar({
           Location
         </button>
 
-        {isLocationOpen && (
-          <div
-            role="dialog"
-            aria-label="Map location"
-            className="absolute top-9 left-0 z-50 w-[320px] rounded-md border border-neutral-700 bg-neutral-900 p-3 shadow-xl group-data-[placement=below]:top-auto group-data-[placement=below]:bottom-9"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium text-neutral-100">Map location</h3>
-              <button
-                type="button"
-                aria-label="Close location editor"
-                onClick={() => {
-                  onLocationOpenChange(false);
-                }}
-                className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
-              >
-                <X aria-hidden="true" className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div
-              role="group"
-              aria-label="Location source"
-              className="mt-3 flex rounded border border-neutral-700 p-0.5"
+        <ToolbarPopover
+          triggerRef={locationTriggerRef}
+          open={isLocationOpen}
+          label="Map location"
+          width={320}
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-medium text-neutral-100">Map location</h3>
+            <button
+              type="button"
+              aria-label="Close location editor"
+              onClick={() => {
+                onLocationOpenChange(false);
+              }}
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
             >
-              {(
-                [
-                  { label: 'Google Maps link', value: 'link' },
-                  { label: 'Coordinates', value: 'coordinates' },
-                ] as const
-              ).map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={draftMode === option.value}
-                  onClick={() => {
-                    setDraftMode(option.value);
-                  }}
-                  className={cn(
-                    'flex-1 rounded px-2 py-1.5 text-xs font-medium transition',
-                    draftMode === option.value
-                      ? 'bg-neutral-700 text-white'
-                      : 'text-neutral-300 hover:bg-neutral-800'
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
 
-            {draftMode === 'coordinates' ? (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <label className="block">
-                  <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Latitude</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min={-90}
-                    max={90}
-                    step={0.0001}
-                    value={draftLatitude}
-                    onChange={(event) => {
-                      setDraftLatitude(event.target.value);
-                    }}
-                    className={cn('mt-1.5 w-full', FLOATING_TOOLBAR_FIELD_CLASS)}
-                  />
-                </label>
-                <label className="block">
-                  <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Longitude</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min={-180}
-                    max={180}
-                    step={0.0001}
-                    value={draftLongitude}
-                    onChange={(event) => {
-                      setDraftLongitude(event.target.value);
-                    }}
-                    className={cn('mt-1.5 w-full', FLOATING_TOOLBAR_FIELD_CLASS)}
-                  />
-                </label>
-              </div>
-            ) : (
-              <label className="mt-3 block">
-                <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Google Maps link or embed</span>
-                <textarea
-                  rows={3}
-                  value={draftUrl}
-                  onChange={(event) => {
-                    setDraftUrl(event.target.value);
-                  }}
-                  placeholder="https://maps.google.com/... or paste the embed iframe"
-                  className={cn(
-                    'mt-1.5 w-full resize-none py-1.5',
-                    FLOATING_TOOLBAR_FIELD_CLASS,
-                    'h-auto'
-                  )}
-                />
-              </label>
-            )}
-
-            {draftHelperText ? (
-              <p
+          <div
+            role="group"
+            aria-label="Location source"
+            className="mt-3 flex rounded border border-neutral-700 p-0.5"
+          >
+            {(
+              [
+                { label: 'Google Maps link', value: 'link' },
+                { label: 'Coordinates', value: 'coordinates' },
+              ] as const
+            ).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={draftMode === option.value}
+                onClick={() => {
+                  setDraftMode(option.value);
+                }}
                 className={cn(
-                  'mt-2 text-[11px] leading-relaxed',
-                  hasDraftInput ? 'text-amber-300' : 'text-neutral-400'
+                  'flex-1 rounded px-2 py-1.5 text-xs font-medium transition',
+                  draftMode === option.value
+                    ? 'bg-neutral-700 text-white'
+                    : 'text-neutral-300 hover:bg-neutral-800'
                 )}
               >
-                {draftHelperText}
-              </p>
-            ) : null}
-
-            <div className="mt-3 flex items-center justify-end">
-              <button
-                type="button"
-                disabled={!draftValidation.isValid}
-                onClick={applyLocation}
-                className={FLOATING_TOOLBAR_SUBMIT_CLASS}
-              >
-                Apply
+                {option.label}
               </button>
-            </div>
+            ))}
           </div>
-        )}
+
+          {draftMode === 'coordinates' ? (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <label className="block">
+                <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Latitude</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={-90}
+                  max={90}
+                  step={0.0001}
+                  value={draftLatitude}
+                  onChange={(event) => {
+                    setDraftLatitude(event.target.value);
+                  }}
+                  className={cn('mt-1.5 w-full', FLOATING_TOOLBAR_FIELD_CLASS)}
+                />
+              </label>
+              <label className="block">
+                <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Longitude</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={-180}
+                  max={180}
+                  step={0.0001}
+                  value={draftLongitude}
+                  onChange={(event) => {
+                    setDraftLongitude(event.target.value);
+                  }}
+                  className={cn('mt-1.5 w-full', FLOATING_TOOLBAR_FIELD_CLASS)}
+                />
+              </label>
+            </div>
+          ) : (
+            <label className="mt-3 block">
+              <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Google Maps link or embed</span>
+              <textarea
+                rows={3}
+                value={draftUrl}
+                onChange={(event) => {
+                  setDraftUrl(event.target.value);
+                }}
+                placeholder="https://maps.google.com/... or paste the embed iframe"
+                className={cn(
+                  'mt-1.5 w-full resize-none py-1.5',
+                  FLOATING_TOOLBAR_FIELD_CLASS,
+                  'h-auto'
+                )}
+              />
+            </label>
+          )}
+
+          {draftHelperText ? (
+            <p
+              className={cn(
+                'mt-2 text-[11px] leading-relaxed',
+                hasDraftInput ? 'text-amber-300' : 'text-neutral-400'
+              )}
+            >
+              {draftHelperText}
+            </p>
+          ) : null}
+
+          <div className="mt-3 flex items-center justify-end">
+            <button
+              type="button"
+              disabled={!draftValidation.isValid}
+              onClick={applyLocation}
+              className={FLOATING_TOOLBAR_SUBMIT_CLASS}
+            >
+              Apply
+            </button>
+          </div>
+        </ToolbarPopover>
       </div>
 
       <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />

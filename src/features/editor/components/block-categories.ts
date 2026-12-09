@@ -11,8 +11,6 @@ import {
   inputIcon,
   labelIcon,
   layoutOneColumnIcon,
-  layoutThreeColumnsIcon,
-  layoutTwoColumnsFiftyFiftyIcon,
   linkIcon,
   mapIcon,
   navbarIcon,
@@ -41,8 +39,9 @@ type BlockCategory = {
  * Hero, Feature, CTA, FAQ, Stats, Contact, Footer) stay in the separate
  * Template panel — this palette is deliberately primitives only.
  *
- * Layout now includes real structural primitives: Row / Stack (flex) and a
- * nestable Column, alongside the flat ratio Columns grid.
+ * Layout has three structural primitives: Row & Stack (a plain flex
+ * container), Column (a collection of Box cells) and Grid (a 2D card grid).
+ * Layouts from earlier revisions stay registered so old pages still render.
  */
 export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
   {
@@ -80,7 +79,7 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
     id: 'extra',
     label: 'Extra',
     items: [
-      { name: 'NavbarBlock', label: 'Navbar', icon: navbarIcon },
+      { name: 'Navbar', label: 'Navbar', icon: navbarIcon },
       { name: 'AccordionGroupBlock', label: 'Accordion', icon: accordionGroupIcon },
     ],
   },
@@ -88,10 +87,8 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
     id: 'layout',
     label: 'Layout',
     items: [
-      { name: 'Flex', label: 'Row / Stack', icon: layoutOneColumnIcon },
-      { name: 'ColumnBlock', label: 'Column', icon: columnOneIcon },
-      { name: 'GridBlock', label: 'Grid', icon: layoutThreeColumnsIcon },
-      { name: 'Columns', label: 'Columns', icon: layoutTwoColumnsFiftyFiftyIcon },
+      { name: 'Flex', label: 'Row & Stack', icon: layoutOneColumnIcon },
+      { name: 'ColumnGroupBlock', label: 'Column', icon: columnOneIcon },
     ],
   },
 ];

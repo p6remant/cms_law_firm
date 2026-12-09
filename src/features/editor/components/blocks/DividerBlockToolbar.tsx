@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { ColorSwatchPopover } from '@/features/editor/components/ColorSwatchPopover';
 import {
@@ -9,6 +9,7 @@ import {
   FLOATING_TOOLBAR_LABEL_CLASS,
 } from '@/features/editor/components/FloatingBlockToolbar';
 import { PaddingBoxEditor } from '@/features/editor/components/PaddingBoxEditor';
+import { ToolbarPopover } from '@/features/editor/components/ToolbarPopover';
 import { SURFACE_SWATCHES } from '@/features/editor/config/color-swatches';
 import type { DividerStyle, LayoutFieldProps } from '@/features/editor/types';
 import {
@@ -19,9 +20,6 @@ import {
   normalizeDividerStyle,
 } from '@/features/editor/utils/divider-utils';
 import { cn } from '@/lib/utils';
-
-const POPOVER_CLASS =
-  'absolute top-[calc(100%+4px)] left-0 z-50 w-[280px] rounded-md border border-neutral-700 bg-neutral-900 p-3 shadow-xl group-data-[placement=below]:top-auto group-data-[placement=below]:bottom-9';
 
 export type DividerBlockToolbarProps = {
   style: DividerStyle;
@@ -47,6 +45,7 @@ export function DividerBlockToolbar({
 }: DividerBlockToolbarProps) {
   const [openPopover, setOpenPopover] = useState<OpenPopover>(null);
   const spacingId = useId();
+  const spacingTriggerRef = useRef<HTMLButtonElement>(null);
 
   const togglePopover = (next: Exclude<OpenPopover, null>) => {
     setOpenPopover((current) => (current === next ? null : next));
@@ -113,8 +112,9 @@ export function DividerBlockToolbar({
         }}
       />
 
-      <div className="relative">
+      <div>
         <button
+          ref={spacingTriggerRef}
           type="button"
           aria-label="Divider spacing"
           aria-haspopup="dialog"
@@ -132,36 +132,39 @@ export function DividerBlockToolbar({
           <span className="hidden sm:inline">Spacing</span>
         </button>
 
-        {openPopover === 'spacing' ? (
-          <div role="dialog" aria-label="Divider spacing" className={POPOVER_CLASS}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium text-neutral-100">Spacing</h3>
-              <button
-                type="button"
-                aria-label="Close spacing editor"
-                onClick={() => {
-                  setOpenPopover(null);
-                }}
-                className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
-              >
-                <X aria-hidden="true" className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div id={spacingId} className="mt-3">
-              <PaddingBoxEditor
-                label="Space around"
-                tone="dark"
-                value={layout?.paddingBox}
-                onChange={setPadding}
-              />
-            </div>
-
-            <p className="mt-2 text-[11px] leading-relaxed text-neutral-500">
-              Vertical padding is the gap between the rule and the blocks around it.
-            </p>
+        <ToolbarPopover
+          triggerRef={spacingTriggerRef}
+          open={openPopover === 'spacing'}
+          label="Divider spacing"
+          width={280}
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-medium text-neutral-100">Spacing</h3>
+            <button
+              type="button"
+              aria-label="Close spacing editor"
+              onClick={() => {
+                setOpenPopover(null);
+              }}
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
           </div>
-        ) : null}
+
+          <div id={spacingId} className="mt-3">
+            <PaddingBoxEditor
+              label="Space around"
+              tone="dark"
+              value={layout?.paddingBox}
+              onChange={setPadding}
+            />
+          </div>
+
+          <p className="mt-2 text-[11px] leading-relaxed text-neutral-500">
+            Vertical padding is the gap between the rule and the blocks around it.
+          </p>
+        </ToolbarPopover>
       </div>
     </>
   );

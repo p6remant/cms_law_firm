@@ -22,6 +22,11 @@ export type LayoutFieldProps = {
   align?: TextAlign;
   /** Shrinks the block to its content instead of filling the column. Not resizable. */
   fitContent?: boolean;
+  /**
+   * Grows to share the parent flex row equally with its siblings. Used by Box
+   * cells so a three-box column fills the row without percentage rounding.
+   */
+  grow?: boolean;
 };
 
 export type WithLayout<T> = T & {
@@ -132,8 +137,10 @@ export type RowProps = WithLayout<{
   justify: 'start' | 'center' | 'end' | 'between';
   alignItems: ColumnsAlignItems;
   gap: number;
-  distribution: RowDistribution;
-  sticky: boolean;
+  /** Legacy: kept so pages saved with Auto/Zones still type-check. */
+  distribution?: RowDistribution;
+  /** Legacy: the Row toolbar no longer exposes sticky. */
+  sticky?: boolean;
 }>;
 
 export type GridBlockProps = WithLayout<{
@@ -141,6 +148,20 @@ export type GridBlockProps = WithLayout<{
   columns: 1 | 2 | 3 | 4 | 5;
   gap: number;
 }>;
+
+/**
+ * A collection of Box cells. Boxes own their own alignment and width; the
+ * collection owns direction, justify, cross-axis alignment and gap.
+ */
+export type ColumnGroupBlockProps = WithLayout<{
+  items: Slot;
+  direction: 'row' | 'column';
+  justify: 'start' | 'center' | 'end' | 'between';
+  alignItems: ColumnsAlignItems;
+  gap: number;
+}>;
+
+export type ColumnGroupWidthMode = 'equal' | 'custom';
 
 export type NavLinkItem = {
   label: string;
@@ -155,6 +176,19 @@ export type NavLinksBlockProps = WithLayout<{
   align: 'start' | 'center' | 'end';
   wrap: boolean;
   size: 'sm' | 'base' | 'lg';
+  /** Link colour override; blank keeps the theme slate. */
+  color?: string;
+  /** Accessible name for the surrounding nav landmark. */
+  ariaLabel?: string;
+}>;
+
+export type LogoBlockProps = WithLayout<{
+  text: string;
+  imageUrl: string;
+  alt: string;
+  href: string;
+  target: '_self' | '_blank';
+  heightPx: number;
 }>;
 
 export type AccordionItem = {
@@ -233,6 +267,8 @@ export type SectionHeightMode = 'auto' | 'fill' | 'custom';
 
 export type SectionBorderStyle = 'solid' | 'dashed' | 'dotted';
 
+export type SectionContentAlign = 'start' | 'center' | 'end';
+
 export type SectionBlockProps = WithLayout<{
   anchorId?: string;
   background?: SectionBackground;
@@ -244,6 +280,11 @@ export type SectionBlockProps = WithLayout<{
   borderRadius?: number;
   borderRadiusFull?: boolean;
   heightMode?: SectionHeightMode;
+  /**
+   * Horizontal alignment of the blocks inside the section. Left undefined keeps
+   * the legacy behaviour where each block positions itself.
+   */
+  contentAlign?: SectionContentAlign;
   position?: SectionPosition;
   insetTop?: number;
   insetRight?: number;
@@ -827,9 +868,13 @@ export type EditorComponentProps = {
   Grid: GridProps;
   Columns: ColumnsProps;
   ColumnBlock: ColumnBlockProps;
+  ColumnGroupBlock: ColumnGroupBlockProps;
   GridBlock: GridBlockProps;
   NavLinksBlock: NavLinksBlockProps;
+  LogoBlock: LogoBlockProps;
   SectionBlock: SectionBlockProps;
+  /** Section preset assembled into a navbar. Same props and styling as Section. */
+  Navbar: SectionBlockProps;
   DividerBlock: DividerBlockProps;
   LinkBlock: LinkBlockProps;
   ImageBoxBlock: ImageBoxBlockProps;
