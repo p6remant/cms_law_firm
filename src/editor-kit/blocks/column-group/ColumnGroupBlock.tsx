@@ -13,6 +13,7 @@ import type {
 } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
 import { ColumnGroupToolbar } from '@/editor-kit/blocks/column-group/ColumnGroupToolbar';
+import { findSlotIds } from '@/editor-kit/blocks/column-group/column-group-zone';
 import {
   resolveColumnWidthMode,
   sharedWidthPercent,
@@ -86,11 +87,15 @@ function ColumnGroupPublic({
 
 type LivePuck = ReturnType<ReturnType<typeof useGetPuck>>;
 
+/**
+ * Cell ids of this collection's `items` slot. Reads the stored page data, not
+ * `appState.indexes`, which Puck strips from the public app state.
+ */
 function getZoneIds(puck: LivePuck, zone: string): string[] {
-  const state = puck.appState as unknown as {
-    indexes?: { zones?: Record<string, { contentIds: string[] } | undefined> };
-  };
-  return state.indexes?.zones?.[zone]?.contentIds ?? [];
+  const [nodeId, slotName] = zone.split(':');
+  if (!nodeId || !slotName) return [];
+
+  return findSlotIds(puck.appState.data, nodeId, slotName);
 }
 
 function readLayout(props: unknown): Record<string, unknown> {
