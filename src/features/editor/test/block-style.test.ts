@@ -184,8 +184,6 @@ void describe('palette style coverage', () => {
     'FormSelectBlock',
     'FormButtonBlock',
     'FormLabelBlock',
-    'FormCheckboxBlock',
-    'FormRadioBlock',
     'Navbar',
     'AccordionGroupBlock',
     'Flex',
@@ -199,9 +197,24 @@ void describe('palette style coverage', () => {
     }
   });
 
+  void it('wires inline label editing and the select options shortcut', () => {
+    const fieldShell = read('src/features/editor/components/blocks/FormFieldShell.tsx');
+    const selectBlock = read('src/features/editor/components/blocks/FormSelectBlock.tsx');
+
+    assert.match(fieldShell, /InlineTextEditor/);
+    assert.match(fieldShell, /useBlockDoubleClick\(rootRef, beginLabelEdit\)/);
+    assert.match(fieldShell, /labelPropKey/);
+    assert.match(selectBlock, /FormSelectOptionsButton/);
+    assert.match(selectBlock, /resolveFormSelectOptions\(options\)/);
+  });
+
   void it('gives the text and media blocks their style controls', () => {
-    assert.match(blockComponents, /FormInputBlock: \{[\s\S]*?\.\.\.typographyStyleFields/);
+    assert.match(blockComponents, /FormInputBlock: \{[\s\S]*?\.\.\.formLabelStyleFields/);
+    assert.match(blockComponents, /FormInputBlock: \{[\s\S]*?\.\.\.formFieldTextStyleFields/);
     assert.match(blockComponents, /FormInputBlock: \{[\s\S]*?\.\.\.surfaceStyleFields/);
+    assert.match(blockComponents, /FormInputBlock: \{[\s\S]*?\.\.\.formFocusRingFields/);
+    assert.match(blockComponents, /const selectOptionsField = createRepeaterField/);
+    assert.match(blockComponents, /FormSelectBlock: \{[\s\S]*?options: selectOptionsField/);
     assert.match(blockComponents, /NavLinksBlock: \{[\s\S]*?fontWeight: fontWeightField/);
     assert.match(blockComponents, /ImageBoxBlock: \{[\s\S]*?\.\.\.surfaceStyleFields/);
     assert.match(puckConfig, /VideoUpload: \{[\s\S]*?\.\.\.surfaceStyleFields/);

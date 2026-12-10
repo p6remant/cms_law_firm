@@ -28,8 +28,12 @@ import {
   surfaceColorField,
   surfaceStyleFields,
   typographyStyleFields,
+  formLabelStyleFields,
+  formFieldTextStyleFields,
+  formFocusRingFields,
+  formDescriptionStyleFields,
 } from '@/features/editor/config/style-fields';
-import { resolveSurfaceStyle, resolveTypographyStyle } from '@/features/editor/utils/style-utils';
+import { resolveTypographyStyle } from '@/features/editor/utils/style-utils';
 import { MAX_BLOCK_HEIGHT_PX, MIN_BLOCK_HEIGHT_PX } from '@/features/editor/utils/layout-utils';
 import {
   MAX_SECTION_BORDER_RADIUS,
@@ -64,6 +68,7 @@ import type {
   FormLabelBlockProps,
   FormRadioBlockProps,
   FormSelectBlockProps,
+  FormSelectOption,
   FormTextareaBlockProps,
   IconBlockProps,
   LayoutFieldProps,
@@ -89,8 +94,13 @@ import { NAVBAR_DEFAULT_PROPS } from '@/editor-kit/blocks/navbar/navbar-preset';
 import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
 import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { createMediaUploadField } from '@/features/editor/config/media-field';
+import { FORM_DEFAULT_ITEMS } from '@/features/editor/config/form-preset';
 import { ButtonBlock } from '@/features/editor/components/blocks/ButtonBlock';
 import { FormBlockView } from '@/features/editor/components/blocks/FormBlockView';
+import { FormInputBlock } from '@/features/editor/components/blocks/FormInputBlock';
+import { FormLabelBlock } from '@/features/editor/components/blocks/FormLabelBlock';
+import { FormSelectBlock } from '@/features/editor/components/blocks/FormSelectBlock';
+import { FormTextareaBlock } from '@/features/editor/components/blocks/FormTextareaBlock';
 import { SubmitButtonBlock } from '@/features/editor/components/blocks/SubmitButtonBlock';
 import {
   BUTTON_ACTION_OPTIONS,
@@ -110,6 +120,14 @@ import {
   normalizeSubmitButtonProps,
 } from '@/features/editor/utils/button-utils';
 import { resolveFieldName } from '@/features/editor/utils/form-payload';
+import {
+  FORM_FIELD_STYLE_DEFAULTS,
+  FORM_FIELD_TYPE_OPTIONS,
+  FORM_LABEL_STYLE_DEFAULTS,
+  resolveFormSelectOptions,
+  resolveLegacyFormStylePatch,
+  resolveMissingFormStylePatch,
+} from '@/features/editor/utils/form-style-utils';
 
 const iconComponents: Record<IconBlockProps['icon'], LucideIcon> = {
   star: Star,
@@ -138,6 +156,11 @@ const COLUMNS_ALIGN_OPTIONS = [
 const DEFAULT_SECTION_LAYOUT = {
   ...DEFAULT_LAYOUT,
   paddingBox: { mode: 'all' as const, top: 8, right: 8, bottom: 8, left: 8 },
+};
+
+const DEFAULT_FORM_LAYOUT = {
+  ...DEFAULT_LAYOUT,
+  paddingBox: { mode: 'all' as const, top: 24, right: 24, bottom: 24, left: 24 },
 };
 
 const BOX_SHADOW_OPTIONS = [
@@ -199,6 +222,17 @@ const accordionItemsField = createRepeaterField<AccordionItem>({
   ],
 });
 
+const selectOptionsField = createRepeaterField<FormSelectOption>({
+  label: 'Options',
+  defaultItem: { label: 'New option', value: '' },
+  getSummary: (item) => item.label || item.value || 'Option',
+  addLabel: 'Add option',
+  fields: [
+    { type: 'text', key: 'label', label: 'Label' },
+    { type: 'text', key: 'value', label: 'Value', placeholder: 'Blank = label' },
+  ],
+});
+
 function parseLines(value: string) {
   return value
     .split('\n')
@@ -214,6 +248,103 @@ function parseLines(value: string) {
         value: line.slice(separatorIndex + 1).trim(),
       };
     });
+}
+
+const REQUIRED_FIELD_OPTIONS = [
+  { label: 'Yes', value: true },
+  { label: 'No', value: false },
+];
+
+const DESCRIPTION_FIELD = {
+  type: 'textarea' as const,
+  label: 'Description (optional)',
+  placeholder: 'Short helper text shown under the field',
+};
+
+/**
+ * Seeds missing style/content props on read. Existing pages keep their legacy
+ * typography while gaining the inspector-visible defaults the renderer uses.
+ */
+function resolveFormMigrationPatch(
+  props: Record<string, unknown>,
+  styleDefaults: Record<string, unknown>,
+  contentDefaults: Record<string, unknown>,
+  options: { includeField?: boolean } = {}
+): Record<string, unknown> {
+  const contentPatch = Object.fromEntries(
+    Object.entries(contentDefaults).filter(([key]) => props[key] === undefined)
+  );
+
+  return {
+    ...contentPatch,
+    ...resolveMissingFormStylePatch(props, styleDefaults),
+    ...resolveLegacyFormStylePatch(props, options),
+  };
+}
+
+/**
+ * Shared inspector groups for Input, Select and Textarea. Keeping them together
+ * means the three blocks expose the same style controls under the same labels.
+ */
+function renderFormControlStyleGroups(
+  prefix: string,
+  fields: Record<string, ReactNode>
+): ReactNode {
+  return (
+    <>
+      <StyleGroup label="Label" id={`${prefix}-label`}>
+        {fields.labelFontFamily}
+        {fields.labelFontSizePx}
+        {fields.labelFontWeight}
+        {fields.labelColor}
+        {fields.labelLetterSpacingPx}
+        {fields.labelLineHeight}
+      </StyleGroup>
+      <StyleGroup label="Field text" id={`${prefix}-text`}>
+        {fields.fieldFontFamily}
+        {fields.fieldFontSizePx}
+        {fields.fieldFontWeight}
+        {fields.fieldColor}
+        {fields.fieldLetterSpacingPx}
+        {fields.fieldLineHeight}
+        {fields.placeholderColor}
+      </StyleGroup>
+      <StyleGroup label="Border & focus" id={`${prefix}-border`}>
+        {fields.surfaceColor}
+        {fields.surfaceBorderWidth}
+        {fields.surfaceBorderStyle}
+        {fields.surfaceBorderColor}
+        {fields.surfaceRadius}
+        {fields.surfaceShadow}
+        {fields.focusRingWidth}
+        {fields.focusRingColor}
+        {fields.focusRingOffset}
+      </StyleGroup>
+      <StyleGroup label="Description" id={`${prefix}-description`}>
+        {fields.descriptionColor}
+        {fields.descriptionFontSizePx}
+      </StyleGroup>
+    </>
+  );
+}
+
+function renderFormLabelStyleGroups(prefix: string, fields: Record<string, ReactNode>): ReactNode {
+  return (
+    <>
+      <StyleGroup label="Label" id={`${prefix}-label`}>
+        {fields.labelFontFamily}
+        {fields.labelFontSizePx}
+        {fields.labelFontWeight}
+        {fields.labelColor}
+        {fields.labelLetterSpacingPx}
+        {fields.labelLineHeight}
+      </StyleGroup>
+      <StyleGroup label="Description" id={`${prefix}-description`}>
+        {fields.descriptionColor}
+        {fields.descriptionFontSizePx}
+      </StyleGroup>
+    </>
+  );
 }
 
 /**
@@ -257,6 +388,7 @@ function renderSectionStyleFields(
     <FieldTab label="Style">
       <FieldGroup label="Layout" id="section-layout" collapsible defaultExpanded>
         <SectionLayoutField />
+        {fields.gap}
       </FieldGroup>
       <FieldGroup label="Colours" id="section-colours" collapsible defaultExpanded={false}>
         {fields.background}
@@ -284,6 +416,39 @@ function renderSectionStyleFields(
       </FieldGroup>
     </FieldTab>
   );
+}
+
+/**
+ * Shared visibility rules for the Section-style groups. Section and Form use the
+ * same fields, so custom colour, border and placement controls hide identically.
+ */
+function resolveSectionStyleFieldVisibility<TFields extends Record<string, unknown>>(
+  props: unknown,
+  fields: TFields
+): TFields {
+  const rawProps = (props ?? {}) as Record<string, unknown>;
+  const background = normalizeSectionBackground(rawProps.background);
+  const borderWidth = clampSectionBorderWidth(rawProps.borderWidth);
+  const position = rawProps.position;
+  const hiddenFieldKeys = new Set<string>();
+
+  if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
+  if (borderWidth <= 0) {
+    hiddenFieldKeys.add('borderStyle');
+    hiddenFieldKeys.add('borderColor');
+  }
+  // Offsets and stacking only do something once the section leaves normal flow.
+  if (!position || position === 'static') {
+    hiddenFieldKeys.add('insetTop');
+    hiddenFieldKeys.add('insetRight');
+    hiddenFieldKeys.add('insetBottom');
+    hiddenFieldKeys.add('insetLeft');
+    hiddenFieldKeys.add('zIndex');
+  }
+
+  return Object.fromEntries(
+    Object.entries(fields).filter(([key]) => !hiddenFieldKeys.has(key))
+  ) as TFields;
 }
 
 const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock']> = {
@@ -353,30 +518,7 @@ const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock
     items: { type: 'slot', label: 'Content' },
     layout: sectionLayoutField,
   },
-  resolveFields: (data, { fields }) => {
-    const background = normalizeSectionBackground(data.props.background);
-    const borderWidth = clampSectionBorderWidth(data.props.borderWidth);
-    const position = data.props.position;
-    const hiddenFieldKeys = new Set<string>();
-
-    if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
-    if (borderWidth <= 0) {
-      hiddenFieldKeys.add('borderStyle');
-      hiddenFieldKeys.add('borderColor');
-    }
-    // Offsets and stacking only do something once the section leaves normal flow.
-    if (!position || position === 'static') {
-      hiddenFieldKeys.add('insetTop');
-      hiddenFieldKeys.add('insetRight');
-      hiddenFieldKeys.add('insetBottom');
-      hiddenFieldKeys.add('insetLeft');
-      hiddenFieldKeys.add('zIndex');
-    }
-
-    return Object.fromEntries(
-      Object.entries(fields).filter(([key]) => !hiddenFieldKeys.has(key))
-    ) as typeof fields;
-  },
+  resolveFields: (data, { fields }) => resolveSectionStyleFieldVisibility(data.props, fields),
   renderFields: ({ fields }) => renderSectionStyleFields(fields, { includeAnchor: true }),
   defaultProps: {
     anchorId: '',
@@ -412,6 +554,23 @@ const sectionFields = sectionComponentConfig.fields ?? {};
 const navbarFields = Object.fromEntries(
   Object.entries(sectionFields).filter(([key]) => key !== 'anchorId')
 ) as typeof sectionComponentConfig.fields;
+
+/**
+ * Form uses the Section surface fields without the anchor. The slot label is
+ * form-specific, but every visual control is the same as Section.
+ */
+const formFields = {
+  ...navbarFields,
+  items: { type: 'slot' as const, label: 'Form fields' },
+  gap: {
+    type: 'number' as const,
+    label: 'Field spacing (px)',
+    min: 0,
+    max: 64,
+    step: 1,
+  },
+  layout: sectionLayoutField,
+};
 
 export const blockComponents: PuckConfig['components'] = {
   Columns: {
@@ -845,6 +1004,14 @@ export const blockComponents: PuckConfig['components'] = {
       color: { type: 'select', label: 'Color', options: BUTTON_COLOR_OPTIONS },
       size: { type: 'radio', label: 'Size', options: BUTTON_SIZE_OPTIONS },
       borderRadius: { type: 'select', label: 'Border radius', options: BUTTON_RADIUS_OPTIONS },
+      fullWidth: {
+        type: 'radio',
+        label: 'Width',
+        options: [
+          { label: 'Hug content', value: false },
+          { label: 'Full width', value: true },
+        ],
+      },
       align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
       fontSizePx: fontSizePxField,
       fontWeight: fontWeightField,
@@ -893,6 +1060,7 @@ export const blockComponents: PuckConfig['components'] = {
               {fields.color}
               {fields.size}
               {fields.borderRadius}
+              {fields.fullWidth}
               {fields.backgroundColor}
               {fields.align}
             </StyleGroup>
@@ -908,6 +1076,7 @@ export const blockComponents: PuckConfig['components'] = {
       color: 'primary',
       size: 'md',
       borderRadius: 'md',
+      fullWidth: false,
       align: 'left',
       action: 'none',
       href: '',
@@ -1029,17 +1198,32 @@ export const blockComponents: PuckConfig['components'] = {
   },
   FormBlock: {
     label: 'Form',
-    fields: {
-      items: { type: 'slot', label: 'Form fields' },
-      layout: layoutField,
+    fields: formFields,
+    resolveFields: (data, { fields }) => resolveSectionStyleFieldVisibility(data.props, fields),
+    renderFields: ({ fields }) => renderSectionStyleFields(fields, { includeAnchor: false }),
+    defaultProps: {
+      background: 'surface',
+      backgroundColor: '',
+      heightMode: 'auto',
+      borderWidth: 1,
+      borderStyle: 'solid',
+      borderColor: 'var(--color-line, #d4d4d8)',
+      borderRadius: 8,
+      borderRadiusFull: false,
+      boxShadow: 'sm',
+      widthMode: 'fill',
+      position: 'static',
+      insetTop: undefined,
+      insetRight: undefined,
+      insetBottom: undefined,
+      insetLeft: undefined,
+      zIndex: undefined,
+      overflow: 'visible',
+      gap: 16,
+      items: FORM_DEFAULT_ITEMS,
+      layout: DEFAULT_FORM_LAYOUT,
     },
-    renderFields: ({ fields }) => <FieldTabs layout={fields.layout} />,
-    defaultProps: { items: [], layout: DEFAULT_LAYOUT },
-    render: (props) => (
-      <BlockLayout layout={props.layout}>
-        <FormBlockView {...props} />
-      </BlockLayout>
-    ),
+    render: (props) => <FormBlockView {...props} />,
   },
   FormInputBlock: {
     label: 'Input',
@@ -1051,27 +1235,14 @@ export const blockComponents: PuckConfig['components'] = {
         placeholder: 'Auto from the label, e.g. email',
       },
       placeholder: { type: 'text', label: 'Placeholder' },
-      type: {
-        type: 'select',
-        label: 'Input type',
-        options: [
-          { label: 'Text', value: 'text' },
-          { label: 'Email', value: 'email' },
-          { label: 'Password', value: 'password' },
-          { label: 'Number', value: 'number' },
-          { label: 'Telephone', value: 'tel' },
-        ],
-      },
-      required: {
-        type: 'radio',
-        label: 'Required',
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false },
-        ],
-      },
-      ...typographyStyleFields,
+      type: { type: 'select', label: 'Field type', options: FORM_FIELD_TYPE_OPTIONS },
+      required: { type: 'radio', label: 'Required', options: REQUIRED_FIELD_OPTIONS },
+      description: DESCRIPTION_FIELD,
+      ...formLabelStyleFields,
+      ...formFieldTextStyleFields,
       ...surfaceStyleFields,
+      ...formFocusRingFields,
+      ...formDescriptionStyleFields,
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1084,28 +1255,10 @@ export const blockComponents: PuckConfig['components'] = {
             {fields.placeholder}
             {fields.type}
             {fields.required}
+            {fields.description}
           </>
         }
-        appearance={
-          <>
-            <StyleGroup label="Typography" id="input-typography">
-              {fields.fontFamily}
-              {fields.fontSizePx}
-              {fields.fontWeight}
-              {fields.textColor}
-              {fields.letterSpacingPx}
-              {fields.lineHeight}
-            </StyleGroup>
-            <StyleGroup label="Control" id="input-control">
-              {fields.surfaceColor}
-              {fields.surfaceBorderWidth}
-              {fields.surfaceBorderStyle}
-              {fields.surfaceBorderColor}
-              {fields.surfaceRadius}
-              {fields.surfaceShadow}
-            </StyleGroup>
-          </>
-        }
+        appearance={renderFormControlStyleGroups('form-input', fields)}
       />
     ),
     defaultProps: {
@@ -1114,29 +1267,23 @@ export const blockComponents: PuckConfig['components'] = {
       placeholder: 'Enter a value',
       type: 'text',
       required: false,
+      description: '',
+      ...FORM_FIELD_STYLE_DEFAULTS,
       layout: DEFAULT_LAYOUT,
     },
-    render: (props: FormInputBlockProps) => {
-      const { label, name, placeholder, type, required, layout } = props;
-      const typography = resolveTypographyStyle(props);
-      return (
-        <BlockLayout layout={layout}>
-          <label className="block space-y-1 text-sm font-medium text-slate-700" style={typography}>
-            <span>{label}</span>
-            <input
-              name={
-                type === 'email' && !name.trim() ? 'email' : resolveFieldName(name, label, 'field')
-              }
-              type={type}
-              placeholder={placeholder}
-              required={required}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
-              style={{ ...typography, ...resolveSurfaceStyle(props) }}
-            />
-          </label>
-        </BlockLayout>
-      );
+    resolveData: (data) => {
+      const rawProps = data.props as unknown as Record<string, unknown>;
+      const patch = resolveFormMigrationPatch(rawProps, FORM_FIELD_STYLE_DEFAULTS, {
+        description: '',
+        required: false,
+      });
+      if (Object.keys(patch).length === 0) return data;
+      return {
+        ...data,
+        props: { ...rawProps, ...patch } as unknown as FormInputBlockProps,
+      };
     },
+    render: (props) => <FormInputBlock {...props} />,
   },
   FormTextareaBlock: {
     label: 'Textarea',
@@ -1149,16 +1296,13 @@ export const blockComponents: PuckConfig['components'] = {
       },
       placeholder: { type: 'text', label: 'Placeholder' },
       rows: { type: 'number', label: 'Rows', min: 2, max: 12 },
-      required: {
-        type: 'radio',
-        label: 'Required',
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false },
-        ],
-      },
-      ...typographyStyleFields,
+      required: { type: 'radio', label: 'Required', options: REQUIRED_FIELD_OPTIONS },
+      description: DESCRIPTION_FIELD,
+      ...formLabelStyleFields,
+      ...formFieldTextStyleFields,
       ...surfaceStyleFields,
+      ...formFocusRingFields,
+      ...formDescriptionStyleFields,
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1171,28 +1315,10 @@ export const blockComponents: PuckConfig['components'] = {
             {fields.placeholder}
             {fields.rows}
             {fields.required}
+            {fields.description}
           </>
         }
-        appearance={
-          <>
-            <StyleGroup label="Typography" id="textarea-typography">
-              {fields.fontFamily}
-              {fields.fontSizePx}
-              {fields.fontWeight}
-              {fields.textColor}
-              {fields.letterSpacingPx}
-              {fields.lineHeight}
-            </StyleGroup>
-            <StyleGroup label="Control" id="textarea-control">
-              {fields.surfaceColor}
-              {fields.surfaceBorderWidth}
-              {fields.surfaceBorderStyle}
-              {fields.surfaceBorderColor}
-              {fields.surfaceRadius}
-              {fields.surfaceShadow}
-            </StyleGroup>
-          </>
-        }
+        appearance={renderFormControlStyleGroups('form-textarea', fields)}
       />
     ),
     defaultProps: {
@@ -1201,27 +1327,23 @@ export const blockComponents: PuckConfig['components'] = {
       placeholder: 'Enter a message',
       rows: 4,
       required: false,
+      description: '',
+      ...FORM_FIELD_STYLE_DEFAULTS,
       layout: DEFAULT_LAYOUT,
     },
-    render: (props: FormTextareaBlockProps) => {
-      const { label, name, placeholder, rows, required, layout } = props;
-      const typography = resolveTypographyStyle(props);
-      return (
-        <BlockLayout layout={layout}>
-          <label className="block space-y-1 text-sm font-medium text-slate-700" style={typography}>
-            <span>{label}</span>
-            <textarea
-              name={resolveFieldName(name, label, 'field')}
-              placeholder={placeholder}
-              rows={rows}
-              required={required}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
-              style={{ ...typography, ...resolveSurfaceStyle(props) }}
-            />
-          </label>
-        </BlockLayout>
-      );
+    resolveData: (data) => {
+      const rawProps = data.props as unknown as Record<string, unknown>;
+      const patch = resolveFormMigrationPatch(rawProps, FORM_FIELD_STYLE_DEFAULTS, {
+        description: '',
+        required: false,
+      });
+      if (Object.keys(patch).length === 0) return data;
+      return {
+        ...data,
+        props: { ...rawProps, ...patch } as unknown as FormTextareaBlockProps,
+      };
     },
+    render: (props) => <FormTextareaBlock {...props} />,
   },
   FormSelectBlock: {
     label: 'Select',
@@ -1233,17 +1355,14 @@ export const blockComponents: PuckConfig['components'] = {
         placeholder: 'Auto from the label, e.g. subject',
       },
       placeholder: { type: 'text', label: 'Placeholder' },
-      options: { type: 'textarea', label: 'Options (one per line)' },
-      required: {
-        type: 'radio',
-        label: 'Required',
-        options: [
-          { label: 'Yes', value: true },
-          { label: 'No', value: false },
-        ],
-      },
-      ...typographyStyleFields,
+      options: selectOptionsField,
+      required: { type: 'radio', label: 'Required', options: REQUIRED_FIELD_OPTIONS },
+      description: DESCRIPTION_FIELD,
+      ...formLabelStyleFields,
+      ...formFieldTextStyleFields,
       ...surfaceStyleFields,
+      ...formFocusRingFields,
+      ...formDescriptionStyleFields,
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1256,68 +1375,46 @@ export const blockComponents: PuckConfig['components'] = {
             {fields.placeholder}
             {fields.options}
             {fields.required}
+            {fields.description}
           </>
         }
-        appearance={
-          <>
-            <StyleGroup label="Typography" id="select-typography">
-              {fields.fontFamily}
-              {fields.fontSizePx}
-              {fields.fontWeight}
-              {fields.textColor}
-              {fields.letterSpacingPx}
-              {fields.lineHeight}
-            </StyleGroup>
-            <StyleGroup label="Control" id="select-control">
-              {fields.surfaceColor}
-              {fields.surfaceBorderWidth}
-              {fields.surfaceBorderStyle}
-              {fields.surfaceBorderColor}
-              {fields.surfaceRadius}
-              {fields.surfaceShadow}
-            </StyleGroup>
-          </>
-        }
+        appearance={renderFormControlStyleGroups('form-select', fields)}
       />
     ),
     defaultProps: {
       label: 'Choose an option',
       name: '',
       placeholder: 'Select an option',
-      options: 'First option\nSecond option',
+      options: [
+        { label: 'First option', value: 'first-option' },
+        { label: 'Second option', value: 'second-option' },
+      ],
       required: false,
+      description: '',
+      ...FORM_FIELD_STYLE_DEFAULTS,
       layout: DEFAULT_LAYOUT,
     },
-    render: (props: FormSelectBlockProps) => {
-      const { label, name, placeholder, options, required, layout } = props;
-      const typography = resolveTypographyStyle(props);
-      return (
-        <BlockLayout layout={layout}>
-          <label className="block space-y-1 text-sm font-medium text-slate-700" style={typography}>
-            <span>{label}</span>
-            <select
-              name={resolveFieldName(name, label, 'field')}
-              required={required}
-              defaultValue=""
-              className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
-              style={{ ...typography, ...resolveSurfaceStyle(props) }}
-            >
-              <option value="" disabled>
-                {placeholder}
-              </option>
-              {parseLines(options).map((option) => (
-                <option
-                  key={`${option.label}-${option.value}`}
-                  value={option.value || option.label}
-                >
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </BlockLayout>
-      );
+    resolveData: (data) => {
+      const rawProps = data.props as unknown as Record<string, unknown>;
+      const normalizedOptions = resolveFormSelectOptions(rawProps.options);
+      const optionsPatch =
+        JSON.stringify(normalizedOptions) === JSON.stringify(rawProps.options)
+          ? {}
+          : { options: normalizedOptions };
+      const patch = {
+        ...resolveFormMigrationPatch(rawProps, FORM_FIELD_STYLE_DEFAULTS, {
+          description: '',
+          required: false,
+        }),
+        ...optionsPatch,
+      };
+      if (Object.keys(patch).length === 0) return data;
+      return {
+        ...data,
+        props: { ...rawProps, ...patch } as unknown as FormSelectBlockProps,
+      };
     },
+    render: (props) => <FormSelectBlock {...props} />,
   },
   FormButtonBlock: {
     label: 'Submit button',
@@ -1333,6 +1430,14 @@ export const blockComponents: PuckConfig['components'] = {
       color: { type: 'select', label: 'Color', options: BUTTON_COLOR_OPTIONS },
       size: { type: 'radio', label: 'Size', options: BUTTON_SIZE_OPTIONS },
       borderRadius: { type: 'select', label: 'Border radius', options: BUTTON_RADIUS_OPTIONS },
+      fullWidth: {
+        type: 'radio',
+        label: 'Width',
+        options: [
+          { label: 'Hug content', value: false },
+          { label: 'Full width', value: true },
+        ],
+      },
       align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
       fontSizePx: fontSizePxField,
       fontWeight: fontWeightField,
@@ -1382,6 +1487,7 @@ export const blockComponents: PuckConfig['components'] = {
               {fields.color}
               {fields.size}
               {fields.borderRadius}
+              {fields.fullWidth}
               {fields.backgroundColor}
               {fields.align}
             </StyleGroup>
@@ -1397,6 +1503,7 @@ export const blockComponents: PuckConfig['components'] = {
       color: 'primary',
       size: 'md',
       borderRadius: 'md',
+      fullWidth: false,
       align: 'left',
       submitMode: 'action',
       actionType: 'contact',
@@ -1425,42 +1532,53 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Label',
     fields: {
       text: { type: 'text', label: 'Label text' },
-      ...typographyStyleFields,
+      description: DESCRIPTION_FIELD,
+      required: { type: 'radio', label: 'Required marker', options: REQUIRED_FIELD_OPTIONS },
+      align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      ...formLabelStyleFields,
+      ...formDescriptionStyleFields,
       layout: fitContentLayoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
         layout={fields.layout}
-        content={fields.text}
-        appearance={
-          <StyleGroup label="Typography" id="label-typography">
-            {fields.fontFamily}
-            {fields.fontSizePx}
-            {fields.fontWeight}
-            {fields.textColor}
-            {fields.letterSpacingPx}
-            {fields.lineHeight}
-          </StyleGroup>
+        content={
+          <>
+            {fields.text}
+            {fields.description}
+            {fields.required}
+            {fields.align}
+          </>
         }
+        appearance={renderFormLabelStyleGroups('form-label', fields)}
       />
     ),
     defaultProps: {
       text: 'Field label',
-      layout: { ...DEFAULT_LAYOUT, fitContent: true },
+      description: '',
+      required: false,
+      align: 'left',
+      ...FORM_LABEL_STYLE_DEFAULTS,
+      layout: { ...DEFAULT_LAYOUT, fitContent: true, align: 'left' },
     },
-    render: ({ text, layout, ...styleProps }: FormLabelBlockProps) => (
-      <BlockLayout layout={layout}>
-        <span
-          className="block text-sm font-medium text-slate-700"
-          style={resolveTypographyStyle(styleProps)}
-        >
-          {text}
-        </span>
-      </BlockLayout>
-    ),
+    resolveData: (data) => {
+      const rawProps = data.props as unknown as Record<string, unknown>;
+      const patch = resolveFormMigrationPatch(
+        rawProps,
+        FORM_LABEL_STYLE_DEFAULTS,
+        { description: '', required: false, align: 'left' },
+        { includeField: false }
+      );
+      if (Object.keys(patch).length === 0) return data;
+      return {
+        ...data,
+        props: { ...rawProps, ...patch } as unknown as FormLabelBlockProps,
+      };
+    },
+    render: (props) => <FormLabelBlock {...props} />,
   },
   FormCheckboxBlock: {
-    label: 'Checkbox',
+    label: 'Checkbox (legacy)',
     fields: {
       label: { type: 'text', label: 'Label' },
       name: {
@@ -1524,7 +1642,7 @@ export const blockComponents: PuckConfig['components'] = {
     ),
   },
   FormRadioBlock: {
-    label: 'Radio',
+    label: 'Radio (legacy)',
     fields: {
       label: { type: 'text', label: 'Label' },
       name: { type: 'text', label: 'Group name' },

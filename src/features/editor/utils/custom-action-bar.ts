@@ -24,4 +24,9 @@ export const CUSTOM_ACTION_BAR_LABELS: ReadonlySet<string> = new Set([
   'Grid',
   'Nav Links',
   'Accordion',
+  'Input',
+  'Textarea',
+  'Select',
+  'Label',
+  'Form',
 ]);

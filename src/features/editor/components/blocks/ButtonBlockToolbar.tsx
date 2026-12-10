@@ -42,6 +42,7 @@ export type ButtonBlockToolbarProps = {
   color: ButtonColor;
   size: ButtonSize;
   borderRadius: ButtonRadius;
+  fullWidth?: boolean;
   showLinkControls?: boolean;
   action?: ButtonAction;
   href?: string;
@@ -66,6 +67,7 @@ export function ButtonBlockToolbar({
   color,
   size,
   borderRadius,
+  fullWidth = false,
   showLinkControls = false,
   action = 'none',
   href = '',
@@ -390,6 +392,21 @@ export function ButtonBlockToolbar({
               {option.label}
             </option>
           ))}
+        </select>
+      </label>
+
+      <label className="flex items-center gap-1.5">
+        <span className={FLOATING_TOOLBAR_LABEL_CLASS}>Width</span>
+        <select
+          aria-label="Button width"
+          value={fullWidth ? 'full' : 'fit'}
+          onChange={(event) => {
+            onChange({ fullWidth: event.target.value === 'full' });
+          }}
+          className={FLOATING_TOOLBAR_FIELD_CLASS}
+        >
+          <option value="fit">Hug content</option>
+          <option value="full">Full width</option>
         </select>
       </label>
 

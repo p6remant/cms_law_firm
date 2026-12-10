@@ -32,6 +32,12 @@ void describe('section toolbar', () => {
     assert.match(source, /\{showAnchor \? \(/);
   });
 
+  void it('can hide content alignment where full-width fields own the layout', () => {
+    assert.match(source, /showContentAlign\?: boolean/);
+    assert.match(source, /showContentAlign = true/);
+    assert.match(source, /\{showContentAlign \? \(/);
+  });
+
   void it('keeps style and height controls in the inspector, not the toolbar', () => {
     // The Style shortcut and the height select moved into the right sidebar.
     assert.doesNotMatch(source, /Open section style panel/);

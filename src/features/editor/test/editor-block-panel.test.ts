@@ -40,8 +40,6 @@ void describe('editor block panel', () => {
       'Select',
       'Submit button',
       'Label',
-      'Checkbox',
-      'Radio',
     ]);
     assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion']);
     assert.deepEqual(categoryItems('layout'), ['Row & Stack', 'Column']);
@@ -68,8 +66,6 @@ void describe('editor block panel', () => {
       FormSelectBlock: 'select.svg',
       FormButtonBlock: 'button.svg',
       FormLabelBlock: 'label.svg',
-      FormCheckboxBlock: 'checkbox.svg',
-      FormRadioBlock: 'radio.svg',
       Navbar: 'navbar.svg',
       AccordionGroupBlock: 'accordion-group.svg',
     };

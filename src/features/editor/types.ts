@@ -380,44 +380,116 @@ export type IconBlockProps = WithLayout<
   } & TypographyProps
 >;
 
-export type FormBlockProps = WithLayout<{
-  items: Slot;
-}>;
+export type FormBlockProps = WithLayout<
+  Omit<SectionBlockProps, 'layout' | 'anchorId' | 'items' | 'contentAlign'> & {
+    /** Vertical spacing between the form fields, in px. */
+    gap?: number;
+    items: Slot;
+  }
+>;
+
+export type FormFieldType = 'text' | 'email' | 'password' | 'number' | 'tel' | 'url';
+
+export type FormSelectOption = {
+  label: string;
+  value: string;
+};
+
+/**
+ * Label-side typography. The field primitives style their own label separately
+ * from the control text so one block can use two type scales.
+ */
+export type FormLabelStyleProps = {
+  labelFontFamily?: string;
+  labelFontSizePx?: number;
+  labelFontWeight?: FontWeightValue;
+  labelColor?: string;
+  labelLetterSpacingPx?: number;
+  labelLineHeight?: number;
+};
+
+/** Optional helper copy under a field. */
+export type FormDescriptionStyleProps = {
+  descriptionColor?: string;
+  descriptionFontSizePx?: number;
+};
+
+/**
+ * Control-side styling for Input, Select and Textarea. `surface*` is the shared
+ * frame (background, border, radius, shadow) and `focusRing*` is the two-layer
+ * keyboard focus ring.
+ */
+export type FormFieldStyleProps = {
+  fieldFontFamily?: string;
+  fieldFontSizePx?: number;
+  fieldFontWeight?: FontWeightValue;
+  fieldColor?: string;
+  fieldLetterSpacingPx?: number;
+  fieldLineHeight?: number;
+  placeholderColor?: string;
+  surfaceColor?: string;
+  surfaceBorderWidth?: number;
+  surfaceBorderStyle?: SurfaceProps['surfaceBorderStyle'];
+  surfaceBorderColor?: string;
+  surfaceRadius?: number;
+  surfaceShadow?: SurfaceProps['surfaceShadow'];
+  focusRingWidth?: number;
+  focusRingColor?: string;
+  focusRingOffset?: number;
+};
+
+/** Content shared by the three form controls. */
+export type FormFieldContentProps = {
+  label: string;
+  name: string;
+  description: string;
+  required: boolean;
+};
 
 export type FormInputBlockProps = WithLayout<
-  {
-    label: string;
-    name: string;
-    placeholder: string;
-    type: 'text' | 'email' | 'password' | 'number' | 'tel';
-    required: boolean;
-  } & TypographyProps &
-    SurfaceProps
+  FormFieldContentProps &
+    FormLabelStyleProps &
+    FormDescriptionStyleProps &
+    FormFieldStyleProps &
+    TypographyProps & {
+      placeholder: string;
+      type: FormFieldType;
+    }
 >;
 
 export type FormTextareaBlockProps = WithLayout<
-  {
-    label: string;
-    name: string;
-    placeholder: string;
-    rows: number;
-    required: boolean;
-  } & TypographyProps &
-    SurfaceProps
+  FormFieldContentProps &
+    FormLabelStyleProps &
+    FormDescriptionStyleProps &
+    FormFieldStyleProps &
+    TypographyProps & {
+      placeholder: string;
+      rows: number;
+    }
 >;
 
 export type FormSelectBlockProps = WithLayout<
-  {
-    label: string;
-    name: string;
-    placeholder: string;
-    options: string;
-    required: boolean;
-  } & TypographyProps &
-    SurfaceProps
+  FormFieldContentProps &
+    FormLabelStyleProps &
+    FormDescriptionStyleProps &
+    FormFieldStyleProps &
+    TypographyProps & {
+      placeholder: string;
+      options: FormSelectOption[];
+    }
 >;
 
-export type FormLabelBlockProps = WithLayout<{ text: string } & TypographyProps>;
+export type FormLabelBlockProps = WithLayout<
+  {
+    text: string;
+    description: string;
+    /** Visual marker only; the Label block owns no control. */
+    required: boolean;
+    align: TextAlign;
+  } & FormLabelStyleProps &
+    FormDescriptionStyleProps &
+    TypographyProps
+>;
 
 export type FormCheckboxBlockProps = WithLayout<
   {
@@ -547,6 +619,8 @@ export type ButtonStyleProps = {
   textColor?: string;
   /** Overrides the variant's fill when set. */
   backgroundColor?: string;
+  /** Stretches the button to the full width of its parent. */
+  fullWidth?: boolean;
 };
 
 export type ButtonProps = WithLayout<

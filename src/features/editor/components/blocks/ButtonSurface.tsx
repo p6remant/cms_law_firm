@@ -81,9 +81,11 @@ export function ButtonSurface({
   letterSpacingPx,
   textColor,
   backgroundColor,
+  fullWidth = false,
 }: ButtonSurfaceProps) {
   const classes = cn(
     resolveButtonClasses({ variant, size, borderRadius }),
+    fullWidth && 'w-full',
     'aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
     className
   );

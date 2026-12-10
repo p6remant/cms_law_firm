@@ -138,3 +138,128 @@ export const surfaceStyleFields = {
   surfaceRadius: surfaceRadiusField,
   surfaceShadow: surfaceShadowField,
 };
+
+/**
+ * Form fields use two type scales: one for the label and one for the control
+ * text. The keys are separate so changing the label never changes the input
+ * value's typography.
+ */
+export const formLabelStyleFields = {
+  labelFontFamily: {
+    type: 'select' as const,
+    label: 'Label font family',
+    options: FONT_FAMILY_OPTIONS,
+  } satisfies SelectField,
+  labelFontSizePx: {
+    type: 'number' as const,
+    label: 'Label font size (px)',
+    min: 8,
+    max: 200,
+    step: 1,
+  } satisfies NumberField,
+  labelFontWeight: {
+    type: 'select' as const,
+    label: 'Label font weight',
+    options: FONT_WEIGHT_OPTIONS,
+  } satisfies SelectField,
+  labelColor: {
+    type: 'text' as const,
+    label: 'Label colour',
+    placeholder: 'Blank = theme ink, e.g. #111827',
+  } satisfies TextField,
+  labelLetterSpacingPx: {
+    type: 'number' as const,
+    label: 'Label letter spacing (px)',
+    min: MIN_LETTER_SPACING_PX,
+    max: MAX_LETTER_SPACING_PX,
+    step: 0.5,
+  } satisfies NumberField,
+  labelLineHeight: {
+    type: 'number' as const,
+    label: 'Label line height',
+    min: MIN_LINE_HEIGHT,
+    max: MAX_LINE_HEIGHT,
+    step: 0.1,
+  } satisfies NumberField,
+};
+
+export const formFieldTextStyleFields = {
+  fieldFontFamily: {
+    type: 'select' as const,
+    label: 'Field font family',
+    options: FONT_FAMILY_OPTIONS,
+  } satisfies SelectField,
+  fieldFontSizePx: {
+    type: 'number' as const,
+    label: 'Field font size (px)',
+    min: 8,
+    max: 200,
+    step: 1,
+  } satisfies NumberField,
+  fieldFontWeight: {
+    type: 'select' as const,
+    label: 'Field font weight',
+    options: FONT_WEIGHT_OPTIONS,
+  } satisfies SelectField,
+  fieldColor: {
+    type: 'text' as const,
+    label: 'Field text colour',
+    placeholder: 'Blank = theme ink, e.g. #111827',
+  } satisfies TextField,
+  fieldLetterSpacingPx: {
+    type: 'number' as const,
+    label: 'Field letter spacing (px)',
+    min: MIN_LETTER_SPACING_PX,
+    max: MAX_LETTER_SPACING_PX,
+    step: 0.5,
+  } satisfies NumberField,
+  fieldLineHeight: {
+    type: 'number' as const,
+    label: 'Field line height',
+    min: MIN_LINE_HEIGHT,
+    max: MAX_LINE_HEIGHT,
+    step: 0.1,
+  } satisfies NumberField,
+  placeholderColor: {
+    type: 'text' as const,
+    label: 'Placeholder colour',
+    placeholder: 'Blank = theme muted, e.g. #6b7280',
+  } satisfies TextField,
+};
+
+export const formFocusRingFields = {
+  focusRingWidth: {
+    type: 'number' as const,
+    label: 'Focus ring width (px)',
+    min: 0,
+    max: 6,
+    step: 1,
+  } satisfies NumberField,
+  focusRingColor: {
+    type: 'text' as const,
+    label: 'Focus ring colour',
+    placeholder: 'Blank = theme accent',
+  } satisfies TextField,
+  focusRingOffset: {
+    type: 'number' as const,
+    label: 'Focus ring offset (px)',
+    min: 0,
+    max: 8,
+    step: 1,
+  } satisfies NumberField,
+};
+
+export const formDescriptionStyleFields = {
+  descriptionColor: {
+    type: 'text' as const,
+    label: 'Description colour',
+    placeholder: 'Blank = theme muted',
+  } satisfies TextField,
+  descriptionFontSizePx: {
+    type: 'number' as const,
+    label: 'Description font size (px)',
+    min: 8,
+    max: 32,
+    step: 1,
+  } satisfies NumberField,
+};

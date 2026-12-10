@@ -2,7 +2,6 @@ import type { LucideIcon } from 'lucide-react';
 import {
   accordionGroupIcon,
   buttonIcon,
-  checkboxIcon,
   columnOneIcon,
   dividerIcon,
   formIcon,
@@ -14,7 +13,6 @@ import {
   linkIcon,
   mapIcon,
   navbarIcon,
-  radioIcon,
   sectionIcon,
   selectIcon,
   spacerIcon,
@@ -71,8 +69,6 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
       { name: 'FormSelectBlock', label: 'Select', icon: selectIcon },
       { name: 'FormButtonBlock', label: 'Submit button', icon: buttonIcon },
       { name: 'FormLabelBlock', label: 'Label', icon: labelIcon },
-      { name: 'FormCheckboxBlock', label: 'Checkbox', icon: checkboxIcon },
-      { name: 'FormRadioBlock', label: 'Radio', icon: radioIcon },
     ],
   },
   {

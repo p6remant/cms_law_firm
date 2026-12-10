@@ -43,6 +43,7 @@ function ButtonBlockEditor({
   letterSpacingPx,
   textColor,
   backgroundColor,
+  fullWidth = false,
   layout,
 }: Omit<ButtonBlockComponentProps, 'puck'>) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -74,7 +75,11 @@ function ButtonBlockEditor({
       <div ref={rootRef} className={cn('flex w-full', getButtonAlignClass(align))}>
         {isEditingLabel ? (
           <div
-            className={cn(resolveButtonClasses({ variant, size, borderRadius }), 'cursor-text')}
+            className={cn(
+              resolveButtonClasses({ variant, size, borderRadius }),
+              fullWidth && 'w-full',
+              'cursor-text'
+            )}
             style={resolveButtonStyle({
               label,
               icon,
@@ -121,6 +126,7 @@ function ButtonBlockEditor({
             size={size}
             borderRadius={borderRadius}
             align={align}
+            fullWidth={fullWidth}
           />
         )}
 
@@ -139,6 +145,7 @@ function ButtonBlockEditor({
             color={color}
             size={size}
             borderRadius={borderRadius}
+            fullWidth={fullWidth}
             showLinkControls
             action={action}
             href={href}
@@ -182,6 +189,7 @@ export function ButtonBlock({ puck, ...props }: ButtonBlockComponentProps) {
             letterSpacingPx={props.letterSpacingPx}
             textColor={props.textColor}
             backgroundColor={props.backgroundColor}
+            fullWidth={props.fullWidth}
           />
         </div>
       </BlockLayout>

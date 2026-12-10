@@ -374,6 +374,8 @@ type ResizableRenderProps = {
   layout?: Partial<LayoutFieldProps>;
   /** Section and Navbar expose their own horizontal sizing mode. */
   widthMode?: unknown;
+  /** Button and Submit button can stretch to their parent width. */
+  fullWidth?: unknown;
   puck?: Partial<PuckContext>;
 };
 
@@ -408,6 +410,7 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
     // Forcing fit-to-content on `fill` shrank sections to their children, which
     // stopped the page width/alignment controls nested inside them from moving.
     const ownsWidth = 'widthMode' in config.fields;
+    const supportsFullWidth = 'fullWidth' in config.fields;
     const OriginalRender = config.render as unknown as ComponentType<ResizableRenderProps>;
     return [
       key,
@@ -425,9 +428,17 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
           // section the user has narrowed keeps its percentage, so dragging a
           // width while in fit mode still changes something.
           const narrowed = clampWidthPercent(layout?.widthPercent) < MAX_BLOCK_WIDTH_PERCENT;
-          const fitContent = ownsWidth
-            ? props.widthMode === 'fit' && !narrowed
-            : !supportsWidthPercent;
+          const fullWidth = supportsFullWidth && props.fullWidth === true;
+          // A full-width button ignores its fit-content defaults and fills the
+          // wrapper. Everything else keeps the existing sizing rules.
+          const effectiveLayout = fullWidth
+            ? { ...layout, fitContent: false, widthPercent: MAX_BLOCK_WIDTH_PERCENT }
+            : layout;
+          const fitContent = fullWidth
+            ? false
+            : ownsWidth
+              ? props.widthMode === 'fit' && !narrowed
+              : !supportsWidthPercent;
           // A locked aspect ratio owns the frame height, so a stale dragged
           // height must not add empty space below the media frame.
           const ratioLocked = isAspectRatioLocked(key, props);
@@ -441,7 +452,7 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
 
           return (
             <BlockWidthWrapper
-              layout={ratioLocked ? withoutMinHeight(layout) : layout}
+              layout={ratioLocked ? withoutMinHeight(effectiveLayout) : effectiveLayout}
               fitContent={fitContent}
               alignMode={key === 'ColumnBlock' ? 'none' : 'margins'}
               // The wrapper is the block root Puck drags and marks. A Box keeps

@@ -103,6 +103,27 @@ void describe('basic button block', () => {
     assert.match(classes, /rounded-full/);
   });
 
+  void it('stretches the surface to full width when requested', () => {
+    const markup = renderToStaticMarkup(
+      createElement(ButtonSurface, {
+        ...buttonProps,
+        as: 'a',
+        href: '#',
+        fullWidth: true,
+      })
+    );
+
+    assert.match(markup, /\bw-full\b/);
+  });
+
+  void it('lets full-width buttons escape their fit-content wrapper', () => {
+    const source = readFileSync(resolve(testDir, '../config/puck-config.tsx'), 'utf8');
+
+    assert.match(source, /const supportsFullWidth = 'fullWidth' in config\.fields/);
+    assert.match(source, /const fullWidth = supportsFullWidth && props\.fullWidth === true/);
+    assert.match(source, /widthPercent: MAX_BLOCK_WIDTH_PERCENT/);
+  });
+
   void it('migrates legacy variant and href props', () => {
     const patch = normalizeButtonProps({
       label: 'Old button',
@@ -137,6 +158,8 @@ void describe('basic button block', () => {
     assert.match(markup, /aria-label="Color"/);
     assert.match(markup, /aria-label="Border radius"/);
     assert.match(markup, /aria-label="Button size"/);
+    assert.match(markup, /aria-label="Button width"/);
+    assert.match(markup, /<option value="fit" selected="">Hug content<\/option>/);
     assert.match(markup, /aria-expanded="false"/);
     assert.doesNotMatch(markup, /aria-label="Icon"/);
   });
@@ -292,5 +315,18 @@ void describe('form submit button block', () => {
     assert.match(markup, /type="submit"/);
     assert.match(markup, />Submit</);
     assert.doesNotMatch(markup, /href=/);
+  });
+
+  void it('renders a full-width submit button when requested', () => {
+    const markup = renderToStaticMarkup(
+      createElement(SubmitButtonBlock, {
+        ...submitProps,
+        fullWidth: true,
+        id: 'submit-1',
+        puck: publicPuck,
+      })
+    );
+
+    assert.match(markup, /\bw-full\b/);
   });
 });

@@ -1,0 +1,138 @@
+/*
+ * Form primitive controls.
+ *
+ * The editable values live in CSS custom properties set by
+ * `resolveFormControlStyle`. Pseudo-elements and focus states cannot be styled
+ * inline, so the control chrome lives here instead of in Tailwind utilities.
+ * The variables use theme tokens with fallbacks so forms match template pages
+ * and still render when the tokens are unavailable in the editor iframe.
+ */
+
+.cms-form-fields {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+}
+
+.cms-form-field {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cms-form-field[data-align='center'] {
+  text-align: center;
+}
+
+.cms-form-field[data-align='right'] {
+  text-align: right;
+}
+
+.cms-form-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+}
+
+.cms-form-required {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.cms-form-description {
+  margin: 0;
+}
+
+.cms-inline-label-editor {
+  display: inline-block;
+  min-height: 1em;
+  outline: none;
+}
+
+.cms-inline-label-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-muted, #71717a);
+  opacity: 0.7;
+}
+
+.cms-form-control {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  border-width: var(--cms-field-border-width, 1px);
+  border-style: var(--cms-field-border-style, solid);
+  border-color: var(--cms-field-border-color, #8f8f8f);
+  border-radius: var(--cms-field-radius, 8px);
+  background-color: var(--cms-field-bg, var(--color-surface, #ffffff));
+  box-shadow: var(--cms-field-shadow, none);
+  padding-inline: 12px;
+  color: var(--cms-field-text, var(--color-ink, #18181b));
+  font-family: var(--cms-field-font-family, inherit);
+  font-size: var(--cms-field-font-size, 14px);
+  font-weight: var(--cms-field-font-weight, 400);
+  line-height: var(--cms-field-line-height, 1.5);
+  letter-spacing: var(--cms-field-letter-spacing, normal);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.cms-form-control::placeholder {
+  color: var(--cms-field-placeholder, var(--color-muted, #71717a));
+  opacity: 1;
+}
+
+.cms-form-control:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--cms-field-border-color, #8f8f8f) 70%,
+    var(--cms-field-text, var(--color-ink, #18181b))
+  );
+}
+
+.cms-form-control:focus {
+  outline: none;
+}
+
+.cms-form-control:focus-visible {
+  border-color: var(--cms-field-ring-color, var(--color-accent, #1b633e));
+  box-shadow:
+    0 0 0 var(--cms-field-ring-offset, 0px) var(--cms-field-bg, var(--color-surface, #ffffff)),
+    0 0 0 calc(var(--cms-field-ring-offset, 0px) + var(--cms-field-ring-width, 2px))
+      var(--cms-field-ring-color, color-mix(in srgb, var(--color-accent, #1b633e) 24%, transparent));
+}
+
+.cms-form-control:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cms-form-control--input {
+  padding-block: 0;
+}
+
+.cms-form-control--select {
+  cursor: pointer;
+  appearance: none;
+  padding-right: 36px;
+}
+
+/* The empty option is the placeholder. `:has` keeps the muted colour without
+   making the select controlled and breaking native form reset. */
+.cms-form-control--select:has(option[value='']:checked) {
+  color: var(--cms-field-placeholder, var(--color-muted, #71717a));
+}
+
+.cms-form-control--textarea {
+  min-height: 112px;
+  padding-block: 10px;
+  resize: vertical;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms-form-control {
+    transition: none;
+  }
+}

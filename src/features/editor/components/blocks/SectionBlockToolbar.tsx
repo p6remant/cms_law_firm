@@ -30,6 +30,8 @@ export type SectionBlockToolbarProps = {
   contentAlign?: SectionContentAlign;
   /** A Navbar is a landmark only, so it hides the anchor control. */
   showAnchor?: boolean;
+  /** Form fields stretch to the form width, so content alignment has no use. */
+  showContentAlign?: boolean;
   onChange: (patch: Record<string, unknown>) => void;
 };
 
@@ -58,6 +60,7 @@ export function SectionBlockToolbar({
   backgroundColor,
   contentAlign,
   showAnchor = true,
+  showContentAlign = true,
   onChange,
 }: SectionBlockToolbarProps) {
   const [openPopover, setOpenPopover] = useState<OpenPopover>(null);
@@ -228,36 +231,41 @@ export function SectionBlockToolbar({
         </>
       ) : null}
       {backgroundControl}
-      <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
 
-      <div className="flex items-center gap-0.5" role="group" aria-label="Content alignment">
-        {CONTENT_ALIGN_OPTIONS.map((option) => {
-          const Icon = option.icon;
-          const isActive = activeContentAlign === option.value;
+      {showContentAlign ? (
+        <>
+          <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
 
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-label={`Align content ${option.label.toLowerCase()}`}
-              aria-pressed={isActive}
-              title={`Align content ${option.label.toLowerCase()}`}
-              onClick={() => {
-                // Pressing the active option returns the section to its legacy
-                // per-block placement.
-                onChange({ contentAlign: isActive ? undefined : option.value });
-              }}
-              className={cn(
-                FLOATING_TOOLBAR_BUTTON_CLASS,
-                'px-2',
-                isActive && FLOATING_TOOLBAR_ACTIVE_CLASS
-              )}
-            >
-              <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-            </button>
-          );
-        })}
-      </div>
+          <div className="flex items-center gap-0.5" role="group" aria-label="Content alignment">
+            {CONTENT_ALIGN_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              const isActive = activeContentAlign === option.value;
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-label={`Align content ${option.label.toLowerCase()}`}
+                  aria-pressed={isActive}
+                  title={`Align content ${option.label.toLowerCase()}`}
+                  onClick={() => {
+                    // Pressing the active option returns the section to its legacy
+                    // per-block placement.
+                    onChange({ contentAlign: isActive ? undefined : option.value });
+                  }}
+                  className={cn(
+                    FLOATING_TOOLBAR_BUTTON_CLASS,
+                    'px-2',
+                    isActive && FLOATING_TOOLBAR_ACTIVE_CLASS
+                  )}
+                >
+                  <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              );
+            })}
+          </div>
+        </>
+      ) : null}
     </>
   );
 }

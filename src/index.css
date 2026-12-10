@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './features/editor/styles/form-controls.css';
 @source './features/editor/templates/**/*.json';
 
 @theme {

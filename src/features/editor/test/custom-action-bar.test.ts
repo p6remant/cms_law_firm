@@ -22,6 +22,11 @@ const SUPPRESSED_LABELS = [
   'Grid',
   'Nav Links',
   'Accordion',
+  'Input',
+  'Textarea',
+  'Select',
+  'Label',
+  'Form',
 ];
 
 void describe('custom action bar override', () => {

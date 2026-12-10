@@ -132,6 +132,7 @@ type SubmitButtonVisualProps = Pick<
   | 'letterSpacingPx'
   | 'textColor'
   | 'backgroundColor'
+  | 'fullWidth'
 >;
 
 function SubmitButtonEditor({
@@ -149,6 +150,7 @@ function SubmitButtonEditor({
   letterSpacingPx,
   textColor,
   backgroundColor,
+  fullWidth = false,
   status,
 }: SubmitButtonVisualProps & {
   id: string;
@@ -175,7 +177,11 @@ function SubmitButtonEditor({
     <div ref={rootRef} className={cn('relative flex w-full flex-col', getButtonAlignClass(align))}>
       {isEditingLabel ? (
         <div
-          className={cn(resolveButtonClasses({ variant, size, borderRadius }), 'cursor-text')}
+          className={cn(
+            resolveButtonClasses({ variant, size, borderRadius }),
+            fullWidth && 'w-full',
+            'cursor-text'
+          )}
           style={resolveButtonStyle({
             label,
             icon,
@@ -229,6 +235,7 @@ function SubmitButtonEditor({
           letterSpacingPx={letterSpacingPx}
           textColor={textColor}
           backgroundColor={backgroundColor}
+          fullWidth={fullWidth}
         />
       )}
 
@@ -249,6 +256,7 @@ function SubmitButtonEditor({
           color={color}
           size={size}
           borderRadius={borderRadius}
+          fullWidth={fullWidth}
           showLinkControls={false}
           onChange={(patch) => {
             updateProps(patch);
@@ -280,6 +288,7 @@ export function SubmitButtonBlock({
   letterSpacingPx,
   textColor,
   backgroundColor,
+  fullWidth = false,
   submitMode,
   actionType,
   redirectUrl,
@@ -324,6 +333,7 @@ export function SubmitButtonBlock({
     letterSpacingPx,
     textColor,
     backgroundColor,
+    fullWidth,
   };
 
   if (puck.isEditing) {
