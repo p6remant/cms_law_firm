@@ -21,6 +21,7 @@ import {
   withoutMinHeight,
 } from '@/features/editor/utils/resize-aspect-utils';
 import { resolveMapEmbedUrl } from '@/features/editor/utils/map-location';
+import { resolveSurfaceStyle } from '@/features/editor/utils/style-utils';
 import { cn } from '@/lib/utils';
 
 type MapBlockComponentProps = MapProps & {
@@ -48,6 +49,7 @@ function MapBlockPublic({
   zoom,
   aspectRatio,
   layout,
+  ...surfaceProps
 }: MapProps) {
   const embedResult = resolveMapEmbedUrl({
     locationMode,
@@ -63,6 +65,7 @@ function MapBlockPublic({
 
   const isLocked = isAspectRatioLocked('Map', { aspectRatio });
   const heightPx = isLocked ? 0 : resolveFrameHeight(layout);
+  const surface = resolveSurfaceStyle(surfaceProps);
 
   return (
     <BlockLayout layout={isLocked ? withoutMinHeight(layout) : layout}>
@@ -72,7 +75,7 @@ function MapBlockPublic({
           resolveMapFrameClass(aspectRatio, heightPx)
         )}
         data-media-frame="true"
-        style={resolveMapFrameStyle(heightPx)}
+        style={{ ...resolveMapFrameStyle(heightPx), ...surface }}
       >
         <iframe
           src={embedResult.embedUrl}
@@ -96,6 +99,7 @@ function MapBlockEditor({
   zoom,
   aspectRatio,
   layout,
+  ...surfaceProps
 }: Omit<MapBlockComponentProps, 'puck'>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
@@ -134,6 +138,7 @@ function MapBlockEditor({
 
   const isLocked = isAspectRatioLocked('Map', { aspectRatio });
   const heightPx = isLocked ? 0 : resolveFrameHeight(layout);
+  const surface = resolveSurfaceStyle(surfaceProps);
 
   const applyPatch = useCallback(
     (patch: MapBlockToolbarPatch) => {
@@ -171,7 +176,7 @@ function MapBlockEditor({
             resolveMapFrameClass(aspectRatio, heightPx)
           )}
           data-media-frame="true"
-          style={resolveMapFrameStyle(heightPx)}
+          style={{ ...resolveMapFrameStyle(heightPx), ...surface }}
         >
           {embedResult.isValid && embedResult.embedUrl ? (
             <iframe

@@ -5,6 +5,7 @@ import type { PuckComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { ColumnsBlock } from '@/features/editor/components/ColumnsBlock';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
+import { StyleGroup } from '@/features/editor/components/StyleGroup';
 import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import { SectionLayoutField } from '@/features/editor/components/SectionLayoutField';
 import {
@@ -17,6 +18,18 @@ import {
   widthPercentField,
 } from '@/features/editor/config/field-options';
 import { DIVIDER_STYLE_OPTIONS } from '@/features/editor/utils/divider-utils';
+import {
+  letterSpacingField,
+  lineHeightField,
+  fontFamilyField,
+  fontSizePxField,
+  fontWeightField,
+  textColorField,
+  surfaceColorField,
+  surfaceStyleFields,
+  typographyStyleFields,
+} from '@/features/editor/config/style-fields';
+import { resolveSurfaceStyle, resolveTypographyStyle } from '@/features/editor/utils/style-utils';
 import { MAX_BLOCK_HEIGHT_PX, MIN_BLOCK_HEIGHT_PX } from '@/features/editor/utils/layout-utils';
 import {
   MAX_SECTION_BORDER_RADIUS,
@@ -245,11 +258,11 @@ function renderSectionStyleFields(
       <FieldGroup label="Layout" id="section-layout" collapsible defaultExpanded>
         <SectionLayoutField />
       </FieldGroup>
-      <FieldGroup label="Colours" id="section-colours" collapsible defaultExpanded>
+      <FieldGroup label="Colours" id="section-colours" collapsible defaultExpanded={false}>
         {fields.background}
         {fields.backgroundColor}
       </FieldGroup>
-      <FieldGroup label="Border & shadow" id="section-border" collapsible defaultExpanded>
+      <FieldGroup label="Border & shadow" id="section-border" collapsible defaultExpanded={false}>
         {fields.borderWidth}
         {fields.borderStyle}
         {fields.borderColor}
@@ -459,9 +472,11 @@ export const blockComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTab label="Style">
-        {fields.columns}
-        {fields.gap}
         {fields.layout}
+        <StyleGroup label="Flow" id="grid-flow">
+          {fields.columns}
+          {fields.gap}
+        </StyleGroup>
       </FieldTab>
     ),
     defaultProps: {
@@ -516,10 +531,22 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'Large', value: 'lg' },
         ],
       },
+      fontFamily: fontFamilyField,
+      fontSizePx: fontSizePxField,
+      fontWeight: fontWeightField,
+      color: textColorField,
+      hoverColor: {
+        type: 'text',
+        label: 'Hover colour',
+        placeholder: 'Blank = theme hover',
+      },
+      letterSpacingPx: letterSpacingField,
+      lineHeight: lineHeightField,
       layout: fitContentLayoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.items}
@@ -528,12 +555,22 @@ export const blockComponents: PuckConfig['components'] = {
         }
         appearance={
           <>
-            {fields.direction}
-            {fields.gap}
-            {fields.align}
-            {fields.wrap}
-            {fields.size}
-            {fields.layout}
+            <StyleGroup label="Typography" id="navlinks-typography">
+              {fields.fontFamily}
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.color}
+              {fields.hoverColor}
+              {fields.letterSpacingPx}
+              {fields.lineHeight}
+            </StyleGroup>
+            <StyleGroup label="Flow" id="navlinks-flow">
+              {fields.direction}
+              {fields.gap}
+              {fields.align}
+              {fields.wrap}
+              {fields.size}
+            </StyleGroup>
           </>
         }
       />
@@ -551,6 +588,7 @@ export const blockComponents: PuckConfig['components'] = {
       size: 'base',
       ariaLabel: 'Navigation',
       color: '',
+      hoverColor: '',
       layout: { ...DEFAULT_LAYOUT, fitContent: true },
     },
     render: ((props) => <NavLinksBlock {...props} />) satisfies PuckComponent<NavLinksBlockProps>,
@@ -579,15 +617,17 @@ export const blockComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTab label="Style">
-        {fields.gap}
-        {fields.horizontalAlign}
-        {fields.verticalAlign}
-        {fields.backgroundColor}
-        {fields.borderWidth}
-        {fields.borderColor}
-        {fields.borderRadius}
-        {fields.boxShadow}
         {fields.layout}
+        <StyleGroup label="Box" id="box-style">
+          {fields.gap}
+          {fields.horizontalAlign}
+          {fields.verticalAlign}
+          {fields.backgroundColor}
+          {fields.borderWidth}
+          {fields.borderColor}
+          {fields.borderRadius}
+          {fields.boxShadow}
+        </StyleGroup>
       </FieldTab>
     ),
     defaultProps: {
@@ -638,11 +678,13 @@ export const blockComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTab label="Style">
-        {fields.direction}
-        {fields.justify}
-        {fields.alignItems}
-        {fields.gap}
         {fields.layout}
+        <StyleGroup label="Flow" id="column-flow">
+          {fields.direction}
+          {fields.justify}
+          {fields.alignItems}
+          {fields.gap}
+        </StyleGroup>
       </FieldTab>
     ),
     defaultProps: {
@@ -674,16 +716,24 @@ export const blockComponents: PuckConfig['components'] = {
       style: { type: 'select', label: 'Style', options: DIVIDER_STYLE_OPTIONS },
       thicknessPx: { type: 'number', label: 'Thickness (px)', min: 1, max: 8, step: 1 },
       color: { type: 'text', label: 'Colour (blank = theme)' },
+      spaceAbovePx: { type: 'number', label: 'Space above (px)', min: 0, max: 120, step: 4 },
+      spaceBelowPx: { type: 'number', label: 'Space below (px)', min: 0, max: 120, step: 4 },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         appearance={
           <>
-            {fields.style}
-            {fields.thicknessPx}
-            {fields.color}
-            {fields.layout}
+            <StyleGroup label="Line" id="divider-line">
+              {fields.style}
+              {fields.thicknessPx}
+              {fields.color}
+            </StyleGroup>
+            <StyleGroup label="Spacing" id="divider-spacing">
+              {fields.spaceAbovePx}
+              {fields.spaceBelowPx}
+            </StyleGroup>
           </>
         }
       />
@@ -715,10 +765,17 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'Large', value: 'lg' },
         ],
       },
+      color: textColorField,
+      fontFamily: fontFamilyField,
+      fontSizePx: fontSizePxField,
+      fontWeight: fontWeightField,
+      letterSpacingPx: letterSpacingField,
+      lineHeight: lineHeightField,
       layout: fitContentLayoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.content}
@@ -729,9 +786,16 @@ export const blockComponents: PuckConfig['components'] = {
         }
         appearance={
           <>
-            {fields.align}
-            {fields.size}
-            {fields.layout}
+            <StyleGroup label="Typography" id="link-typography">
+              {fields.fontFamily}
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.color}
+              {fields.letterSpacingPx}
+              {fields.lineHeight}
+              {fields.size}
+              {fields.align}
+            </StyleGroup>
           </>
         }
       />
@@ -782,6 +846,11 @@ export const blockComponents: PuckConfig['components'] = {
       size: { type: 'radio', label: 'Size', options: BUTTON_SIZE_OPTIONS },
       borderRadius: { type: 'select', label: 'Border radius', options: BUTTON_RADIUS_OPTIONS },
       align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      fontSizePx: fontSizePxField,
+      fontWeight: fontWeightField,
+      letterSpacingPx: letterSpacingField,
+      textColor: textColorField,
+      backgroundColor: surfaceColorField,
       layout: fitContentLayoutField,
     },
     resolveFields: (data, { fields }) => {
@@ -799,6 +868,7 @@ export const blockComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.label}
@@ -812,12 +882,20 @@ export const blockComponents: PuckConfig['components'] = {
         }
         appearance={
           <>
-            {fields.variant}
-            {fields.color}
-            {fields.size}
-            {fields.borderRadius}
-            {fields.align}
-            {fields.layout}
+            <StyleGroup label="Typography" id="button-typography">
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.letterSpacingPx}
+              {fields.textColor}
+            </StyleGroup>
+            <StyleGroup label="Appearance" id="button-appearance">
+              {fields.variant}
+              {fields.color}
+              {fields.size}
+              {fields.borderRadius}
+              {fields.backgroundColor}
+              {fields.align}
+            </StyleGroup>
           </>
         }
       />
@@ -855,8 +933,30 @@ export const blockComponents: PuckConfig['components'] = {
     fields: {
       imageUrl: { type: 'text', label: 'Image URL' },
       alt: { type: 'text', label: 'Alt text' },
+      ...surfaceStyleFields,
       layout: layoutField,
     },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={
+          <>
+            {fields.imageUrl}
+            {fields.alt}
+          </>
+        }
+        appearance={
+          <StyleGroup label="Frame" id="imagebox-frame">
+            {fields.surfaceColor}
+            {fields.surfaceBorderWidth}
+            {fields.surfaceBorderStyle}
+            {fields.surfaceBorderColor}
+            {fields.surfaceRadius}
+            {fields.surfaceShadow}
+          </StyleGroup>
+        }
+      />
+    ),
     defaultProps: {
       imageUrl: '',
       alt: '',
@@ -882,14 +982,44 @@ export const blockComponents: PuckConfig['components'] = {
       },
       label: { type: 'text', label: 'Label' },
       size: { type: 'number', label: 'Size (px)', min: 12, max: 128 },
+      ...typographyStyleFields,
       layout: layoutField,
     },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={
+          <>
+            {fields.icon}
+            {fields.label}
+          </>
+        }
+        appearance={
+          <>
+            <StyleGroup label="Size" id="icon-size">
+              {fields.size}
+            </StyleGroup>
+            <StyleGroup label="Typography" id="icon-typography">
+              {fields.fontFamily}
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.textColor}
+              {fields.letterSpacingPx}
+              {fields.lineHeight}
+            </StyleGroup>
+          </>
+        }
+      />
+    ),
     defaultProps: { icon: 'star', label: 'Icon label', size: 32, layout: DEFAULT_LAYOUT },
-    render: ({ icon, label, size, layout }: IconBlockProps) => {
+    render: ({ icon, label, size, layout, ...styleProps }: IconBlockProps) => {
       const Icon = iconComponents[icon];
       return (
         <BlockLayout layout={layout}>
-          <div className="flex items-center gap-2 text-slate-700">
+          <div
+            className="flex items-center gap-2 text-slate-700"
+            style={resolveTypographyStyle(styleProps)}
+          >
             <Icon aria-hidden="true" size={size} />
             {label ? <span>{label}</span> : null}
           </div>
@@ -899,9 +1029,17 @@ export const blockComponents: PuckConfig['components'] = {
   },
   FormBlock: {
     label: 'Form',
-    fields: { items: { type: 'slot', label: 'Form fields' } },
-    defaultProps: { items: [] },
-    render: (props) => <FormBlockView {...props} />,
+    fields: {
+      items: { type: 'slot', label: 'Form fields' },
+      layout: layoutField,
+    },
+    renderFields: ({ fields }) => <FieldTabs layout={fields.layout} />,
+    defaultProps: { items: [], layout: DEFAULT_LAYOUT },
+    render: (props) => (
+      <BlockLayout layout={props.layout}>
+        <FormBlockView {...props} />
+      </BlockLayout>
+    ),
   },
   FormInputBlock: {
     label: 'Input',
@@ -932,26 +1070,73 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'No', value: false },
         ],
       },
+      ...typographyStyleFields,
+      ...surfaceStyleFields,
+      layout: layoutField,
     },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={
+          <>
+            {fields.label}
+            {fields.name}
+            {fields.placeholder}
+            {fields.type}
+            {fields.required}
+          </>
+        }
+        appearance={
+          <>
+            <StyleGroup label="Typography" id="input-typography">
+              {fields.fontFamily}
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.textColor}
+              {fields.letterSpacingPx}
+              {fields.lineHeight}
+            </StyleGroup>
+            <StyleGroup label="Control" id="input-control">
+              {fields.surfaceColor}
+              {fields.surfaceBorderWidth}
+              {fields.surfaceBorderStyle}
+              {fields.surfaceBorderColor}
+              {fields.surfaceRadius}
+              {fields.surfaceShadow}
+            </StyleGroup>
+          </>
+        }
+      />
+    ),
     defaultProps: {
       label: 'Name',
       name: '',
       placeholder: 'Enter a value',
       type: 'text',
       required: false,
+      layout: DEFAULT_LAYOUT,
     },
-    render: ({ label, name, placeholder, type, required }: FormInputBlockProps) => (
-      <label className="block space-y-1 text-sm font-medium text-slate-700">
-        <span>{label}</span>
-        <input
-          name={type === 'email' && !name.trim() ? 'email' : resolveFieldName(name, label, 'field')}
-          type={type}
-          placeholder={placeholder}
-          required={required}
-          className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
-        />
-      </label>
-    ),
+    render: (props: FormInputBlockProps) => {
+      const { label, name, placeholder, type, required, layout } = props;
+      const typography = resolveTypographyStyle(props);
+      return (
+        <BlockLayout layout={layout}>
+          <label className="block space-y-1 text-sm font-medium text-slate-700" style={typography}>
+            <span>{label}</span>
+            <input
+              name={
+                type === 'email' && !name.trim() ? 'email' : resolveFieldName(name, label, 'field')
+              }
+              type={type}
+              placeholder={placeholder}
+              required={required}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
+              style={{ ...typography, ...resolveSurfaceStyle(props) }}
+            />
+          </label>
+        </BlockLayout>
+      );
+    },
   },
   FormTextareaBlock: {
     label: 'Textarea',
@@ -972,26 +1157,71 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'No', value: false },
         ],
       },
+      ...typographyStyleFields,
+      ...surfaceStyleFields,
+      layout: layoutField,
     },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={
+          <>
+            {fields.label}
+            {fields.name}
+            {fields.placeholder}
+            {fields.rows}
+            {fields.required}
+          </>
+        }
+        appearance={
+          <>
+            <StyleGroup label="Typography" id="textarea-typography">
+              {fields.fontFamily}
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.textColor}
+              {fields.letterSpacingPx}
+              {fields.lineHeight}
+            </StyleGroup>
+            <StyleGroup label="Control" id="textarea-control">
+              {fields.surfaceColor}
+              {fields.surfaceBorderWidth}
+              {fields.surfaceBorderStyle}
+              {fields.surfaceBorderColor}
+              {fields.surfaceRadius}
+              {fields.surfaceShadow}
+            </StyleGroup>
+          </>
+        }
+      />
+    ),
     defaultProps: {
       label: 'Message',
       name: '',
       placeholder: 'Enter a message',
       rows: 4,
       required: false,
+      layout: DEFAULT_LAYOUT,
     },
-    render: ({ label, name, placeholder, rows, required }: FormTextareaBlockProps) => (
-      <label className="block space-y-1 text-sm font-medium text-slate-700">
-        <span>{label}</span>
-        <textarea
-          name={resolveFieldName(name, label, 'field')}
-          placeholder={placeholder}
-          rows={rows}
-          required={required}
-          className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
-        />
-      </label>
-    ),
+    render: (props: FormTextareaBlockProps) => {
+      const { label, name, placeholder, rows, required, layout } = props;
+      const typography = resolveTypographyStyle(props);
+      return (
+        <BlockLayout layout={layout}>
+          <label className="block space-y-1 text-sm font-medium text-slate-700" style={typography}>
+            <span>{label}</span>
+            <textarea
+              name={resolveFieldName(name, label, 'field')}
+              placeholder={placeholder}
+              rows={rows}
+              required={required}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
+              style={{ ...typography, ...resolveSurfaceStyle(props) }}
+            />
+          </label>
+        </BlockLayout>
+      );
+    },
   },
   FormSelectBlock: {
     label: 'Select',
@@ -1012,34 +1242,82 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'No', value: false },
         ],
       },
+      ...typographyStyleFields,
+      ...surfaceStyleFields,
+      layout: layoutField,
     },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={
+          <>
+            {fields.label}
+            {fields.name}
+            {fields.placeholder}
+            {fields.options}
+            {fields.required}
+          </>
+        }
+        appearance={
+          <>
+            <StyleGroup label="Typography" id="select-typography">
+              {fields.fontFamily}
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.textColor}
+              {fields.letterSpacingPx}
+              {fields.lineHeight}
+            </StyleGroup>
+            <StyleGroup label="Control" id="select-control">
+              {fields.surfaceColor}
+              {fields.surfaceBorderWidth}
+              {fields.surfaceBorderStyle}
+              {fields.surfaceBorderColor}
+              {fields.surfaceRadius}
+              {fields.surfaceShadow}
+            </StyleGroup>
+          </>
+        }
+      />
+    ),
     defaultProps: {
       label: 'Choose an option',
       name: '',
       placeholder: 'Select an option',
       options: 'First option\nSecond option',
       required: false,
+      layout: DEFAULT_LAYOUT,
     },
-    render: ({ label, name, placeholder, options, required }: FormSelectBlockProps) => (
-      <label className="block space-y-1 text-sm font-medium text-slate-700">
-        <span>{label}</span>
-        <select
-          name={resolveFieldName(name, label, 'field')}
-          required={required}
-          defaultValue=""
-          className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
-        >
-          <option value="" disabled>
-            {placeholder}
-          </option>
-          {parseLines(options).map((option) => (
-            <option key={`${option.label}-${option.value}`} value={option.value || option.label}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-    ),
+    render: (props: FormSelectBlockProps) => {
+      const { label, name, placeholder, options, required, layout } = props;
+      const typography = resolveTypographyStyle(props);
+      return (
+        <BlockLayout layout={layout}>
+          <label className="block space-y-1 text-sm font-medium text-slate-700" style={typography}>
+            <span>{label}</span>
+            <select
+              name={resolveFieldName(name, label, 'field')}
+              required={required}
+              defaultValue=""
+              className="w-full rounded-md border border-slate-300 px-3 py-2 font-normal text-slate-900"
+              style={{ ...typography, ...resolveSurfaceStyle(props) }}
+            >
+              <option value="" disabled>
+                {placeholder}
+              </option>
+              {parseLines(options).map((option) => (
+                <option
+                  key={`${option.label}-${option.value}`}
+                  value={option.value || option.label}
+                >
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </BlockLayout>
+      );
+    },
   },
   FormButtonBlock: {
     label: 'Submit button',
@@ -1056,6 +1334,11 @@ export const blockComponents: PuckConfig['components'] = {
       size: { type: 'radio', label: 'Size', options: BUTTON_SIZE_OPTIONS },
       borderRadius: { type: 'select', label: 'Border radius', options: BUTTON_RADIUS_OPTIONS },
       align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      fontSizePx: fontSizePxField,
+      fontWeight: fontWeightField,
+      letterSpacingPx: letterSpacingField,
+      textColor: textColorField,
+      backgroundColor: surfaceColorField,
       ...createFormButtonActionFields(),
       successMessage: {
         type: 'text',
@@ -1067,11 +1350,13 @@ export const blockComponents: PuckConfig['components'] = {
         label: 'Error message',
         placeholder: 'Unable to submit form. Please try again.',
       },
+      layout: fitContentLayoutField,
     },
     resolveFields: (data, { fields }) =>
       resolveFormButtonActionFields(fields, data.props.submitMode),
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.label}
@@ -1086,11 +1371,20 @@ export const blockComponents: PuckConfig['components'] = {
         }
         appearance={
           <>
-            {fields.variant}
-            {fields.color}
-            {fields.size}
-            {fields.borderRadius}
-            {fields.align}
+            <StyleGroup label="Typography" id="submit-typography">
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.letterSpacingPx}
+              {fields.textColor}
+            </StyleGroup>
+            <StyleGroup label="Appearance" id="submit-appearance">
+              {fields.variant}
+              {fields.color}
+              {fields.size}
+              {fields.borderRadius}
+              {fields.backgroundColor}
+              {fields.align}
+            </StyleGroup>
           </>
         }
       />
@@ -1109,6 +1403,7 @@ export const blockComponents: PuckConfig['components'] = {
       redirectUrl: '',
       successMessage: '',
       errorMessage: '',
+      layout: { ...DEFAULT_LAYOUT, fitContent: true },
     },
     // Dropping the old `type` dropdown turns every saved node into a real submit.
     resolveData: (data) => {
@@ -1128,10 +1423,40 @@ export const blockComponents: PuckConfig['components'] = {
   },
   FormLabelBlock: {
     label: 'Label',
-    fields: { text: { type: 'text', label: 'Label text' } },
-    defaultProps: { text: 'Field label' },
-    render: ({ text }: FormLabelBlockProps) => (
-      <span className="block text-sm font-medium text-slate-700">{text}</span>
+    fields: {
+      text: { type: 'text', label: 'Label text' },
+      ...typographyStyleFields,
+      layout: fitContentLayoutField,
+    },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={fields.text}
+        appearance={
+          <StyleGroup label="Typography" id="label-typography">
+            {fields.fontFamily}
+            {fields.fontSizePx}
+            {fields.fontWeight}
+            {fields.textColor}
+            {fields.letterSpacingPx}
+            {fields.lineHeight}
+          </StyleGroup>
+        }
+      />
+    ),
+    defaultProps: {
+      text: 'Field label',
+      layout: { ...DEFAULT_LAYOUT, fitContent: true },
+    },
+    render: ({ text, layout, ...styleProps }: FormLabelBlockProps) => (
+      <BlockLayout layout={layout}>
+        <span
+          className="block text-sm font-medium text-slate-700"
+          style={resolveTypographyStyle(styleProps)}
+        >
+          {text}
+        </span>
+      </BlockLayout>
     ),
   },
   FormCheckboxBlock: {
@@ -1151,17 +1476,51 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'No', value: false },
         ],
       },
+      ...typographyStyleFields,
+      layout: fitContentLayoutField,
     },
-    defaultProps: { label: 'I agree', name: '', checked: false },
-    render: ({ label, name, checked }: FormCheckboxBlockProps) => (
-      <label className="flex items-center gap-2 text-sm text-slate-700">
-        <input
-          name={resolveFieldName(name, label, 'consent')}
-          type="checkbox"
-          defaultChecked={checked}
-        />
-        <span>{label}</span>
-      </label>
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={
+          <>
+            {fields.label}
+            {fields.name}
+            {fields.checked}
+          </>
+        }
+        appearance={
+          <StyleGroup label="Typography" id="checkbox-typography">
+            {fields.fontFamily}
+            {fields.fontSizePx}
+            {fields.fontWeight}
+            {fields.textColor}
+            {fields.letterSpacingPx}
+            {fields.lineHeight}
+          </StyleGroup>
+        }
+      />
+    ),
+    defaultProps: {
+      label: 'I agree',
+      name: '',
+      checked: false,
+      layout: { ...DEFAULT_LAYOUT, fitContent: true },
+    },
+    render: ({ label, name, checked, layout, ...styleProps }: FormCheckboxBlockProps) => (
+      <BlockLayout layout={layout}>
+        <label
+          className="flex items-center gap-2 text-sm text-slate-700"
+          style={resolveTypographyStyle(styleProps)}
+        >
+          <input
+            name={resolveFieldName(name, label, 'consent')}
+            type="checkbox"
+            defaultChecked={checked}
+          />
+          <span>{label}</span>
+        </label>
+      </BlockLayout>
     ),
   },
   FormRadioBlock: {
@@ -1178,13 +1537,49 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'No', value: false },
         ],
       },
+      ...typographyStyleFields,
+      layout: fitContentLayoutField,
     },
-    defaultProps: { label: 'Option', name: 'options', value: 'option', checked: false },
-    render: ({ label, name, value, checked }: FormRadioBlockProps) => (
-      <label className="flex items-center gap-2 text-sm text-slate-700">
-        <input type="radio" name={name} value={value} defaultChecked={checked} />
-        <span>{label}</span>
-      </label>
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={
+          <>
+            {fields.label}
+            {fields.name}
+            {fields.value}
+            {fields.checked}
+          </>
+        }
+        appearance={
+          <StyleGroup label="Typography" id="radio-typography">
+            {fields.fontFamily}
+            {fields.fontSizePx}
+            {fields.fontWeight}
+            {fields.textColor}
+            {fields.letterSpacingPx}
+            {fields.lineHeight}
+          </StyleGroup>
+        }
+      />
+    ),
+    defaultProps: {
+      label: 'Option',
+      name: 'options',
+      value: 'option',
+      checked: false,
+      layout: { ...DEFAULT_LAYOUT, fitContent: true },
+    },
+    render: ({ label, name, value, checked, layout, ...styleProps }: FormRadioBlockProps) => (
+      <BlockLayout layout={layout}>
+        <label
+          className="flex items-center gap-2 text-sm text-slate-700"
+          style={resolveTypographyStyle(styleProps)}
+        >
+          <input type="radio" name={name} value={value} defaultChecked={checked} />
+          <span>{label}</span>
+        </label>
+      </BlockLayout>
     ),
   },
   LogoBlock: {
@@ -1207,6 +1602,7 @@ export const blockComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.text}
@@ -1217,10 +1613,9 @@ export const blockComponents: PuckConfig['components'] = {
           </>
         }
         appearance={
-          <>
+          <StyleGroup label="Size" id="logo-size">
             {fields.heightPx}
-            {fields.layout}
-          </>
+          </StyleGroup>
         }
       />
     ),
@@ -1301,6 +1696,7 @@ export const blockComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.items}
@@ -1308,11 +1704,10 @@ export const blockComponents: PuckConfig['components'] = {
           </>
         }
         appearance={
-          <>
+          <StyleGroup label="Appearance" id="accordion-appearance">
             {fields.allowMultipleOpen}
             {fields.expandIcon}
-            {fields.layout}
-          </>
+          </StyleGroup>
         }
       />
     ),

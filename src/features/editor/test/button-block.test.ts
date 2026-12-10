@@ -281,6 +281,7 @@ void describe('form submit button block', () => {
     redirectUrl: '',
     successMessage: '',
     errorMessage: '',
+    layout: { padding: '0px' },
   };
 
   void it('renders a real submit button without a link', () => {

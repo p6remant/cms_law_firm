@@ -18,7 +18,22 @@ void describe('divider style', () => {
     assert.equal(style.borderTopStyle, 'solid');
     // The browser's default hr border must not leak through.
     assert.equal(style.borderWidth, 0);
-    assert.equal(style.margin, 0);
+    // No spacing set means no margin at all.
+    assert.equal(style.marginTop, '0px');
+    assert.equal(style.marginBottom, '0px');
+  });
+
+  void it('applies the space above and below the rule', () => {
+    const style = resolveDividerStyle({
+      style: 'solid',
+      thicknessPx: 1,
+      color: '',
+      spaceAbovePx: 24,
+      spaceBelowPx: 999,
+    });
+
+    assert.equal(style.marginTop, '24px');
+    assert.equal(style.marginBottom, '120px');
   });
 
   void it('keeps an explicit colour and trims it', () => {

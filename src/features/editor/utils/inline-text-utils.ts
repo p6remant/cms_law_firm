@@ -166,6 +166,27 @@ export function clampFontSizePx(value: number): number {
   return Math.min(MAX_FONT_SIZE_PX, Math.max(MIN_FONT_SIZE_PX, Math.round(value)));
 }
 
+export const MIN_LETTER_SPACING_PX = -2;
+export const MAX_LETTER_SPACING_PX = 12;
+export const MIN_LINE_HEIGHT = 0.8;
+export const MAX_LINE_HEIGHT = 3;
+
+/** Rounds a weight to the nearest 100 inside [300, 800]. */
+export function clampFontWeight(value: number | undefined): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return Math.min(800, Math.max(300, Math.round(value / 100) * 100));
+}
+
+export function clampLetterSpacingPx(value: number | undefined): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return Math.min(MAX_LETTER_SPACING_PX, Math.max(MIN_LETTER_SPACING_PX, value));
+}
+
+export function clampLineHeight(value: number | undefined): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return undefined;
+  return Math.min(MAX_LINE_HEIGHT, Math.max(MIN_LINE_HEIGHT, Math.round(value * 100) / 100));
+}
+
 /**
  * Resolves the effective pixel font size from explicit px, rem, or preset size.
  */
@@ -324,6 +345,9 @@ export interface PublicTextRenderStateInput {
   align?: TextProps['align'];
   color?: string;
   fontFamily?: string;
+  fontWeight?: number;
+  letterSpacingPx?: number;
+  lineHeight?: number;
 }
 
 export interface PublicTextRenderState {
@@ -334,6 +358,9 @@ export interface PublicTextRenderState {
   color: string | undefined;
   align: TextProps['align'];
   fontFamily: string | undefined;
+  fontWeight: number | undefined;
+  letterSpacingPx: number | undefined;
+  lineHeight: number | undefined;
 }
 
 /**
@@ -357,6 +384,9 @@ export function resolvePublicTextRenderState(
     color: trimmedColor.length > 0 ? trimmedColor : undefined,
     align: input.align ?? 'left',
     fontFamily: trimmedFontFamily.length > 0 ? trimmedFontFamily : undefined,
+    fontWeight: clampFontWeight(input.fontWeight),
+    letterSpacingPx: clampLetterSpacingPx(input.letterSpacingPx),
+    lineHeight: clampLineHeight(input.lineHeight),
   };
 }
 

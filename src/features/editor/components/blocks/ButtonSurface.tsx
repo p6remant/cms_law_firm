@@ -2,7 +2,7 @@ import type { MouseEventHandler, ReactNode } from 'react';
 import {
   BUTTON_ICONS,
   resolveButtonClasses,
-  resolveButtonColorStyle,
+  resolveButtonStyle,
   resolveButtonIconClass,
 } from '@/features/editor/config/button-styles';
 import type { ButtonStyleProps } from '@/features/editor/types';
@@ -76,13 +76,32 @@ export function ButtonSurface({
   color,
   size,
   borderRadius,
+  fontSizePx,
+  fontWeight,
+  letterSpacingPx,
+  textColor,
+  backgroundColor,
 }: ButtonSurfaceProps) {
   const classes = cn(
     resolveButtonClasses({ variant, size, borderRadius }),
     'aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
     className
   );
-  const style = resolveButtonColorStyle(color);
+  const style = resolveButtonStyle({
+    label,
+    icon,
+    iconPosition,
+    variant,
+    color,
+    size,
+    borderRadius,
+    align: 'left',
+    fontSizePx,
+    fontWeight,
+    letterSpacingPx,
+    textColor,
+    backgroundColor,
+  });
   const resolvedAriaLabel = ariaLabel ?? (readButtonLabel(label) ? undefined : 'Button');
   const children = (
     <ButtonContent

@@ -27,6 +27,7 @@ import { resolveMediaFileUrl } from '@/features/media/api/media-api';
 import { useMediaPicker } from '@/features/media/hooks/useMediaPicker';
 import type { WebsiteMediaItem } from '@/features/media/types';
 import { cn } from '@/lib/utils';
+import { resolveSurfaceStyle } from '@/features/editor/utils/style-utils';
 
 type VideoBlockComponentProps = VideoBlockProps & {
   id: string;
@@ -66,6 +67,7 @@ function VideoBlockPublic({
   showControls,
   aspectRatio,
   layout,
+  ...surfaceProps
 }: VideoBlockProps & { autoPlayOnScroll?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -89,6 +91,7 @@ function VideoBlockPublic({
 
   const isLocked = isAspectRatioLocked('VideoUpload', { aspectRatio });
   const heightPx = isLocked ? 0 : resolveFrameHeight(layout);
+  const surface = resolveSurfaceStyle(surfaceProps);
 
   return (
     <BlockLayout layout={isLocked ? withoutMinHeight(layout) : layout}>
@@ -99,7 +102,7 @@ function VideoBlockPublic({
           resolveFrameClass(aspectRatio, heightPx)
         )}
         data-media-frame="true"
-        style={resolveFrameStyle(heightPx)}
+        style={{ ...resolveFrameStyle(heightPx), ...surface }}
       >
         {resolvedSource.kind === 'native' ? (
           <video
@@ -145,6 +148,7 @@ function VideoBlockEditor({
   showControls,
   aspectRatio,
   layout,
+  ...surfaceProps
 }: Omit<VideoBlockComponentProps, 'puck'>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const openMediaPicker = useMediaPicker();
@@ -211,7 +215,7 @@ function VideoBlockEditor({
   });
 
   const heightClass = resolveFrameClass(aspectRatio, heightPx);
-  const frameStyle = resolveFrameStyle(heightPx);
+  const frameStyle = { ...resolveFrameStyle(heightPx), ...resolveSurfaceStyle(surfaceProps) };
 
   return (
     <BlockLayout layout={isLocked ? withoutMinHeight(layout) : layout}>

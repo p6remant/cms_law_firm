@@ -8,7 +8,7 @@ import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlock
 import {
   getButtonAlignClass,
   resolveButtonClasses,
-  resolveButtonColorStyle,
+  resolveButtonStyle,
 } from '@/features/editor/config/button-styles';
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
@@ -38,6 +38,11 @@ function ButtonBlockEditor({
   href,
   target,
   anchorId,
+  fontSizePx,
+  fontWeight,
+  letterSpacingPx,
+  textColor,
+  backgroundColor,
   layout,
 }: Omit<ButtonBlockComponentProps, 'puck'>) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -70,7 +75,21 @@ function ButtonBlockEditor({
         {isEditingLabel ? (
           <div
             className={cn(resolveButtonClasses({ variant, size, borderRadius }), 'cursor-text')}
-            style={resolveButtonColorStyle(color)}
+            style={resolveButtonStyle({
+              label,
+              icon,
+              iconPosition,
+              variant,
+              color,
+              size,
+              borderRadius,
+              align,
+              fontSizePx,
+              fontWeight,
+              letterSpacingPx,
+              textColor,
+              backgroundColor,
+            })}
           >
             <ButtonContent
               label={label}
@@ -158,6 +177,11 @@ export function ButtonBlock({ puck, ...props }: ButtonBlockComponentProps) {
             size={props.size}
             borderRadius={props.borderRadius}
             align={props.align}
+            fontSizePx={props.fontSizePx}
+            fontWeight={props.fontWeight}
+            letterSpacingPx={props.letterSpacingPx}
+            textColor={props.textColor}
+            backgroundColor={props.backgroundColor}
           />
         </div>
       </BlockLayout>

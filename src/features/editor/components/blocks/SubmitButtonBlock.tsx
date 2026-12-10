@@ -8,7 +8,7 @@ import { useFormBlockContext } from '@/features/editor/components/form-block-con
 import {
   getButtonAlignClass,
   resolveButtonClasses,
-  resolveButtonColorStyle,
+  resolveButtonStyle,
 } from '@/features/editor/config/button-styles';
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
@@ -119,7 +119,19 @@ function SubmitStatusLine({ status }: { status: SubmitStatus | null }) {
 
 type SubmitButtonVisualProps = Pick<
   SubmitButtonComponentProps,
-  'label' | 'icon' | 'iconPosition' | 'variant' | 'color' | 'size' | 'borderRadius' | 'align'
+  | 'label'
+  | 'icon'
+  | 'iconPosition'
+  | 'variant'
+  | 'color'
+  | 'size'
+  | 'borderRadius'
+  | 'align'
+  | 'fontSizePx'
+  | 'fontWeight'
+  | 'letterSpacingPx'
+  | 'textColor'
+  | 'backgroundColor'
 >;
 
 function SubmitButtonEditor({
@@ -132,6 +144,11 @@ function SubmitButtonEditor({
   size,
   borderRadius,
   align,
+  fontSizePx,
+  fontWeight,
+  letterSpacingPx,
+  textColor,
+  backgroundColor,
   status,
 }: SubmitButtonVisualProps & {
   id: string;
@@ -159,7 +176,21 @@ function SubmitButtonEditor({
       {isEditingLabel ? (
         <div
           className={cn(resolveButtonClasses({ variant, size, borderRadius }), 'cursor-text')}
-          style={resolveButtonColorStyle(color)}
+          style={resolveButtonStyle({
+            label,
+            icon,
+            iconPosition,
+            variant,
+            color,
+            size,
+            borderRadius,
+            align,
+            fontSizePx,
+            fontWeight,
+            letterSpacingPx,
+            textColor,
+            backgroundColor,
+          })}
         >
           <ButtonContent
             label={label}
@@ -193,6 +224,11 @@ function SubmitButtonEditor({
           size={size}
           borderRadius={borderRadius}
           align={align}
+          fontSizePx={fontSizePx}
+          fontWeight={fontWeight}
+          letterSpacingPx={letterSpacingPx}
+          textColor={textColor}
+          backgroundColor={backgroundColor}
         />
       )}
 
@@ -239,6 +275,11 @@ export function SubmitButtonBlock({
   size,
   borderRadius,
   align,
+  fontSizePx,
+  fontWeight,
+  letterSpacingPx,
+  textColor,
+  backgroundColor,
   submitMode,
   actionType,
   redirectUrl,
@@ -278,6 +319,11 @@ export function SubmitButtonBlock({
     size,
     borderRadius,
     align,
+    fontSizePx,
+    fontWeight,
+    letterSpacingPx,
+    textColor,
+    backgroundColor,
   };
 
   if (puck.isEditing) {

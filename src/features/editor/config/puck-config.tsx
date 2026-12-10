@@ -18,6 +18,17 @@ import {
   VideoBlock,
 } from '@/features/editor/components/blocks';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
+import { StyleGroup } from '@/features/editor/components/StyleGroup';
+import {
+  fontFamilyField,
+  fontSizePxField,
+  fontWeightField,
+  letterSpacingField,
+  lineHeightField,
+  textColorField,
+  surfaceStyleFields,
+} from '@/features/editor/config/style-fields';
+import { resolveTypographyStyle } from '@/features/editor/utils/style-utils';
 import { MediaUploadInput } from '@/features/editor/components/MediaUploadField';
 import { RowBlock } from '@/editor-kit/blocks/row/RowBlock';
 import { EDITOR_CELL_MIN_PX } from '@/editor-kit/blocks/column/box-defaults';
@@ -45,7 +56,6 @@ import {
   CLIENT_COLUMNS_OPTIONS,
   DEFAULT_LAYOUT,
   DEFAULT_MEDIA_BLOCK_LAYOUT,
-  FONT_FAMILY_OPTIONS,
   MAP_THEME_OPTIONS,
   getGridColumnsClass,
   getTextAlignClass,
@@ -529,6 +539,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.brandName}
@@ -543,7 +554,6 @@ const puckComponents: PuckConfig['components'] = {
             {fields.theme}
             {fields.sticky}
             {fields.showCta}
-            {fields.layout}
           </>
         }
       />
@@ -684,6 +694,7 @@ const puckComponents: PuckConfig['components'] = {
       }
       return (
         <FieldTabs
+          layout={fields.layout}
           content={<>{fields.slides}</>}
           appearance={
             <>
@@ -692,7 +703,6 @@ const puckComponents: PuckConfig['components'] = {
               {fields.showArrows}
               {fields.showDots}
               {fields.autoScroll}
-              {fields.layout}
             </>
           }
         />
@@ -811,6 +821,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.eyebrow}
@@ -827,7 +838,6 @@ const puckComponents: PuckConfig['components'] = {
             {fields.showArrows}
             {fields.showDots}
             {fields.autoScroll}
-            {fields.layout}
           </>
         }
       />
@@ -911,6 +921,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.title}
@@ -921,7 +932,6 @@ const puckComponents: PuckConfig['components'] = {
           <>
             {fields.theme}
             {fields.columns}
-            {fields.layout}
           </>
         }
       />
@@ -987,10 +997,12 @@ const puckComponents: PuckConfig['components'] = {
         label: 'Aspect Ratio',
         options: VIDEO_ASPECT_RATIO_OPTIONS,
       },
+      ...surfaceStyleFields,
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.videoUrl}
@@ -999,12 +1011,21 @@ const puckComponents: PuckConfig['components'] = {
         }
         appearance={
           <>
-            {fields.autoplay}
-            {fields.aspectRatio}
-            {fields.loop}
-            {fields.muted}
-            {fields.showControls}
-            {fields.layout}
+            <StyleGroup label="Media" id="video-media">
+              {fields.autoplay}
+              {fields.aspectRatio}
+              {fields.loop}
+              {fields.muted}
+              {fields.showControls}
+            </StyleGroup>
+            <StyleGroup label="Frame" id="video-frame">
+              {fields.surfaceColor}
+              {fields.surfaceBorderWidth}
+              {fields.surfaceBorderStyle}
+              {fields.surfaceBorderColor}
+              {fields.surfaceRadius}
+              {fields.surfaceShadow}
+            </StyleGroup>
           </>
         }
       />
@@ -1082,6 +1103,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.eyebrow}
@@ -1098,7 +1120,6 @@ const puckComponents: PuckConfig['components'] = {
             {fields.objectFit}
             {fields.showCaptions}
             {fields.enableLightbox}
-            {fields.layout}
           </>
         }
       />
@@ -1182,7 +1203,7 @@ const puckComponents: PuckConfig['components'] = {
         layout: layoutField,
       },
       renderFields: ({ fields }) => (
-        <FieldTabs
+        <FieldTabs layout={fields.layout}
           content={
             <>
               {fields.eyebrow}
@@ -1201,7 +1222,6 @@ const puckComponents: PuckConfig['components'] = {
               {fields.previewHeight}
               {fields.showDownloadButton}
               {fields.theme}
-              {fields.layout}
             </>
           }
         />
@@ -1246,6 +1266,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.eyebrow}
@@ -1258,7 +1279,6 @@ const puckComponents: PuckConfig['components'] = {
           <>
             {fields.theme}
             {fields.align}
-            {fields.layout}
           </>
         }
       />
@@ -1339,13 +1359,13 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.heading}
             {fields.logos}
           </>
         }
-        appearance={fields.layout}
       />
     ),
     defaultProps: {
@@ -1395,12 +1415,12 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={fields.items}
         appearance={
           <>
             {fields.columns}
             {fields.gap}
-            {fields.layout}
           </>
         }
       />
@@ -1475,7 +1495,6 @@ const puckComponents: PuckConfig['components'] = {
         {fields.justify}
         {fields.alignItems}
         {fields.gap}
-        {fields.layout}
       </FieldTab>
     ),
     defaultProps: {
@@ -1505,13 +1524,19 @@ const puckComponents: PuckConfig['components'] = {
           { label: 'Horizontal', value: 'horizontal' },
         ],
       },
+      sizePx: { type: 'number', label: 'Custom size (px)', min: 0, max: 400, step: 4 },
+      layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         appearance={
           <>
-            {fields.size}
-            {fields.direction}
+            <StyleGroup label="Size" id="space-size">
+              {fields.size}
+              {fields.sizePx}
+              {fields.direction}
+            </StyleGroup>
           </>
         }
       />
@@ -1519,16 +1544,25 @@ const puckComponents: PuckConfig['components'] = {
     defaultProps: {
       size: '24px',
       direction: 'vertical',
+      layout: DEFAULT_LAYOUT,
     },
-    render: ({ size, direction }) => (
-      <div
-        style={
-          direction === 'horizontal'
-            ? { width: size, height: '100%', display: 'inline-block' }
-            : { height: size, width: '100%' }
-        }
-      />
-    ),
+    render: ({ size, direction, sizePx, layout }) => {
+      const resolvedSize =
+        typeof sizePx === 'number' && sizePx > 0
+          ? `${String(Math.min(400, Math.round(sizePx)))}px`
+          : size;
+      return (
+        <BlockLayout layout={layout}>
+          <div
+            style={
+              direction === 'horizontal'
+                ? { width: resolvedSize, height: '100%', display: 'inline-block' }
+                : { height: resolvedSize, width: '100%' }
+            }
+          />
+        </BlockLayout>
+      );
+    },
   },
 
   Heading: {
@@ -1545,16 +1579,30 @@ const puckComponents: PuckConfig['components'] = {
         ],
       },
       align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      color: textColorField,
+      fontFamily: fontFamilyField,
+      fontSizePx: fontSizePxField,
+      fontWeight: fontWeightField,
+      letterSpacingPx: letterSpacingField,
+      lineHeight: lineHeightField,
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={fields.title}
         appearance={
           <>
-            {fields.level}
-            {fields.align}
-            {fields.layout}
+            <StyleGroup label="Typography" id="heading-typography">
+              {fields.level}
+              {fields.align}
+              {fields.fontFamily}
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.color}
+              {fields.letterSpacingPx}
+              {fields.lineHeight}
+            </StyleGroup>
           </>
         }
       />
@@ -1565,18 +1613,25 @@ const puckComponents: PuckConfig['components'] = {
       align: 'left',
       layout: DEFAULT_LAYOUT,
     },
-    render: ({ title, level, align, layout }) => {
+    render: ({ title, level, align, layout, ...styleProps }) => {
       const alignClass = getTextAlignClass(align);
+      const style = resolveTypographyStyle(styleProps);
       return (
         <BlockLayout layout={layout}>
           {level === 'h1' && (
-            <h1 className={`text-3xl font-bold text-slate-900 ${alignClass}`}>{title}</h1>
+            <h1 className={`text-3xl font-bold text-slate-900 ${alignClass}`} style={style}>
+              {title}
+            </h1>
           )}
           {level === 'h2' && (
-            <h2 className={`text-2xl font-bold text-slate-900 ${alignClass}`}>{title}</h2>
+            <h2 className={`text-2xl font-bold text-slate-900 ${alignClass}`} style={style}>
+              {title}
+            </h2>
           )}
           {level === 'h3' && (
-            <h3 className={`text-xl font-semibold text-slate-900 ${alignClass}`}>{title}</h3>
+            <h3 className={`text-xl font-semibold text-slate-900 ${alignClass}`} style={style}>
+              {title}
+            </h3>
           )}
         </BlockLayout>
       );
@@ -1597,18 +1652,30 @@ const puckComponents: PuckConfig['components'] = {
         ],
       },
       align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
-      fontFamily: { type: 'select', label: 'Font family', options: FONT_FAMILY_OPTIONS },
+      color: textColorField,
+      fontFamily: fontFamilyField,
+      fontSizePx: fontSizePxField,
+      fontWeight: fontWeightField,
+      letterSpacingPx: letterSpacingField,
+      lineHeight: lineHeightField,
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={fields.content}
         appearance={
           <>
-            {fields.size}
-            {fields.align}
-            {fields.fontFamily}
-            {fields.layout}
+            <StyleGroup label="Typography" id="text-typography">
+              {fields.size}
+              {fields.align}
+              {fields.fontFamily}
+              {fields.fontSizePx}
+              {fields.fontWeight}
+              {fields.color}
+              {fields.letterSpacingPx}
+              {fields.lineHeight}
+            </StyleGroup>
           </>
         }
       />
@@ -1628,10 +1695,31 @@ const puckComponents: PuckConfig['components'] = {
     label: 'Rich Text',
     fields: {
       richtext: { type: 'richtext', label: 'Rich text' },
+      align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
+      color: textColorField,
+      fontFamily: fontFamilyField,
+      fontSizePx: fontSizePxField,
+      fontWeight: fontWeightField,
+      letterSpacingPx: letterSpacingField,
+      lineHeight: lineHeightField,
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
-      <FieldTabs content={fields.richtext} appearance={fields.layout} />
+      <FieldTabs
+        content={fields.richtext}
+        layout={fields.layout}
+        appearance={
+          <StyleGroup label="Typography" id="richtext-typography">
+            {fields.align}
+            {fields.fontFamily}
+            {fields.fontSizePx}
+            {fields.fontWeight}
+            {fields.color}
+            {fields.letterSpacingPx}
+            {fields.lineHeight}
+          </StyleGroup>
+        }
+      />
     ),
     defaultProps: {
       richtext: '<h2>Rich Text Heading</h2><p>Add formatted body content here.</p>',
@@ -1677,6 +1765,7 @@ const puckComponents: PuckConfig['components'] = {
       googleMapsUrl: { type: 'textarea', label: 'Google Maps Link / Embed' },
       zoom: { type: 'number', label: 'Zoom Level', min: 1, max: 20, step: 1 },
       aspectRatio: { type: 'select', label: 'Aspect Ratio', options: MAP_ASPECT_RATIO_OPTIONS },
+      ...surfaceStyleFields,
       layout: layoutField,
     },
     resolveFields: (data, { fields }) => {
@@ -1688,6 +1777,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.locationMode}
@@ -1698,9 +1788,18 @@ const puckComponents: PuckConfig['components'] = {
         }
         appearance={
           <>
-            {fields.zoom}
-            {fields.aspectRatio}
-            {fields.layout}
+            <StyleGroup label="Media" id="map-media">
+              {fields.zoom}
+              {fields.aspectRatio}
+            </StyleGroup>
+            <StyleGroup label="Frame" id="map-frame">
+              {fields.surfaceColor}
+              {fields.surfaceBorderWidth}
+              {fields.surfaceBorderStyle}
+              {fields.surfaceBorderColor}
+              {fields.surfaceRadius}
+              {fields.surfaceShadow}
+            </StyleGroup>
           </>
         }
       />
@@ -1741,6 +1840,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.logoText}
@@ -1757,12 +1857,7 @@ const puckComponents: PuckConfig['components'] = {
             {fields.bottomLinks}
           </>
         }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.layout}
-          </>
-        }
+        appearance={<>{fields.theme}</>}
       />
     ),
     defaultProps: DEFAULT_FOOTER_SIMPLE_DATA,
@@ -1820,6 +1915,7 @@ const puckComponents: PuckConfig['components'] = {
       ),
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.logoText}
@@ -1848,7 +1944,6 @@ const puckComponents: PuckConfig['components'] = {
             {fields.theme}
             {fields.showNewsletter}
             {fields.showBackToTop}
-            {fields.layout}
           </>
         }
       />
@@ -1879,6 +1974,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.eyebrow}
@@ -1896,7 +1992,6 @@ const puckComponents: PuckConfig['components'] = {
             {fields.theme}
             {fields.actionType}
             {fields.newsletterButtonVariant}
-            {fields.layout}
           </>
         }
       />
@@ -1919,6 +2014,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.badge}
@@ -1929,12 +2025,7 @@ const puckComponents: PuckConfig['components'] = {
             {fields.secondaryButton}
           </>
         }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.layout}
-          </>
-        }
+        appearance={<>{fields.theme}</>}
       />
     ),
     defaultProps: DEFAULT_CTA2_DATA,
@@ -1963,6 +2054,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.eyebrow}
@@ -1976,7 +2068,6 @@ const puckComponents: PuckConfig['components'] = {
             {fields.theme}
             {fields.allowMultipleOpen}
             {fields.defaultOpenIndex}
-            {fields.layout}
           </>
         }
       />
@@ -2008,6 +2099,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.badge}
@@ -2022,7 +2114,6 @@ const puckComponents: PuckConfig['components'] = {
             {fields.theme}
             {fields.allowMultipleOpen}
             {fields.defaultOpenIndex}
-            {fields.layout}
           </>
         }
       />
@@ -2039,15 +2130,7 @@ const puckComponents: PuckConfig['components'] = {
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
-      <FieldTabs
-        content={fields.items}
-        appearance={
-          <>
-            {fields.theme}
-            {fields.layout}
-          </>
-        }
-      />
+      <FieldTabs layout={fields.layout} content={fields.items} appearance={<>{fields.theme}</>} />
     ),
     defaultProps: DEFAULT_STATS1_DATA,
     render: (props) => <Stats1 {...props} />,
@@ -2061,15 +2144,7 @@ const puckComponents: PuckConfig['components'] = {
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
-      <FieldTabs
-        content={fields.items}
-        appearance={
-          <>
-            {fields.theme}
-            {fields.layout}
-          </>
-        }
-      />
+      <FieldTabs layout={fields.layout} content={fields.items} appearance={<>{fields.theme}</>} />
     ),
     defaultProps: DEFAULT_STATS2_DATA,
     render: (props) => <Stats2 {...props} />,
@@ -2089,6 +2164,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.eyebrow}
@@ -2102,7 +2178,6 @@ const puckComponents: PuckConfig['components'] = {
             {fields.theme}
             {fields.columns}
             {fields.cardMode}
-            {fields.layout}
           </>
         }
       />
@@ -2131,6 +2206,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.badge}
@@ -2146,7 +2222,6 @@ const puckComponents: PuckConfig['components'] = {
           <>
             {fields.theme}
             {fields.mediaPosition}
-            {fields.layout}
           </>
         }
       />
@@ -2176,6 +2251,7 @@ const puckComponents: PuckConfig['components'] = {
       resolveFormButtonActionFields(fields, data.props.submitMode),
     renderFields: ({ fields }) => (
       <FieldTabs
+        layout={fields.layout}
         content={
           <>
             {fields.eyebrow}
@@ -2193,12 +2269,7 @@ const puckComponents: PuckConfig['components'] = {
             {fields.errorMessage}
           </>
         }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.layout}
-          </>
-        }
+        appearance={<>{fields.theme}</>}
       />
     ),
     defaultProps: DEFAULT_CONTACT1_DATA,

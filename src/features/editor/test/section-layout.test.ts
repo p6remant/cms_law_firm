@@ -84,7 +84,7 @@ void describe('inspector accordion styling', () => {
     assert.match(inspectorCss, /--_puck-field-group-collapsed-flush-inset-bottom: 0px/);
     assert.match(
       inspectorCss,
-      /_FieldGroup--collapsed_'\] > \[class\*='_FieldGroup-toggle_'\][\s\S]*?padding-bottom: 0/
+      /_FieldGroup--collapsed_'\]\s*>\s*\[class\*='_FieldGroup-toggle_'\][\s\S]*?padding-bottom: 0/
     );
   });
 
@@ -97,6 +97,13 @@ void describe('inspector accordion styling', () => {
     // would sit beside the text instead of at the edge.
     assert.match(inspectorCss, /_FieldGroup-toggle_'\] > div:has\(> \[class\*='_Input-label_'\]\)/);
     assert.match(inspectorCss, /flex: 1 1 auto/);
+  });
+
+  void it('hides the field-type label icons but keeps the disclosure chevron', () => {
+    // Puck's per-type icons (Type, Hash, ChevronDown, EllipsisVertical) all live
+    // in `_Input-labelIcon_`; the accordion chevron is a separate element.
+    assert.match(inspectorCss, /_Input-labelIcon_'\] \{\s*display: none;/);
+    assert.match(inspectorCss, /_Input-labelEndIcon_/);
   });
 });
 

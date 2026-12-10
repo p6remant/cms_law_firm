@@ -21,6 +21,7 @@ import { resolveMediaFileUrl } from '@/features/media/api/media-api';
 import { useMediaPicker } from '@/features/media/hooks/useMediaPicker';
 import type { WebsiteMediaItem } from '@/features/media/types';
 import { cn } from '@/lib/utils';
+import { resolveSurfaceStyle } from '@/features/editor/utils/style-utils';
 
 type ImageBoxBlockComponentProps = ImageBoxBlockProps & {
   id: string;
@@ -40,11 +41,14 @@ export function ImageBoxPlaceholder({ className }: { className?: string } = {}) 
   return <MediaBlockPlaceholder label="IMAGE" mediaNoun="image" className={className} />;
 }
 
-function ImageBoxPublic({ imageUrl, alt, aspectRatio }: ImageBoxBlockProps) {
+function ImageBoxPublic({ imageUrl, alt, aspectRatio, ...surfaceProps }: ImageBoxBlockProps) {
   const isLocked = isAspectRatioLocked('ImageBoxBlock', { aspectRatio });
 
   return (
-    <figure className="overflow-hidden rounded-lg border border-slate-200">
+    <figure
+      className="overflow-hidden rounded-lg border border-slate-200"
+      style={resolveSurfaceStyle(surfaceProps)}
+    >
       {imageUrl ? (
         <img
           src={imageUrl}
@@ -62,6 +66,7 @@ function ImageBoxEditor({
   alt,
   aspectRatio,
   layout,
+  ...surfaceProps
 }: Omit<ImageBoxBlockComponentProps, 'puck'>) {
   const getPuck = useGetPuck();
   const openMediaPicker = useMediaPicker();
@@ -87,6 +92,7 @@ function ImageBoxEditor({
   const hasResizedHeight =
     !isLocked && typeof layout.minHeightPx === 'number' && layout.minHeightPx > 0;
   const aspectClass = getImageAspectRatioClass(resolvedAspectRatio);
+  const surface = resolveSurfaceStyle(surfaceProps);
 
   const applyPatch = useCallback(
     (patch: ImageBoxPatch) => {
@@ -168,6 +174,7 @@ function ImageBoxEditor({
               'group flex flex-col overflow-hidden rounded-lg border border-slate-200',
               hasResizedHeight && 'flex-1'
             )}
+            style={surface}
           >
             <div
               className={cn(

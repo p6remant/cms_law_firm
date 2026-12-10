@@ -12,6 +12,7 @@ export const DIVIDER_STYLE_OPTIONS: { label: string; value: DividerStyle }[] = [
 
 export const MIN_DIVIDER_THICKNESS_PX = 1;
 export const MAX_DIVIDER_THICKNESS_PX = 8;
+export const MAX_DIVIDER_SPACING_PX = 120;
 
 export function normalizeDividerStyle(value: unknown): DividerStyle {
   return DIVIDER_STYLES.includes(value as DividerStyle) ? (value as DividerStyle) : 'solid';
@@ -30,7 +31,16 @@ export type ResolveDividerStyleParams = {
   style?: unknown;
   thicknessPx?: unknown;
   color?: string;
+  spaceAbovePx?: unknown;
+  spaceBelowPx?: unknown;
 };
+
+/** Clamps the optional space above/below the rule to [0, MAX_DIVIDER_SPACING_PX]. */
+export function clampDividerSpacing(value: unknown): number {
+  const numeric = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return 0;
+  return Math.min(MAX_DIVIDER_SPACING_PX, Math.round(numeric));
+}
 
 /**
  * Builds the divider rule style. An empty colour resolves to `currentColor` so
@@ -42,12 +52,15 @@ export function resolveDividerStyle({
   style,
   thicknessPx,
   color,
+  spaceAbovePx,
+  spaceBelowPx,
 }: ResolveDividerStyleParams): CSSProperties {
   const thickness = clampDividerThickness(thicknessPx);
   const trimmedColor = typeof color === 'string' ? color.trim() : '';
 
   return {
-    margin: 0,
+    marginTop: `${String(clampDividerSpacing(spaceAbovePx))}px`,
+    marginBottom: `${String(clampDividerSpacing(spaceBelowPx))}px`,
     borderWidth: 0,
     borderTopWidth: `${String(thickness)}px`,
     borderTopStyle: normalizeDividerStyle(style),

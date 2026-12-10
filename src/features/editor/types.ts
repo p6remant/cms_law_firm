@@ -35,6 +35,33 @@ export type WithLayout<T> = T & {
 
 export type TextAlign = 'left' | 'center' | 'right';
 
+export type FontWeightValue = 300 | 400 | 500 | 600 | 700 | 800;
+
+/**
+ * Shared Style-panel typography controls. Every text-bearing block accepts the
+ * same six props so the inspector reads the same everywhere; `color` stays in
+ * use on blocks whose toolbar already writes it.
+ */
+export type TypographyProps = {
+  fontFamily?: string;
+  fontSizePx?: number;
+  fontWeight?: FontWeightValue;
+  /** Text colour override. `color` is honoured as a fallback. */
+  textColor?: string;
+  letterSpacingPx?: number;
+  lineHeight?: number;
+};
+
+/** Shared Style-panel frame controls: background, border, radius and shadow. */
+export type SurfaceProps = {
+  surfaceColor?: string;
+  surfaceBorderWidth?: number;
+  surfaceBorderStyle?: 'solid' | 'dashed' | 'dotted' | 'double';
+  surfaceBorderColor?: string;
+  surfaceRadius?: number;
+  surfaceShadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+};
+
 export type HeroProps = WithLayout<{
   eyebrow: string;
   heading: string;
@@ -178,6 +205,13 @@ export type NavLinksBlockProps = WithLayout<{
   size: 'sm' | 'base' | 'lg';
   /** Link colour override; blank keeps the theme slate. */
   color?: string;
+  /** Hover colour override; blank keeps the theme hover. */
+  hoverColor?: string;
+  fontFamily?: string;
+  fontSizePx?: number;
+  fontWeight?: FontWeightValue;
+  letterSpacingPx?: number;
+  lineHeight?: number;
   /** Accessible name for the surrounding nav landmark. */
   ariaLabel?: string;
 }>;
@@ -304,6 +338,10 @@ export type DividerBlockProps = WithLayout<{
   thicknessPx?: number;
   /** Empty string falls back to `currentColor`, so the rule follows the theme. */
   color?: string;
+  /** Space above the rule in px. */
+  spaceAbovePx?: number;
+  /** Space below the rule in px. */
+  spaceBelowPx?: number;
 }>;
 
 export type LinkBlockProps = WithLayout<{
@@ -318,67 +356,85 @@ export type LinkBlockProps = WithLayout<{
   fontSizeRem?: string;
   color?: string;
   fontFamily?: string;
+  fontWeight?: FontWeightValue;
+  letterSpacingPx?: number;
+  lineHeight?: number;
   /** Legacy label from the pre-inline Link block. Read-only migration input. */
   label?: string;
 }>;
 
-export type ImageBoxBlockProps = WithLayout<{
-  imageUrl: string;
-  alt: string;
-  /** 'auto' is Free form: width and height resize independently. */
-  aspectRatio?: ImageAspectRatio;
-}>;
+export type ImageBoxBlockProps = WithLayout<
+  {
+    imageUrl: string;
+    alt: string;
+    /** 'auto' is Free form: width and height resize independently. */
+    aspectRatio?: ImageAspectRatio;
+  } & SurfaceProps
+>;
 
-export type IconBlockProps = WithLayout<{
-  icon: 'star' | 'shield' | 'check' | 'phone' | 'mail' | 'arrow';
-  label: string;
-  size: number;
-}>;
+export type IconBlockProps = WithLayout<
+  {
+    icon: 'star' | 'shield' | 'check' | 'phone' | 'mail' | 'arrow';
+    label: string;
+    size: number;
+  } & TypographyProps
+>;
 
-export type FormBlockProps = {
+export type FormBlockProps = WithLayout<{
   items: Slot;
-};
+}>;
 
-export type FormInputBlockProps = {
-  label: string;
-  name: string;
-  placeholder: string;
-  type: 'text' | 'email' | 'password' | 'number' | 'tel';
-  required: boolean;
-};
+export type FormInputBlockProps = WithLayout<
+  {
+    label: string;
+    name: string;
+    placeholder: string;
+    type: 'text' | 'email' | 'password' | 'number' | 'tel';
+    required: boolean;
+  } & TypographyProps &
+    SurfaceProps
+>;
 
-export type FormTextareaBlockProps = {
-  label: string;
-  name: string;
-  placeholder: string;
-  rows: number;
-  required: boolean;
-};
+export type FormTextareaBlockProps = WithLayout<
+  {
+    label: string;
+    name: string;
+    placeholder: string;
+    rows: number;
+    required: boolean;
+  } & TypographyProps &
+    SurfaceProps
+>;
 
-export type FormSelectBlockProps = {
-  label: string;
-  name: string;
-  placeholder: string;
-  options: string;
-  required: boolean;
-};
+export type FormSelectBlockProps = WithLayout<
+  {
+    label: string;
+    name: string;
+    placeholder: string;
+    options: string;
+    required: boolean;
+  } & TypographyProps &
+    SurfaceProps
+>;
 
-export type FormLabelBlockProps = {
-  text: string;
-};
+export type FormLabelBlockProps = WithLayout<{ text: string } & TypographyProps>;
 
-export type FormCheckboxBlockProps = {
-  label: string;
-  name: string;
-  checked: boolean;
-};
+export type FormCheckboxBlockProps = WithLayout<
+  {
+    label: string;
+    name: string;
+    checked: boolean;
+  } & TypographyProps
+>;
 
-export type FormRadioBlockProps = {
-  label: string;
-  name: string;
-  value: string;
-  checked: boolean;
-};
+export type FormRadioBlockProps = WithLayout<
+  {
+    label: string;
+    name: string;
+    value: string;
+    checked: boolean;
+  } & TypographyProps
+>;
 
 export type NavbarBlockProps = {
   brand: string;
@@ -399,15 +455,23 @@ export type AccordionGroupBlockProps = WithLayout<{
 
 export type FlexProps = RowProps;
 
-export type SpaceProps = {
+export type SpaceProps = WithLayout<{
   size: SpacingValue;
   direction: 'vertical' | 'horizontal';
-};
+  /** Exact size in px; wins over the preset `size` when set. */
+  sizePx?: number;
+}>;
 
 export type HeadingProps = WithLayout<{
   title: string;
   level: 'h1' | 'h2' | 'h3';
   align: TextAlign;
+  color?: string;
+  fontFamily?: string;
+  fontSizePx?: number;
+  fontWeight?: FontWeightValue;
+  letterSpacingPx?: number;
+  lineHeight?: number;
 }>;
 
 export type TextProps = WithLayout<{
@@ -419,6 +483,9 @@ export type TextProps = WithLayout<{
   displayMode?: 'block' | 'fit';
   color?: string;
   fontFamily?: string;
+  fontWeight?: FontWeightValue;
+  letterSpacingPx?: number;
+  lineHeight?: number;
 }>;
 
 export type RichTextProps = WithLayout<{
@@ -428,6 +495,11 @@ export type RichTextProps = WithLayout<{
   fontSizeRem?: string;
   displayMode?: 'block' | 'fit';
   color?: string;
+  fontFamily?: string;
+  fontSizePx?: number;
+  fontWeight?: FontWeightValue;
+  letterSpacingPx?: number;
+  lineHeight?: number;
 }>;
 
 export type ButtonVariant = 'solid' | 'outline' | 'link' | 'ghost';
@@ -468,6 +540,13 @@ export type ButtonStyleProps = {
   size: ButtonSize;
   borderRadius: ButtonRadius;
   align: TextAlign;
+  fontSizePx?: number;
+  fontWeight?: FontWeightValue;
+  letterSpacingPx?: number;
+  /** Overrides the variant's text colour when set. */
+  textColor?: string;
+  /** Overrides the variant's fill when set. */
+  backgroundColor?: string;
 };
 
 export type ButtonProps = WithLayout<
@@ -483,25 +562,29 @@ export type ButtonProps = WithLayout<
  * The Form Submit button owns its submission configuration. It never carries a
  * link or anchor destination: clicking it submits the surrounding Form block.
  */
-export type FormButtonBlockProps = ButtonStyleProps & {
-  submitMode: FormSubmitMode;
-  actionType: FormActionType;
-  redirectUrl: string;
-  successMessage: string;
-  errorMessage: string;
-};
+export type FormButtonBlockProps = WithLayout<
+  ButtonStyleProps & {
+    submitMode: FormSubmitMode;
+    actionType: FormActionType;
+    redirectUrl: string;
+    successMessage: string;
+    errorMessage: string;
+  }
+>;
 
 export type MapLocationMode = 'coordinates' | 'link';
 export type MapAspectRatio = 'auto' | '16/9' | '4/3' | '1/1';
 
-export type MapProps = WithLayout<{
-  locationMode: MapLocationMode;
-  latitude: number | string;
-  longitude: number | string;
-  googleMapsUrl?: string;
-  zoom: number;
-  aspectRatio: MapAspectRatio;
-}>;
+export type MapProps = WithLayout<
+  {
+    locationMode: MapLocationMode;
+    latitude: number | string;
+    longitude: number | string;
+    googleMapsUrl?: string;
+    zoom: number;
+    aspectRatio: MapAspectRatio;
+  } & SurfaceProps
+>;
 
 export type FormSubmitMode = 'action' | 'redirect';
 export type FormActionType = 'contact' | 'subscribe';
@@ -756,15 +839,17 @@ export type VideoAspectRatio = 'auto' | '16/9' | '4/3' | '21/9' | '1/1';
 
 export type VideoAutoplay = 'off' | 'on' | 'in-view';
 
-export type VideoBlockProps = WithLayout<{
-  videoUrl: string;
-  posterUrl?: string;
-  autoplay: VideoAutoplay;
-  loop: boolean;
-  muted: boolean;
-  showControls: boolean;
-  aspectRatio: VideoAspectRatio;
-}>;
+export type VideoBlockProps = WithLayout<
+  {
+    videoUrl: string;
+    posterUrl?: string;
+    autoplay: VideoAutoplay;
+    loop: boolean;
+    muted: boolean;
+    showControls: boolean;
+    aspectRatio: VideoAspectRatio;
+  } & SurfaceProps
+>;
 
 export type ImageAspectRatio = 'auto' | '16/9' | '4/3' | '1/1' | '3/4';
 export type ImageObjectFit = 'cover' | 'contain';

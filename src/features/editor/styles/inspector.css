@@ -117,6 +117,19 @@
   width: 100%;
 }
 
+/*
+ * Puck prints a field-type icon on every label: Type for text, Hash for
+ * numbers, ChevronDown for selects and EllipsisVertical for object groups.
+ * In this inspector the group headers and field names already say what a
+ * control is, so the icons only add noise. `display: none` also collapses their
+ * inline padding and margin, so the label sits flush with the header padding.
+ * The disclosure chevron is a separate element (`_Input-labelEndIcon_`) and
+ * stays pinned to the right.
+ */
+.cms-editor [class*='_Input-labelIcon_'] {
+  display: none;
+}
+
 .cms-editor [class*='_FieldGroup-box--flush_'] {
   border-inline-start: 0;
   margin: 0;
@@ -126,6 +139,41 @@
 /* The block title bar above the fields. */
 .cms-editor [class*='_SidebarSection-title_'] {
   padding: 10px 12px;
+}
+
+/*
+ * The breadcrumb trail above the field panel ("Section / Box / Logo") is
+ * navigation chrome, not a control, so it sits a step below the 11px field
+ * labels instead of competing with them.
+ *
+ * Every part of the row shares one size: the crumb buttons, the current block
+ * name and the separators. Puck renders the current name as an `xs` heading
+ * (12px) next to 10px crumbs, which read as two different scales.
+ */
+.cms-editor [class*='_SidebarSection-breadcrumbs_'] {
+  align-items: center;
+  font-size: 10px;
+  gap: 4px;
+  line-height: 1.2;
+}
+
+.cms-editor [class*='_Breadcrumbs-breadcrumbLabel_'],
+.cms-editor [class*='_SidebarSection-breadcrumbLabel_'],
+.cms-editor [class*='_SidebarSection-heading_'] [class*='_Heading_'] {
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+/* The current block is separated by weight, not by a larger size. */
+.cms-editor [class*='_SidebarSection-heading_'] [class*='_Heading_'] {
+  font-weight: 600;
+}
+
+/* Separators ship at 16px, which dwarfs 10px text. */
+.cms-editor [class*='_Breadcrumbs-breadcrumb_'] > svg {
+  height: 12px;
+  width: 12px;
+  opacity: 0.55;
 }
 
 .cms-editor [class*='_SidebarSection-title_']:has(+ * [data-puck-tablist]) {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { type CSSProperties, useRef, useState } from 'react';
 import { type PuckContext, useGetPuck, usePuck } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { ColorSwatchPopover } from '@/features/editor/components/ColorSwatchPopover';
@@ -13,6 +13,7 @@ import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarA
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { NavLinkItem, NavLinksBlockProps } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
+import { resolveTypographyStyle } from '@/features/editor/utils/style-utils';
 
 type NavLinksBlockComponentProps = NavLinksBlockProps & {
   id: string;
@@ -71,19 +72,27 @@ function resolveLinkColor(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-/** One nav link, styled either with the theme slate or a chosen colour. */
-function NavLinkAnchor({ item, color }: { item: NavLinkItem; color: string }) {
+/** One nav link, styled either with the theme slate or the chosen typography. */
+function NavLinkAnchor({
+  item,
+  style,
+  hoverColor,
+}: {
+  item: NavLinkItem;
+  style: CSSProperties;
+  hoverColor: string;
+}) {
+  const hasColor = Boolean(style.color);
   return (
     <a
       href={item.href || '#'}
       target={item.target === '_blank' ? '_blank' : undefined}
       rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
-      style={color ? { color } : undefined}
+      style={hoverColor ? ({ ...style, '--cms-nav-hover': hoverColor } as CSSProperties) : style}
       className={cn(
-        'font-medium',
-        color
-          ? 'transition-opacity hover:opacity-75'
-          : 'text-slate-600 transition-colors hover:text-slate-900'
+        'font-medium transition-colors',
+        !hasColor && !hoverColor && 'text-slate-600 hover:text-slate-900',
+        hoverColor ? 'hover:text-[var(--cms-nav-hover)]' : hasColor && 'hover:opacity-75'
       )}
     >
       {item.label}
@@ -94,8 +103,16 @@ function NavLinkAnchor({ item, color }: { item: NavLinkItem; color: string }) {
 function NavLinksPublic(props: NavLinksBlockProps) {
   const items = resolveItems(props.items);
   const gap = resolveGap(props.gap);
-  const color = resolveLinkColor(props.color);
   const resolved = linksClass(props, gap);
+  const typography = resolveTypographyStyle({
+    fontFamily: props.fontFamily,
+    fontSizePx: props.fontSizePx,
+    fontWeight: props.fontWeight,
+    color: props.color,
+    letterSpacingPx: props.letterSpacingPx,
+    lineHeight: props.lineHeight,
+  });
+  const hoverColor = resolveLinkColor(props.hoverColor);
 
   return (
     <BlockLayout layout={props.layout}>
@@ -103,7 +120,7 @@ function NavLinksPublic(props: NavLinksBlockProps) {
         <ul className={cn(resolved.className, 'items-center')} style={resolved.style}>
           {items.map((item, index) => (
             <li key={`${item.label}-${String(index)}`}>
-              <NavLinkAnchor item={item} color={color} />
+              <NavLinkAnchor item={item} style={typography} hoverColor={hoverColor} />
             </li>
           ))}
         </ul>
@@ -122,6 +139,12 @@ function NavLinksEditor({
   size,
   ariaLabel,
   color,
+  hoverColor,
+  fontFamily,
+  fontSizePx,
+  fontWeight,
+  letterSpacingPx,
+  lineHeight,
   layout,
 }: NavLinksBlockComponentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -135,6 +158,15 @@ function NavLinksEditor({
   const resolvedItems = resolveItems(items);
   const resolvedGap = resolveGap(gap);
   const resolvedColor = resolveLinkColor(color);
+  const resolvedHoverColor = resolveLinkColor(hoverColor);
+  const typography = resolveTypographyStyle({
+    fontFamily,
+    fontSizePx,
+    fontWeight,
+    color,
+    letterSpacingPx,
+    lineHeight,
+  });
   const resolved = linksClass(
     { items, direction, gap, align, wrap, size, color, layout },
     resolvedGap
@@ -159,7 +191,7 @@ function NavLinksEditor({
             <ul className={cn(resolved.className, 'items-center')} style={resolved.style}>
               {resolvedItems.map((item, index) => (
                 <li key={`${item.label}-${String(index)}`}>
-                  <NavLinkAnchor item={item} color={resolvedColor} />
+                  <NavLinkAnchor item={item} style={typography} hoverColor={resolvedHoverColor} />
                 </li>
               ))}
             </ul>

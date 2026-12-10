@@ -24,9 +24,11 @@ import type {
   ButtonIconPosition,
   ButtonRadius,
   ButtonSize,
+  ButtonStyleProps,
   ButtonVariant,
   TextAlign,
 } from '../types';
+import { resolveTypographyStyle } from '../utils/style-utils.ts';
 
 export const BUTTON_ICONS: Record<ButtonIconName, LucideIcon> = {
   'arrow-right': ArrowRight,
@@ -184,6 +186,28 @@ export function resolveButtonColorStyle(color: ButtonColor = 'primary'): ButtonC
     '--btn-fg': tokens.foreground,
     '--btn-soft': tokens.soft,
     '--btn-line': tokens.line,
+  };
+}
+
+/**
+ * The button's inline style: variant tokens first, then the Style panel's
+ * typography and colour overrides. `color` is a semantic token here, so the text
+ * override must be read from `textColor` only — passing `color` through would
+ * paint the label with the literal string "primary".
+ */
+export function resolveButtonStyle(props: ButtonStyleProps): CSSProperties {
+  const typography = resolveTypographyStyle({
+    fontSizePx: props.fontSizePx,
+    fontWeight: props.fontWeight,
+    letterSpacingPx: props.letterSpacingPx,
+    textColor: props.textColor,
+  });
+  const background = typeof props.backgroundColor === 'string' ? props.backgroundColor.trim() : '';
+
+  return {
+    ...resolveButtonColorStyle(props.color),
+    ...typography,
+    ...(background ? { backgroundColor: background } : {}),
   };
 }
 

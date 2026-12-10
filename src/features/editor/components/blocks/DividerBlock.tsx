@@ -8,6 +8,7 @@ import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarA
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { DividerBlockProps, DividerStyle } from '@/features/editor/types';
 import {
+  clampDividerSpacing,
   clampDividerThickness,
   normalizeDividerStyle,
   resolveDividerStyle,
@@ -22,6 +23,8 @@ type ResolvedDividerProps = {
   style: DividerStyle;
   thicknessPx: number;
   color: string;
+  spaceAbovePx: number;
+  spaceBelowPx: number;
 };
 
 function resolveDividerProps(props: Partial<DividerBlockProps>): ResolvedDividerProps {
@@ -29,6 +32,8 @@ function resolveDividerProps(props: Partial<DividerBlockProps>): ResolvedDivider
     style: normalizeDividerStyle(props.style),
     thicknessPx: clampDividerThickness(props.thicknessPx),
     color: props.color ?? '',
+    spaceAbovePx: clampDividerSpacing(props.spaceAbovePx),
+    spaceBelowPx: clampDividerSpacing(props.spaceBelowPx),
   };
 }
 

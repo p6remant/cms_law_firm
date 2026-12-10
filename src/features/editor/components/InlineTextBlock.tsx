@@ -191,6 +191,9 @@ function InlineTextEditor({
   fontSizeRem,
   color,
   fontFamily,
+  fontWeight,
+  letterSpacingPx,
+  lineHeight,
   layout,
   toolbarVariant = 'full',
   href,
@@ -866,6 +869,10 @@ function InlineTextEditor({
               fontSize: `${String(activeFontSizePx)}px`,
               color: activeColor || undefined,
               fontFamily: activeFontFamily || undefined,
+              fontWeight: fontWeight,
+              letterSpacing:
+                letterSpacingPx !== undefined ? `${String(letterSpacingPx)}px` : undefined,
+              lineHeight: lineHeight,
             }}
             className={cn(
               'cms-inline-text rounded-xs px-1 leading-7 text-slate-700 ring-1 ring-sky-500 outline-none',
@@ -883,6 +890,9 @@ function InlineTextEditor({
               align: activeAlign,
               color: activeColor,
               fontFamily: activeFontFamily || undefined,
+              fontWeight: fontWeight,
+              letterSpacingPx: letterSpacingPx,
+              lineHeight: lineHeight,
             });
 
             const previewContentProps =
@@ -906,6 +916,12 @@ function InlineTextEditor({
               fontSize: `${String(previewRenderState.fontSizePx)}px`,
               color: previewRenderState.color,
               fontFamily: previewRenderState.fontFamily,
+              fontWeight: previewRenderState.fontWeight,
+              letterSpacing:
+                previewRenderState.letterSpacingPx !== undefined
+                  ? `${String(previewRenderState.letterSpacingPx)}px`
+                  : undefined,
+              lineHeight: previewRenderState.lineHeight,
             };
 
             const placeholder = isLinkBlock ? 'Link' : undefined;
@@ -953,6 +969,9 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
       align: props.align,
       color: props.color,
       fontFamily: props.fontFamily,
+      fontWeight: props.fontWeight,
+      letterSpacingPx: props.letterSpacingPx,
+      lineHeight: props.lineHeight,
     });
 
     const isLinkBlock = props.toolbarVariant === 'link';
@@ -973,6 +992,12 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
       fontSize: `${String(renderState.fontSizePx)}px`,
       color: renderState.color,
       fontFamily: renderState.fontFamily,
+      fontWeight: renderState.fontWeight,
+      letterSpacing:
+        renderState.letterSpacingPx !== undefined
+          ? `${String(renderState.letterSpacingPx)}px`
+          : undefined,
+      lineHeight: renderState.lineHeight,
     };
 
     const className = cn(
