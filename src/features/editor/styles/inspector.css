@@ -1,0 +1,143 @@
+/*
+ * Editor inspector density.
+ *
+ * Puck ships its field panel with 14px labels, 12px vertical input padding and
+ * 16px between fields, which reads as bulky next to this app's 11-12px chrome.
+ * These overrides are scoped to `.cms-editor` (the wrapper around <Puck>) so the
+ * rendered website is never affected — the canvas lives in its own iframe.
+ *
+ * Prefer Puck's public `--puck-field-*` / `--puck-fieldtabs-*` tokens. The few
+ * rules that target hashed class names below have no token equivalent.
+ */
+
+.cms-editor {
+  --puck-field-font-size: 12px;
+  --puck-field-label-font-size: 11px;
+  --puck-field-label-font-weight: 500;
+  --puck-field-label-space-y: 4px;
+  --puck-field-space-x: 8px;
+  --puck-field-space-y: 6px;
+  --puck-field-space-surface-x: 10px;
+  --puck-field-space-surface-y: 10px;
+  --puck-field-radius: 6px;
+  --puck-fieldtabs-font-size: 11px;
+  --puck-fieldtabs-space: 6px;
+}
+
+/*
+ * Field rows. Puck pads every direct child of the fields container with
+ * `--puck-space-4` (16px). Reduce that to a 10/12 rhythm.
+ */
+.cms-editor [class*='_PuckFields-rows_'] > * {
+  padding: 10px 12px;
+}
+
+/* Group roots own their own spacing, so a row gutter must not shrink the header. */
+.cms-editor [class*='_PuckFields-rows_'] > [class*='_FieldGroup--expanded_'],
+.cms-editor [class*='_PuckFields-rows_'] > [class*='_FieldGroup--collapsed_'] {
+  padding: 0;
+}
+
+/*
+ * Collapsible groups render as accordions, matching the Basic/Layout sections in
+ * the left block panel: a full-width 36px header with a hairline divider and the
+ * fields inset below it. This replaces Puck's boxed treatment and left guide.
+ *
+ * The header/box rules are not scoped to a parent class because Puck renders
+ * groups two ways: object fields inside a `[data-puck-field-group-collapsible]`
+ * wrapper, and `<FieldGroup>` components used by `renderFields` directly inside
+ * the tab panel.
+ *
+ * The extra `[class*='_FieldGroup--']` qualifier is load-bearing: Puck sets the
+ * header insets from these variables at the same specificity (0,3,0), and a
+ * collapsed group inherits `--_puck-field-group-collapsed-flush-inset-bottom`
+ * (20px) from `._FieldGroup-fieldset > [data-puck-field-group-collapsible]`.
+ * That padding survived the 36px header and pushed its label to the top.
+ */
+.cms-editor
+  [class*='_PuckFields-rows_']
+  > [data-puck-field-group-collapsible][class*='_FieldGroup--'],
+.cms-editor
+  [class*='_FieldGroup-fieldset_']
+  [data-puck-field-group-collapsible][class*='_FieldGroup--'] {
+  --_puck-field-group-inset-x: 0px;
+  --_puck-field-group-inset-top: 0px;
+  --_puck-field-group-inset-bottom: 0px;
+  --_puck-field-group-collapsed-flush-inset-bottom: 0px;
+  padding: 0;
+}
+
+/* Keep a collapsed header an exact 36px row even if a variable slips through. */
+.cms-editor
+  [class*='_FieldGroup--flush_'][class*='_FieldGroup--collapsed_']
+  > [class*='_FieldGroup-toggle_'] {
+  padding-bottom: 0;
+}
+
+.cms-editor [class*='_FieldGroup-toggle_'] {
+  align-items: center;
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 0;
+  display: flex;
+  min-height: 36px;
+  padding: 0 12px;
+}
+
+/*
+ * Puck wraps the label in an unstyled div. As a flex child of the header it
+ * shrink-wraps the text, so the label row is only as wide as its words and the
+ * chevron's `margin-inline-start: auto` has no space to push into — it ends up
+ * glued to the text. Letting the wrapper fill the header gives the chevron the
+ * full row to travel across.
+ */
+.cms-editor [class*='_FieldGroup-toggle_'] > div:has(> [class*='_Input-label_']) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/*
+ * The chevron is Puck's `endIcon`. Keep it pinned to the far right edge of the
+ * header instead of next to the label: `margin-inline-start: auto` pushes it
+ * across the label row, and the zero end margin keeps it flush with the header
+ * padding rather than adding to it.
+ */
+.cms-editor [class*='_FieldGroup-toggle_'] [class*='_Input-labelEndIcon_'] {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+.cms-editor [class*='_FieldGroup-toggle_'] [class*='_Input-label_'] {
+  align-items: center;
+  color: #334155;
+  display: flex;
+  font-size: 12px;
+  font-weight: 500;
+  padding-bottom: 0;
+  width: 100%;
+}
+
+.cms-editor [class*='_FieldGroup-box--flush_'] {
+  border-inline-start: 0;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+/* The block title bar above the fields. */
+.cms-editor [class*='_SidebarSection-title_'] {
+  padding: 10px 12px;
+}
+
+.cms-editor [class*='_SidebarSection-title_']:has(+ * [data-puck-tablist]) {
+  padding-bottom: 6px;
+}
+
+.cms-editor [class*='_SidebarSection-heading_'] {
+  padding-inline-end: 8px;
+}
+
+/* Content / Style tabs. */
+.cms-editor [class*='_Tabs-list_'] {
+  padding: 6px 10px;
+  gap: 4px;
+}

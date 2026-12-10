@@ -107,7 +107,7 @@ export function MediaUploadInput({
   return (
     <div className="space-y-2 py-1">
       <div className="flex items-center justify-between">
-        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
+        <label htmlFor={inputId} className="text-[11px] font-medium text-slate-700">
           {label}
         </label>
         {value && !readOnly && (

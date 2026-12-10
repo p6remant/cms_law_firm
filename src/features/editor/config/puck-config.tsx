@@ -34,6 +34,11 @@ import { MapBlock } from '@/features/editor/components/MapBlock';
 import { Stats1, Stats2 } from '@/features/editor/components/stats';
 import { isAspectRatioLocked, withoutMinHeight } from '@/features/editor/utils/resize-aspect-utils';
 import {
+  DEFAULT_PAGE_CONTENT_WIDTH,
+  PAGE_CONTENT_WIDTH_OPTIONS,
+  resolvePageContentStyle,
+} from '@/features/editor/utils/page-layout';
+import {
   ALIGN_OPTIONS,
   AUTO_SCROLL_INTERVAL_OPTIONS,
   BOOLEAN_RADIO_OPTIONS,
@@ -102,7 +107,11 @@ import {
   FEATURE_ICON_NAMES,
 } from '../utils/feature-utils';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
-import { isTemplateHeroSliderProps } from '../utils/layout-utils';
+import {
+  MAX_BLOCK_WIDTH_PERCENT,
+  clampWidthPercent,
+  isTemplateHeroSliderProps,
+} from '../utils/layout-utils';
 
 const footerSocialLinksField: ArrayField<SocialLinkItem[]> = {
   type: 'array',
@@ -353,6 +362,8 @@ const headerNavItemsField: CustomField<NavItem[]> = createRepeaterField<NavItem>
 type ResizableRenderProps = {
   id: string;
   layout?: Partial<LayoutFieldProps>;
+  /** Section and Navbar expose their own horizontal sizing mode. */
+  widthMode?: unknown;
   puck?: Partial<PuckContext>;
 };
 
@@ -381,7 +392,12 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
       return [key, config] as const;
     }
 
-    const fitContent = !layoutSupportsWidthPercent(config.fields);
+    const supportsWidthPercent = layoutSupportsWidthPercent(config.fields);
+    // Blocks that expose their own `widthMode` (Section, Navbar) own their
+    // horizontal size: `fill` stays edge to edge, `fit` hugs its content.
+    // Forcing fit-to-content on `fill` shrank sections to their children, which
+    // stopped the page width/alignment controls nested inside them from moving.
+    const ownsWidth = 'widthMode' in config.fields;
     const OriginalRender = config.render as unknown as ComponentType<ResizableRenderProps>;
     return [
       key,
@@ -394,6 +410,14 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
           }
 
           const layout = isLayoutFieldValue(props.layout) ? props.layout : undefined;
+          // A section that was switched to "hug content" keeps its fitted frame;
+          // everything else fills its parent so page-level widths can act. A
+          // section the user has narrowed keeps its percentage, so dragging a
+          // width while in fit mode still changes something.
+          const narrowed = clampWidthPercent(layout?.widthPercent) < MAX_BLOCK_WIDTH_PERCENT;
+          const fitContent = ownsWidth
+            ? props.widthMode === 'fit' && !narrowed
+            : !supportsWidthPercent;
           // A locked aspect ratio owns the frame height, so a stale dragged
           // height must not add empty space below the media frame.
           const ratioLocked = isAspectRatioLocked(key, props);
@@ -1259,7 +1283,7 @@ const puckComponents: PuckConfig['components'] = {
               : 'w-full border-b border-slate-200 bg-slate-50 text-slate-900'
           }
         >
-          <BlockLayout layout={layout} className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+          <BlockLayout layout={layout} className="cms-page-container">
             <div
               className={`mx-auto max-w-3xl space-y-4 py-16 sm:py-24 ${getTextAlignClass(align)}`}
             >
@@ -1336,10 +1360,7 @@ const puckComponents: PuckConfig['components'] = {
     },
     render: ({ heading, logos, layout }) => (
       <section className="w-full border-b border-slate-200 bg-white">
-        <BlockLayout
-          layout={layout}
-          className="mx-auto max-w-7xl px-6 py-8 text-center sm:px-8 lg:px-12"
-        >
+        <BlockLayout layout={layout} className="cms-page-container py-8 text-center">
           <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{heading}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-8">
             {logos.map((logo, idx) => (
@@ -3080,15 +3101,32 @@ export const puckConfig: PuckConfig = {
         type: 'text',
         label: 'Page Title',
       },
+      contentWidth: {
+        type: 'select',
+        label: 'Content width',
+        options: PAGE_CONTENT_WIDTH_OPTIONS,
+      },
     },
-    render: ({ children, themeVars }) => {
-      const style = toRootThemeStyle(themeVars);
-      if (!style) {
-        return <>{children}</>;
-      }
+    defaultProps: {
+      title: '',
+      contentWidth: DEFAULT_PAGE_CONTENT_WIDTH,
+    },
+    renderFields: ({ fields }) => (
+      <>
+        {fields.title}
+        {fields.contentWidth}
+        <p className="text-[11px] leading-relaxed text-neutral-500">
+          Narrows the page content column and keeps it centred; full-bleed sections stay edge to
+          edge. The width only shows on screens wider than this canvas — check Preview.
+        </p>
+      </>
+    ),
+    render: ({ children, themeVars, contentWidth }) => {
+      const themeStyle = toRootThemeStyle(themeVars);
+      const pageStyle = resolvePageContentStyle({ contentWidth });
       return (
         <div
-          style={style}
+          style={{ ...themeStyle, ...pageStyle }}
           className="has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink"
         >
           {children}

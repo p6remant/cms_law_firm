@@ -88,7 +88,7 @@ export function Footer2(props: Footer2Props) {
       aria-label={`${resolved.logoText} footer`}
       className={`w-full border-t ${resolved.themeClasses.wrapper}`}
     >
-      <BlockLayout layout={resolved.layout} className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+      <BlockLayout layout={resolved.layout} className="cms-page-container">
         {/* Top Newsletter Subscription Strip */}
         {resolved.showNewsletter && (
           <div

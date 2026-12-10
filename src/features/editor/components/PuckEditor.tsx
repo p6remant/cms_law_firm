@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Puck, useGetPuck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
+import '@/features/editor/styles/inspector.css';
 import { AlertTriangle, ArrowLeft, Check, Globe, Loader2, Pencil, Save } from 'lucide-react';
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { toast } from 'react-toastify';
@@ -761,7 +762,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
   }
 
   return (
-    <div className="relative h-dvh w-full">
+    <div className="cms-editor relative h-dvh w-full">
       <button
         type="button"
         aria-label="Back to workspace"

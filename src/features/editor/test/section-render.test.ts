@@ -123,6 +123,22 @@ void describe('section style', () => {
     const style = resolveSectionStyle({ layout: paddedLayout, borderRadius: 12 });
     assert.equal(style.borderRadius, '12px');
   });
+
+  void it('fills the block wrapper so the root owns the percentage width', () => {
+    // BlockWidthWrapper applies `layout.widthPercent`; the section must not
+    // apply it again or the two percentages multiply.
+    const style = resolveSectionStyle({ layout: paddedLayout, widthMode: 'fill' });
+    assert.equal(style.width, '100%');
+  });
+
+  void it('hugs its content when the width mode is fit', () => {
+    const style = resolveSectionStyle({
+      layout: { ...paddedLayout, widthPercent: 50 },
+      widthMode: 'fit',
+    });
+
+    assert.equal(style.width, 'fit-content');
+  });
 });
 
 void describe('section height', () => {
@@ -171,6 +187,9 @@ void describe('section vertical resize lock', () => {
     assert.equal(isVerticallyLockedBlock('SectionBlock', { heightMode: 'fill' }), true);
     assert.equal(isVerticallyLockedBlock('SectionBlock', { heightMode: 'auto' }), false);
     assert.equal(isVerticallyLockedBlock('SectionBlock', { heightMode: 'custom' }), false);
+    // The Navbar shares the section shell.
+    assert.equal(isVerticallyLockedBlock('Navbar', { heightMode: 'fill' }), true);
+    assert.equal(isVerticallyLockedBlock('Navbar', { heightMode: 'auto' }), false);
   });
 });
 

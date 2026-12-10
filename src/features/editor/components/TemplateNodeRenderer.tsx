@@ -23,6 +23,7 @@ import {
 } from '@/features/editor/utils/form-submission';
 import { validateEmail } from '@/features/editor/utils/form-utils';
 import { resolveMapEmbedUrl } from '@/features/editor/utils/map-location';
+import { resolvePageContainerClass } from '@/features/editor/utils/page-layout';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -277,7 +278,10 @@ function ScalesEmblemIcon({ className }: { className?: string }) {
 
 function TemplateContainer({ props, preview }: { props: JsonRecord; preview: boolean }) {
   const tag = getSafeTag(props.as, 'div');
-  const className = getString(props.className);
+  const rawClassName = getString(props.className);
+  // Template page shells hardcode their column; map them onto the shared page
+  // container so the page width/alignment settings reach them.
+  const className = rawClassName ? resolvePageContainerClass(rawClassName) : '';
   const id = getString(props.anchorId);
   const ariaLabel = getString(props.ariaLabel);
   const ariaLabelledBy = getString(props.ariaLabelledBy);
@@ -530,7 +534,7 @@ function TemplateHeader({ props, preview }: { props: JsonRecord; preview: boolea
       data-template-node=""
       data-template-positioned={positioned}
     >
-      <div className={classes.container || 'mx-auto max-w-7xl px-6 sm:px-8 lg:px-12'}>
+      <div className={resolvePageContainerClass(classes.container)}>
         <div className={classes.bar || 'flex h-20 items-center justify-between gap-6'}>
           <a
             href={brandHref}
@@ -1417,10 +1421,10 @@ function TemplateHeroSlider({ props, preview }: { props: JsonRecord; preview: bo
       />
 
       <div
-        className={
+        className={resolvePageContainerClass(
           classes.contentContainer ||
-          'relative z-20 max-w-[1200px] mx-auto w-full px-6 sm:px-12 lg:px-16 pt-16 pb-36 lg:pb-44'
-        }
+            'relative z-20 max-w-[1200px] mx-auto w-full px-6 sm:px-12 lg:px-16 pt-16 pb-36 lg:pb-44'
+        )}
       >
         <div className={classes.accentBar || 'w-12 h-[3px] bg-[#1a1a1a] mb-6'} aria-hidden="true" />
         <h1
@@ -1660,7 +1664,7 @@ function TemplateReviewVideoBanner({ props, preview }: { props: JsonRecord; prev
         </div>
       )}
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
+      <div className="cms-page-container relative z-10 py-16 sm:py-20 lg:py-24">
         <div
           className={
             classes.frame ||
@@ -1897,7 +1901,7 @@ function TemplateConsultationForm({ props, preview }: { props: JsonRecord; previ
         <div aria-hidden="true" className={`pointer-events-none z-0 ${classes.overlay}`} />
       )}
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div className="cms-page-container relative z-10">
         <div
           className={
             classes.frame ||
@@ -2282,7 +2286,7 @@ function TemplateCaseStudiesCarousel({ props, preview }: { props: JsonRecord; pr
       style={getNodeStyle(props)}
       data-template-node=""
     >
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div className="cms-page-container">
         <div className="mx-auto mb-12 max-w-2xl text-center sm:mb-14">
           {hasRenderableContent(props.eyebrow) && (
             <span
@@ -2458,7 +2462,7 @@ function TemplateTestimonialCarousel({ props, preview }: { props: JsonRecord; pr
       )}
       <div aria-hidden="true" className={classes.overlay || 'absolute inset-0 bg-[#121212]/80'} />
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div className="cms-page-container relative z-10">
         {hasRenderableContent(props.eyebrow) && (
           <span
             className={

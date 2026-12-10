@@ -25,7 +25,7 @@ export function Feature2(props: Feature2Props) {
       aria-labelledby={headingId}
       className={`w-full border-b ${resolved.themeClasses.wrapper}`}
     >
-      <BlockLayout layout={resolved.layout} className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+      <BlockLayout layout={resolved.layout} className="cms-page-container">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-16">
           <div className={isMediaLeft ? 'lg:order-2 lg:col-span-6' : 'lg:order-1 lg:col-span-6'}>
             {resolved.badge && (

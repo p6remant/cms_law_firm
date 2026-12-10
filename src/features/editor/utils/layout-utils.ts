@@ -319,6 +319,12 @@ export function withLayoutDimensions(
     minHeightPx: clampMinHeightPx(minHeightPx),
   };
 
+  // Sections apply their padding through `layout.paddingBox`, so a resize drag
+  // must carry it across or the band loses its inner spacing on release.
+  if (rawLayout?.paddingBox && typeof rawLayout.paddingBox === 'object') {
+    nextLayout.paddingBox = rawLayout.paddingBox;
+  }
+
   if (nextLayout.minHeightPx === DEFAULT_BLOCK_MIN_HEIGHT_PX) {
     delete nextLayout.minHeightPx;
   }

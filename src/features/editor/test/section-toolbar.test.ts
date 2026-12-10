@@ -31,4 +31,13 @@ void describe('section toolbar', () => {
     assert.match(source, /showAnchor = true/);
     assert.match(source, /\{showAnchor \? \(/);
   });
+
+  void it('keeps style and height controls in the inspector, not the toolbar', () => {
+    // The Style shortcut and the height select moved into the right sidebar.
+    assert.doesNotMatch(source, /Open section style panel/);
+    assert.doesNotMatch(source, /SlidersHorizontal/);
+    assert.doesNotMatch(source, /aria-label="Section height"/);
+    assert.doesNotMatch(source, /SECTION_HEIGHT_MODE_OPTIONS/);
+    assert.doesNotMatch(source, /heightMode/);
+  });
 });

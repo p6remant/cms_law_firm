@@ -36,7 +36,7 @@ export function HeaderBlock({
           : 'border-slate-200 bg-white text-slate-900'
       }`}
     >
-      <BlockLayout layout={layout} className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+      <BlockLayout layout={layout} className="cms-page-container">
         <div className="flex min-h-16 items-center justify-between gap-6">
           <div className="flex items-center gap-3.5">
             {logoUrl ? (

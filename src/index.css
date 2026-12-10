@@ -98,6 +98,36 @@
   color: var(--color-ink);
 }
 
+/*
+ * Page content container.
+ *
+ * Every content block shares this class instead of hardcoding
+ * `mx-auto max-w-7xl px-6 sm:px-8 lg:px-12`, so the page-level "Content width"
+ * setting can narrow the whole column. Sections still paint their own
+ * background edge to edge; only the inner content is capped.
+ *
+ * The column is always centred. The variable is set on the page root by
+ * `root.render` in puck-config.
+ */
+.cms-page-container {
+  width: 100%;
+  max-width: var(--page-content-max-width, 80rem);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .cms-page-container {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cms-page-container {
+    padding-inline: 3rem;
+  }
+}
+
 /* Prevent Puck right-sidebar breadcrumbs and section heading from overlapping in narrow sidebars */
 [class*='_SidebarSection-title_'] [class*='_SidebarSection-breadcrumbs_'] {
   flex-wrap: wrap;
@@ -212,6 +242,33 @@
 .cms-section-content > * {
   margin-left: 0 !important;
   margin-right: 0 !important;
+}
+
+/*
+ * A cell can carry a stored height: its bottom resize handle writes
+ * `minHeightPx` onto the layout. The frame around the slot was a plain block
+ * box, so the slot kept its natural height and the cell's vertical alignment had
+ * no free space to distribute — a resized logo cell pinned its content to the
+ * top while the sibling cells stayed centred. A column frame plus a growing slot
+ * hands the whole frame to the alignment options.
+ */
+.cms-cell-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.cms-cell-frame > .cms-cell-content {
+  flex: 1 1 auto;
+}
+
+/*
+ * Section drop placeholder. Puck fills an empty dropzone with a tinted slab and
+ * a dashed outline; a section reads better as a plain dotted frame, so only the
+ * fill is dropped and the dashed border becomes dotted.
+ */
+.cms-section-slot:empty {
+  background: transparent !important;
+  outline-style: dotted !important;
 }
 
 .cms-inline-text h1 {

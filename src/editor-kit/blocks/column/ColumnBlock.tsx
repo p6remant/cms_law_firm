@@ -97,7 +97,7 @@ function ColumnBlockPublic(props: ColumnBlockContentProps) {
       className={cn('w-full min-w-0', SHADOW_CLASS[props.boxShadow ?? 'none'])}
       style={cardStyle(props as ColumnBlockComponentProps)}
     >
-      <BlockLayout layout={props.layout}>
+      <BlockLayout layout={props.layout} className="cms-cell-frame">
         <ColumnContent
           {...props}
           className={className}
@@ -150,7 +150,7 @@ function ColumnBlockEditor(props: ColumnBlockComponentProps) {
         layout={layout}
       />
 
-      <BlockLayout layout={layout}>
+      <BlockLayout layout={layout} className="cms-cell-frame">
         <PuckSlot
           puck={puck}
           zone="items"

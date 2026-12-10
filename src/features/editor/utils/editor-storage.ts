@@ -9,6 +9,7 @@ export const DEFAULT_PAGE_DATA: PuckPageData = {
   root: {
     props: {
       title: '',
+      contentWidth: 'full',
     },
   },
   content: [],

@@ -17,7 +17,7 @@ export function FooterSimple(props: FooterSimpleProps) {
       aria-label={`${resolved.logoText} footer`}
       className={`w-full border-t ${resolved.themeClasses.wrapper}`}
     >
-      <BlockLayout layout={resolved.layout} className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+      <BlockLayout layout={resolved.layout} className="cms-page-container">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {/* Column 1: Brand / Identity */}
           <div>

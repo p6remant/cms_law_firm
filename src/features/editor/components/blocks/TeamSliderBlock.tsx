@@ -44,7 +44,7 @@ export function TeamSliderBlock({
           : 'border-slate-200 bg-white text-slate-900'
       }`}
     >
-      <BlockLayout layout={layout} className="mx-auto max-w-7xl px-6 py-12 sm:px-8 lg:px-12">
+      <BlockLayout layout={layout} className="cms-page-container py-12">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl space-y-2">
             {eyebrow && (

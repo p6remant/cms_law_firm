@@ -54,6 +54,29 @@ void describe('ColumnBlock public rendering', () => {
     assert.doesNotMatch(markup, /data-test-slot/);
   });
 
+  void it('marks the cell frame so a stored height can centre its content', () => {
+    const markup = renderToStaticMarkup(
+      createElement(ColumnBlock, {
+        id: 'column-1',
+        puck: publicPuck,
+        items: TestSlot as never,
+        gap: 0,
+        horizontalAlign: 'start',
+        verticalAlign: 'center',
+        layout: {
+          padding: '0px',
+          paddingBox: { mode: 'all', top: 0, right: 0, bottom: 0, left: 0 },
+          minHeightPx: 80,
+        },
+      })
+    );
+
+    // Without the frame hook the slot keeps its natural height, so the cell's
+    // vertical alignment has nothing to distribute and content sticks to the top.
+    assert.match(markup, /class="[^"]*cms-cell-frame[^"]*"/);
+    assert.match(markup, /min-height:80px/);
+  });
+
   void it('clamps invalid gap and alignment values', () => {
     const markup = renderToStaticMarkup(
       createElement(ColumnBlock, {

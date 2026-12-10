@@ -74,6 +74,16 @@ void describe('editor templates (Template A & Template B)', () => {
       assert.strictEqual(bThemeVars['--color-accent'], '#b5966d');
     });
 
+    void it('pins supplied templates to the standard content width', () => {
+      const templateA = parseEditorTemplate(templateARaw);
+      const templateB = parseEditorTemplate(templateBRaw);
+
+      // Templates are authored against a fixed column, so they opt out of the
+      // blank-page `full` default while staying adjustable afterwards.
+      assert.strictEqual(templateA.puckData.root.props?.contentWidth, 'standard');
+      assert.strictEqual(templateB.puckData.root.props?.contentWidth, 'standard');
+    });
+
     void it('lists both Template A and Template B in order via listEditorTemplates', async () => {
       const originalFetch = globalThis.fetch;
       globalThis.fetch = (input: RequestInfo | URL): Promise<Response> => {

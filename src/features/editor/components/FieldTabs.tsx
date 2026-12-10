@@ -17,7 +17,7 @@ export function FieldTabs({ content, appearance, layoutGroup }: FieldTabsProps) 
     <>
       {showContent && <FieldTab label="Content">{content}</FieldTab>}
       {showAppearance && (
-        <FieldTab label="Appearance">
+        <FieldTab label="Style">
           {appearance}
           {hasVisibleNodes(layoutGroup) && (
             <FieldGroup label="Layout" id="layout" collapsible={true} defaultExpanded={true}>

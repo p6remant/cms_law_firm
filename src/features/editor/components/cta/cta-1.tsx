@@ -46,7 +46,7 @@ export function CTA1(props: CTA1Props) {
       aria-labelledby={headingId}
       className={`w-full border-b ${resolved.themeClasses.wrapper}`}
     >
-      <BlockLayout layout={resolved.layout} className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+      <BlockLayout layout={resolved.layout} className="cms-page-container">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
           <div className="lg:col-span-7">
             {resolved.eyebrow && (

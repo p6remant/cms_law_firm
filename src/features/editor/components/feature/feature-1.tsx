@@ -18,7 +18,7 @@ export function Feature1(props: Feature1Props) {
       aria-labelledby={headingId}
       className={`w-full border-b ${resolved.themeClasses.wrapper}`}
     >
-      <BlockLayout layout={resolved.layout} className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+      <BlockLayout layout={resolved.layout} className="cms-page-container">
         <div className="max-w-3xl">
           {resolved.eyebrow && (
             <p className={`mb-3 text-xs font-medium uppercase ${resolved.themeClasses.eyebrow}`}>

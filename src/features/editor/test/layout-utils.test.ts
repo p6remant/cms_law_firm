@@ -992,6 +992,15 @@ void describe('layout-utils', () => {
       });
     });
 
+    void it('preserves the padding box so section spacing survives a resize', () => {
+      const paddingBox = { mode: 'all' as const, top: 32, right: 24, bottom: 40, left: 24 };
+      const layout = withLayoutDimensions({ padding: '0px', paddingBox }, 60, 320);
+
+      assert.deepStrictEqual(layout.paddingBox, paddingBox);
+      assert.strictEqual(layout.widthPercent, 60);
+      assert.strictEqual(layout.minHeightPx, 320);
+    });
+
     void it('returns immutable updated component item with new dimensions', () => {
       const item: ResizableComponentData = {
         type: 'CTA',

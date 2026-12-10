@@ -103,7 +103,7 @@ export function RepeaterField<T extends RepeaterItem>({
   return (
     <div className="space-y-2" data-repeater-field={id}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-700">{label}</span>
+        <span className="text-[11px] font-medium text-slate-700">{label}</span>
         <span className="text-[11px] tabular-nums text-slate-400">
           {items.length} {items.length === 1 ? 'item' : 'items'}
         </span>

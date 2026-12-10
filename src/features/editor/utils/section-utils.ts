@@ -40,9 +40,9 @@ export const SECTION_BACKGROUND_OPTIONS: { label: string; value: SectionBackgrou
 ];
 
 export const SECTION_HEIGHT_MODE_OPTIONS: { label: string; value: SectionHeightMode }[] = [
-  { label: 'Auto', value: 'auto' },
-  { label: 'Fill screen', value: 'fill' },
-  { label: 'Custom', value: 'custom' },
+  { label: 'Fits content', value: 'auto' },
+  { label: 'Fills the screen', value: 'fill' },
+  { label: 'Fixed height', value: 'custom' },
 ];
 
 export const SECTION_BORDER_STYLE_OPTIONS: { label: string; value: SectionBorderStyle }[] = [
@@ -219,6 +219,9 @@ export function resolveSectionStyle({
     display: 'flex',
     flexDirection: 'column',
     position: resolvedPosition,
+    // The percentage width is applied by BlockWidthWrapper at the block root, so
+    // the section only fills (or hugs) that frame. Applying the percentage here
+    // as well would multiply it, because the section sits inside the wrapper.
     width: widthMode === 'fit' ? 'fit-content' : '100%',
   };
 

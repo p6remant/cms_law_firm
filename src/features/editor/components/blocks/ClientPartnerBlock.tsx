@@ -23,7 +23,7 @@ export function ClientPartnerBlock({ title, items, columns, theme, layout }: Cli
           : 'border-slate-200 bg-white text-slate-900'
       }`}
     >
-      <BlockLayout layout={layout} className="mx-auto max-w-7xl px-6 py-12 sm:px-8 lg:px-12">
+      <BlockLayout layout={layout} className="cms-page-container py-12">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-0">
           <div className="lg:col-span-4 lg:pr-10">
             <h2

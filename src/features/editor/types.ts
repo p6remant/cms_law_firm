@@ -1152,10 +1152,19 @@ export type TemplateComponentProps = {
 
 export type CmsEditorComponentProps = EditorComponentProps & TemplateComponentProps;
 
+/**
+ * Page-level content width. Applied to the shared `.cms-page-container` that
+ * every content block uses, so sections can still paint full-bleed backgrounds
+ * while their contents stay inside a comfortable reading column. The column is
+ * always centred.
+ */
+export type PageContentWidth = 'narrow' | 'standard' | 'wide' | 'full';
+
 export type CmsEditorRootProps = {
   title?: string;
   description?: string;
   themeVars?: Record<string, string>;
+  contentWidth?: PageContentWidth;
 };
 
 export type PuckConfig = Omit<Config<CmsEditorComponentProps, CmsEditorRootProps>, 'components'> & {

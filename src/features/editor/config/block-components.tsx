@@ -1,18 +1,23 @@
 import { ArrowRight, Check, Mail, Phone, ShieldCheck, Star, type LucideIcon } from 'lucide-react';
-import { FieldTab } from '@puckeditor/core';
+import { type ReactNode } from 'react';
+import { FieldGroup, FieldTab, type ObjectField } from '@puckeditor/core';
 import type { PuckComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { ColumnsBlock } from '@/features/editor/components/ColumnsBlock';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
 import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
+import { SectionLayoutField } from '@/features/editor/components/SectionLayoutField';
 import {
   ALIGN_OPTIONS,
   DEFAULT_LAYOUT,
   DEFAULT_MEDIA_BLOCK_LAYOUT,
   fitContentLayoutField,
   layoutField,
+  paddingBoxField,
+  widthPercentField,
 } from '@/features/editor/config/field-options';
 import { DIVIDER_STYLE_OPTIONS } from '@/features/editor/utils/divider-utils';
+import { MAX_BLOCK_HEIGHT_PX, MIN_BLOCK_HEIGHT_PX } from '@/features/editor/utils/layout-utils';
 import {
   MAX_SECTION_BORDER_RADIUS,
   MAX_SECTION_BORDER_WIDTH,
@@ -48,6 +53,7 @@ import type {
   FormSelectBlockProps,
   FormTextareaBlockProps,
   IconBlockProps,
+  LayoutFieldProps,
   LogoBlockProps,
   NavbarBlockProps,
   PuckConfig,
@@ -197,32 +203,102 @@ function parseLines(value: string) {
     });
 }
 
+/**
+ * Section-specific layout field. Kept in `fields` (though not rendered) because
+ * the resize overlay enables handles for any block whose layout object exposes
+ * `widthPercent`. The visible controls come from `sectionLayoutControl`.
+ *
+ * Horizontal width comes from `widthMode` plus the percentage the resize handles
+ * write, so the shared `layoutField`'s alignment control would fight the page
+ * column and is omitted here.
+ */
+const sectionLayoutField: ObjectField<LayoutFieldProps> = {
+  type: 'object',
+  label: 'Layout',
+  collapsible: false,
+  variant: 'flush',
+  objectFields: {
+    paddingBox: paddingBoxField,
+    widthPercent: widthPercentField,
+    minHeightPx: {
+      type: 'number',
+      label: 'Height (px)',
+      min: MIN_BLOCK_HEIGHT_PX,
+      max: MAX_BLOCK_HEIGHT_PX,
+      step: 10,
+    },
+  },
+};
+
+/**
+ * Shared Style panel for Section and Navbar. Groups follow how editors think
+ * about a box (size, colour, border, placement) rather than CSS property names.
+ * Layout comes first because padding, width and height are the controls people
+ * reach for most often.
+ */
+function renderSectionStyleFields(
+  fields: Partial<Record<string, ReactNode>>,
+  options: { includeAnchor?: boolean } = {}
+) {
+  return (
+    <FieldTab label="Style">
+      <FieldGroup label="Layout" id="section-layout" collapsible defaultExpanded>
+        <SectionLayoutField />
+      </FieldGroup>
+      <FieldGroup label="Colours" id="section-colours" collapsible defaultExpanded>
+        {fields.background}
+        {fields.backgroundColor}
+      </FieldGroup>
+      <FieldGroup label="Border & shadow" id="section-border" collapsible defaultExpanded>
+        {fields.borderWidth}
+        {fields.borderStyle}
+        {fields.borderColor}
+        {fields.borderRadius}
+        {fields.borderRadiusFull}
+        {fields.boxShadow}
+      </FieldGroup>
+      <FieldGroup label="Placement" id="section-placement" collapsible defaultExpanded={false}>
+        {fields.position}
+        {fields.insetTop}
+        {fields.insetRight}
+        {fields.insetBottom}
+        {fields.insetLeft}
+        {fields.zIndex}
+      </FieldGroup>
+      <FieldGroup label="Advanced" id="section-advanced" collapsible defaultExpanded={false}>
+        {fields.overflow}
+        {options.includeAnchor ? fields.anchorId : null}
+      </FieldGroup>
+    </FieldTab>
+  );
+}
+
 const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock']> = {
   label: 'Section',
   fields: {
-    anchorId: { type: 'text', label: 'Anchor ID' },
-    background: { type: 'select', label: 'Background', options: SECTION_BACKGROUND_OPTIONS },
-    backgroundColor: { type: 'text', label: 'Custom background' },
-    heightMode: { type: 'select', label: 'Height', options: SECTION_HEIGHT_MODE_OPTIONS },
+    anchorId: { type: 'text', label: 'Link target' },
+    background: { type: 'select', label: 'Background colour', options: SECTION_BACKGROUND_OPTIONS },
+    backgroundColor: { type: 'text', label: 'Custom colour' },
+    heightMode: { type: 'select', label: 'Height mode', options: SECTION_HEIGHT_MODE_OPTIONS },
     borderWidth: {
       type: 'number',
-      label: 'Border width (px)',
+      label: 'Border thickness (px)',
       min: 0,
       max: MAX_SECTION_BORDER_WIDTH,
       step: 1,
     },
-    borderStyle: { type: 'select', label: 'Border style', options: SECTION_BORDER_STYLE_OPTIONS },
+    borderStyle: { type: 'select', label: 'Border line', options: SECTION_BORDER_STYLE_OPTIONS },
     borderColor: { type: 'text', label: 'Border colour' },
     borderRadius: {
       type: 'number',
-      label: 'Corner radius (px)',
+      label: 'Corner roundness (px)',
       min: 0,
       max: MAX_SECTION_BORDER_RADIUS,
       step: 1,
     },
     borderRadiusFull: {
       type: 'radio',
-      label: 'Full radius',
+      label: 'Make it a pill',
       options: [
         { label: 'No', value: false },
         { label: 'Yes', value: true },
@@ -233,40 +309,41 @@ const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock
       type: 'radio',
       label: 'Width',
       options: [
-        { label: 'Fill', value: 'fill' },
-        { label: 'Fit content', value: 'fit' },
+        { label: 'Full width', value: 'fill' },
+        { label: 'Fit to content', value: 'fit' },
       ],
     },
     position: {
       type: 'select',
-      label: 'Position',
+      label: 'Placement',
       options: [
-        { label: 'Static', value: 'static' },
-        { label: 'Relative', value: 'relative' },
-        { label: 'Sticky', value: 'sticky' },
-        { label: 'Fixed', value: 'fixed' },
-        { label: 'Absolute', value: 'absolute' },
+        { label: 'In normal flow', value: 'static' },
+        { label: 'Offset from its spot', value: 'relative' },
+        { label: 'Sticks while scrolling', value: 'sticky' },
+        { label: 'Fixed to the screen', value: 'fixed' },
+        { label: 'Free position', value: 'absolute' },
       ],
     },
-    insetTop: { type: 'number', label: 'Top offset (px)' },
-    insetRight: { type: 'number', label: 'Right offset (px)' },
-    insetBottom: { type: 'number', label: 'Bottom offset (px)' },
-    insetLeft: { type: 'number', label: 'Left offset (px)' },
-    zIndex: { type: 'number', label: 'Z-index' },
+    insetTop: { type: 'number', label: 'Distance from top (px)' },
+    insetRight: { type: 'number', label: 'Distance from right (px)' },
+    insetBottom: { type: 'number', label: 'Distance from bottom (px)' },
+    insetLeft: { type: 'number', label: 'Distance from left (px)' },
+    zIndex: { type: 'number', label: 'Stack order' },
     overflow: {
       type: 'radio',
-      label: 'Overflow',
+      label: 'Cut off overflowing content',
       options: [
-        { label: 'Visible', value: 'visible' },
-        { label: 'Hidden', value: 'hidden' },
+        { label: 'No', value: 'visible' },
+        { label: 'Yes', value: 'hidden' },
       ],
     },
     items: { type: 'slot', label: 'Content' },
-    layout: layoutField,
+    layout: sectionLayoutField,
   },
   resolveFields: (data, { fields }) => {
     const background = normalizeSectionBackground(data.props.background);
     const borderWidth = clampSectionBorderWidth(data.props.borderWidth);
+    const position = data.props.position;
     const hiddenFieldKeys = new Set<string>();
 
     if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
@@ -274,34 +351,20 @@ const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock
       hiddenFieldKeys.add('borderStyle');
       hiddenFieldKeys.add('borderColor');
     }
+    // Offsets and stacking only do something once the section leaves normal flow.
+    if (!position || position === 'static') {
+      hiddenFieldKeys.add('insetTop');
+      hiddenFieldKeys.add('insetRight');
+      hiddenFieldKeys.add('insetBottom');
+      hiddenFieldKeys.add('insetLeft');
+      hiddenFieldKeys.add('zIndex');
+    }
 
     return Object.fromEntries(
       Object.entries(fields).filter(([key]) => !hiddenFieldKeys.has(key))
     ) as typeof fields;
   },
-  renderFields: ({ fields }) => (
-    <FieldTab label="Style">
-      {fields.anchorId}
-      {fields.background}
-      {fields.backgroundColor}
-      {fields.heightMode}
-      {fields.borderWidth}
-      {fields.borderStyle}
-      {fields.borderColor}
-      {fields.borderRadius}
-      {fields.borderRadiusFull}
-      {fields.boxShadow}
-      {fields.widthMode}
-      {fields.position}
-      {fields.insetTop}
-      {fields.insetRight}
-      {fields.insetBottom}
-      {fields.insetLeft}
-      {fields.zIndex}
-      {fields.overflow}
-      {fields.layout}
-    </FieldTab>
-  ),
+  renderFields: ({ fields }) => renderSectionStyleFields(fields, { includeAnchor: true }),
   defaultProps: {
     anchorId: '',
     background: 'none',
@@ -601,28 +664,7 @@ export const blockComponents: PuckConfig['components'] = {
     ...sectionComponentConfig,
     label: 'Navbar',
     fields: navbarFields,
-    renderFields: ({ fields }) => (
-      <FieldTab label="Style">
-        {fields.background}
-        {fields.backgroundColor}
-        {fields.heightMode}
-        {fields.borderWidth}
-        {fields.borderStyle}
-        {fields.borderColor}
-        {fields.borderRadius}
-        {fields.borderRadiusFull}
-        {fields.boxShadow}
-        {fields.widthMode}
-        {fields.position}
-        {fields.insetTop}
-        {fields.insetRight}
-        {fields.insetBottom}
-        {fields.insetLeft}
-        {fields.zIndex}
-        {fields.overflow}
-        {fields.layout}
-      </FieldTab>
-    ),
+    renderFields: ({ fields }) => renderSectionStyleFields(fields),
     defaultProps: NAVBAR_DEFAULT_PROPS,
     render: (props) => <SectionBlock {...props} toolbarLabel="Navbar" />,
   },

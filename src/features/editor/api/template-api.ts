@@ -107,6 +107,10 @@ export function parseEditorTemplate(raw: unknown): EditorTemplate {
       root: {
         ...raw.puckData.root,
         props: {
+          // Templates are authored against a fixed content column, so they start
+          // at `standard` instead of the blank-page `full` default. Authors can
+          // still widen them with the page width control.
+          contentWidth: 'standard',
           ...raw.puckData.root.props,
           themeVars: {
             ...raw.themeStyles.vars,

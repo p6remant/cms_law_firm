@@ -49,7 +49,9 @@ export function isVerticallyLockedBlock(
   props?: Record<string, unknown> | null
 ): boolean {
   if (isVerticallyLockedBlockType(type)) return true;
-  if (type === 'SectionBlock') return props?.heightMode === 'fill';
+  // The Navbar renders the same section shell, so a screen-filling height owns
+  // its size there too and a height handle would do nothing.
+  if (type === 'SectionBlock' || type === 'Navbar') return props?.heightMode === 'fill';
   return false;
 }
 

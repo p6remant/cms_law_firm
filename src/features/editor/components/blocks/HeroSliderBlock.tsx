@@ -61,10 +61,7 @@ export function HeroSliderBlock({
         </div>
       )}
 
-      <BlockLayout
-        layout={layout}
-        className="relative z-10 mx-auto max-w-7xl px-6 sm:px-8 lg:px-12"
-      >
+      <BlockLayout layout={layout} className="relative z-10 cms-page-container">
         <div className="py-16 sm:py-24">
           <div
             className={`flex max-w-3xl flex-col space-y-5 ${alignContainerClass} ${getTextAlignClass(align)}`}

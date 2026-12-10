@@ -16,7 +16,7 @@ export function Stats2(props: Stats2Props) {
       aria-label="Key statistics"
       className={`w-full border-b ${resolved.themeClasses.wrapper}`}
     >
-      <BlockLayout layout={resolved.layout} className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+      <BlockLayout layout={resolved.layout} className="cms-page-container">
         {hasItems && (
           <dl className={`grid ${gridClass} gap-4 sm:gap-6`}>
             {resolved.items.map((item, index) => (

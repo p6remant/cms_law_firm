@@ -92,6 +92,16 @@ function sectionContentClass(contentAlign?: SectionContentAlign): string | undef
 }
 
 /**
+ * Slot classes shared by the editor and published render. `cms-section-slot`
+ * marks the empty drop area so the placeholder can be a dotted outline without
+ * the default filled background; the alignment classes are added on top when a
+ * preset is set.
+ */
+function sectionSlotClass(contentAlign?: SectionContentAlign): string {
+  return cn('cms-section-slot', sectionContentClass(contentAlign));
+}
+
+/**
  * Normalizes stored props on read so pages saved before these properties existed
  * still render with the documented defaults.
  */
@@ -180,7 +190,7 @@ function SectionBlockEditor({
             puck={puck}
             zone="items"
             isEditing={puck.isEditing}
-            className={sectionContentClass(resolved.contentAlign)}
+            className={sectionSlotClass(resolved.contentAlign)}
           />
         </div>
       </section>
@@ -200,9 +210,7 @@ function SectionBlockEditor({
           anchorId={resolved.anchorId}
           background={resolved.background}
           backgroundColor={resolved.backgroundColor}
-          heightMode={resolved.heightMode}
           contentAlign={resolved.contentAlign}
-          layout={layout}
           // A Navbar is a landmark only, so it never offers an anchor.
           showAnchor={toolbarLabel !== 'Navbar'}
           onChange={(patch) => {
@@ -215,9 +223,10 @@ function SectionBlockEditor({
 }
 
 /**
- * Section block: a full-width band with an optional anchor id, background,
- * border, radius and a minimum height. Published output is a plain `<section>`;
- * the editor adds the floating toolbar and an anchor chip.
+ * Section block: a band with an optional anchor id, background, border, radius
+ * and a minimum height. Published output is a plain `<section>`; the editor adds
+ * the floating toolbar and an anchor chip. Width comes from the block wrapper,
+ * so a section can be narrowed to a centred band or hug its content.
  */
 export function SectionBlock({ puck, id, items, ...props }: SectionBlockComponentProps) {
   if (!puck.isEditing) {
