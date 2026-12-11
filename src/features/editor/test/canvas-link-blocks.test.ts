@@ -1,8 +1,5 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   attachCanvasLinkNavigationGuard,
   type CanvasLinkNavigationAttempt,
@@ -440,30 +437,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isTemplateNode(value: unknown): value is TemplateNode {
-  return isRecord(value) && typeof value.type === 'string' && isRecord(value.props);
-}
-
-function collectTemplateNodes(nodes: unknown, out: TemplateNode[] = []): TemplateNode[] {
-  if (!Array.isArray(nodes)) {
-    return out;
-  }
-  for (const item of nodes) {
-    if (!isTemplateNode(item)) {
-      continue;
-    }
-    out.push(item);
-    collectTemplateNodes(item.props.content, out);
-  }
-  return out;
-}
-
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const templateAPath = resolve(currentDir, '../templates/template-a.json');
-const templateARaw = JSON.parse(readFileSync(templateAPath, 'utf8')) as {
-  puckData: { content: unknown[] };
-};
-const templateNodes = collectTemplateNodes(templateARaw.puckData.content);
+/** Legacy template nodes; their renderers stay registered so older sites keep working. */
+const templateNodes: TemplateNode[] = [
+  {
+    type: 'NavHeader',
+    props: {
+      brandHref: '#top',
+      brandTitle: 'Law Chambers',
+      ctaHref: '#contact',
+      ctaLabel: 'Contact the Firm',
+      links: [
+        { id: 'firm', label: 'The Firm', href: '#the-firm' },
+        { id: 'practice', label: 'Practice', href: '#practice-areas' },
+      ],
+    },
+  },
+  { type: 'LinkNode', props: { href: '#contact', text: 'Contact the Firm' } },
+  { type: 'LinkNode', props: { href: 'https://nkp.gov.np/', text: 'Official Record' } },
+  {
+    type: 'OrbitalShowcase',
+    props: {
+      centerHref: '#practice-areas',
+      items: [{ id: 'pa-01', label: 'Business & Corporate', href: '#pa-business' }],
+    },
+  },
+  {
+    type: 'AccordionList',
+    props: { items: [{ actionHref: '#contact', actionLabel: 'Inquire' }] },
+  },
+];
 
 void describe('canvas-link-guard across CMS block categories', () => {
   void describe('Header blocks (NavHeader + HeaderBlock)', () => {

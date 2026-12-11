@@ -3,23 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  TEMPLATE_NODE_TYPES,
-  isEditorTemplate,
-  listEditorTemplates,
-  parseEditorTemplate,
-} from '../api/template-api.ts';
-import { resolveContact1Props } from '../utils/contact-utils.ts';
-import {
-  Facebook,
-  Instagram,
-  Linkedin,
-  Pinterest,
-  Twitter,
-  resolveFooter2Props,
-} from '../utils/footer-utils.ts';
-import { isLayoutResizableComponent, isTemplateHeroSliderProps } from '../utils/layout-utils.ts';
-import type { Footer2Props } from '../types.ts';
+import { isEditorTemplate, listEditorTemplates, parseEditorTemplate } from '../api/template-api.ts';
+import { BLOCK_CATEGORIES } from '../components/block-categories.ts';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const templateAPath = resolve(currentDir, '../templates/template-a.json');
@@ -28,25 +13,20 @@ const templateBPath = resolve(currentDir, '../templates/template-b.json');
 const templateARaw: unknown = JSON.parse(readFileSync(templateAPath, 'utf8'));
 const templateBRaw: unknown = JSON.parse(readFileSync(templateBPath, 'utf8'));
 
-interface RawNode {
-  type: string;
-  props: Record<string, unknown>;
-}
+/** Blocks inserted by a parent block rather than from the palette. */
+const NESTED_BLOCK_TYPES = new Set(['ColumnBlock', 'FaqItem', 'LogoBlock']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function collectAllNodes(nodes: unknown, out: RawNode[] = []): RawNode[] {
-  if (!Array.isArray(nodes)) {
-    return out;
-  }
-  for (const entry of nodes) {
-    if (!isRecord(entry) || typeof entry.type !== 'string' || !isRecord(entry.props)) {
-      continue;
-    }
-    out.push({ type: entry.type, props: entry.props });
-    collectAllNodes(entry.props.content, out);
+/** Collects every node type, descending into all slot props. */
+function collectNodeTypes(value: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) {
+    for (const entry of value) collectNodeTypes(entry, out);
+  } else if (isRecord(value)) {
+    if (typeof value.type === 'string' && isRecord(value.props)) out.add(value.type);
+    for (const child of Object.values(value)) collectNodeTypes(child, out);
   }
   return out;
 }
@@ -56,6 +36,16 @@ void describe('editor templates (Template A & Template B)', () => {
     void it('validates both template-a.json and template-b.json with isEditorTemplate', () => {
       assert.strictEqual(isEditorTemplate(templateARaw), true);
       assert.strictEqual(isEditorTemplate(templateBRaw), true);
+    });
+
+    void it('rejects templates with malformed nested nodes', () => {
+      const broken = structuredClone(templateARaw) as {
+        puckData: { content: { props: Record<string, unknown> }[] };
+      };
+      const first = broken.puckData.content[0];
+      assert.ok(first);
+      first.props.content = [{ type: '', props: {} }];
+      assert.strictEqual(isEditorTemplate(broken), false);
     });
 
     void it('normalizes root themeVars onto puckData.root.props for both templates', () => {
@@ -100,178 +90,38 @@ void describe('editor templates (Template A & Template B)', () => {
 
       try {
         const templates = await listEditorTemplates();
-        assert.strictEqual(templates.length, 2);
-        const [first, second] = templates;
-        assert.ok(first);
-        assert.ok(second);
-        assert.strictEqual(first.id, 'template-a');
-        assert.strictEqual(first.name, 'Template A');
-        assert.strictEqual(second.id, 'template-b');
-        assert.strictEqual(second.name, 'Template B');
+        assert.deepStrictEqual(
+          templates.map((template) => [template.id, template.name]),
+          [
+            ['template-a', 'Template A'],
+            ['template-b', 'Template B'],
+          ]
+        );
       } finally {
         globalThis.fetch = originalFetch;
       }
     });
-
-    void it('registers every top-level and nested node type from both templates in TEMPLATE_NODE_TYPES', () => {
-      const templateA = parseEditorTemplate(templateARaw);
-      const templateB = parseEditorTemplate(templateBRaw);
-
-      const allNodesA = collectAllNodes(templateA.puckData.content);
-      const allNodesB = collectAllNodes(templateB.puckData.content);
-
-      assert.ok(allNodesA.length > 20);
-      assert.ok(allNodesB.length > 50);
-
-      for (const node of [...allNodesA, ...allNodesB]) {
-        assert.ok(
-          TEMPLATE_NODE_TYPES.has(node.type),
-          `Expected TEMPLATE_NODE_TYPES to support "${node.type}"`
-        );
-      }
-
-      const bTypes = new Set(allNodesB.map((n) => n.type));
-      for (const expectedType of [
-        'Container',
-        'TextNode',
-        'LinkNode',
-        'ImageNode',
-        'NavHeader',
-        'HeroSlider',
-        'VideoFeatureCard',
-        'ReviewVideoBanner',
-        'ConsultationForm',
-        'TeamGrid',
-        'SkillBars',
-        'CaseStudiesCarousel',
-        'TestimonialCarousel',
-        'AccordionList',
-        'Contact1',
-        'MapEmbed',
-        'NewsletterForm',
-        'ArticleList',
-        'Footer2',
-      ]) {
-        assert.ok(bTypes.has(expectedType), `Expected Template B to contain "${expectedType}"`);
-      }
-    });
   });
 
-  void describe('HeroSlider polymorphism (CMS block vs Template B block)', () => {
-    void it('identifies Template B HeroSlider props without affecting standard CMS HeroSlider', () => {
-      const templateB = parseEditorTemplate(templateBRaw);
-      const bNodes = collectAllNodes(templateB.puckData.content);
-      const heroNode = bNodes.find((n) => n.type === 'HeroSlider');
-      assert.ok(heroNode, 'Expected HeroSlider in Template B');
+  void describe('block composition', () => {
+    const paletteTypes = new Set<string>(
+      BLOCK_CATEGORIES.flatMap((category) => category.items.map((item) => item.name))
+    );
 
-      assert.strictEqual(isTemplateHeroSliderProps(heroNode.props), true);
-      assert.strictEqual(
-        isLayoutResizableComponent(
-          { layout: {} },
-          { type: 'HeroSlider', props: { id: 'hero-exact-1', ...heroNode.props } }
-        ),
-        false
-      );
-
-      const cmsHeroProps = {
-        id: 'cms-hero-1',
-        slides: [
-          {
-            badge: 'LEGAL EXCELLENCE',
-            title: 'Strategic Legal Counsel',
-            description: 'Trusted representation.',
-            ctaLabel: 'Get Started',
-            bgImage: '',
-          },
-        ],
-        showArrows: true,
-        showDots: true,
-        autoScroll: true,
-        autoScrollInterval: 5000,
-        scrollDirection: 'right',
-        align: 'center',
-        theme: 'dark',
-        layout: { padding: '0px' },
-      };
-
-      assert.strictEqual(isTemplateHeroSliderProps(cmsHeroProps), false);
-      assert.strictEqual(
-        isLayoutResizableComponent({ layout: {} }, { type: 'HeroSlider', props: cmsHeroProps }),
-        true
-      );
-    });
-  });
-
-  void describe('Template B Contact1 and Footer2 block compatibility', () => {
-    void it('resolves Contact1 subjectLabel and 80px layout from template-b.json', () => {
-      const templateB = parseEditorTemplate(templateBRaw);
-      const bNodes = collectAllNodes(templateB.puckData.content);
-      const contactNode = bNodes.find((n) => n.type === 'Contact1');
-      assert.ok(contactNode, 'Expected Contact1 in Template B');
-
-      const resolved = resolveContact1Props(contactNode.props);
-      assert.strictEqual(resolved.heading, 'Leave us your info');
-      assert.strictEqual(resolved.eyebrow, undefined);
-      assert.strictEqual(resolved.subjectLabel, 'Subject*');
-      assert.strictEqual(resolved.layout.padding, '80px');
-      assert.strictEqual(resolved.submitMode, 'action');
-      assert.strictEqual(resolved.actionType, 'contact');
-    });
-
-    void it('resolves Footer2 logo, 80px layout, and all 5 social platform icons from template-b.json', () => {
-      const templateB = parseEditorTemplate(templateBRaw);
-      const bNodes = collectAllNodes(templateB.puckData.content);
-      const footerNode = bNodes.find((n) => n.type === 'Footer2');
-      assert.ok(footerNode, 'Expected Footer2 in Template B');
-
-      const resolved = resolveFooter2Props(footerNode.props);
-      assert.strictEqual(resolved.logoText, 'Cognia');
-      assert.strictEqual(
-        resolved.logoUrl,
-        'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg'
-      );
-      assert.strictEqual(resolved.layout.padding, '80px');
-      assert.strictEqual(resolved.showNewsletter, false);
-      assert.strictEqual(resolved.showBackToTop, false);
-      assert.strictEqual(resolved.socialLinks.length, 5);
-      assert.deepStrictEqual(
-        resolved.socialLinks.map((s) => s.icon),
-        [Facebook, Linkedin, Pinterest, Twitter, Instagram]
-      );
-
-      // Clearing logoUrl in Puck sidebar overrides brandLogo fallback cleanly
-      const clearedLogo = resolveFooter2Props({
-        ...(footerNode.props as Partial<Footer2Props>),
-        logoUrl: '',
-      });
-      assert.strictEqual(clearedLogo.logoUrl, undefined);
-    });
-  });
-
-  void describe('Puck registration & renderer coverage for all template node types', () => {
-    void it('registers every TEMPLATE_NODE_TYPES entry in puck-config.tsx and TemplateNodeRenderer.tsx', () => {
-      const puckConfigSource = readFileSync(
-        resolve(currentDir, '../config/puck-config.tsx'),
-        'utf8'
-      );
-      const rendererSource = readFileSync(
-        resolve(currentDir, '../components/TemplateNodeRenderer.tsx'),
-        'utf8'
-      );
-
-      for (const nodeType of TEMPLATE_NODE_TYPES) {
-        assert.ok(
-          puckConfigSource.includes(`${nodeType}:`),
-          `Expected ${nodeType} to be registered in puck-config.tsx`
-        );
-        if (nodeType === 'Contact1' || nodeType === 'Footer2') {
-          continue;
+    for (const [name, raw] of [
+      ['Template A', templateARaw],
+      ['Template B', templateBRaw],
+    ] as const) {
+      void it(`builds ${name} only from editor blocks`, () => {
+        const types = collectNodeTypes(parseEditorTemplate(raw).puckData.content);
+        assert.ok(types.has('SectionBlock'));
+        for (const type of types) {
+          assert.ok(
+            paletteTypes.has(type) || NESTED_BLOCK_TYPES.has(type),
+            `${name} uses "${type}", which is not an editor block`
+          );
         }
-        assert.ok(
-          rendererSource.includes(`case '${nodeType}':`),
-          `Expected ${nodeType} to be handled in TemplateNodeRenderer.tsx switch`
-        );
-      }
-    });
+      });
+    }
   });
 });

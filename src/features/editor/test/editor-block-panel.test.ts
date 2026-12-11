@@ -14,7 +14,7 @@ void describe('editor block panel', () => {
   void it('groups the requested draggable blocks into their palette categories', () => {
     assert.deepEqual(
       BLOCK_CATEGORIES.map((category) => category.label),
-      ['Basic', 'Forms', 'Extra', 'Layout']
+      ['Basic', 'Forms', 'Extra', 'Widgets', 'Layout']
     );
 
     const categoryItems = (id: string) =>
@@ -41,7 +41,14 @@ void describe('editor block panel', () => {
       'Submit button',
       'Label',
     ]);
-    assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion']);
+    assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion', 'FAQ List']);
+    assert.deepEqual(categoryItems('widgets'), [
+      'Carousel',
+      'Tabs',
+      'Marquee',
+      'Progress Bar',
+      'Orbit',
+    ]);
     assert.deepEqual(categoryItems('layout'), ['Row & Stack', 'Column']);
     const paletteItems = BLOCK_CATEGORIES.flatMap((category) => category.items);
     const basicItems = BLOCK_CATEGORIES.find((category) => category.id === 'basic')?.items ?? [];

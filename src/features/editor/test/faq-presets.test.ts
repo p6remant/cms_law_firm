@@ -280,13 +280,13 @@ void describe('faq row markup', () => {
         children: createElement('div'),
       })
     );
-    assert.match(separated, /border-t border-neutral-200/);
+    assert.match(separated, /border-t border-\[var\(--faq-line,#e5e5e5\)\]/);
     assert.match(separated, /mt-10/);
 
     const flush = renderToStaticMarkup(
       createElement(FaqListChrome, { children: createElement('div') })
     );
-    assert.match(flush, /border-t border-neutral-200/);
+    assert.match(flush, /border-t border-\[var\(--faq-line,#e5e5e5\)\]/);
     assert.doesNotMatch(flush, /mt-10/);
   });
 });
@@ -313,14 +313,14 @@ void describe('faq registration', () => {
     }
   });
 
-  void it('registers the internal row blocks but keeps them out of the palette', () => {
+  void it('offers the FAQ list in the palette but keeps its internal rows out', () => {
     assert.match(blockComponentsSource, /FaqList:\s*\{/);
     assert.match(blockComponentsSource, /FaqItem:\s*\{/);
 
     const paletteNames = BLOCK_CATEGORIES.flatMap((category) =>
       category.items.map((item) => item.name)
     );
-    assert.ok(!paletteNames.includes('FaqList'));
+    assert.ok(paletteNames.includes('FaqList'));
     assert.ok(!paletteNames.includes('FaqItem'));
     assert.ok(!puckConfigSource.includes("'FaqList'"));
     assert.ok(!puckConfigSource.includes("'FaqItem'"));
