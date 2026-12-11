@@ -14,12 +14,12 @@ type FaqListComponentProps = FaqListContentProps & {
   puck: PuckContext;
 };
 
-function FaqListPublic({ items, separated }: FaqListContentProps) {
+function FaqListPublic({ items, ...chrome }: FaqListContentProps) {
   const Items = items;
   const { rootRef, value } = useFaqAccordionState();
 
   return (
-    <FaqListChrome separated={separated} rootRef={rootRef}>
+    <FaqListChrome {...chrome} rootRef={rootRef}>
       <FaqAccordionContext.Provider value={value}>
         {Items ? <Items /> : null}
       </FaqAccordionContext.Provider>
@@ -27,11 +27,16 @@ function FaqListPublic({ items, separated }: FaqListContentProps) {
   );
 }
 
-function FaqListEditor({ puck, separated }: FaqListComponentProps) {
+function FaqListEditor({ puck, separated, dividerColor, iconColor }: FaqListComponentProps) {
   const { rootRef, value } = useFaqAccordionState();
 
   return (
-    <FaqListChrome separated={separated} rootRef={rootRef}>
+    <FaqListChrome
+      separated={separated}
+      dividerColor={dividerColor}
+      iconColor={iconColor}
+      rootRef={rootRef}
+    >
       <FaqAccordionContext.Provider value={value}>
         <PuckSlot puck={puck} zone="items" minEmptyHeight={120} />
       </FaqAccordionContext.Provider>
@@ -40,12 +45,12 @@ function FaqListEditor({ puck, separated }: FaqListComponentProps) {
 }
 
 /**
- * Question list of the FAQ presets.
+ * FAQ question list.
  *
- * Each row is a `FaqItem` whose question and answer are inline Text blocks, so
- * all copy is edited directly on the canvas. Rows are added, reordered and
- * removed from the block's inspector list. The list owns the separators and the
- * single-open behaviour, and stays out of both palettes.
+ * Each row is a `FaqItem` whose question and answer slots hold blocks, so all
+ * copy is edited directly on the canvas. Rows are added, reordered and removed
+ * from the block's inspector list. The list owns the separators and the
+ * single-open behaviour.
  */
 export function FaqList({ puck, ...props }: FaqListComponentProps) {
   if (!puck.isEditing) {

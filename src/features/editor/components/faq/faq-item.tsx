@@ -20,7 +20,7 @@ type FaqItemComponentProps = FaqItemContentProps & {
 };
 
 const CHEVRON_BUTTON_CLASS =
-  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-neutral-600 transition hover:bg-neutral-100 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
+  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-(--faq-icon,#525252) transition hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 
 /**
  * Disclosure markup shared by the editor and the published page. The question
@@ -46,7 +46,7 @@ function FaqRow({
   const questionId = `${itemId}-faq-question`;
 
   return (
-    <div className="border-b border-neutral-200" data-faq-item={itemId}>
+    <div className="border-b border-(--faq-line,#e5e5e5)" data-faq-item={itemId}>
       <div className="flex items-start justify-between gap-4 py-5">
         {/* The trigger is named by the question it discloses, so a screen
             reader announces the question with the button. */}
@@ -117,9 +117,8 @@ function FaqItemEditor({ id, puck }: { id: string; puck: PuckContext }) {
 }
 
 /**
- * One question of an FAQ preset: an inline Text question plus a disclosure
- * panel holding the inline Text answer. The row is internal to the presets and
- * stays out of both palettes.
+ * One FAQ row: a question slot plus a disclosure panel holding the answer slot.
+ * Rows are added from the parent list's inspector.
  */
 export function FaqItem({ id, puck, ...props }: FaqItemComponentProps) {
   const fallbackId = useId();
