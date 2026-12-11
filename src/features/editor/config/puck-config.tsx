@@ -7,7 +7,6 @@ import { blockComponents, sectionComponentConfig } from '@/features/editor/confi
 import { Contact1 } from '@/features/editor/components/contact';
 import { CTA1, CTA2 } from '@/features/editor/components/cta';
 import { FAQ1, FAQ2 } from '@/features/editor/components/faq';
-import { Feature2 } from '@/features/editor/components/feature';
 import {
   ClientPartnerBlock,
   HeaderBlock,
@@ -110,9 +109,8 @@ import { DEFAULT_FOOTER_2_DATA, DEFAULT_FOOTER_SIMPLE_DATA } from '../utils/foot
 import { DEFAULT_CTA1_DATA, DEFAULT_CTA2_DATA } from '../utils/cta-utils';
 import { DEFAULT_FAQ1_DATA, DEFAULT_FAQ2_DATA } from '../utils/faq-utils';
 import { DEFAULT_STATS1_DATA, DEFAULT_STATS2_DATA } from '../utils/stats-utils';
-import { DEFAULT_FEATURE2_DATA } from '../utils/feature-utils';
-import { featureItemsField } from '@/features/editor/config/feature-fields';
 import { FEATURE1_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature1-preset';
+import { FEATURE2_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature2-preset';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
 import {
   MAX_BLOCK_WIDTH_PERCENT,
@@ -299,11 +297,6 @@ const statItemsField: CustomField<StatItem[]> = createRepeaterField<StatItem>({
   ],
 });
 
-const FEATURE_MEDIA_POSITION_OPTIONS: { label: string; value: 'left' | 'right' }[] = [
-  { label: 'Left', value: 'left' },
-  { label: 'Right', value: 'right' },
-];
-
 const headerNavItemsField: CustomField<NavItem[]> = createRepeaterField<NavItem>({
   label: 'Navigation Links',
   defaultItem: { label: 'New link', href: '#section' },
@@ -431,7 +424,7 @@ const puckCategories: PuckConfig['categories'] = {
   },
   sections: {
     title: 'Sections',
-    components: ['Feature2', 'TeamSection', 'CTA1', 'CTA2', 'FAQ1', 'FAQ2'],
+    components: ['TeamSection', 'CTA1', 'CTA2', 'FAQ1', 'FAQ2'],
   },
   layout: {
     title: 'Layout',
@@ -2125,47 +2118,10 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   Feature2: {
+    ...sectionComponentConfig,
     label: 'Features Split',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      badge: { type: 'text', label: 'Badge' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      items: featureItemsField,
-      mediaPosition: {
-        type: 'radio',
-        label: 'Media Position',
-        options: FEATURE_MEDIA_POSITION_OPTIONS,
-      },
-      imageUrl: { type: 'text', label: 'Image URL' },
-      imageAlt: { type: 'text', label: 'Image Alt Text' },
-      ctaButton: createCTAButtonField('CTA Button'),
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.badge}
-            {fields.heading}
-            {fields.description}
-            {fields.items}
-            {fields.ctaButton}
-            {fields.imageUrl}
-            {fields.imageAlt}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.mediaPosition}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FEATURE2_DATA,
-    render: (props) => <Feature2 {...props} />,
+    defaultProps: FEATURE2_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Features Split" />,
   },
 
   Contact1: {

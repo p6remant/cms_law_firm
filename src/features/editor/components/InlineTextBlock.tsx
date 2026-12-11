@@ -196,12 +196,21 @@ function resolveReadabilityStyle(
  * and line height so the generic `leading-7` never wins. A scale applies until
  * the author picks an explicit font size from the inline toolbar.
  */
-const SIZE_PRESET_CLASSES: Record<'section-title' | 'card-title' | 'card-body', string> = {
+const SIZE_PRESET_CLASSES: Record<
+  'section-title' | 'card-title' | 'card-body' | 'feature-row-title' | 'feature-row-body',
+  string
+> = {
   'section-title':
     'text-2xl font-semibold leading-8 sm:text-3xl sm:leading-9 lg:text-4xl lg:leading-10',
   'card-title': 'text-base font-semibold leading-6 sm:text-lg sm:leading-7',
   'card-body': 'text-sm leading-relaxed sm:text-base',
+  'feature-row-title': 'text-base font-semibold leading-6',
+  'feature-row-body': 'text-sm leading-relaxed',
 };
+
+/** Bordered pill used by preset badges; the label hugs its copy. */
+const CHIP_CLASS =
+  'inline-flex w-fit max-w-full items-center border border-neutral-200 bg-neutral-100 px-3 py-1';
 
 /**
  * Returns the preset class list, or `undefined` when a fixed font size wins.
@@ -255,6 +264,7 @@ function InlineTextEditor({
   maxWidthPx,
   textTransform,
   sizePreset,
+  chip,
   as,
   layout,
   toolbarVariant = 'full',
@@ -320,6 +330,13 @@ function InlineTextEditor({
     optimisticFontSizePx
   );
   const usesSizePreset = presetClass !== undefined;
+  // A chip hugs its label on one line; a link hugs its text; plain text fills
+  // the block so alignment and max-width props keep working.
+  const displayClass = chip
+    ? CHIP_CLASS
+    : isLinkBlock
+      ? 'inline-block w-fit max-w-full'
+      : 'block w-full';
   const TextTag = resolveTextTag(as);
   const displayedFontSize = draftFontSize ?? String(activeFontSizePx);
   const activeAlign = resolveBlockAlignment(optimisticAlign ?? align);
@@ -948,9 +965,10 @@ function InlineTextEditor({
               ...resolveReadabilityStyle(maxWidthPx, textTransform),
             }}
             className={cn(
-              'cms-inline-text rounded-xs px-1 text-slate-700 ring-1 ring-sky-500 outline-none',
+              'cms-inline-text rounded-xs text-slate-700 ring-1 ring-sky-500 outline-none',
               usesSizePreset ? presetClass : 'leading-7',
-              isLinkBlock ? 'cms-link-editable inline-block w-fit max-w-full' : 'block w-full',
+              chip ? CHIP_CLASS : cn('px-1', displayClass),
+              isLinkBlock && 'cms-link-editable',
               getTextAlignClass(activeAlign)
             )}
           />
@@ -983,7 +1001,7 @@ function InlineTextEditor({
             const previewClassName = cn(
               'cms-inline-text text-slate-700',
               usesSizePreset ? presetClass : 'leading-7',
-              isLinkBlock ? 'inline-block w-fit max-w-full' : 'block w-full',
+              displayClass,
               getTextAlignClass(previewRenderState.align)
             );
 
@@ -1059,6 +1077,11 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
     );
     const usesSizePreset = presetClass !== undefined;
     const TextTag = resolveTextTag(props.as);
+    const displayClass = props.chip
+      ? CHIP_CLASS
+      : isLinkBlock
+        ? 'inline-block w-fit max-w-full'
+        : 'block w-full';
 
     const renderProps =
       renderState.mode === 'html'
@@ -1085,7 +1108,7 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
     const className = cn(
       'cms-inline-text text-slate-700',
       usesSizePreset ? presetClass : 'leading-7',
-      isLinkBlock ? 'inline-block w-fit max-w-full' : 'block w-full',
+      displayClass,
       getTextAlignClass(renderState.align)
     );
 

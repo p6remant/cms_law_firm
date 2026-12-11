@@ -33,7 +33,7 @@ void describe('editor block panel', () => {
       'Map',
       'Icon',
     ]);
-    assert.deepEqual(categoryItems('sections'), ['Features Grid']);
+    assert.deepEqual(categoryItems('sections'), ['Features Grid', 'Features Split']);
     assert.deepEqual(categoryItems('forms'), [
       'Form',
       'Input',
@@ -70,6 +70,7 @@ void describe('editor block panel', () => {
       Navbar: 'navbar.svg',
       AccordionGroupBlock: 'accordion-group.svg',
       Feature1: 'section.svg',
+      Feature2: 'layout-2-columns-50-50.svg',
     };
     for (const [componentName, iconFile] of Object.entries(blockIconFiles)) {
       const items = nonLayoutItems.filter((item) => item.name === componentName);

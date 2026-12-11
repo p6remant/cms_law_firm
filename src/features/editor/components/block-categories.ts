@@ -10,6 +10,7 @@ import {
   inputIcon,
   labelIcon,
   layoutOneColumnIcon,
+  layoutTwoColumnsFiftyFiftyIcon,
   linkIcon,
   mapIcon,
   navbarIcon,
@@ -61,11 +62,14 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
     ],
   },
   {
-    // Built from the same blocks as the rest of the palette, so it can be
-    // inserted from the Block panel alone.
+    // Presets assembled from palette blocks. They live here (not in the Design
+    // panel) so the Block-only public editor can insert them too.
     id: 'sections',
     label: 'Sections',
-    items: [{ name: 'Feature1', label: 'Features Grid', icon: sectionIcon }],
+    items: [
+      { name: 'Feature1', label: 'Features Grid', icon: sectionIcon },
+      { name: 'Feature2', label: 'Features Split', icon: layoutTwoColumnsFiftyFiftyIcon },
+    ],
   },
   {
     id: 'forms',

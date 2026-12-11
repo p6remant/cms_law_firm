@@ -577,12 +577,24 @@ export type TextProps = WithLayout<{
   textTransform?: 'none' | 'uppercase';
   /**
    * Named type scale. A preset renders through responsive classes instead of a
-   * fixed pixel size: `section-title` is the 24/30/36px band heading, while
-   * `card-title` and `card-body` are the feature-card pair.
+   * fixed pixel size: `section-title` is the 24/30/36px band heading,
+   * `card-title` and `card-body` are the feature-card pair, and
+   * `feature-row-title` / `feature-row-body` are the split-row pair.
    */
-  sizePreset?: 'none' | 'section-title' | 'card-title' | 'card-body';
+  sizePreset?:
+    | 'none'
+    | 'section-title'
+    | 'card-title'
+    | 'card-body'
+    | 'feature-row-title'
+    | 'feature-row-body';
   /** Semantic element used for the text. Defaults to `div`. */
   as?: 'div' | 'p' | 'h1' | 'h2' | 'h3';
+  /**
+   * Renders the text as a pill: an inline bordered chip instead of a full-width
+   * block. Used by preset badges, where the label should hug its copy.
+   */
+  chip?: boolean;
 }>;
 
 export type RichTextProps = WithLayout<{
@@ -1005,12 +1017,6 @@ export type FeatureIconName =
   | 'bar-chart'
   | 'check-circle';
 
-export type FeatureItem = {
-  icon?: FeatureIconName;
-  title: string;
-  description: string;
-};
-
 export type Feature1Props = SectionBlockProps;
 
 /**
@@ -1030,17 +1036,24 @@ export type FeatureCardProps = {
   items: Slot;
 };
 
-export type Feature2Props = WithLayout<{
-  theme: 'dark' | 'light';
-  badge?: string;
-  heading: string;
-  description?: string;
-  items: FeatureItem[];
-  mediaPosition: 'left' | 'right';
-  imageUrl?: string;
-  imageAlt?: string;
-  ctaButton?: CTAButtonProps;
-}>;
+export type Feature2Props = SectionBlockProps;
+
+/**
+ * One row of the Features Split list. The icon is row data; the title and
+ * description are nested Text blocks so authors can edit them inline.
+ */
+export type FeatureHighlightProps = {
+  icon?: FeatureIconName;
+  items: Slot;
+};
+
+/**
+ * Row list used by the Features Split preset. It is a container block: every
+ * row is a `FeatureHighlight` whose copy is inline Text blocks.
+ */
+export type FeatureHighlightListProps = {
+  items: Slot;
+};
 
 export type EditorComponentProps = {
   Header: HeaderProps;
@@ -1102,6 +1115,8 @@ export type EditorComponentProps = {
   FeatureCard: FeatureCardProps;
   FeatureCards: FeatureCardsProps;
   Feature2: Feature2Props;
+  FeatureHighlight: FeatureHighlightProps;
+  FeatureHighlightList: FeatureHighlightListProps;
   Contact1: Contact1Props;
 };
 

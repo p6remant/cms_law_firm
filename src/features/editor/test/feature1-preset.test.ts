@@ -285,7 +285,10 @@ void describe('features grid registration', () => {
 
   void it('manages the cards from the inspector, not the canvas', () => {
     // The grid renders only the slot; adding cards is an inspector action.
-    assert.match(blockComponentsSource, /renderFields:\s*\(\)\s*=>\s*<FeatureCardListField\s*\/>/);
+    assert.match(
+      blockComponentsSource,
+      /renderFields:\s*\(\)\s*=>\s*\(\s*<SlotBlockListField[\s\S]*?componentType="FeatureCard"[\s\S]*?\)/
+    );
     assert.ok(!featureCardsSource.includes('Add card'));
   });
 
@@ -295,9 +298,12 @@ void describe('features grid registration', () => {
     assert.ok(sections, 'the Block palette should have a Sections group');
     assert.deepEqual(
       sections.items.map((item) => [item.name, item.label]),
-      [['Feature1', 'Features Grid']]
+      [
+        ['Feature1', 'Features Grid'],
+        ['Feature2', 'Features Split'],
+      ]
     );
-    // The feature grid no longer lives in the Design (prebuilt templates) panel.
+    // The feature presets no longer live in the Design (prebuilt templates) panel.
     const designCategory = /sections:\s*\{[^}]*\}/.exec(puckConfigSource);
     assert.ok(designCategory);
     assert.ok(!designCategory[0].includes("'Feature1'"));

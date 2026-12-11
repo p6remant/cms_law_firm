@@ -63,6 +63,8 @@ import type {
   ColumnsProps,
   FeatureCardsProps,
   FeatureCardProps,
+  FeatureHighlightListProps,
+  FeatureHighlightProps,
   GridBlockProps,
   NavLinkItem,
   NavLinksBlockProps,
@@ -96,8 +98,14 @@ import {
 } from '@/editor-kit/blocks/column/box-defaults';
 import { NAVBAR_DEFAULT_PROPS } from '@/editor-kit/blocks/navbar/navbar-preset';
 import { FEATURE_CARD_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature-card-preset';
-import { FeatureCard, FeatureCards } from '@/features/editor/components/feature';
-import { FeatureCardListField } from '@/features/editor/components/feature/feature-card-list-field';
+import { FEATURE_HIGHLIGHT_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature2-preset';
+import {
+  FeatureCard,
+  FeatureCards,
+  FeatureHighlight,
+  FeatureHighlightList,
+} from '@/features/editor/components/feature';
+import { SlotBlockListField } from '@/features/editor/components/feature/slot-block-list-field';
 import { FEATURE_ICON_OPTIONS } from '@/features/editor/config/feature-fields';
 import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
 import { createRepeaterField } from '@/features/editor/config/repeater-field';
@@ -1871,8 +1879,9 @@ export const blockComponents: PuckConfig['components'] = {
     render: (props) => <AccordionBlock {...props} />,
   },
   /**
-   * Internal preset blocks of the Features Grid: the card grid and one card.
-   * Both stay out of the palettes and are only composed inside `Feature1`.
+   * Internal preset blocks of the feature presets: the card grid and one card
+   * for Features Grid, the row list and one row for Features Split. All four
+   * stay out of the palettes and are only composed inside their preset.
    */
   FeatureCards: {
     label: 'Feature cards',
@@ -1881,7 +1890,14 @@ export const blockComponents: PuckConfig['components'] = {
     },
     // The slot has no inspector UI of its own, so the panel lists the cards and
     // dispatches add / duplicate / reorder / delete against the live tree.
-    renderFields: () => <FeatureCardListField />,
+    renderFields: () => (
+      <SlotBlockListField
+        label="Cards"
+        componentType="FeatureCard"
+        itemNoun="card"
+        itemLabel="Card"
+      />
+    ),
     defaultProps: {
       items: [],
     },
@@ -1899,5 +1915,40 @@ export const blockComponents: PuckConfig['components'] = {
     },
     defaultProps: FEATURE_CARD_DEFAULT_PROPS,
     render: ((props) => <FeatureCard {...props} />) satisfies PuckComponent<FeatureCardProps>,
+  },
+  FeatureHighlightList: {
+    label: 'Feature rows',
+    fields: {
+      items: { type: 'slot', label: 'Rows', allow: ['FeatureHighlight'] },
+    },
+    renderFields: () => (
+      <SlotBlockListField
+        label="Rows"
+        componentType="FeatureHighlight"
+        itemNoun="row"
+        itemLabel="Row"
+      />
+    ),
+    defaultProps: {
+      items: [],
+    },
+    render: ((props) => (
+      <FeatureHighlightList {...props} />
+    )) satisfies PuckComponent<FeatureHighlightListProps>,
+  },
+  FeatureHighlight: {
+    label: 'Feature row',
+    fields: {
+      icon: {
+        type: 'select',
+        label: 'Icon',
+        options: FEATURE_ICON_OPTIONS,
+      },
+      items: { type: 'slot', label: 'Row text', allow: ['Text'] },
+    },
+    defaultProps: FEATURE_HIGHLIGHT_DEFAULT_PROPS,
+    render: ((props) => (
+      <FeatureHighlight {...props} />
+    )) satisfies PuckComponent<FeatureHighlightProps>,
   },
 };
