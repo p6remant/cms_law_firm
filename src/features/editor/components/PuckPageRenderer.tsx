@@ -5,6 +5,7 @@ import { getWebsite } from '@/features/editor/api/website-api';
 import type { PuckPageData } from '@/features/editor/types';
 import { isPreviewOrEditorContext } from '@/features/editor/utils/form-utils';
 import { migrateLegacyColumnsData } from '@/features/editor/utils/columns-utils';
+import { migrateLegacyFaqData } from '@/features/editor/utils/faq-utils';
 import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
   DEFAULT_PAGE_DATA,
@@ -79,8 +80,9 @@ export function PuckPageRenderer({
   }, [data]);
 
   const resolvedIsPreview = isPreview ?? isPreviewOrEditorContext();
-  // Preview renders published data directly, so migrate legacy Columns here too.
-  const resolvedData = useMemo(() => migrateLegacyColumnsData(data), [data]);
+  // Preview renders published data directly, so migrate legacy Columns and FAQ
+  // lists here too. Local drafts load from storage without normalization.
+  const resolvedData = useMemo(() => migrateLegacyFaqData(migrateLegacyColumnsData(data)), [data]);
   const trimmedWebsiteId = websiteId?.trim() ?? '';
   const renderMetadata = useMemo<Record<string, unknown>>(
     () => ({

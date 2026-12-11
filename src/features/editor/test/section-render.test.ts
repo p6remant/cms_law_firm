@@ -317,4 +317,12 @@ void describe('published section markup', () => {
 
     assert.match(markup, /min-height:100svh/);
   });
+
+  void it('drops sections hidden from the toolbar out of preview and the site', () => {
+    assert.equal(publicSection({ hiddenOnSite: true }), '');
+
+    assert.match(publicSection({ hiddenOnSite: false }), /^<section /);
+    // Pages saved before the flag existed keep rendering.
+    assert.match(publicSection({}), /^<section /);
+  });
 });

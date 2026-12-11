@@ -216,14 +216,6 @@
   -webkit-user-select: none !important;
 }
 
-/* FAQ disclosure chevron: the same opt-in, so rows expand on the canvas. */
-[data-puck-component] [data-faq-toggle='true'],
-[data-puck-component] [data-faq-toggle='true'] * {
-  pointer-events: auto !important;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-}
-
 /* Team carousel arrows and dots: clickable while composing the section. */
 [data-puck-component] [data-team-carousel-control='true'],
 [data-puck-component] [data-team-carousel-control='true'] * {

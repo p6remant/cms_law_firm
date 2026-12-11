@@ -8,7 +8,7 @@ import pluginRouter from '@tanstack/eslint-plugin-router';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 
 export default defineConfig([
-  globalIgnores(['dist', 'src/routeTree.gen.ts']),
+  globalIgnores(['dist', 'tmp-harness', 'src/routeTree.gen.ts']),
   {
     extends: [
       js.configs.recommended,

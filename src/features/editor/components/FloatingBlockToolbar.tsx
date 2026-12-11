@@ -65,6 +65,11 @@ type FloatingBlockToolbarProps = {
   componentId?: string;
   /** Arrow direction for the reorder buttons. Defaults to vertical. */
   moveAxis?: 'vertical' | 'horizontal';
+  /**
+   * Extra block actions placed between the reorder buttons and Duplicate, so a
+   * block can add state toggles without forking the toolbar.
+   */
+  extraActions?: ReactNode;
   onDuplicate?: () => void;
   onDelete?: () => void;
   children: ReactNode;
@@ -85,6 +90,7 @@ export function FloatingBlockToolbar({
   label,
   componentId,
   moveAxis = 'vertical',
+  extraActions,
   onDuplicate,
   onDelete,
   children,
@@ -244,7 +250,7 @@ export function FloatingBlockToolbar({
 
       {children}
 
-      {componentId || onDuplicate || onDelete ? (
+      {componentId || extraActions || onDuplicate || onDelete ? (
         <>
           <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
           {componentId ? (
@@ -285,6 +291,7 @@ export function FloatingBlockToolbar({
               </button>
             </>
           ) : null}
+          {extraActions}
           {onDuplicate ? (
             <button
               type="button"

@@ -13,6 +13,17 @@ export type ResolvedVideoSource = {
   errorMessage?: string;
 };
 
+/** Result of a URL typed into a media toolbar or inspector field. */
+export type MediaUrlInputResult = {
+  valid: boolean;
+  /**
+   * The trimmed URL to store. An empty string clears the media, which is why
+   * blank input counts as valid instead of as an error.
+   */
+  url: string;
+  errorMessage?: string;
+};
+
 const ACCEPTED_MIME_PREFIXES: Record<MediaType, string[]> = {
   video: ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'],
   image: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/avif'],
@@ -179,6 +190,73 @@ export function resolveVideoAutoplay(
 ): VideoAutoplay {
   if (autoplay) return autoplay;
   return legacyAutoPlayOnScroll ? 'in-view' : 'off';
+}
+
+const IMAGE_DATA_URL_PREFIX = 'data:image/';
+
+/**
+ * Validates an image URL typed by hand. Accepts absolute http(s) URLs,
+ * root-relative paths, blob URLs and image data URLs; rejects other schemes
+ * (`javascript:`, `data:text/html`, …) so a pasted string cannot become an
+ * active payload. The stored value keeps the user's text rather than a
+ * normalised form, so the inspector shows exactly what was entered.
+ */
+export function resolveImageUrlInput(rawUrl?: string): MediaUrlInputResult {
+  const trimmed = rawUrl?.trim() ?? '';
+  if (!trimmed) {
+    return { valid: true, url: '' };
+  }
+
+  if (trimmed.startsWith('data:')) {
+    return trimmed.toLowerCase().startsWith(IMAGE_DATA_URL_PREFIX)
+      ? { valid: true, url: trimmed }
+      : {
+          valid: false,
+          url: '',
+          errorMessage: 'Only image data URLs are supported.',
+        };
+  }
+
+  if (trimmed.startsWith('blob:') || trimmed.startsWith('/')) {
+    return { valid: true, url: trimmed };
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return { valid: true, url: trimmed };
+    }
+  } catch {
+    // Fall through to the error below.
+  }
+
+  return {
+    valid: false,
+    url: '',
+    errorMessage: 'Enter an https:// or /path image URL.',
+  };
+}
+
+/**
+ * Validates a video URL typed by hand, reusing the playback resolver so the
+ * field accepts exactly the links the block can play: MP4/WebM/OGG files,
+ * YouTube and Vimeo pages, and absolute http(s) video URLs.
+ */
+export function resolveVideoUrlInput(rawUrl?: string): MediaUrlInputResult {
+  const trimmed = rawUrl?.trim() ?? '';
+  if (!trimmed) {
+    return { valid: true, url: '' };
+  }
+
+  if (!resolveVideoSource(trimmed).isValid) {
+    return {
+      valid: false,
+      url: '',
+      errorMessage: 'Enter an MP4/WebM URL or a YouTube/Vimeo link.',
+    };
+  }
+
+  return { valid: true, url: trimmed };
 }
 
 export function getVideoAspectRatioClass(aspectRatio?: VideoAspectRatio): string {
