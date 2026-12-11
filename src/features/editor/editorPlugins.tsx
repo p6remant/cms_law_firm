@@ -1,13 +1,13 @@
 import { blocksPlugin, outlinePlugin, type Plugin } from '@puckeditor/core';
 import { LayoutTemplate } from 'lucide-react';
 
-const puckTemplatePlugin = blocksPlugin({
-  label: 'Template',
+const puckDesignPlugin = blocksPlugin({
+  label: 'Design',
   icon: <LayoutTemplate />,
 });
 
-export const editorTemplatePlugin: Plugin = {
-  ...puckTemplatePlugin,
+export const editorDesignPlugin: Plugin = {
+  ...puckDesignPlugin,
   name: 'editor-templates',
 };
 

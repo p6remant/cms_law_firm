@@ -1,20 +1,17 @@
 import { type ComponentType, type CSSProperties } from 'react';
 import type { CustomField } from '@puckeditor/core';
-import { FieldTab, type ArrayField, type ObjectField, type PuckContext } from '@puckeditor/core';
+import { FieldTab, type ArrayField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { BlockWidthWrapper } from '@/features/editor/components/BlockWidthWrapper';
-import { blockComponents } from '@/features/editor/config/block-components';
+import { blockComponents, sectionComponentConfig } from '@/features/editor/config/block-components';
 import { Contact1 } from '@/features/editor/components/contact';
-import { CTA1, CTA2 } from '@/features/editor/components/cta';
-import { FAQ1, FAQ2 } from '@/features/editor/components/faq';
-import { Feature1, Feature2 } from '@/features/editor/components/feature';
 import {
   ClientPartnerBlock,
   HeaderBlock,
   HeroSliderBlock,
   ImageBlock,
   // PdfBlock,
-  TeamSliderBlock,
+  SectionBlock,
   VideoBlock,
 } from '@/features/editor/components/blocks';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
@@ -70,22 +67,12 @@ import {
   SCROLL_DIRECTION_OPTIONS,
   SOCIAL_PLATFORM_OPTIONS,
   SPACING_OPTIONS,
-  TEAM_CARDS_PER_VIEW_OPTIONS,
-  TEAM_IMAGE_SHAPE_OPTIONS,
   VIDEO_ASPECT_RATIO_OPTIONS,
   VIDEO_AUTOPLAY_OPTIONS,
 } from '@/features/editor/config/field-options';
 import { createMediaUploadField } from '@/features/editor/config/media-field';
 import {
   type CmsEditorComponentProps,
-  type CTAActionType,
-  type CTAButtonProps,
-  type CTAButtonVariant,
-  type CTAFeatureItem,
-  type FAQContactCTAProps,
-  type FAQItem,
-  type FeatureIconName,
-  type FeatureItem,
   type FooterColumn,
   type FooterLinkItem,
   type HeroSlideItem,
@@ -108,14 +95,14 @@ import {
 } from '@/features/editor/types';
 import { DEFAULT_PAGE_DATA } from '../utils/editor-storage';
 import { DEFAULT_FOOTER_2_DATA, DEFAULT_FOOTER_SIMPLE_DATA } from '../utils/footer-utils';
-import { DEFAULT_CTA1_DATA, DEFAULT_CTA2_DATA } from '../utils/cta-utils';
-import { DEFAULT_FAQ1_DATA, DEFAULT_FAQ2_DATA } from '../utils/faq-utils';
 import { DEFAULT_STATS1_DATA, DEFAULT_STATS2_DATA } from '../utils/stats-utils';
-import {
-  DEFAULT_FEATURE1_DATA,
-  DEFAULT_FEATURE2_DATA,
-  FEATURE_ICON_NAMES,
-} from '../utils/feature-utils';
+import { FEATURE1_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature1-preset';
+import { FEATURE2_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature2-preset';
+import { FAQ1_DEFAULT_PROPS } from '@/editor-kit/blocks/faq/faq1-preset';
+import { FAQ2_DEFAULT_PROPS } from '@/editor-kit/blocks/faq/faq2-preset';
+import { TEAM_DEFAULT_PROPS } from '@/editor-kit/blocks/team/team1-preset';
+import { CTA1_DEFAULT_PROPS } from '@/editor-kit/blocks/cta/cta1-preset';
+import { CTA2_DEFAULT_PROPS } from '@/editor-kit/blocks/cta/cta2-preset';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
 import {
   MAX_BLOCK_WIDTH_PERCENT,
@@ -201,88 +188,6 @@ const footerBottomLinksField: ArrayField<FooterLinkItem[]> = {
   },
 };
 
-const CTA_ACTION_TYPE_OPTIONS: { label: string; value: CTAActionType }[] = [
-  { label: 'Newsletter', value: 'newsletter' },
-  { label: 'Buttons', value: 'button' },
-];
-
-const CTA_BUTTON_VARIANT_OPTIONS: { label: string; value: CTAButtonVariant }[] = [
-  { label: 'Primary', value: 'primary' },
-  { label: 'Secondary', value: 'secondary' },
-  { label: 'Outline', value: 'outline' },
-  { label: 'Ghost', value: 'ghost' },
-];
-
-const CTA_TARGET_OPTIONS: { label: string; value: '_self' | '_blank' }[] = [
-  { label: 'Same Tab (_self)', value: '_self' },
-  { label: 'New Tab (_blank)', value: '_blank' },
-];
-
-function createCTAButtonField(label: string): ObjectField<CTAButtonProps> {
-  return {
-    type: 'object',
-    label,
-    collapsible: true,
-    defaultExpanded: true,
-    objectFields: {
-      text: { type: 'text', label: 'Button Text' },
-      href: { type: 'text', label: 'Link URL / Path' },
-      target: { type: 'radio', label: 'Open Target', options: CTA_TARGET_OPTIONS },
-      variant: { type: 'select', label: 'Button Variant', options: CTA_BUTTON_VARIANT_OPTIONS },
-    },
-  };
-}
-
-const ctaFeaturesField: ArrayField<CTAFeatureItem[]> = {
-  type: 'array',
-  label: 'Feature Highlights',
-  getItemSummary: (item) => item.text || 'Feature',
-  defaultItemProps: {
-    text: 'Dedicated support from start to finish',
-  },
-  arrayFields: {
-    text: { type: 'text', label: 'Feature Text' },
-  },
-};
-
-const FAQ_ALLOW_MULTIPLE_OPTIONS: { label: string; value: boolean }[] = [
-  { label: 'Single', value: false },
-  { label: 'Multiple', value: true },
-];
-
-const faqItemsField: CustomField<FAQItem[]> = createRepeaterField<FAQItem>({
-  label: 'FAQ Items',
-  defaultItem: {
-    question: 'New question?',
-    answer: 'Provide a clear, concise answer here.',
-  },
-  getSummary: (item) => item.question || 'FAQ Item',
-  addLabel: 'Add question',
-  fields: [
-    { type: 'text', key: 'question', label: 'Question' },
-    { type: 'textarea', key: 'answer', label: 'Answer' },
-  ],
-});
-
-const faqContactCtaField: ObjectField<FAQContactCTAProps> = {
-  type: 'object',
-  label: 'Contact Card CTA',
-  collapsible: true,
-  defaultExpanded: true,
-  objectFields: {
-    title: { type: 'text', label: 'Card Title' },
-    description: { type: 'textarea', label: 'Card Description' },
-    buttonText: { type: 'text', label: 'Button Text' },
-    buttonHref: { type: 'text', label: 'Button URL / Path' },
-    buttonTarget: { type: 'radio', label: 'Open Target', options: CTA_TARGET_OPTIONS },
-    buttonVariant: {
-      type: 'select',
-      label: 'Button Variant',
-      options: CTA_BUTTON_VARIANT_OPTIONS,
-    },
-  },
-};
-
 const statItemsField: CustomField<StatItem[]> = createRepeaterField<StatItem>({
   label: 'Metrics',
   defaultItem: {
@@ -299,62 +204,6 @@ const statItemsField: CustomField<StatItem[]> = createRepeaterField<StatItem>({
     { type: 'text', key: 'value', label: 'Metric Value' },
     { type: 'text', key: 'label', label: 'Metric Label' },
     { type: 'textarea', key: 'description', label: 'Supporting Note (Optional)' },
-  ],
-});
-
-const FEATURE_COLUMNS_OPTIONS: { label: string; value: 2 | 3 | 4 }[] = [
-  { label: '2 Columns', value: 2 },
-  { label: '3 Columns', value: 3 },
-  { label: '4 Columns', value: 4 },
-];
-
-const FEATURE_CARD_MODE_OPTIONS: { label: string; value: 'card' | 'flat' }[] = [
-  { label: 'Card (Bordered)', value: 'card' },
-  { label: 'Flat (Hairline)', value: 'flat' },
-];
-
-const FEATURE_MEDIA_POSITION_OPTIONS: { label: string; value: 'left' | 'right' }[] = [
-  { label: 'Left', value: 'left' },
-  { label: 'Right', value: 'right' },
-];
-
-const FEATURE_ICON_LABELS: Record<FeatureIconName, string> = {
-  sparkles: 'Sparkles',
-  shield: 'Shield',
-  zap: 'Zap',
-  layers: 'Layers',
-  globe: 'Globe',
-  lock: 'Lock',
-  users: 'Users',
-  'bar-chart': 'Bar Chart',
-  'check-circle': 'Check Circle',
-};
-
-const FEATURE_ICON_OPTIONS: { label: string; value: FeatureIconName }[] = FEATURE_ICON_NAMES.map(
-  (icon) => ({
-    label: FEATURE_ICON_LABELS[icon],
-    value: icon,
-  })
-);
-
-const featureItemsField: CustomField<FeatureItem[]> = createRepeaterField<FeatureItem>({
-  label: 'Feature Items',
-  defaultItem: {
-    icon: 'check-circle',
-    title: 'New Feature',
-    description: 'Describe how this capability supports clear execution.',
-  },
-  getSummary: (item) => item.title || 'Feature Item',
-  addLabel: 'Add feature card',
-  fields: [
-    {
-      type: 'select',
-      key: 'icon',
-      label: 'Icon',
-      options: FEATURE_ICON_OPTIONS,
-    },
-    { type: 'text', key: 'title', label: 'Title' },
-    { type: 'textarea', key: 'description', label: 'Description' },
   ],
 });
 
@@ -485,7 +334,7 @@ const puckCategories: PuckConfig['categories'] = {
   },
   sections: {
     title: 'Sections',
-    components: ['Feature1', 'Feature2', 'TeamSection', 'CTA1', 'CTA2', 'FAQ1', 'FAQ2'],
+    components: ['Feature1', 'Feature2', 'FAQ1', 'FAQ2', 'TeamSection', 'CTA1', 'CTA2'],
   },
   layout: {
     title: 'Layout',
@@ -766,139 +615,10 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   TeamSection: {
+    ...sectionComponentConfig,
     label: 'Team',
-    fields: {
-      eyebrow: { type: 'text', label: 'Eyebrow', contentEditable: true },
-      title: { type: 'text', label: 'Title', contentEditable: true },
-      description: { type: 'textarea', label: 'Description', contentEditable: true },
-      members: {
-        type: 'array',
-        label: 'Team Members',
-        getItemSummary: (item) => item.name || 'Team Member',
-        defaultItemProps: {
-          name: 'Alex Morgan',
-          role: 'Senior Partner',
-          bio: 'Specializes in corporate mergers, acquisitions, and securities law.',
-          imageUrl: '',
-        },
-        arrayFields: {
-          name: { type: 'text', label: 'Name', contentEditable: true },
-          role: { type: 'text', label: 'Role', contentEditable: true },
-          bio: { type: 'textarea', label: 'Bio', contentEditable: true },
-          imageUrl: { type: 'text', label: 'Image URL' },
-        },
-      },
-      imageShape: {
-        type: 'radio',
-        label: 'Image Shape',
-        options: TEAM_IMAGE_SHAPE_OPTIONS,
-      },
-      cardsPerView: {
-        type: 'select',
-        label: 'Cards Per Row',
-        options: TEAM_CARDS_PER_VIEW_OPTIONS,
-      },
-      showArrows: {
-        type: 'radio',
-        label: 'Show Arrows',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
-      showDots: {
-        type: 'radio',
-        label: 'Show Dots',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
-      autoScroll: {
-        type: 'radio',
-        label: 'Auto Scroll',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
-      autoScrollInterval: {
-        type: 'select',
-        label: 'Scroll Speed',
-        options: AUTO_SCROLL_INTERVAL_OPTIONS,
-      },
-      scrollDirection: {
-        type: 'radio',
-        label: 'Scroll Direction',
-        options: SCROLL_DIRECTION_OPTIONS,
-      },
-      theme: {
-        type: 'radio',
-        label: 'Theme',
-        options: MAP_THEME_OPTIONS,
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.eyebrow}
-            {fields.title}
-            {fields.description}
-            {fields.members}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.cardsPerView}
-            {fields.imageShape}
-            {fields.showArrows}
-            {fields.showDots}
-            {fields.autoScroll}
-          </>
-        }
-      />
-    ),
-    defaultProps: {
-      eyebrow: 'OUR ATTORNEYS',
-      title: 'Experienced Legal Leadership',
-      description:
-        'Meet the dedicated partners and attorneys committed to delivering exceptional outcomes for our clients.',
-      imageShape: 'square',
-      cardsPerView: 3,
-      members: [
-        {
-          name: 'Eleanor Vance, Esq.',
-          role: 'Managing Partner — Corporate Law',
-          bio: 'Over 20 years advising global enterprises on cross-border M&A and corporate governance.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80',
-        },
-        {
-          name: 'Marcus Sterling, Esq.',
-          role: 'Head of Commercial Litigation',
-          bio: 'Trial lawyer with an extensive track record in high-stakes commercial disputes and arbitration.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80',
-        },
-        {
-          name: 'Sophia Chen, Esq.',
-          role: 'Partner — Intellectual Property',
-          bio: 'Protects technology portfolios, patents, and brand assets for leading innovators.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80',
-        },
-        {
-          name: 'David Thorne, Esq.',
-          role: 'Partner — Real Estate & Finance',
-          bio: 'Represents institutional investors and developers in complex commercial real estate transactions.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
-        },
-      ],
-      showArrows: true,
-      showDots: true,
-      autoScroll: false,
-      autoScrollInterval: 5000,
-      scrollDirection: 'right',
-      theme: 'light',
-      layout: { padding: '48px' },
-    },
-    render: (props) => <TeamSliderBlock {...props} />,
+    defaultProps: TEAM_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Team" />,
   },
 
   ClientPartnerSection: {
@@ -1669,6 +1389,15 @@ const puckComponents: PuckConfig['components'] = {
       fontWeight: fontWeightField,
       letterSpacingPx: letterSpacingField,
       lineHeight: lineHeightField,
+      maxWidthPx: { type: 'number', label: 'Max width (px)', min: 0 },
+      textTransform: {
+        type: 'select',
+        label: 'Letter case',
+        options: [
+          { label: 'As typed', value: 'none' },
+          { label: 'Uppercase', value: 'uppercase' },
+        ],
+      },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1680,12 +1409,14 @@ const puckComponents: PuckConfig['components'] = {
             <StyleGroup label="Typography" id="text-typography">
               {fields.size}
               {fields.align}
+              {fields.textTransform}
               {fields.fontFamily}
               {fields.fontSizePx}
               {fields.fontWeight}
               {fields.color}
               {fields.letterSpacingPx}
               {fields.lineHeight}
+              {fields.maxWidthPx}
             </StyleGroup>
           </>
         }
@@ -1695,7 +1426,6 @@ const puckComponents: PuckConfig['components'] = {
       content: 'Insert your text here',
       size: 'base',
       align: 'left',
-      fontSizePx: 16,
       fontFamily: '',
       layout: DEFAULT_LAYOUT,
     },
@@ -1964,173 +1694,31 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   CTA1: {
+    ...sectionComponentConfig,
     label: 'CTA Banner',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      actionType: { type: 'radio', label: 'Action Mode', options: CTA_ACTION_TYPE_OPTIONS },
-      eyebrow: { type: 'text', label: 'Eyebrow' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      newsletterPlaceholder: { type: 'text', label: 'Email Placeholder' },
-      newsletterButtonText: { type: 'text', label: 'Submit Label' },
-      newsletterButtonVariant: {
-        type: 'select',
-        label: 'Button Variant',
-        options: CTA_BUTTON_VARIANT_OPTIONS,
-      },
-      disclaimer: { type: 'text', label: 'Disclaimer' },
-      primaryButton: createCTAButtonField('Primary Button'),
-      secondaryButton: createCTAButtonField('Secondary Button'),
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.eyebrow}
-            {fields.heading}
-            {fields.description}
-            {fields.newsletterPlaceholder}
-            {fields.newsletterButtonText}
-            {fields.disclaimer}
-            {fields.primaryButton}
-            {fields.secondaryButton}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.actionType}
-            {fields.newsletterButtonVariant}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_CTA1_DATA,
-    render: (props) => <CTA1 {...props} />,
+    defaultProps: CTA1_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="CTA Banner" />,
   },
 
   CTA2: {
+    ...sectionComponentConfig,
     label: 'CTA Split',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      badge: { type: 'text', label: 'Badge' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      features: ctaFeaturesField,
-      primaryButton: createCTAButtonField('Primary Button'),
-      secondaryButton: createCTAButtonField('Secondary Button'),
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.badge}
-            {fields.heading}
-            {fields.description}
-            {fields.features}
-            {fields.primaryButton}
-            {fields.secondaryButton}
-          </>
-        }
-        appearance={<>{fields.theme}</>}
-      />
-    ),
-    defaultProps: DEFAULT_CTA2_DATA,
-    render: (props) => <CTA2 {...props} />,
+    defaultProps: CTA2_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="CTA Split" />,
   },
 
   FAQ1: {
+    ...sectionComponentConfig,
     label: 'FAQ Centered',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      eyebrow: { type: 'text', label: 'Eyebrow' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      items: faqItemsField,
-      defaultOpenIndex: {
-        type: 'number',
-        label: 'Default Open Index',
-        min: -1,
-      },
-      allowMultipleOpen: {
-        type: 'radio',
-        label: 'Open Mode',
-        options: FAQ_ALLOW_MULTIPLE_OPTIONS,
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.eyebrow}
-            {fields.heading}
-            {fields.description}
-            {fields.items}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.allowMultipleOpen}
-            {fields.defaultOpenIndex}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FAQ1_DATA,
-    render: (props) => <FAQ1 {...props} />,
+    defaultProps: FAQ1_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="FAQ Centered" />,
   },
 
   FAQ2: {
+    ...sectionComponentConfig,
     label: 'FAQ Split',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      badge: { type: 'text', label: 'Badge' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      items: faqItemsField,
-      contactCta: faqContactCtaField,
-      defaultOpenIndex: {
-        type: 'number',
-        label: 'Default Open Index',
-        min: -1,
-      },
-      allowMultipleOpen: {
-        type: 'radio',
-        label: 'Open Mode',
-        options: FAQ_ALLOW_MULTIPLE_OPTIONS,
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.badge}
-            {fields.heading}
-            {fields.description}
-            {fields.items}
-            {fields.contactCta}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.allowMultipleOpen}
-            {fields.defaultOpenIndex}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FAQ2_DATA,
-    render: (props) => <FAQ2 {...props} />,
+    defaultProps: FAQ2_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="FAQ Split" />,
   },
 
   Stats1: {
@@ -2162,83 +1750,17 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   Feature1: {
+    ...sectionComponentConfig,
     label: 'Features Grid',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      eyebrow: { type: 'text', label: 'Eyebrow' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      columns: { type: 'radio', label: 'Columns', options: FEATURE_COLUMNS_OPTIONS },
-      cardMode: { type: 'radio', label: 'Card Style', options: FEATURE_CARD_MODE_OPTIONS },
-      items: featureItemsField,
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.eyebrow}
-            {fields.heading}
-            {fields.description}
-            {fields.items}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.columns}
-            {fields.cardMode}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FEATURE1_DATA,
-    render: (props) => <Feature1 {...props} />,
+    defaultProps: FEATURE1_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Features Grid" />,
   },
 
   Feature2: {
+    ...sectionComponentConfig,
     label: 'Features Split',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      badge: { type: 'text', label: 'Badge' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      items: featureItemsField,
-      mediaPosition: {
-        type: 'radio',
-        label: 'Media Position',
-        options: FEATURE_MEDIA_POSITION_OPTIONS,
-      },
-      imageUrl: { type: 'text', label: 'Image URL' },
-      imageAlt: { type: 'text', label: 'Image Alt Text' },
-      ctaButton: createCTAButtonField('CTA Button'),
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.badge}
-            {fields.heading}
-            {fields.description}
-            {fields.items}
-            {fields.ctaButton}
-            {fields.imageUrl}
-            {fields.imageAlt}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.mediaPosition}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FEATURE2_DATA,
-    render: (props) => <Feature2 {...props} />,
+    defaultProps: FEATURE2_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Features Split" />,
   },
 
   Contact1: {

@@ -11,7 +11,9 @@ import {
   clampSectionBorderRadius,
   clampSectionBorderWidth,
   normalizeSectionBackground,
+  normalizeSectionBorderSide,
   normalizeSectionBorderStyle,
+  normalizeSectionContentWidth,
   normalizeSectionHeightMode,
   resolveSectionBackgroundFromHex,
   resolveSectionBackgroundHex,
@@ -103,6 +105,38 @@ void describe('section style', () => {
     assert.equal(withBorder.borderWidth, '2px');
     assert.equal(withBorder.borderStyle, 'dashed');
     assert.equal(withBorder.borderColor, 'currentColor');
+  });
+
+  void it('paints a single border edge when a side is chosen', () => {
+    const style = resolveSectionStyle({
+      layout: paddedLayout,
+      borderWidth: 2,
+      borderStyle: 'solid',
+      borderSides: 'bottom',
+      borderColor: '#000000',
+    });
+
+    // The shorthand would paint all four edges, so per-side mode writes longhands.
+    assert.equal(style.borderWidth, undefined);
+    assert.equal(style.borderBottomWidth, '2px');
+    assert.equal(style.borderTopWidth, '0px');
+    assert.equal(style.borderRightWidth, '0px');
+    assert.equal(style.borderLeftWidth, '0px');
+    assert.equal(style.borderStyle, 'solid');
+
+    const all = resolveSectionStyle({ layout: paddedLayout, borderWidth: 2, borderSides: 'all' });
+    assert.equal(all.borderWidth, '2px');
+  });
+
+  void it('normalizes border edges and content width', () => {
+    assert.equal(normalizeSectionBorderSide('bottom'), 'bottom');
+    assert.equal(normalizeSectionBorderSide('wobbly'), 'all');
+    assert.equal(normalizeSectionBorderSide(undefined), 'all');
+
+    assert.equal(normalizeSectionContentWidth('page'), 'page');
+    assert.equal(normalizeSectionContentWidth('narrow'), 'narrow');
+    assert.equal(normalizeSectionContentWidth('weird'), 'full');
+    assert.equal(normalizeSectionContentWidth(undefined), 'full');
   });
 
   void it('clamps border width and radius into their ranges', () => {
@@ -236,6 +270,26 @@ void describe('published section markup', () => {
 
     assert.doesNotMatch(legacy, /cms-section-content/);
     assert.doesNotMatch(legacy, /items-center/);
+  });
+
+  void it('caps the content to the page column only when asked', () => {
+    function TestSlot({ className }: { className?: string }) {
+      return createElement('div', { className, 'data-test-slot': 'true' });
+    }
+
+    const page = publicSection({ contentWidth: 'page', items: TestSlot as never });
+    assert.match(page, /cms-page-container/);
+
+    const full = publicSection({ contentWidth: 'full', items: TestSlot as never });
+    assert.doesNotMatch(full, /cms-page-container/);
+
+    const narrow = publicSection({ contentWidth: 'narrow', items: TestSlot as never });
+    assert.match(narrow, /max-w-3xl/);
+    assert.doesNotMatch(narrow, /cms-page-container/);
+
+    // Legacy pages without the prop keep the full-width behaviour.
+    const legacy = publicSection({ items: TestSlot as never });
+    assert.doesNotMatch(legacy, /cms-page-container/);
   });
 
   void it('writes a custom background and border as inline styles', () => {

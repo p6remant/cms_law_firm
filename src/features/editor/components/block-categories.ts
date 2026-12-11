@@ -33,9 +33,10 @@ type BlockCategory = {
 };
 
 /**
- * Basic building blocks for customizing a page. Prebuilt sections (Header,
- * Hero, Feature, CTA, FAQ, Stats, Contact, Footer) stay in the separate
- * Template panel — this palette is deliberately primitives only.
+ * Basic building blocks for customizing a page. Section presets assembled from
+ * blocks (Features Grid, Features Split, FAQ Centered, FAQ Split, Team, CTA
+ * Banner, CTA Split) are inserted from the Design panel, alongside Hero, Stats,
+ * Contact and Footer.
  *
  * Layout has three structural primitives: Row & Stack (a plain flex
  * container), Column (a collection of Box cells) and Grid (a 2D card grid).

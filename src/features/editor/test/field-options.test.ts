@@ -14,12 +14,10 @@ import {
   // PDF_DISPLAY_MODE_OPTIONS,
   // PDF_PREVIEW_HEIGHT_OPTIONS,
   SCROLL_DIRECTION_OPTIONS,
-  TEAM_IMAGE_SHAPE_OPTIONS,
   VIDEO_ASPECT_RATIO_OPTIONS,
   VIDEO_AUTOPLAY_OPTIONS,
   blockAlignField,
   getMapContainerClass,
-  getTeamImageShapeClass,
   layoutField,
   paddingBoxField,
   widthPercentField,
@@ -66,21 +64,10 @@ void describe('field-options map configurations', () => {
     });
   });
 
-  void describe('SCROLL_DIRECTION_OPTIONS and TEAM_IMAGE_SHAPE_OPTIONS', () => {
+  void describe('SCROLL_DIRECTION_OPTIONS', () => {
     void it('defines scroll direction options', () => {
       const values = SCROLL_DIRECTION_OPTIONS.map((opt) => opt.value);
       assert.deepStrictEqual(values, ['right', 'left']);
-    });
-
-    void it('defines team image shape options', () => {
-      const values = TEAM_IMAGE_SHAPE_OPTIONS.map((opt) => opt.value);
-      assert.deepStrictEqual(values, ['rounded', 'square', 'rectangle']);
-    });
-
-    void it('maps team image shapes to corresponding Tailwind classes', () => {
-      assert.ok(getTeamImageShapeClass('rounded').includes('rounded-full'));
-      assert.ok(getTeamImageShapeClass('square').includes('aspect-square'));
-      assert.ok(getTeamImageShapeClass('rectangle').includes('aspect-[3/4]'));
     });
 
     void it('defines media upload block options for video, image, and pdf', () => {

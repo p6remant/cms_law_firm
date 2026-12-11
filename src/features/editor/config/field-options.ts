@@ -20,7 +20,6 @@ import type {
   SocialPlatform,
   ScrollDirection,
   SpacingValue,
-  TeamImageShape,
   TextAlign,
   VideoAspectRatio,
   VideoAutoplay,
@@ -126,18 +125,6 @@ export const AUTO_SCROLL_INTERVAL_OPTIONS: { label: string; value: number }[] = 
   { label: '8 Seconds', value: 8000 },
 ];
 
-export const TEAM_IMAGE_SHAPE_OPTIONS: { label: string; value: TeamImageShape }[] = [
-  { label: 'Rounded (Circle)', value: 'rounded' },
-  { label: 'Square (1:1)', value: 'square' },
-  { label: 'Rectangle (Portrait 3:4)', value: 'rectangle' },
-];
-
-export const TEAM_CARDS_PER_VIEW_OPTIONS: { label: string; value: 2 | 3 | 4 }[] = [
-  { label: '2 Cards', value: 2 },
-  { label: '3 Cards', value: 3 },
-  { label: '4 Cards', value: 4 },
-];
-
 export const CLIENT_COLUMNS_OPTIONS: { label: string; value: 3 | 4 }[] = [
   { label: '3 Columns', value: 3 },
   { label: '4 Columns', value: 4 },
@@ -197,19 +184,6 @@ export const PDF_PREVIEW_HEIGHT_OPTIONS: { label: string; value: PdfPreviewHeigh
   { label: 'Expanded (672px)', value: 'lg' },
 ];
 */
-
-export function getTeamImageShapeClass(shape: TeamImageShape): string {
-  switch (shape) {
-    case 'rounded':
-      return 'h-28 w-28 rounded-full aspect-square object-cover mx-auto';
-    case 'square':
-      return 'w-full aspect-square object-cover';
-    case 'rectangle':
-      return 'w-full aspect-[3/4] object-cover';
-    default:
-      return 'h-28 w-28 rounded-full aspect-square object-cover mx-auto';
-  }
-}
 
 export const DEFAULT_PADDING_BOX: PaddingBoxValue = {
   mode: 'all',

@@ -13,13 +13,6 @@ import {
   resolveFooter2Props,
   resolveFooterSimpleProps,
 } from '../utils/footer-utils.ts';
-import {
-  DEFAULT_CTA1_DATA,
-  DEFAULT_CTA2_DATA,
-  resolveCTA1Props,
-  resolveCTA2Props,
-} from '../utils/cta-utils.ts';
-import { DEFAULT_FAQ2_DATA, resolveFAQ2Props } from '../utils/faq-utils.ts';
 
 interface CrossRealmElementOptions {
   attributes?: Record<string, string>;
@@ -798,33 +791,8 @@ void describe('canvas-link-guard across CMS block categories', () => {
     });
   });
 
-  void describe('CTA, FAQ2, MapBlock, and template action links', () => {
-    void it('prevents navigation on CTA1, CTA2, FAQ2 contact CTA, and template LinkNode/OrbitalShowcase/AccordionList links', () => {
-      const cta1 = resolveCTA1Props({
-        ...DEFAULT_CTA1_DATA,
-        actionType: 'button',
-        primaryButton: {
-          text: 'Book Consultation',
-          href: '/contact',
-          target: '_self',
-          variant: 'primary',
-        },
-        secondaryButton: {
-          text: 'Client Portal',
-          href: 'https://portal.example.com',
-          target: '_blank',
-          variant: 'outline',
-        },
-      });
-      const cta2 = resolveCTA2Props(DEFAULT_CTA2_DATA);
-      const faq2 = resolveFAQ2Props(DEFAULT_FAQ2_DATA);
-
-      assert.ok(cta1.primaryButton);
-      assert.ok(cta1.secondaryButton);
-      assert.ok(cta2.primaryButton);
-      assert.ok(cta2.secondaryButton);
-      assert.ok(faq2.contactCta);
-
+  void describe('MapBlock and template action links', () => {
+    void it('prevents navigation on template LinkNode/OrbitalShowcase/AccordionList links', () => {
       const linkNode = templateNodes.find(
         (node) => node.type === 'LinkNode' && typeof node.props.href === 'string'
       );
@@ -866,33 +834,6 @@ void describe('canvas-link-guard across CMS block categories', () => {
       }
 
       const actionCases: ActionCase[] = [
-        {
-          href: cta1.primaryButton.href,
-          target: cta1.primaryButton.target,
-          label: cta1.primaryButton.text,
-        },
-        {
-          href: cta1.secondaryButton.href,
-          target: cta1.secondaryButton.target,
-          rel: cta1.secondaryButton.rel,
-          label: cta1.secondaryButton.text,
-          withIcon: true,
-        },
-        {
-          href: cta2.primaryButton.href,
-          target: cta2.primaryButton.target,
-          label: cta2.primaryButton.text,
-        },
-        {
-          href: cta2.secondaryButton.href,
-          target: cta2.secondaryButton.target,
-          label: cta2.secondaryButton.text,
-        },
-        {
-          href: faq2.contactCta.buttonHref,
-          target: faq2.contactCta.buttonTarget,
-          label: faq2.contactCta.buttonText,
-        },
         {
           href: linkNode.props.href,
           label: typeof linkNode.props.text === 'string' ? linkNode.props.text : 'LinkNode',

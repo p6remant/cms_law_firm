@@ -71,40 +71,28 @@ export type HeroProps = WithLayout<{
   theme: 'dark' | 'light';
 }>;
 
-export type FAQItem = {
-  question: string;
-  answer: string;
+export type FAQ1Props = SectionBlockProps;
+
+export type FAQ2Props = SectionBlockProps;
+
+/**
+ * One question of an FAQ preset. The question and answer are nested Text blocks
+ * so both are edited inline; the row only owns the disclosure chrome.
+ */
+export type FaqItemProps = {
+  question: Slot;
+  answer: Slot;
 };
 
-export type FAQContactCTAProps = {
-  title?: string;
-  description?: string;
-  buttonText: string;
-  buttonHref: string;
-  buttonTarget?: '_self' | '_blank';
-  buttonVariant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+/**
+ * Question list used by the FAQ presets. It owns the separators and the
+ * single-open behaviour; rows are `FaqItem` blocks.
+ */
+export type FaqListProps = {
+  items: Slot;
+  /** Adds the 40px gap the centered preset uses between header and list. */
+  separated?: boolean;
 };
-
-export type FAQ1Props = WithLayout<{
-  theme: 'dark' | 'light';
-  eyebrow?: string;
-  heading: string;
-  description?: string;
-  items: FAQItem[];
-  defaultOpenIndex?: number;
-  allowMultipleOpen?: boolean;
-}>;
-
-export type FAQ2Props = WithLayout<{
-  theme: 'dark' | 'light';
-  badge?: string;
-  heading: string;
-  description?: string;
-  items: FAQItem[];
-  contactCta?: FAQContactCTAProps;
-  defaultOpenIndex?: number;
-  allowMultipleOpen?: boolean;
-}>;
 
 export type LogoItem = {
   name: string;
@@ -301,7 +289,17 @@ export type SectionHeightMode = 'auto' | 'fill' | 'custom';
 
 export type SectionBorderStyle = 'solid' | 'dashed' | 'dotted';
 
+/** Which edge of the section paints the border. */
+export type SectionBorderSide = 'all' | 'top' | 'right' | 'bottom' | 'left';
+
 export type SectionContentAlign = 'start' | 'center' | 'end';
+
+/**
+ * `full` lets the section content span the whole band, `page` caps it to the
+ * page content column (the same `.cms-page-container` other blocks use), and
+ * `narrow` caps it to a 48rem reading column for centered copy.
+ */
+export type SectionContentWidth = 'full' | 'page' | 'narrow';
 
 export type SectionBlockProps = WithLayout<{
   anchorId?: string;
@@ -310,6 +308,8 @@ export type SectionBlockProps = WithLayout<{
   backgroundColor?: string;
   borderWidth?: number;
   borderStyle?: SectionBorderStyle;
+  /** Edge that receives the border. Defaults to every side. */
+  borderSides?: SectionBorderSide;
   borderColor?: string;
   borderRadius?: number;
   borderRadiusFull?: boolean;
@@ -319,6 +319,8 @@ export type SectionBlockProps = WithLayout<{
    * the legacy behaviour where each block positions itself.
    */
   contentAlign?: SectionContentAlign;
+  /** Caps the section content to the page column when set to `page`. */
+  contentWidth?: SectionContentWidth;
   position?: SectionPosition;
   insetTop?: number;
   insetRight?: number;
@@ -558,6 +560,34 @@ export type TextProps = WithLayout<{
   fontWeight?: FontWeightValue;
   letterSpacingPx?: number;
   lineHeight?: number;
+  /** Caps the text width so long paragraphs stay readable. */
+  maxWidthPx?: number;
+  /** Eyebrow labels use uppercase without editing the stored copy. */
+  textTransform?: 'none' | 'uppercase';
+  /**
+   * Named type scale. A preset renders through responsive classes instead of a
+   * fixed pixel size: `section-title` is the 24/30/36px band heading,
+   * `card-title` and `card-body` are the feature-card pair,
+   * `feature-row-title` / `feature-row-body` are the split-row pair, and
+   * `faq-question` / `faq-answer` are the FAQ disclosure pair.
+   */
+  sizePreset?:
+    | 'none'
+    | 'section-title'
+    | 'card-title'
+    | 'card-body'
+    | 'feature-row-title'
+    | 'feature-row-body'
+    | 'faq-question'
+    | 'faq-answer'
+    | 'eyebrow';
+  /** Semantic element used for the text. Defaults to `div`. */
+  as?: 'div' | 'p' | 'h1' | 'h2' | 'h3';
+  /**
+   * Renders the text as a pill: an inline bordered chip instead of a full-width
+   * block. Used by preset badges, where the label should hug its copy.
+   */
+  chip?: boolean;
 }>;
 
 export type RichTextProps = WithLayout<{
@@ -788,44 +818,11 @@ export type Footer2Props = WithLayout<{
 
 export type CTAButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 
-export type CTAActionType = 'newsletter' | 'button';
+export type CTA1Props = SectionBlockProps;
 
-export type CTAButtonProps = {
-  text: string;
-  href?: string;
-  target?: '_self' | '_blank';
-  variant?: CTAButtonVariant;
-};
+export type CTA2Props = SectionBlockProps;
 
-export type CTA1Props = WithLayout<{
-  theme: 'dark' | 'light';
-  actionType?: CTAActionType;
-  eyebrow?: string;
-  heading: string;
-  description?: string;
-  newsletterPlaceholder?: string;
-  newsletterButtonText?: string;
-  newsletterButtonVariant?: CTAButtonVariant;
-  disclaimer?: string;
-  primaryButton?: CTAButtonProps;
-  secondaryButton?: CTAButtonProps;
-}>;
-
-export type CTAFeatureItem = {
-  text: string;
-};
-
-export type CTA2Props = WithLayout<{
-  theme: 'dark' | 'light';
-  badge?: string;
-  heading: string;
-  description?: string;
-  features?: CTAFeatureItem[];
-  primaryButton?: CTAButtonProps;
-  secondaryButton?: CTAButtonProps;
-}>;
 export type ScrollDirection = 'left' | 'right';
-export type TeamImageShape = 'rounded' | 'square' | 'rectangle';
 
 export type NavItem = {
   label: string;
@@ -873,27 +870,27 @@ export type HeroSliderProps = WithLayout<{
   };
 }>;
 
-export type TeamMemberItem = {
-  name: string;
-  role: string;
-  bio?: string;
-  imageUrl?: string;
+export type TeamSectionProps = SectionBlockProps;
+
+/**
+ * One card of the Team carousel. The name, role and bio are nested Text blocks
+ * so all card copy is edited inline; the photo is a media field on the card.
+ */
+export type TeamMemberProps = {
+  imageUrl: string;
+  alt: string;
+  name: Slot;
+  role: Slot;
+  bio: Slot;
 };
 
-export type TeamSliderProps = WithLayout<{
-  eyebrow?: string;
-  title: string;
-  description?: string;
-  imageShape: TeamImageShape;
-  members: TeamMemberItem[];
-  cardsPerView: 2 | 3 | 4;
-  autoScroll: boolean;
-  autoScrollInterval: number;
-  scrollDirection: ScrollDirection;
-  showArrows: boolean;
-  showDots: boolean;
-  theme: 'light' | 'dark';
-}>;
+/**
+ * Carousel shell of the Team preset. It owns the scroll track, the arrow
+ * buttons and the dots; cards are `TeamMember` blocks.
+ */
+export type TeamRosterProps = {
+  items: Slot;
+};
 
 export type ClientPartnerItem = {
   name: string;
@@ -980,39 +977,56 @@ export type FeatureIconName =
   | 'bar-chart'
   | 'check-circle';
 
-export type FeatureItem = {
-  icon?: FeatureIconName;
-  title: string;
-  description: string;
+export type Feature1Props = SectionBlockProps;
+
+/**
+ * Card grid used by the Features Grid preset. It is a container block: every
+ * card is a `FeatureCard` whose title and description are inline Text blocks.
+ */
+export type FeatureCardsProps = {
+  items: Slot;
 };
 
-export type Feature1Props = WithLayout<{
-  theme: 'dark' | 'light';
-  eyebrow?: string;
-  heading: string;
-  description?: string;
-  columns: 2 | 3 | 4;
-  cardMode: 'card' | 'flat';
-  items: FeatureItem[];
-}>;
+/**
+ * One card of the Features Grid. The icon is card data; the title and
+ * description are nested Text blocks so authors can edit them inline.
+ */
+export type FeatureCardProps = {
+  icon?: FeatureIconName;
+  items: Slot;
+};
 
-export type Feature2Props = WithLayout<{
-  theme: 'dark' | 'light';
-  badge?: string;
-  heading: string;
-  description?: string;
-  items: FeatureItem[];
-  mediaPosition: 'left' | 'right';
-  imageUrl?: string;
-  imageAlt?: string;
-  ctaButton?: CTAButtonProps;
-}>;
+export type Feature2Props = SectionBlockProps;
+
+/**
+ * One row of the Features Split list. The icon is row data; the title and
+ * description are nested Text blocks so authors can edit them inline.
+ */
+export type FeatureHighlightProps = {
+  icon?: FeatureIconName;
+  items: Slot;
+};
+
+/**
+ * Row list used by the Features Split and CTA Split presets. It is a container
+ * block: every row is a `FeatureHighlight` whose copy is inline Text blocks.
+ *
+ * `variant` is list-level because rows are inserted as blocks: a new row picks
+ * up the list's row style instead of needing its own prop patched in.
+ */
+export type FeatureHighlightListProps = {
+  items: Slot;
+  /** `framed` is the split row; `inline` is the CTA checklist row. */
+  variant?: 'framed' | 'inline';
+};
 
 export type EditorComponentProps = {
   Header: HeaderProps;
   Hero: HeroProps;
   HeroSlider: HeroSliderProps;
-  TeamSection: TeamSliderProps;
+  TeamSection: TeamSectionProps;
+  TeamRoster: TeamRosterProps;
+  TeamMember: TeamMemberProps;
   ClientPartnerSection: ClientPartnerProps;
   VideoUpload: VideoBlockProps;
   ImageUpload: ImageBlockProps;
@@ -1062,10 +1076,16 @@ export type EditorComponentProps = {
   CTA2: CTA2Props;
   FAQ1: FAQ1Props;
   FAQ2: FAQ2Props;
+  FaqItem: FaqItemProps;
+  FaqList: FaqListProps;
   Stats1: Stats1Props;
   Stats2: Stats2Props;
   Feature1: Feature1Props;
+  FeatureCard: FeatureCardProps;
+  FeatureCards: FeatureCardsProps;
   Feature2: Feature2Props;
+  FeatureHighlight: FeatureHighlightProps;
+  FeatureHighlightList: FeatureHighlightListProps;
   Contact1: Contact1Props;
 };
 

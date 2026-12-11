@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BLOCK_CATEGORIES, toggleBlockCategory } from '../components/block-categories.ts';
 import { editorBlockPlugin } from '../editorBlockPlugin.tsx';
-import { editorOutlinePlugin, editorTemplatePlugin } from '../editorPlugins.tsx';
+import { editorOutlinePlugin, editorDesignPlugin } from '../editorPlugins.tsx';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const cmsRootDir = resolve(testDir, '../../../..');
@@ -125,11 +125,11 @@ void describe('editor block panel', () => {
     assert.deepEqual([...toggleBlockCategory(layoutAlsoOpen, 'basic')], ['layout']);
   });
 
-  void it('registers the Block, Template, Media, and Outline plugins in that order', () => {
+  void it('registers the Block, Design, Media, and Outline plugins in that order', () => {
     assert.equal(editorBlockPlugin.name, 'blocks');
     assert.equal(editorBlockPlugin.label, 'Block');
-    assert.equal(editorTemplatePlugin.name, 'editor-templates');
-    assert.equal(editorTemplatePlugin.label, 'Template');
+    assert.equal(editorDesignPlugin.name, 'editor-templates');
+    assert.equal(editorDesignPlugin.label, 'Design');
     assert.equal(editorOutlinePlugin.name, 'outline');
 
     const source = readFileSync(
@@ -140,7 +140,7 @@ void describe('editor block panel', () => {
 
     assert.ok(puckCall, 'Expected the editor to render Puck');
     assert.ok(
-      /plugins=\{\[\s*editorBlockPlugin,\s*editorTemplatePlugin,\s*editorMediaPlugin,\s*editorOutlinePlugin\s*\]\}/.test(
+      /plugins=\{\[\s*editorBlockPlugin,\s*editorDesignPlugin,\s*editorMediaPlugin,\s*editorOutlinePlugin\s*\]\}/.test(
         puckCall
       )
     );
