@@ -579,7 +579,8 @@ export type TextProps = WithLayout<{
     | 'feature-row-title'
     | 'feature-row-body'
     | 'faq-question'
-    | 'faq-answer';
+    | 'faq-answer'
+    | 'eyebrow';
   /** Semantic element used for the text. Defaults to `div`. */
   as?: 'div' | 'p' | 'h1' | 'h2' | 'h3';
   /**
@@ -817,44 +818,11 @@ export type Footer2Props = WithLayout<{
 
 export type CTAButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 
-export type CTAActionType = 'newsletter' | 'button';
+export type CTA1Props = SectionBlockProps;
 
-export type CTAButtonProps = {
-  text: string;
-  href?: string;
-  target?: '_self' | '_blank';
-  variant?: CTAButtonVariant;
-};
+export type CTA2Props = SectionBlockProps;
 
-export type CTA1Props = WithLayout<{
-  theme: 'dark' | 'light';
-  actionType?: CTAActionType;
-  eyebrow?: string;
-  heading: string;
-  description?: string;
-  newsletterPlaceholder?: string;
-  newsletterButtonText?: string;
-  newsletterButtonVariant?: CTAButtonVariant;
-  disclaimer?: string;
-  primaryButton?: CTAButtonProps;
-  secondaryButton?: CTAButtonProps;
-}>;
-
-export type CTAFeatureItem = {
-  text: string;
-};
-
-export type CTA2Props = WithLayout<{
-  theme: 'dark' | 'light';
-  badge?: string;
-  heading: string;
-  description?: string;
-  features?: CTAFeatureItem[];
-  primaryButton?: CTAButtonProps;
-  secondaryButton?: CTAButtonProps;
-}>;
 export type ScrollDirection = 'left' | 'right';
-export type TeamImageShape = 'rounded' | 'square' | 'rectangle';
 
 export type NavItem = {
   label: string;
@@ -902,27 +870,27 @@ export type HeroSliderProps = WithLayout<{
   };
 }>;
 
-export type TeamMemberItem = {
-  name: string;
-  role: string;
-  bio?: string;
-  imageUrl?: string;
+export type TeamSectionProps = SectionBlockProps;
+
+/**
+ * One card of the Team carousel. The name, role and bio are nested Text blocks
+ * so all card copy is edited inline; the photo is a media field on the card.
+ */
+export type TeamMemberProps = {
+  imageUrl: string;
+  alt: string;
+  name: Slot;
+  role: Slot;
+  bio: Slot;
 };
 
-export type TeamSliderProps = WithLayout<{
-  eyebrow?: string;
-  title: string;
-  description?: string;
-  imageShape: TeamImageShape;
-  members: TeamMemberItem[];
-  cardsPerView: 2 | 3 | 4;
-  autoScroll: boolean;
-  autoScrollInterval: number;
-  scrollDirection: ScrollDirection;
-  showArrows: boolean;
-  showDots: boolean;
-  theme: 'light' | 'dark';
-}>;
+/**
+ * Carousel shell of the Team preset. It owns the scroll track, the arrow
+ * buttons and the dots; cards are `TeamMember` blocks.
+ */
+export type TeamRosterProps = {
+  items: Slot;
+};
 
 export type ClientPartnerItem = {
   name: string;
@@ -1040,18 +1008,25 @@ export type FeatureHighlightProps = {
 };
 
 /**
- * Row list used by the Features Split preset. It is a container block: every
- * row is a `FeatureHighlight` whose copy is inline Text blocks.
+ * Row list used by the Features Split and CTA Split presets. It is a container
+ * block: every row is a `FeatureHighlight` whose copy is inline Text blocks.
+ *
+ * `variant` is list-level because rows are inserted as blocks: a new row picks
+ * up the list's row style instead of needing its own prop patched in.
  */
 export type FeatureHighlightListProps = {
   items: Slot;
+  /** `framed` is the split row; `inline` is the CTA checklist row. */
+  variant?: 'framed' | 'inline';
 };
 
 export type EditorComponentProps = {
   Header: HeaderProps;
   Hero: HeroProps;
   HeroSlider: HeroSliderProps;
-  TeamSection: TeamSliderProps;
+  TeamSection: TeamSectionProps;
+  TeamRoster: TeamRosterProps;
+  TeamMember: TeamMemberProps;
   ClientPartnerSection: ClientPartnerProps;
   VideoUpload: VideoBlockProps;
   ImageUpload: ImageBlockProps;

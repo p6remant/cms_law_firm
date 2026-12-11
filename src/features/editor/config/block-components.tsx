@@ -68,6 +68,8 @@ import type {
   FaqItemProps,
   FaqListProps,
   GridBlockProps,
+  TeamMemberProps,
+  TeamRosterProps,
   NavLinkItem,
   NavLinksBlockProps,
   FormButtonBlockProps,
@@ -102,6 +104,7 @@ import { NAVBAR_DEFAULT_PROPS } from '@/editor-kit/blocks/navbar/navbar-preset';
 import { FEATURE_CARD_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature-card-preset';
 import { FEATURE_HIGHLIGHT_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature2-preset';
 import { FAQ_ITEM_DEFAULT_PROPS } from '@/editor-kit/blocks/faq/faq-item-preset';
+import { TEAM_MEMBER_DEFAULT_PROPS } from '@/editor-kit/blocks/team/team-member-preset';
 import {
   FeatureCard,
   FeatureCards,
@@ -109,6 +112,7 @@ import {
   FeatureHighlightList,
 } from '@/features/editor/components/feature';
 import { FaqItem, FaqList } from '@/features/editor/components/faq';
+import { TeamMember, TeamRoster } from '@/features/editor/components/team';
 import { SlotBlockListField } from '@/features/editor/components/SlotBlockListField';
 import { FEATURE_ICON_OPTIONS } from '@/features/editor/config/feature-fields';
 import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
@@ -1924,6 +1928,14 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Feature rows',
     fields: {
       items: { type: 'slot', label: 'Rows', allow: ['FeatureHighlight'] },
+      variant: {
+        type: 'radio',
+        label: 'Row style',
+        options: [
+          { label: 'Framed', value: 'framed' },
+          { label: 'Inline check', value: 'inline' },
+        ],
+      },
     },
     renderFields: () => (
       <SlotBlockListField
@@ -1935,6 +1947,7 @@ export const blockComponents: PuckConfig['components'] = {
     ),
     defaultProps: {
       items: [],
+      variant: 'framed',
     },
     render: ((props) => (
       <FeatureHighlightList {...props} />
@@ -1990,5 +2003,42 @@ export const blockComponents: PuckConfig['components'] = {
     },
     defaultProps: FAQ_ITEM_DEFAULT_PROPS,
     render: ((props) => <FaqItem {...props} />) satisfies PuckComponent<FaqItemProps>,
+  },
+  /**
+   * Internal preset blocks of the Team preset: the carousel track and one card.
+   * Both stay out of the palettes and are only composed inside Team.
+   */
+  TeamRoster: {
+    label: 'Team carousel',
+    fields: {
+      items: { type: 'slot', label: 'Members', allow: ['TeamMember'] },
+    },
+    // The slot has no inspector UI of its own, so the panel lists the members and
+    // dispatches add / duplicate / reorder / delete against the live tree.
+    renderFields: () => (
+      <SlotBlockListField
+        label="Members"
+        componentType="TeamMember"
+        itemNoun="member"
+        itemLabel="Member"
+        summarySlot="name"
+      />
+    ),
+    defaultProps: {
+      items: [],
+    },
+    render: ((props) => <TeamRoster {...props} />) satisfies PuckComponent<TeamRosterProps>,
+  },
+  TeamMember: {
+    label: 'Team member',
+    fields: {
+      imageUrl: createMediaUploadField({ label: 'Portrait', mediaType: 'image' }),
+      alt: { type: 'text', label: 'Alt text' },
+      name: { type: 'slot', label: 'Name', allow: ['Text'] },
+      role: { type: 'slot', label: 'Role', allow: ['Text'] },
+      bio: { type: 'slot', label: 'Bio', allow: ['Text'] },
+    },
+    defaultProps: TEAM_MEMBER_DEFAULT_PROPS,
+    render: ((props) => <TeamMember {...props} />) satisfies PuckComponent<TeamMemberProps>,
   },
 };

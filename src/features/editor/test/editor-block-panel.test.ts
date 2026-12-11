@@ -14,7 +14,7 @@ void describe('editor block panel', () => {
   void it('groups the requested draggable blocks into their palette categories', () => {
     assert.deepEqual(
       BLOCK_CATEGORIES.map((category) => category.label),
-      ['Basic', 'Sections', 'Forms', 'Extra', 'Layout']
+      ['Basic', 'Forms', 'Extra', 'Layout']
     );
 
     const categoryItems = (id: string) =>
@@ -32,12 +32,6 @@ void describe('editor block panel', () => {
       'Video Box',
       'Map',
       'Icon',
-    ]);
-    assert.deepEqual(categoryItems('sections'), [
-      'Features Grid',
-      'Features Split',
-      'FAQ Centered',
-      'FAQ Split',
     ]);
     assert.deepEqual(categoryItems('forms'), [
       'Form',
@@ -74,10 +68,6 @@ void describe('editor block panel', () => {
       FormLabelBlock: 'label.svg',
       Navbar: 'navbar.svg',
       AccordionGroupBlock: 'accordion-group.svg',
-      Feature1: 'section.svg',
-      Feature2: 'layout-2-columns-50-50.svg',
-      FAQ1: 'accordion-group.svg',
-      FAQ2: 'layout-2-columns-50-50.svg',
     };
     for (const [componentName, iconFile] of Object.entries(blockIconFiles)) {
       const items = nonLayoutItems.filter((item) => item.name === componentName);

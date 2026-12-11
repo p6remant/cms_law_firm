@@ -207,7 +207,8 @@ const SIZE_PRESET_CLASSES: Record<
   | 'feature-row-title'
   | 'feature-row-body'
   | 'faq-question'
-  | 'faq-answer',
+  | 'faq-answer'
+  | 'eyebrow',
   string
 > = {
   'section-title':
@@ -218,6 +219,9 @@ const SIZE_PRESET_CLASSES: Record<
   'feature-row-body': 'text-sm leading-relaxed',
   'faq-question': 'text-base font-medium leading-6',
   'faq-answer': 'text-sm leading-relaxed sm:text-base',
+  // Preset eyebrow: a small label that sits above a section heading. Letter
+  // case and tracking stay per-preset so both banner styles share the scale.
+  eyebrow: 'text-xs font-medium leading-4',
 };
 
 /** Bordered pill used by preset badges; the label hugs its copy. */

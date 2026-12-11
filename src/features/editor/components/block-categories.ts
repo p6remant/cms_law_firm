@@ -10,7 +10,6 @@ import {
   inputIcon,
   labelIcon,
   layoutOneColumnIcon,
-  layoutTwoColumnsFiftyFiftyIcon,
   linkIcon,
   mapIcon,
   navbarIcon,
@@ -34,11 +33,10 @@ type BlockCategory = {
 };
 
 /**
- * Basic building blocks for customizing a page. Prebuilt sections that are
- * assembled from blocks (Features Grid, Features Split, FAQ Centered, FAQ
- * Split) live in their own group so they stay insertable from the Block panel
- * alone. Monolithic presets (Hero, CTA, Stats, Contact, Footer) remain in the
- * Design panel.
+ * Basic building blocks for customizing a page. Section presets assembled from
+ * blocks (Features Grid, Features Split, FAQ Centered, FAQ Split, Team, CTA
+ * Banner, CTA Split) are inserted from the Design panel, alongside Hero, Stats,
+ * Contact and Footer.
  *
  * Layout has three structural primitives: Row & Stack (a plain flex
  * container), Column (a collection of Box cells) and Grid (a 2D card grid).
@@ -60,18 +58,6 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
       { name: 'VideoUpload', label: 'Video Box', icon: videoIcon },
       { name: 'Map', label: 'Map', icon: mapIcon },
       { name: 'IconBlock', label: 'Icon', icon: iconBlockIcon },
-    ],
-  },
-  {
-    // Presets assembled from palette blocks. They live here (not in the Design
-    // panel) so the Block-only public editor can insert them too.
-    id: 'sections',
-    label: 'Sections',
-    items: [
-      { name: 'Feature1', label: 'Features Grid', icon: sectionIcon },
-      { name: 'Feature2', label: 'Features Split', icon: layoutTwoColumnsFiftyFiftyIcon },
-      { name: 'FAQ1', label: 'FAQ Centered', icon: accordionGroupIcon },
-      { name: 'FAQ2', label: 'FAQ Split', icon: layoutTwoColumnsFiftyFiftyIcon },
     ],
   },
   {

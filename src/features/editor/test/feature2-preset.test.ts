@@ -361,22 +361,14 @@ void describe('features split registration', () => {
     assert.ok(!featureHighlightListSource.includes('Add row'));
   });
 
-  void it('is insertable from the Block palette instead of the Design panel', () => {
-    const sections = BLOCK_CATEGORIES.find((category) => category.id === 'sections');
-
-    assert.ok(sections, 'the Block palette should have a Sections group');
-    assert.deepEqual(
-      sections.items.map((item) => [item.name, item.label]),
-      [
-        ['Feature1', 'Features Grid'],
-        ['Feature2', 'Features Split'],
-        ['FAQ1', 'FAQ Centered'],
-        ['FAQ2', 'FAQ Split'],
-      ]
+  void it('is insertable from the Design panel, not the Block palette', () => {
+    const paletteNames: string[] = BLOCK_CATEGORIES.flatMap((category) =>
+      category.items.map((item) => item.name)
     );
-    // The split no longer lives in the Design (prebuilt templates) panel.
+    assert.ok(!paletteNames.includes('Feature2'));
+
     const designCategory = /sections:\s*\{[^}]*\}/.exec(puckConfigSource);
-    assert.ok(designCategory);
-    assert.ok(!designCategory[0].includes("'Feature2'"));
+    assert.ok(designCategory, 'the Design panel should group the section presets');
+    assert.ok(designCategory[0].includes("'Feature2'"));
   });
 });

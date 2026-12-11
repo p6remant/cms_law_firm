@@ -292,23 +292,17 @@ void describe('features grid registration', () => {
     assert.ok(!featureCardsSource.includes('Add card'));
   });
 
-  void it('is insertable from the Block palette instead of the Design panel', () => {
-    const sections = BLOCK_CATEGORIES.find((category) => category.id === 'sections');
-
-    assert.ok(sections, 'the Block palette should have a Sections group');
-    assert.deepEqual(
-      sections.items.map((item) => [item.name, item.label]),
-      [
-        ['Feature1', 'Features Grid'],
-        ['Feature2', 'Features Split'],
-        ['FAQ1', 'FAQ Centered'],
-        ['FAQ2', 'FAQ Split'],
-      ]
+  void it('is insertable from the Design panel, not the Block palette', () => {
+    const paletteNames: string[] = BLOCK_CATEGORIES.flatMap((category) =>
+      category.items.map((item) => item.name)
     );
-    // The feature presets no longer live in the Design (prebuilt templates) panel.
+    assert.ok(!paletteNames.includes('Feature1'));
+
     const designCategory = /sections:\s*\{[^}]*\}/.exec(puckConfigSource);
-    assert.ok(designCategory);
-    assert.ok(!designCategory[0].includes("'Feature1'"));
+    assert.ok(designCategory, 'the Design panel should group the section presets');
+    for (const name of ['Feature1', 'Feature2', 'FAQ1', 'FAQ2', 'TeamSection', 'CTA1', 'CTA2']) {
+      assert.ok(designCategory[0].includes(`'${name}'`), `${name} should be in the Design panel`);
+    }
   });
 
   void it('leaves the Text size to the preset scale instead of a pinned default', () => {

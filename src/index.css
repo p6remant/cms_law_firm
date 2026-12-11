@@ -224,6 +224,14 @@
   -webkit-user-select: none !important;
 }
 
+/* Team carousel arrows and dots: clickable while composing the section. */
+[data-puck-component] [data-team-carousel-control='true'],
+[data-puck-component] [data-team-carousel-control='true'] * {
+  pointer-events: auto !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
 /* The cell root carries the generic pointer cursor; the grip stays a grab. */
 [data-box-controls='true'] [data-puck-drag-handle] {
   cursor: grab !important;
