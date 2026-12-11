@@ -42,7 +42,7 @@ function rowClass(
   justify: RowProps['justify'],
   alignItems: ColumnsAlignItems
 ): string {
-  const directionClass = direction === 'column' ? 'flex-col' : 'flex-row flex-wrap';
+  const directionClass = direction === 'column' ? 'flex-col' : 'cms-row flex-row flex-wrap';
   return `flex ${directionClass} ${JUSTIFY_CLASS[justify]} ${ALIGN_CLASS[alignItems]}`;
 }
 

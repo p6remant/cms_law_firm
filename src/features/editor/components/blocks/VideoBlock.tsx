@@ -1,5 +1,5 @@
-import { useCallback, useRef } from 'react';
-import { Film } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { Film, Play } from 'lucide-react';
 import { type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
@@ -57,6 +57,10 @@ function resolveFrameStyle(heightPx: number) {
   return heightPx > 0 ? { height: `${String(heightPx)}px` } : undefined;
 }
 
+function withAutoplay(src: string): string {
+  return `${src}${src.includes('?') ? '&' : '?'}autoplay=1`;
+}
+
 function VideoBlockPublic({
   videoUrl,
   posterUrl,
@@ -74,6 +78,9 @@ function VideoBlockPublic({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const resolvedSource = resolveVideoSource(videoUrl);
   const resolvedAutoplay = resolveVideoAutoplay(autoplay, autoPlayOnScroll);
+  const [posterDismissed, setPosterDismissed] = useState(false);
+  // Embeds cannot show a poster themselves, so a click-to-play facade stands in.
+  const showPoster = Boolean(posterUrl) && resolvedAutoplay === 'off' && !posterDismissed;
 
   const { isMuted, setIsPlaying } = useVideoScrollPlay({
     containerRef,
@@ -122,10 +129,24 @@ function VideoBlockPublic({
             }}
             className="h-full w-full object-cover"
           />
+        ) : showPoster ? (
+          <button
+            type="button"
+            aria-label="Play video"
+            className="group absolute inset-0 h-full w-full cursor-pointer"
+            onClick={() => {
+              setPosterDismissed(true);
+            }}
+          >
+            <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+            <span className="absolute top-1/2 left-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-900 shadow-lg transition-transform group-hover:scale-105">
+              <Play className="ml-1 h-6 w-6 fill-current" />
+            </span>
+          </button>
         ) : (
           <iframe
             ref={iframeRef}
-            src={resolvedSource.src}
+            src={posterDismissed ? withAutoplay(resolvedSource.src) : resolvedSource.src}
             title="Embedded video"
             className="h-full w-full border-0"
             allow="autoplay; fullscreen; picture-in-picture; encrypted-media"

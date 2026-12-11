@@ -27,9 +27,15 @@ const SIZE_CLASS: Record<NavLinksBlockProps['size'], string> = {
 };
 
 const ALIGN_CLASS: Record<NavLinksBlockProps['align'], string> = {
-  start: 'justify-start',
-  center: 'justify-center',
-  end: 'justify-end',
+  start: 'items-center justify-start',
+  center: 'items-center justify-center',
+  end: 'items-center justify-end',
+};
+
+const COLUMN_ALIGN_CLASS: Record<NavLinksBlockProps['align'], string> = {
+  start: 'items-start',
+  center: 'items-center',
+  end: 'items-end',
 };
 
 function resolveItems(value: unknown): NavLinkItem[] {
@@ -57,7 +63,7 @@ function linksClass(
       'flex min-w-0',
       props.direction === 'column' ? 'flex-col' : 'flex-row',
       props.wrap && props.direction === 'row' && 'flex-wrap',
-      ALIGN_CLASS[props.align],
+      (props.direction === 'column' ? COLUMN_ALIGN_CLASS : ALIGN_CLASS)[props.align],
       SIZE_CLASS[props.size]
     ),
     style: { gap: `${String(gap)}px` },
@@ -92,7 +98,7 @@ function NavLinkAnchor({
       className={cn(
         'font-medium transition-colors',
         !hasColor && !hoverColor && 'text-slate-600 hover:text-slate-900',
-        hoverColor ? 'hover:text-[var(--cms-nav-hover)]' : hasColor && 'hover:opacity-75'
+        hoverColor ? 'hover:text-(--cms-nav-hover)' : hasColor && 'hover:opacity-75'
       )}
     >
       {item.label}
@@ -117,7 +123,7 @@ function NavLinksPublic(props: NavLinksBlockProps) {
   return (
     <BlockLayout layout={props.layout}>
       <nav aria-label={resolveLabel(props.ariaLabel)}>
-        <ul className={cn(resolved.className, 'items-center')} style={resolved.style}>
+        <ul className={resolved.className} style={resolved.style}>
           {items.map((item, index) => (
             <li key={`${item.label}-${String(index)}`}>
               <NavLinkAnchor item={item} style={typography} hoverColor={hoverColor} />
@@ -188,7 +194,7 @@ function NavLinksEditor({
       <div ref={rootRef}>
         <BlockLayout layout={layout}>
           <nav aria-label={resolveLabel(ariaLabel)}>
-            <ul className={cn(resolved.className, 'items-center')} style={resolved.style}>
+            <ul className={resolved.className} style={resolved.style}>
               {resolvedItems.map((item, index) => (
                 <li key={`${item.label}-${String(index)}`}>
                   <NavLinkAnchor item={item} style={typography} hoverColor={resolvedHoverColor} />

@@ -129,6 +129,20 @@
   }
 }
 
+/* Column "Stack on mobile": boxes keep their widths from `lg` up only. */
+@media (max-width: 1023.98px) {
+  .cms-stack-mobile > * {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Row & Stack rows place children with justify and gap, not alignment margins. */
+.cms-row > * {
+  margin-inline: 0 !important;
+}
+
 /* Prevent Puck right-sidebar breadcrumbs and section heading from overlapping in narrow sidebars */
 [class*='_SidebarSection-title_'] [class*='_SidebarSection-breadcrumbs_'] {
   flex-wrap: wrap;
