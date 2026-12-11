@@ -140,6 +140,11 @@ void describe('cta banner preset', () => {
     const [fieldCell, buttonCell] = childrenOf(row);
     assert.ok(fieldCell && buttonCell);
 
+    // The field carries a label above the control, so the row aligns cell
+    // bottoms and the button cell pins its content to that bottom edge.
+    assert.equal(row.props.alignItems, 'end');
+    assert.equal(buttonCell.props.verticalAlign, 'end');
+
     const [field] = childrenOf(fieldCell);
     const [button] = childrenOf(buttonCell);
     assert.ok(field && button);

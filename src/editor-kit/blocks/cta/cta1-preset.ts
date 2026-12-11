@@ -130,13 +130,17 @@ const SUBSCRIBE_BUTTON_PROPS: FormButtonBlockProps = {
 const LEFT_FIT_BOX_LAYOUT: LayoutFieldProps = { ...FIT_BOX_LAYOUT, align: 'left' };
 
 /**
- * Field and button share one row. Aligning the row to `end` puts the button
- * level with the input's bottom edge while the label sits above it.
+ * Field and button share one row. The row aligns its cells to the bottom, and
+ * the button cell in turn pins its content to the bottom edge: the input cell is
+ * taller because its label sits above the control, so a top-aligned button would
+ * float above the input's baseline.
  */
 const SUBSCRIBE_ROW_PROPS: ColumnGroupBlockProps = {
   items: [
     boxWith({ type: 'FormInputBlock', props: EMAIL_FIELD_PROPS }, GROWING_BOX_LAYOUT),
-    boxWith({ type: 'FormButtonBlock', props: SUBSCRIBE_BUTTON_PROPS }, LEFT_FIT_BOX_LAYOUT),
+    boxWith({ type: 'FormButtonBlock', props: SUBSCRIBE_BUTTON_PROPS }, LEFT_FIT_BOX_LAYOUT, {
+      verticalAlign: 'end',
+    }),
   ] as ColumnGroupBlockProps['items'],
   direction: 'row',
   justify: 'start',

@@ -20,6 +20,13 @@ type TeamRosterComponentProps = TeamRosterContentProps & {
  * track only has to supply the flow and the gap.
  */
 const TRACK_CLASS = 'flex gap-6';
+/**
+ * The scroll viewport. `cms-scrollbar-hidden` keeps the native overflow
+ * scrolling (wheel, trackpad, keyboard, arrows) while hiding the bar, which
+ * would otherwise cut across the cards.
+ */
+const TRACK_SCROLL_CLASS =
+  'mt-4 snap-x snap-mandatory overflow-x-auto cms-scrollbar-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black';
 const CONTROL_CLASS =
   'inline-flex h-9 w-9 items-center justify-center border border-neutral-200 bg-neutral-50 text-neutral-900 transition hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black';
 const DOT_CLASS = 'h-2 transition-all';
@@ -179,7 +186,7 @@ function TeamRosterPublic({ items }: TeamRosterContentProps) {
   const { pageCount, page, goToPage, step } = useCarouselScroll(trackRef);
 
   return (
-    <div className="mt-8">
+    <div className="mt-8 w-full">
       <CarouselControls pageCount={pageCount} page={page} onStep={step} onGoToPage={goToPage} />
       <div
         ref={trackRef}
@@ -188,7 +195,7 @@ function TeamRosterPublic({ items }: TeamRosterContentProps) {
         tabIndex={0}
         role="group"
         aria-label="Team members"
-        className="mt-4 snap-x snap-mandatory overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+        className={TRACK_SCROLL_CLASS}
       >
         {Items ? <Items className={TRACK_CLASS} /> : null}
       </div>
@@ -201,14 +208,17 @@ function TeamRosterEditor({ puck }: TeamRosterComponentProps) {
   const { pageCount, page, goToPage, step } = useCarouselScroll(trackRef);
 
   return (
-    <div className="mt-8">
+    // The roster is an inline component, so it owns Puck's drag ref and must
+    // fill the section: without `w-full` a centred section would shrink the
+    // track to its control width.
+    <div ref={puck.dragRef ?? undefined} className="mt-8 w-full">
       <CarouselControls pageCount={pageCount} page={page} onStep={step} onGoToPage={goToPage} />
       <div
         ref={trackRef}
         tabIndex={0}
         role="group"
         aria-label="Team members"
-        className="mt-4 snap-x snap-mandatory overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+        className={TRACK_SCROLL_CLASS}
       >
         <PuckSlot puck={puck} zone="items" className={TRACK_CLASS} minEmptyHeight={160} />
       </div>

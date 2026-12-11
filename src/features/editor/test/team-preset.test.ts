@@ -154,7 +154,28 @@ void describe('team preset', () => {
     assert.match(source, /aria-label={`Go to team page/);
     assert.match(indexCssSource, /\[data-puck-component\] \[data-team-carousel-control='true'\]/);
   });
+
+  void it('keeps the track scrollable but hides its scrollbar', () => {
+    const source = readFileSync(
+      resolve(cmsRootDir, 'src/features/editor/components/team/team-roster.tsx'),
+      'utf8'
+    );
+
+    // Native overflow stays (wheel, keyboard, arrows) so only the bar is hidden.
+    assert.match(source, /overflow-x-auto cms-scrollbar-hidden/);
+    assert.match(indexCssSource, /\.cms-scrollbar-hidden \{[^}]*scrollbar-width: none/);
+    assert.match(indexCssSource, /\.cms-scrollbar-hidden::-webkit-scrollbar \{[^}]*display: none/);
+  });
 });
+
+/** Source of one top-level `blockComponents` entry, from its key to `},`. */
+function blockEntry(name: string): string {
+  const start = blockComponentsSource.indexOf(`  ${name}: {`);
+  assert.ok(start >= 0, `${name} should be registered`);
+  const end = blockComponentsSource.indexOf('\n  },', start);
+  assert.ok(end > start, `${name} entry should be a closed object`);
+  return blockComponentsSource.slice(start, end);
+}
 
 void describe('team registration', () => {
   void it('registers the preset as a Section band without appearance fields', () => {
@@ -188,6 +209,31 @@ void describe('team registration', () => {
       blockComponentsSource,
       /renderFields:\s*\(\)\s*=>\s*\(\s*<SlotBlockListField[\s\S]*?componentType="TeamMember"[\s\S]*?summarySlot="name"[\s\S]*?\)/
     );
+  });
+
+  void it('marks the roster and the card inline so Puck keeps their real elements in the track', () => {
+    // Puck wraps a non-inline component in its own `div`. The card's widths are
+    // percentages of the track, so without this the wrapper became the flex
+    // item and every card collapsed to a quarter of the width.
+    for (const name of ['TeamRoster', 'TeamMember']) {
+      assert.match(blockEntry(name), /inline:\s*true/, `${name} must be an inline component`);
+    }
+  });
+
+  void it('attaches the drag ref to the real roster and card elements', () => {
+    const memberSource = readFileSync(
+      resolve(cmsRootDir, 'src/features/editor/components/team/team-member.tsx'),
+      'utf8'
+    );
+    const rosterSource = readFileSync(
+      resolve(cmsRootDir, 'src/features/editor/components/team/team-roster.tsx'),
+      'utf8'
+    );
+
+    // Inline components are rendered as their own root, so they have to pass
+    // Puck's drag ref through or the block cannot be selected on the canvas.
+    assert.match(memberSource, /dragRef=\{puck\.dragRef\}/);
+    assert.match(rosterSource, /ref=\{puck\.dragRef \?\? undefined\}/);
   });
 
   void it('stays in the Design panel instead of the Block palette', () => {
