@@ -13,7 +13,6 @@ import {
 import type {
   CTAButtonProps,
   CTAButtonVariant,
-  Feature1Props,
   Feature2Props,
   FeatureIconName,
   FeatureItem,
@@ -87,21 +86,6 @@ export function getFeatureButtonClasses(
   return getCTAButtonClasses(variant, theme);
 }
 
-/**
- * Maps configured column count to responsive Tailwind CSS grid classes, defaulting to 3 columns.
- */
-export function getFeatureGridClass(columns: 2 | 3 | 4 | (number & {})): string {
-  switch (columns) {
-    case 2:
-      return 'grid-cols-1 md:grid-cols-2';
-    case 4:
-      return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
-    case 3:
-    default:
-      return 'grid-cols-1 md:grid-cols-3';
-  }
-}
-
 export const FEATURE_ICON_NAMES: readonly FeatureIconName[] = [
   'sparkles',
   'shield',
@@ -162,57 +146,6 @@ export function getFeatureIcon(icon?: FeatureIconName | (string & {}) | null): L
   const normalized = normalizeFeatureIconName(icon);
   return normalized ? FEATURE_ICON_MAP[normalized] : CheckCircle;
 }
-
-export const DEFAULT_FEATURE1_DATA: Feature1Props = {
-  theme: 'light',
-  layout: {
-    padding: '64px',
-  },
-  eyebrow: 'Capabilities',
-  heading: 'Built for clarity and dependable execution',
-  description:
-    'Structured practices and clear coordination keep complex work moving forward without unnecessary friction.',
-  columns: 3,
-  cardMode: 'card',
-  items: [
-    {
-      icon: 'shield',
-      title: 'Dedicated Oversight',
-      description:
-        'Every engagement is guided by senior leadership accountable for standards and outcomes.',
-    },
-    {
-      icon: 'layers',
-      title: 'Structured Workflows',
-      description:
-        'Clear milestones and documented handoffs keep each stage organized and predictable.',
-    },
-    {
-      icon: 'users',
-      title: 'Direct Collaboration',
-      description:
-        'Work directly with the specialists managing your matter without unnecessary intermediaries.',
-    },
-    {
-      icon: 'bar-chart',
-      title: 'Measured Progress',
-      description:
-        'Concise status reporting tracks deliverables, timelines, and budget alignment accurately.',
-    },
-    {
-      icon: 'lock',
-      title: 'Confidential Handling',
-      description:
-        'Sensitive records and communications remain protected under strict access controls.',
-    },
-    {
-      icon: 'check-circle',
-      title: 'Consistent Delivery',
-      description:
-        'Tested review checkpoints maintain quality from initial intake through final completion.',
-    },
-  ],
-};
 
 export const DEFAULT_FEATURE2_DATA: Feature2Props = {
   theme: 'dark',
@@ -358,19 +291,6 @@ export function resolveFeatureItems(
   return resolved;
 }
 
-export interface ResolvedFeature1Props {
-  theme: 'dark' | 'light';
-  themeClasses: FeatureThemeClasses;
-  layout: LayoutFieldProps;
-  eyebrow?: string;
-  heading: string;
-  description?: string;
-  columns: 2 | 3 | 4;
-  gridClass: string;
-  cardMode: 'card' | 'flat';
-  items: FeatureItem[];
-}
-
 export interface ResolvedFeature2Props {
   theme: 'dark' | 'light';
   themeClasses: FeatureThemeClasses;
@@ -402,7 +322,7 @@ function resolveFeatureTheme(
 }
 
 function resolveFeatureBaseProps(
-  props: Partial<Pick<Feature1Props, 'theme' | 'layout' | 'heading' | 'description' | 'items'>>,
+  props: Partial<Pick<Feature2Props, 'theme' | 'layout' | 'heading' | 'description' | 'items'>>,
   defaults: FeatureBaseDefaults
 ) {
   const theme = resolveFeatureTheme(props.theme, defaults.theme);
@@ -423,14 +343,6 @@ function resolveFeatureBaseProps(
     description,
     items,
   };
-}
-
-function resolveFeatureColumns(columns: unknown): 2 | 3 | 4 {
-  return columns === 2 || columns === 3 || columns === 4 ? columns : DEFAULT_FEATURE1_DATA.columns;
-}
-
-function resolveFeatureCardMode(cardMode: unknown): 'card' | 'flat' {
-  return cardMode === 'card' || cardMode === 'flat' ? cardMode : DEFAULT_FEATURE1_DATA.cardMode;
 }
 
 function resolveFeatureMediaPosition(mediaPosition: unknown): 'left' | 'right' {
@@ -457,40 +369,6 @@ function resolveOptionalFeatureCTA(
     button: resolved,
     classes: getFeatureButtonClasses(resolved.variant, theme),
   };
-}
-
-/**
- * Normalizes Feature1 props with defaults, enum fallbacks, and pure monochrome theme tokens.
- */
-export function resolveFeature1Props(props: Partial<Feature1Props>): ResolvedFeature1Props {
-  const base = resolveFeatureBaseProps(props, DEFAULT_FEATURE1_DATA);
-  const eyebrow =
-    props.eyebrow === undefined
-      ? DEFAULT_FEATURE1_DATA.eyebrow
-      : normalizeOptionalText(props.eyebrow);
-  const columns = resolveFeatureColumns(props.columns);
-  const gridClass = getFeatureGridClass(columns);
-  const cardMode = resolveFeatureCardMode(props.cardMode);
-
-  const resolved: ResolvedFeature1Props = {
-    theme: base.theme,
-    themeClasses: base.themeClasses,
-    layout: base.layout,
-    heading: base.heading,
-    columns,
-    gridClass,
-    cardMode,
-    items: base.items,
-  };
-
-  if (eyebrow !== undefined) {
-    resolved.eyebrow = eyebrow;
-  }
-  if (base.description !== undefined) {
-    resolved.description = base.description;
-  }
-
-  return resolved;
 }
 
 /**

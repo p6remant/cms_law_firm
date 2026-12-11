@@ -13,21 +13,17 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {
-  DEFAULT_FEATURE1_DATA,
   DEFAULT_FEATURE2_DATA,
   FEATURE_ICON_NAMES,
   getFeatureButtonClasses,
-  getFeatureGridClass,
   getFeatureIcon,
   getFeatureThemeClasses,
-  resolveFeature1Props,
   resolveFeature2Props,
   resolveFeatureItems,
   sanitizeFeatureImageUrl,
 } from '../utils/feature-utils.ts';
 import type {
   CTAButtonVariant,
-  Feature1Props,
   Feature2Props,
   FeatureIconName,
   FeatureItem,
@@ -229,26 +225,6 @@ void describe('feature-utils', () => {
     });
   });
 
-  void describe('getFeatureGridClass', () => {
-    void it('returns responsive grid classes for 2, 3, and 4 columns and falls back safely on invalid counts', () => {
-      const cases: readonly { columns: number; expected: string }[] = [
-        { columns: 2, expected: 'grid-cols-1 md:grid-cols-2' },
-        { columns: 3, expected: 'grid-cols-1 md:grid-cols-3' },
-        { columns: 4, expected: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' },
-        { columns: 1, expected: 'grid-cols-1 md:grid-cols-3' },
-        { columns: 5, expected: 'grid-cols-1 md:grid-cols-3' },
-        { columns: 0, expected: 'grid-cols-1 md:grid-cols-3' },
-        { columns: Number.NaN, expected: 'grid-cols-1 md:grid-cols-3' },
-      ];
-
-      for (const { columns, expected } of cases) {
-        const result = getFeatureGridClass(columns);
-        assert.strictEqual(result, expected);
-        assertNoForbiddenClasses(result, `grid(${String(columns)})`);
-      }
-    });
-  });
-
   void describe('FEATURE_ICON_NAMES and getFeatureIcon', () => {
     void it('maps all 9 curated FeatureIconName keys to their exact Lucide icon components', () => {
       const expectedMap: Record<FeatureIconName, LucideIcon> = {
@@ -285,32 +261,7 @@ void describe('feature-utils', () => {
     });
   });
 
-  void describe('DEFAULT_FEATURE1_DATA and DEFAULT_FEATURE2_DATA', () => {
-    void it('provides authentic, non-lorem defaults for DEFAULT_FEATURE1_DATA', () => {
-      assert.strictEqual(DEFAULT_FEATURE1_DATA.theme, 'light');
-      assert.deepStrictEqual(DEFAULT_FEATURE1_DATA.layout, { padding: '64px' });
-      assert.strictEqual(DEFAULT_FEATURE1_DATA.columns, 3);
-      assert.strictEqual(DEFAULT_FEATURE1_DATA.cardMode, 'card');
-      assert.ok((DEFAULT_FEATURE1_DATA.eyebrow ?? '').trim().length > 0);
-      assert.ok(DEFAULT_FEATURE1_DATA.heading.trim().length > 0);
-      assert.ok((DEFAULT_FEATURE1_DATA.description ?? '').trim().length > 0);
-      assert.strictEqual(DEFAULT_FEATURE1_DATA.items.length, 6);
-
-      const allText = [
-        DEFAULT_FEATURE1_DATA.eyebrow ?? '',
-        DEFAULT_FEATURE1_DATA.heading,
-        DEFAULT_FEATURE1_DATA.description ?? '',
-        ...DEFAULT_FEATURE1_DATA.items.flatMap((item) => [item.title, item.description]),
-      ].join(' ');
-      assert.doesNotMatch(allText, /lorem\s+ipsum/i);
-
-      for (const item of DEFAULT_FEATURE1_DATA.items) {
-        assert.ok(item.title.trim().length > 0);
-        assert.ok(item.description.trim().length > 0);
-        assert.ok(item.icon && FEATURE_ICON_NAMES.includes(item.icon));
-      }
-    });
-
+  void describe('DEFAULT_FEATURE2_DATA', () => {
     void it('provides authentic, non-lorem defaults for DEFAULT_FEATURE2_DATA with complete CTA and no default imageUrl', () => {
       assert.strictEqual(DEFAULT_FEATURE2_DATA.theme, 'dark');
       assert.deepStrictEqual(DEFAULT_FEATURE2_DATA.layout, { padding: '64px' });
@@ -483,101 +434,6 @@ void describe('feature-utils', () => {
           `Expected undefined for input: ${String(input)}`
         );
       }
-    });
-  });
-
-  void describe('resolveFeature1Props', () => {
-    void it('resolves empty props to defaults with themeClasses and gridClass', () => {
-      const resolved = resolveFeature1Props({});
-
-      assert.strictEqual(resolved.theme, 'light');
-      assert.deepStrictEqual(resolved.themeClasses, getFeatureThemeClasses('light'));
-      assert.deepStrictEqual(resolved.layout, { padding: '64px' });
-      assert.strictEqual(resolved.eyebrow, DEFAULT_FEATURE1_DATA.eyebrow);
-      assert.strictEqual(resolved.heading, DEFAULT_FEATURE1_DATA.heading);
-      assert.strictEqual(resolved.description, DEFAULT_FEATURE1_DATA.description);
-      assert.strictEqual(resolved.columns, 3);
-      assert.strictEqual(resolved.gridClass, 'grid-cols-1 md:grid-cols-3');
-      assert.strictEqual(resolved.cardMode, 'card');
-      assert.deepStrictEqual(resolved.items, DEFAULT_FEATURE1_DATA.items);
-    });
-
-    void it('preserves explicit overrides including 0px padding and empty items array', () => {
-      const input: Partial<Feature1Props> = {
-        theme: 'dark',
-        layout: { padding: '0px' },
-        eyebrow: '  Services  ',
-        heading: '  Core Capabilities  ',
-        description: '  Tailored support across every stage.  ',
-        columns: 4,
-        cardMode: 'flat',
-        items: [],
-      };
-      const resolved = resolveFeature1Props(input);
-
-      assert.strictEqual(resolved.theme, 'dark');
-      assert.deepStrictEqual(resolved.themeClasses, getFeatureThemeClasses('dark'));
-      assert.deepStrictEqual(resolved.layout, { padding: '0px' });
-      assert.strictEqual(resolved.eyebrow, 'Services');
-      assert.strictEqual(resolved.heading, 'Core Capabilities');
-      assert.strictEqual(resolved.description, 'Tailored support across every stage.');
-      assert.strictEqual(resolved.columns, 4);
-      assert.strictEqual(resolved.gridClass, 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4');
-      assert.strictEqual(resolved.cardMode, 'flat');
-      assert.deepStrictEqual(resolved.items, []);
-    });
-
-    void it('falls back invalid runtime enums and omits blank optional fields', () => {
-      const resolved = resolveFeature1Props({
-        theme: 'sepia' as unknown as 'light' | 'dark',
-        columns: 7 as unknown as 2 | 3 | 4,
-        cardMode: 'glass' as unknown as 'card' | 'flat',
-        eyebrow: '   ',
-        heading: '   ',
-        description: '',
-      });
-
-      assert.strictEqual(resolved.theme, 'light');
-      assert.deepStrictEqual(resolved.themeClasses, getFeatureThemeClasses('light'));
-      assert.strictEqual(resolved.columns, 3);
-      assert.strictEqual(resolved.gridClass, 'grid-cols-1 md:grid-cols-3');
-      assert.strictEqual(resolved.cardMode, 'card');
-      assert.strictEqual(resolved.heading, DEFAULT_FEATURE1_DATA.heading);
-      assert.strictEqual('eyebrow' in resolved, false);
-      assert.strictEqual('description' in resolved, false);
-    });
-
-    void it('preserves valid widthPercent/align and normalizes invalid runtime layout values', () => {
-      const preserved = resolveFeature1Props({
-        layout: { padding: '32px', widthPercent: 60, align: 'left' },
-      });
-      assert.deepStrictEqual(preserved.layout, {
-        padding: '32px',
-        widthPercent: 60,
-        align: 'left',
-      });
-
-      const clampedLow = resolveFeature1Props({
-        layout: {
-          padding: '64px',
-          widthPercent: 4,
-          align: 'justify' as unknown as TextAlign,
-        },
-      });
-      assert.deepStrictEqual(clampedLow.layout, {
-        padding: '64px',
-        widthPercent: 10,
-        align: 'center',
-      });
-
-      const clampedHigh = resolveFeature1Props({
-        layout: { padding: '48px', widthPercent: 140, align: 'right' },
-      });
-      assert.deepStrictEqual(clampedHigh.layout, {
-        padding: '48px',
-        widthPercent: 100,
-        align: 'right',
-      });
     });
   });
 

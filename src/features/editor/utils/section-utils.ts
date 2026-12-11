@@ -3,7 +3,9 @@ import { SURFACE_SWATCH_SOURCES } from '@/features/editor/config/color-swatches'
 import type {
   LayoutFieldProps,
   SectionBackground,
+  SectionBorderSide,
   SectionBorderStyle,
+  SectionContentWidth,
   SectionHeightMode,
 } from '@/features/editor/types';
 import { clampMinHeightPx, resolveBlockLayoutStyle } from '@/features/editor/utils/layout-utils';
@@ -51,6 +53,19 @@ export const SECTION_BORDER_STYLE_OPTIONS: { label: string; value: SectionBorder
   { label: 'Dotted', value: 'dotted' },
 ];
 
+export const SECTION_BORDER_SIDE_OPTIONS: { label: string; value: SectionBorderSide }[] = [
+  { label: 'All sides', value: 'all' },
+  { label: 'Top only', value: 'top' },
+  { label: 'Right only', value: 'right' },
+  { label: 'Bottom only', value: 'bottom' },
+  { label: 'Left only', value: 'left' },
+];
+
+export const SECTION_CONTENT_WIDTH_OPTIONS: { label: string; value: SectionContentWidth }[] = [
+  { label: 'Full width', value: 'full' },
+  { label: 'Page column', value: 'page' },
+];
+
 const SURFACE_CLASS: Record<Exclude<SectionBackground, 'none' | 'custom'>, string> = {
   surface: 'bg-surface',
   paper: 'bg-paper',
@@ -85,6 +100,19 @@ export function normalizeSectionBorderStyle(value: unknown): SectionBorderStyle 
     return value;
   }
   return 'solid';
+}
+
+/** Normalizes the stored border edge, defaulting to every side. */
+export function normalizeSectionBorderSide(value: unknown): SectionBorderSide {
+  if (value === 'top' || value === 'right' || value === 'bottom' || value === 'left') {
+    return value;
+  }
+  return 'all';
+}
+
+/** Normalizes the stored content width, defaulting to the full band. */
+export function normalizeSectionContentWidth(value: unknown): SectionContentWidth {
+  return value === 'page' ? 'page' : 'full';
 }
 
 export function clampSectionBorderWidth(value: unknown): number {
@@ -152,6 +180,7 @@ export type ResolveSectionStyleParams = {
   backgroundColor?: string;
   borderWidth?: unknown;
   borderStyle?: unknown;
+  borderSides?: unknown;
   borderColor?: string;
   borderRadius?: unknown;
   borderRadiusFull?: unknown;
@@ -189,6 +218,7 @@ export function resolveSectionStyle({
   backgroundColor,
   borderWidth,
   borderStyle,
+  borderSides,
   borderColor,
   borderRadius,
   borderRadiusFull,
@@ -256,10 +286,23 @@ export function resolveSectionStyle({
   }
 
   if (resolvedBorderWidth > 0) {
-    style.borderWidth = `${String(resolvedBorderWidth)}px`;
     style.borderStyle = normalizeSectionBorderStyle(borderStyle);
     style.borderColor =
       borderColor && borderColor.trim().length > 0 ? borderColor.trim() : 'currentColor';
+
+    const side = normalizeSectionBorderSide(borderSides);
+    if (side === 'all') {
+      style.borderWidth = `${String(resolvedBorderWidth)}px`;
+    } else {
+      // Per-side borders must zero the other edges explicitly; otherwise the
+      // inherited `border-style`/`border-color` would paint all four.
+      const width = `${String(resolvedBorderWidth)}px`;
+      const zero = '0px';
+      style.borderTopWidth = side === 'top' ? width : zero;
+      style.borderRightWidth = side === 'right' ? width : zero;
+      style.borderBottomWidth = side === 'bottom' ? width : zero;
+      style.borderLeftWidth = side === 'left' ? width : zero;
+    }
   }
 
   if (borderRadiusFull === true) {

@@ -39,7 +39,9 @@ import {
   MAX_SECTION_BORDER_RADIUS,
   MAX_SECTION_BORDER_WIDTH,
   SECTION_BACKGROUND_OPTIONS,
+  SECTION_BORDER_SIDE_OPTIONS,
   SECTION_BORDER_STYLE_OPTIONS,
+  SECTION_CONTENT_WIDTH_OPTIONS,
   SECTION_HEIGHT_MODE_OPTIONS,
   clampSectionBorderWidth,
   normalizeSectionBackground,
@@ -59,6 +61,8 @@ import type {
   ColumnBlockProps,
   ColumnGroupBlockProps,
   ColumnsProps,
+  FeatureCardsProps,
+  FeatureCardProps,
   GridBlockProps,
   NavLinkItem,
   NavLinksBlockProps,
@@ -91,6 +95,10 @@ import {
   COLUMN_BOX_DEFAULT_ITEMS,
 } from '@/editor-kit/blocks/column/box-defaults';
 import { NAVBAR_DEFAULT_PROPS } from '@/editor-kit/blocks/navbar/navbar-preset';
+import { FEATURE_CARD_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature-card-preset';
+import { FeatureCard, FeatureCards } from '@/features/editor/components/feature';
+import { FeatureCardListField } from '@/features/editor/components/feature/feature-card-list-field';
+import { FEATURE_ICON_OPTIONS } from '@/features/editor/config/feature-fields';
 import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
 import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { createMediaUploadField } from '@/features/editor/config/media-field';
@@ -388,6 +396,7 @@ function renderSectionStyleFields(
     <FieldTab label="Style">
       <FieldGroup label="Layout" id="section-layout" collapsible defaultExpanded>
         <SectionLayoutField />
+        {fields.contentWidth}
         {fields.gap}
       </FieldGroup>
       <FieldGroup label="Colours" id="section-colours" collapsible defaultExpanded={false}>
@@ -396,6 +405,7 @@ function renderSectionStyleFields(
       </FieldGroup>
       <FieldGroup label="Border & shadow" id="section-border" collapsible defaultExpanded={false}>
         {fields.borderWidth}
+        {fields.borderSides}
         {fields.borderStyle}
         {fields.borderColor}
         {fields.borderRadius}
@@ -434,6 +444,7 @@ function resolveSectionStyleFieldVisibility<TFields extends Record<string, unkno
 
   if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
   if (borderWidth <= 0) {
+    hiddenFieldKeys.add('borderSides');
     hiddenFieldKeys.add('borderStyle');
     hiddenFieldKeys.add('borderColor');
   }
@@ -451,13 +462,22 @@ function resolveSectionStyleFieldVisibility<TFields extends Record<string, unkno
   ) as TFields;
 }
 
-const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock']> = {
+/**
+ * Shared Section styling config, exported so other registered components
+ * (Navbar, Features Grid) inherit exactly the same inspector controls.
+ */
+export const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock']> = {
   label: 'Section',
   fields: {
     anchorId: { type: 'text', label: 'Link target' },
     background: { type: 'select', label: 'Background colour', options: SECTION_BACKGROUND_OPTIONS },
     backgroundColor: { type: 'text', label: 'Custom colour' },
     heightMode: { type: 'select', label: 'Height mode', options: SECTION_HEIGHT_MODE_OPTIONS },
+    contentWidth: {
+      type: 'radio',
+      label: 'Content width',
+      options: SECTION_CONTENT_WIDTH_OPTIONS,
+    },
     borderWidth: {
       type: 'number',
       label: 'Border thickness (px)',
@@ -466,6 +486,7 @@ const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock
       step: 1,
     },
     borderStyle: { type: 'select', label: 'Border line', options: SECTION_BORDER_STYLE_OPTIONS },
+    borderSides: { type: 'radio', label: 'Border side', options: SECTION_BORDER_SIDE_OPTIONS },
     borderColor: { type: 'text', label: 'Border colour' },
     borderRadius: {
       type: 'number',
@@ -527,10 +548,12 @@ const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock
     heightMode: 'auto',
     borderWidth: 0,
     borderStyle: 'solid',
+    borderSides: 'all',
     borderColor: '',
     borderRadius: 0,
     borderRadiusFull: false,
     boxShadow: 'none',
+    contentWidth: 'full',
     widthMode: 'fill',
     position: 'static',
     insetTop: undefined,
@@ -553,14 +576,20 @@ const sectionComponentConfig: NonNullable<PuckConfig['components']['SectionBlock
 const sectionFields = sectionComponentConfig.fields ?? {};
 const navbarFields = Object.fromEntries(
   Object.entries(sectionFields).filter(([key]) => key !== 'anchorId')
-) as typeof sectionComponentConfig.fields;
+) as NonNullable<typeof sectionComponentConfig.fields>;
 
 /**
  * Form uses the Section surface fields without the anchor. The slot label is
- * form-specific, but every visual control is the same as Section.
+ * form-specific, but every visual control is the same as Section. The content
+ * column is excluded because a form is a panel, not a page band, so the control
+ * would have nothing to act on.
  */
+const formBaseFields = Object.fromEntries(
+  Object.entries(navbarFields).filter(([key]) => key !== 'contentWidth')
+) as typeof navbarFields;
+
 const formFields = {
-  ...navbarFields,
+  ...formBaseFields,
   items: { type: 'slot' as const, label: 'Form fields' },
   gap: {
     type: 'number' as const,
@@ -1840,5 +1869,35 @@ export const blockComponents: PuckConfig['components'] = {
       layout: DEFAULT_LAYOUT,
     },
     render: (props) => <AccordionBlock {...props} />,
+  },
+  /**
+   * Internal preset blocks of the Features Grid: the card grid and one card.
+   * Both stay out of the palettes and are only composed inside `Feature1`.
+   */
+  FeatureCards: {
+    label: 'Feature cards',
+    fields: {
+      items: { type: 'slot', label: 'Cards', allow: ['FeatureCard'] },
+    },
+    // The slot has no inspector UI of its own, so the panel lists the cards and
+    // dispatches add / duplicate / reorder / delete against the live tree.
+    renderFields: () => <FeatureCardListField />,
+    defaultProps: {
+      items: [],
+    },
+    render: ((props) => <FeatureCards {...props} />) satisfies PuckComponent<FeatureCardsProps>,
+  },
+  FeatureCard: {
+    label: 'Feature card',
+    fields: {
+      icon: {
+        type: 'select',
+        label: 'Icon',
+        options: FEATURE_ICON_OPTIONS,
+      },
+      items: { type: 'slot', label: 'Card text', allow: ['Text'] },
+    },
+    defaultProps: FEATURE_CARD_DEFAULT_PROPS,
+    render: ((props) => <FeatureCard {...props} />) satisfies PuckComponent<FeatureCardProps>,
   },
 };

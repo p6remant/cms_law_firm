@@ -3,17 +3,18 @@ import type { CustomField } from '@puckeditor/core';
 import { FieldTab, type ArrayField, type ObjectField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { BlockWidthWrapper } from '@/features/editor/components/BlockWidthWrapper';
-import { blockComponents } from '@/features/editor/config/block-components';
+import { blockComponents, sectionComponentConfig } from '@/features/editor/config/block-components';
 import { Contact1 } from '@/features/editor/components/contact';
 import { CTA1, CTA2 } from '@/features/editor/components/cta';
 import { FAQ1, FAQ2 } from '@/features/editor/components/faq';
-import { Feature1, Feature2 } from '@/features/editor/components/feature';
+import { Feature2 } from '@/features/editor/components/feature';
 import {
   ClientPartnerBlock,
   HeaderBlock,
   HeroSliderBlock,
   ImageBlock,
   // PdfBlock,
+  SectionBlock,
   TeamSliderBlock,
   VideoBlock,
 } from '@/features/editor/components/blocks';
@@ -84,8 +85,6 @@ import {
   type CTAFeatureItem,
   type FAQContactCTAProps,
   type FAQItem,
-  type FeatureIconName,
-  type FeatureItem,
   type FooterColumn,
   type FooterLinkItem,
   type HeroSlideItem,
@@ -111,11 +110,9 @@ import { DEFAULT_FOOTER_2_DATA, DEFAULT_FOOTER_SIMPLE_DATA } from '../utils/foot
 import { DEFAULT_CTA1_DATA, DEFAULT_CTA2_DATA } from '../utils/cta-utils';
 import { DEFAULT_FAQ1_DATA, DEFAULT_FAQ2_DATA } from '../utils/faq-utils';
 import { DEFAULT_STATS1_DATA, DEFAULT_STATS2_DATA } from '../utils/stats-utils';
-import {
-  DEFAULT_FEATURE1_DATA,
-  DEFAULT_FEATURE2_DATA,
-  FEATURE_ICON_NAMES,
-} from '../utils/feature-utils';
+import { DEFAULT_FEATURE2_DATA } from '../utils/feature-utils';
+import { featureItemsField } from '@/features/editor/config/feature-fields';
+import { FEATURE1_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature1-preset';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
 import {
   MAX_BLOCK_WIDTH_PERCENT,
@@ -302,61 +299,10 @@ const statItemsField: CustomField<StatItem[]> = createRepeaterField<StatItem>({
   ],
 });
 
-const FEATURE_COLUMNS_OPTIONS: { label: string; value: 2 | 3 | 4 }[] = [
-  { label: '2 Columns', value: 2 },
-  { label: '3 Columns', value: 3 },
-  { label: '4 Columns', value: 4 },
-];
-
-const FEATURE_CARD_MODE_OPTIONS: { label: string; value: 'card' | 'flat' }[] = [
-  { label: 'Card (Bordered)', value: 'card' },
-  { label: 'Flat (Hairline)', value: 'flat' },
-];
-
 const FEATURE_MEDIA_POSITION_OPTIONS: { label: string; value: 'left' | 'right' }[] = [
   { label: 'Left', value: 'left' },
   { label: 'Right', value: 'right' },
 ];
-
-const FEATURE_ICON_LABELS: Record<FeatureIconName, string> = {
-  sparkles: 'Sparkles',
-  shield: 'Shield',
-  zap: 'Zap',
-  layers: 'Layers',
-  globe: 'Globe',
-  lock: 'Lock',
-  users: 'Users',
-  'bar-chart': 'Bar Chart',
-  'check-circle': 'Check Circle',
-};
-
-const FEATURE_ICON_OPTIONS: { label: string; value: FeatureIconName }[] = FEATURE_ICON_NAMES.map(
-  (icon) => ({
-    label: FEATURE_ICON_LABELS[icon],
-    value: icon,
-  })
-);
-
-const featureItemsField: CustomField<FeatureItem[]> = createRepeaterField<FeatureItem>({
-  label: 'Feature Items',
-  defaultItem: {
-    icon: 'check-circle',
-    title: 'New Feature',
-    description: 'Describe how this capability supports clear execution.',
-  },
-  getSummary: (item) => item.title || 'Feature Item',
-  addLabel: 'Add feature card',
-  fields: [
-    {
-      type: 'select',
-      key: 'icon',
-      label: 'Icon',
-      options: FEATURE_ICON_OPTIONS,
-    },
-    { type: 'text', key: 'title', label: 'Title' },
-    { type: 'textarea', key: 'description', label: 'Description' },
-  ],
-});
 
 const headerNavItemsField: CustomField<NavItem[]> = createRepeaterField<NavItem>({
   label: 'Navigation Links',
@@ -485,7 +431,7 @@ const puckCategories: PuckConfig['categories'] = {
   },
   sections: {
     title: 'Sections',
-    components: ['Feature1', 'Feature2', 'TeamSection', 'CTA1', 'CTA2', 'FAQ1', 'FAQ2'],
+    components: ['Feature2', 'TeamSection', 'CTA1', 'CTA2', 'FAQ1', 'FAQ2'],
   },
   layout: {
     title: 'Layout',
@@ -1669,6 +1615,15 @@ const puckComponents: PuckConfig['components'] = {
       fontWeight: fontWeightField,
       letterSpacingPx: letterSpacingField,
       lineHeight: lineHeightField,
+      maxWidthPx: { type: 'number', label: 'Max width (px)', min: 0 },
+      textTransform: {
+        type: 'select',
+        label: 'Letter case',
+        options: [
+          { label: 'As typed', value: 'none' },
+          { label: 'Uppercase', value: 'uppercase' },
+        ],
+      },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1680,12 +1635,14 @@ const puckComponents: PuckConfig['components'] = {
             <StyleGroup label="Typography" id="text-typography">
               {fields.size}
               {fields.align}
+              {fields.textTransform}
               {fields.fontFamily}
               {fields.fontSizePx}
               {fields.fontWeight}
               {fields.color}
               {fields.letterSpacingPx}
               {fields.lineHeight}
+              {fields.maxWidthPx}
             </StyleGroup>
           </>
         }
@@ -1695,7 +1652,6 @@ const puckComponents: PuckConfig['components'] = {
       content: 'Insert your text here',
       size: 'base',
       align: 'left',
-      fontSizePx: 16,
       fontFamily: '',
       layout: DEFAULT_LAYOUT,
     },
@@ -2162,39 +2118,10 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   Feature1: {
+    ...sectionComponentConfig,
     label: 'Features Grid',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      eyebrow: { type: 'text', label: 'Eyebrow' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      columns: { type: 'radio', label: 'Columns', options: FEATURE_COLUMNS_OPTIONS },
-      cardMode: { type: 'radio', label: 'Card Style', options: FEATURE_CARD_MODE_OPTIONS },
-      items: featureItemsField,
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.eyebrow}
-            {fields.heading}
-            {fields.description}
-            {fields.items}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.columns}
-            {fields.cardMode}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FEATURE1_DATA,
-    render: (props) => <Feature1 {...props} />,
+    defaultProps: FEATURE1_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Features Grid" />,
   },
 
   Feature2: {

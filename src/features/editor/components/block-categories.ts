@@ -33,9 +33,10 @@ type BlockCategory = {
 };
 
 /**
- * Basic building blocks for customizing a page. Prebuilt sections (Header,
- * Hero, Feature, CTA, FAQ, Stats, Contact, Footer) stay in the separate
- * Template panel — this palette is deliberately primitives only.
+ * Basic building blocks for customizing a page. Prebuilt sections that are
+ * assembled from blocks (Features Grid today) live in their own group so they
+ * stay insertable from the Block panel alone. Monolithic presets (Hero, CTA,
+ * FAQ, Stats, Contact, Footer) remain in the Design panel.
  *
  * Layout has three structural primitives: Row & Stack (a plain flex
  * container), Column (a collection of Box cells) and Grid (a 2D card grid).
@@ -58,6 +59,13 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
       { name: 'Map', label: 'Map', icon: mapIcon },
       { name: 'IconBlock', label: 'Icon', icon: iconBlockIcon },
     ],
+  },
+  {
+    // Built from the same blocks as the rest of the palette, so it can be
+    // inserted from the Block panel alone.
+    id: 'sections',
+    label: 'Sections',
+    items: [{ name: 'Feature1', label: 'Features Grid', icon: sectionIcon }],
   },
   {
     id: 'forms',

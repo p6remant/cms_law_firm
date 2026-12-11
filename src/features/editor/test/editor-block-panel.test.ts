@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BLOCK_CATEGORIES, toggleBlockCategory } from '../components/block-categories.ts';
 import { editorBlockPlugin } from '../editorBlockPlugin.tsx';
-import { editorOutlinePlugin, editorTemplatePlugin } from '../editorPlugins.tsx';
+import { editorOutlinePlugin, editorDesignPlugin } from '../editorPlugins.tsx';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const cmsRootDir = resolve(testDir, '../../../..');
@@ -14,7 +14,7 @@ void describe('editor block panel', () => {
   void it('groups the requested draggable blocks into their palette categories', () => {
     assert.deepEqual(
       BLOCK_CATEGORIES.map((category) => category.label),
-      ['Basic', 'Forms', 'Extra', 'Layout']
+      ['Basic', 'Sections', 'Forms', 'Extra', 'Layout']
     );
 
     const categoryItems = (id: string) =>
@@ -33,6 +33,7 @@ void describe('editor block panel', () => {
       'Map',
       'Icon',
     ]);
+    assert.deepEqual(categoryItems('sections'), ['Features Grid']);
     assert.deepEqual(categoryItems('forms'), [
       'Form',
       'Input',
@@ -68,6 +69,7 @@ void describe('editor block panel', () => {
       FormLabelBlock: 'label.svg',
       Navbar: 'navbar.svg',
       AccordionGroupBlock: 'accordion-group.svg',
+      Feature1: 'section.svg',
     };
     for (const [componentName, iconFile] of Object.entries(blockIconFiles)) {
       const items = nonLayoutItems.filter((item) => item.name === componentName);
@@ -125,11 +127,11 @@ void describe('editor block panel', () => {
     assert.deepEqual([...toggleBlockCategory(layoutAlsoOpen, 'basic')], ['layout']);
   });
 
-  void it('registers the Block, Template, Media, and Outline plugins in that order', () => {
+  void it('registers the Block, Design, Media, and Outline plugins in that order', () => {
     assert.equal(editorBlockPlugin.name, 'blocks');
     assert.equal(editorBlockPlugin.label, 'Block');
-    assert.equal(editorTemplatePlugin.name, 'editor-templates');
-    assert.equal(editorTemplatePlugin.label, 'Template');
+    assert.equal(editorDesignPlugin.name, 'editor-templates');
+    assert.equal(editorDesignPlugin.label, 'Design');
     assert.equal(editorOutlinePlugin.name, 'outline');
 
     const source = readFileSync(
@@ -140,7 +142,7 @@ void describe('editor block panel', () => {
 
     assert.ok(puckCall, 'Expected the editor to render Puck');
     assert.ok(
-      /plugins=\{\[\s*editorBlockPlugin,\s*editorTemplatePlugin,\s*editorMediaPlugin,\s*editorOutlinePlugin\s*\]\}/.test(
+      /plugins=\{\[\s*editorBlockPlugin,\s*editorDesignPlugin,\s*editorMediaPlugin,\s*editorOutlinePlugin\s*\]\}/.test(
         puckCall
       )
     );

@@ -92,7 +92,11 @@ void describe('default form preset', () => {
   });
 
   void it('wires the preset into the Form block without an anchor', () => {
-    assert.match(blockComponents, /const formFields = \{[\s\S]*?\.\.\.navbarFields/);
+    assert.match(blockComponents, /const formFields = \{[\s\S]*?\.\.\.formBaseFields/);
+    assert.match(
+      blockComponents,
+      /const formBaseFields = Object\.fromEntries\([\s\S]*?key !== 'contentWidth'/
+    );
     assert.match(blockComponents, /FormBlock: \{[\s\S]*?fields: formFields/);
     assert.match(blockComponents, /items: FORM_DEFAULT_ITEMS/);
     assert.match(blockComponents, /gap: 16/);

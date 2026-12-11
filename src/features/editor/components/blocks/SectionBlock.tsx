@@ -9,8 +9,10 @@ import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBloc
 import type {
   SectionBackground,
   SectionBlockProps,
+  SectionBorderSide,
   SectionBorderStyle,
   SectionContentAlign,
+  SectionContentWidth,
   SectionHeightMode,
 } from '@/features/editor/types';
 import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
@@ -18,7 +20,9 @@ import {
   clampSectionBorderRadius,
   clampSectionBorderWidth,
   normalizeSectionBackground,
+  normalizeSectionBorderSide,
   normalizeSectionBorderStyle,
+  normalizeSectionContentWidth,
   normalizeSectionHeightMode,
   resolveSectionStyle,
   resolveSectionSurfaceClass,
@@ -46,11 +50,13 @@ type ResolvedSectionProps = {
   backgroundColor: string;
   borderWidth: number;
   borderStyle: SectionBorderStyle;
+  borderSides: SectionBorderSide;
   borderColor: string;
   borderRadius: number;
   borderRadiusFull: boolean;
   heightMode: SectionHeightMode;
   contentAlign?: SectionContentAlign;
+  contentWidth: SectionContentWidth;
   position: NonNullable<SectionBlockProps['position']>;
   insetTop?: number;
   insetRight?: number;
@@ -102,6 +108,15 @@ function sectionSlotClass(contentAlign?: SectionContentAlign): string {
 }
 
 /**
+ * Classes for the element between the section band and its blocks. `page`
+ * reuses the shared page container so the content lines up with every other
+ * block, while the section background still paints edge to edge.
+ */
+function sectionContentWidthClass(contentWidth?: SectionContentWidth): string | undefined {
+  return contentWidth === 'page' ? 'cms-page-container' : undefined;
+}
+
+/**
  * Normalizes stored props on read so pages saved before these properties existed
  * still render with the documented defaults.
  */
@@ -112,11 +127,13 @@ function resolveSectionProps(props: Partial<SectionBlockProps>): ResolvedSection
     backgroundColor: props.backgroundColor ?? '',
     borderWidth: clampSectionBorderWidth(props.borderWidth),
     borderStyle: normalizeSectionBorderStyle(props.borderStyle),
+    borderSides: normalizeSectionBorderSide(props.borderSides),
     borderColor: props.borderColor ?? '',
     borderRadius: clampSectionBorderRadius(props.borderRadius),
     borderRadiusFull: props.borderRadiusFull === true,
     heightMode: normalizeSectionHeightMode(props.heightMode),
     contentAlign: normalizeSectionContentAlign(props.contentAlign),
+    contentWidth: normalizeSectionContentWidth(props.contentWidth),
     position: props.position ?? 'static',
     insetTop: props.insetTop,
     insetRight: props.insetRight,
@@ -133,7 +150,9 @@ function SectionBlockPublic({ items, layout, ...props }: SectionBlockContentProp
   const resolved = resolveSectionProps(props);
   const resolvedAnchorId = sanitizeAnchorId(resolved.anchorId);
   const contentClass = sectionContentClass(resolved.contentAlign);
+  const contentWidthClass = sectionContentWidthClass(resolved.contentWidth);
   const Slot = items;
+  const slot = Slot ? <Slot className={contentClass} /> : null;
 
   return (
     <section
@@ -146,7 +165,7 @@ function SectionBlockPublic({ items, layout, ...props }: SectionBlockContentProp
       style={resolveSectionStyle({ ...resolved, layout })}
     >
       <div className="flex min-h-0 flex-1 flex-col">
-        {Slot ? <Slot className={contentClass} /> : null}
+        {contentWidthClass ? <div className={contentWidthClass}>{slot}</div> : slot}
       </div>
     </section>
   );
@@ -166,6 +185,7 @@ function SectionBlockEditor({
 
   const resolved = resolveSectionProps(props);
   const resolvedAnchorId = sanitizeAnchorId(resolved.anchorId);
+  const contentWidthClass = sectionContentWidthClass(resolved.contentWidth);
 
   return (
     <>
@@ -186,12 +206,23 @@ function SectionBlockEditor({
         ) : null}
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <EditorSlotBox
-            puck={puck}
-            zone="items"
-            isEditing={puck.isEditing}
-            className={sectionSlotClass(resolved.contentAlign)}
-          />
+          {contentWidthClass ? (
+            <div className={contentWidthClass}>
+              <EditorSlotBox
+                puck={puck}
+                zone="items"
+                isEditing={puck.isEditing}
+                className={sectionSlotClass(resolved.contentAlign)}
+              />
+            </div>
+          ) : (
+            <EditorSlotBox
+              puck={puck}
+              zone="items"
+              isEditing={puck.isEditing}
+              className={sectionSlotClass(resolved.contentAlign)}
+            />
+          )}
         </div>
       </section>
 

@@ -1,5 +1,7 @@
 import {
   type ClipboardEvent as ReactClipboardEvent,
+  type CSSProperties,
+  createElement,
   type KeyboardEvent as ReactKeyboardEvent,
   useCallback,
   useEffect,
@@ -169,6 +171,62 @@ function resolveFontFamily(fontFamily?: string): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
+/**
+ * Optional readability controls shared by the editor and published render.
+ * `maxWidthPx` keeps long lines from stretching across a wide band; the
+ * uppercase transform lets an eyebrow read as a label without rewriting the
+ * stored copy.
+ */
+function resolveReadabilityStyle(
+  maxWidthPx?: number,
+  textTransform?: 'none' | 'uppercase'
+): CSSProperties {
+  const style: CSSProperties = {};
+  if (typeof maxWidthPx === 'number' && Number.isFinite(maxWidthPx) && maxWidthPx > 0) {
+    style.maxWidth = `${String(Math.round(maxWidthPx))}px`;
+  }
+  if (textTransform === 'uppercase') {
+    style.textTransform = 'uppercase';
+  }
+  return style;
+}
+
+/**
+ * Named type scales used by preset blocks. Each scale owns its responsive size
+ * and line height so the generic `leading-7` never wins. A scale applies until
+ * the author picks an explicit font size from the inline toolbar.
+ */
+const SIZE_PRESET_CLASSES: Record<'section-title' | 'card-title' | 'card-body', string> = {
+  'section-title':
+    'text-2xl font-semibold leading-8 sm:text-3xl sm:leading-9 lg:text-4xl lg:leading-10',
+  'card-title': 'text-base font-semibold leading-6 sm:text-lg sm:leading-7',
+  'card-body': 'text-sm leading-relaxed sm:text-base',
+};
+
+/**
+ * Returns the preset class list, or `undefined` when a fixed font size wins.
+ * `optimisticFontSizePx` is the editor's pending toolbar value; a non-null
+ * value means the author just picked a size, so the classes step aside.
+ */
+function resolveSizePresetClass(
+  sizePreset: TextProps['sizePreset'],
+  fontSizePx: number | undefined,
+  fontSizeRem: string | undefined,
+  optimisticFontSizePx?: number | null
+): string | undefined {
+  if (!sizePreset || sizePreset === 'none') return undefined;
+  if (fontSizePx !== undefined || fontSizeRem !== undefined) return undefined;
+  if (optimisticFontSizePx !== undefined && optimisticFontSizePx !== null) return undefined;
+  return SIZE_PRESET_CLASSES[sizePreset];
+}
+
+const TEXT_TAGS = ['div', 'p', 'h1', 'h2', 'h3'] as const;
+type TextTag = (typeof TEXT_TAGS)[number];
+
+function resolveTextTag(as: TextProps['as']): TextTag {
+  return TEXT_TAGS.find((tag) => tag === as) ?? 'div';
+}
+
 function resolveEventElement(target: unknown): ElementLike | null {
   if (!target || typeof target !== 'object') return null;
 
@@ -194,6 +252,10 @@ function InlineTextEditor({
   fontWeight,
   letterSpacingPx,
   lineHeight,
+  maxWidthPx,
+  textTransform,
+  sizePreset,
+  as,
   layout,
   toolbarVariant = 'full',
   href,
@@ -249,6 +311,16 @@ function InlineTextEditor({
 
   const activeFontSizePx =
     optimisticFontSizePx ?? resolveFontSizeNumber(size, fontSizePx, fontSizeRem);
+  // A named scale owns the size until the author picks an explicit font size
+  // from the inline toolbar; then their value wins over the classes.
+  const presetClass = resolveSizePresetClass(
+    sizePreset,
+    fontSizePx,
+    fontSizeRem,
+    optimisticFontSizePx
+  );
+  const usesSizePreset = presetClass !== undefined;
+  const TextTag = resolveTextTag(as);
   const displayedFontSize = draftFontSize ?? String(activeFontSizePx);
   const activeAlign = resolveBlockAlignment(optimisticAlign ?? align);
   const activeColor = optimisticColor ?? color;
@@ -866,16 +938,18 @@ function InlineTextEditor({
               syncActiveFormats();
             }}
             style={{
-              fontSize: `${String(activeFontSizePx)}px`,
+              fontSize: usesSizePreset ? undefined : `${String(activeFontSizePx)}px`,
               color: activeColor || undefined,
               fontFamily: activeFontFamily || undefined,
               fontWeight: fontWeight,
               letterSpacing:
                 letterSpacingPx !== undefined ? `${String(letterSpacingPx)}px` : undefined,
               lineHeight: lineHeight,
+              ...resolveReadabilityStyle(maxWidthPx, textTransform),
             }}
             className={cn(
-              'cms-inline-text rounded-xs px-1 leading-7 text-slate-700 ring-1 ring-sky-500 outline-none',
+              'cms-inline-text rounded-xs px-1 text-slate-700 ring-1 ring-sky-500 outline-none',
+              usesSizePreset ? presetClass : 'leading-7',
               isLinkBlock ? 'cms-link-editable inline-block w-fit max-w-full' : 'block w-full',
               getTextAlignClass(activeAlign)
             )}
@@ -907,13 +981,14 @@ function InlineTextEditor({
                 : { children: previewRenderState.text };
 
             const previewClassName = cn(
-              'cms-inline-text leading-7 text-slate-700',
+              'cms-inline-text text-slate-700',
+              usesSizePreset ? presetClass : 'leading-7',
               isLinkBlock ? 'inline-block w-fit max-w-full' : 'block w-full',
               getTextAlignClass(previewRenderState.align)
             );
 
             const previewStyle = {
-              fontSize: `${String(previewRenderState.fontSizePx)}px`,
+              fontSize: usesSizePreset ? undefined : `${String(previewRenderState.fontSizePx)}px`,
               color: previewRenderState.color,
               fontFamily: previewRenderState.fontFamily,
               fontWeight: previewRenderState.fontWeight,
@@ -922,6 +997,7 @@ function InlineTextEditor({
                   ? `${String(previewRenderState.letterSpacingPx)}px`
                   : undefined,
               lineHeight: previewRenderState.lineHeight,
+              ...resolveReadabilityStyle(maxWidthPx, textTransform),
             };
 
             const placeholder = isLinkBlock ? 'Link' : undefined;
@@ -940,14 +1016,12 @@ function InlineTextEditor({
               );
             }
 
-            return (
-              <div
-                style={previewStyle}
-                data-placeholder={placeholder}
-                className={cn(isLinkBlock && 'cms-link-editable', previewClassName)}
-                {...previewContentProps}
-              />
-            );
+            return createElement(TextTag, {
+              style: previewStyle,
+              'data-placeholder': placeholder,
+              className: cn(isLinkBlock && 'cms-link-editable', previewClassName),
+              ...previewContentProps,
+            });
           })()
         )}
       </div>
@@ -978,6 +1052,13 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
     const resolvedHref = isLinkBlock ? resolveHref(props.href) : '';
     const resolvedAnchorId = isLinkBlock ? sanitizeAnchorId(props.anchorId) : '';
     const linkTarget: LinkTarget = props.target === '_blank' ? '_blank' : '_self';
+    const presetClass = resolveSizePresetClass(
+      props.sizePreset,
+      props.fontSizePx,
+      props.fontSizeRem
+    );
+    const usesSizePreset = presetClass !== undefined;
+    const TextTag = resolveTextTag(props.as);
 
     const renderProps =
       renderState.mode === 'html'
@@ -989,7 +1070,7 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
         : { children: renderState.text };
 
     const style = {
-      fontSize: `${String(renderState.fontSizePx)}px`,
+      fontSize: usesSizePreset ? undefined : `${String(renderState.fontSizePx)}px`,
       color: renderState.color,
       fontFamily: renderState.fontFamily,
       fontWeight: renderState.fontWeight,
@@ -998,10 +1079,12 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
           ? `${String(renderState.letterSpacingPx)}px`
           : undefined,
       lineHeight: renderState.lineHeight,
+      ...resolveReadabilityStyle(props.maxWidthPx, props.textTransform),
     };
 
     const className = cn(
-      'cms-inline-text leading-7 text-slate-700',
+      'cms-inline-text text-slate-700',
+      usesSizePreset ? presetClass : 'leading-7',
       isLinkBlock ? 'inline-block w-fit max-w-full' : 'block w-full',
       getTextAlignClass(renderState.align)
     );
@@ -1018,12 +1101,12 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
             {...renderProps}
           />
         ) : (
-          <div
-            id={resolvedAnchorId || undefined}
-            style={style}
-            className={className}
-            {...renderProps}
-          />
+          createElement(TextTag, {
+            id: resolvedAnchorId || undefined,
+            style,
+            className,
+            ...renderProps,
+          })
         )}
       </BlockLayout>
     );

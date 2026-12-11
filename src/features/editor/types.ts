@@ -301,7 +301,16 @@ export type SectionHeightMode = 'auto' | 'fill' | 'custom';
 
 export type SectionBorderStyle = 'solid' | 'dashed' | 'dotted';
 
+/** Which edge of the section paints the border. */
+export type SectionBorderSide = 'all' | 'top' | 'right' | 'bottom' | 'left';
+
 export type SectionContentAlign = 'start' | 'center' | 'end';
+
+/**
+ * `full` lets the section content span the whole band; `page` caps it to the
+ * page content column (the same `.cms-page-container` other blocks use).
+ */
+export type SectionContentWidth = 'full' | 'page';
 
 export type SectionBlockProps = WithLayout<{
   anchorId?: string;
@@ -310,6 +319,8 @@ export type SectionBlockProps = WithLayout<{
   backgroundColor?: string;
   borderWidth?: number;
   borderStyle?: SectionBorderStyle;
+  /** Edge that receives the border. Defaults to every side. */
+  borderSides?: SectionBorderSide;
   borderColor?: string;
   borderRadius?: number;
   borderRadiusFull?: boolean;
@@ -319,6 +330,8 @@ export type SectionBlockProps = WithLayout<{
    * the legacy behaviour where each block positions itself.
    */
   contentAlign?: SectionContentAlign;
+  /** Caps the section content to the page column when set to `page`. */
+  contentWidth?: SectionContentWidth;
   position?: SectionPosition;
   insetTop?: number;
   insetRight?: number;
@@ -558,6 +571,18 @@ export type TextProps = WithLayout<{
   fontWeight?: FontWeightValue;
   letterSpacingPx?: number;
   lineHeight?: number;
+  /** Caps the text width so long paragraphs stay readable. */
+  maxWidthPx?: number;
+  /** Eyebrow labels use uppercase without editing the stored copy. */
+  textTransform?: 'none' | 'uppercase';
+  /**
+   * Named type scale. A preset renders through responsive classes instead of a
+   * fixed pixel size: `section-title` is the 24/30/36px band heading, while
+   * `card-title` and `card-body` are the feature-card pair.
+   */
+  sizePreset?: 'none' | 'section-title' | 'card-title' | 'card-body';
+  /** Semantic element used for the text. Defaults to `div`. */
+  as?: 'div' | 'p' | 'h1' | 'h2' | 'h3';
 }>;
 
 export type RichTextProps = WithLayout<{
@@ -986,15 +1011,24 @@ export type FeatureItem = {
   description: string;
 };
 
-export type Feature1Props = WithLayout<{
-  theme: 'dark' | 'light';
-  eyebrow?: string;
-  heading: string;
-  description?: string;
-  columns: 2 | 3 | 4;
-  cardMode: 'card' | 'flat';
-  items: FeatureItem[];
-}>;
+export type Feature1Props = SectionBlockProps;
+
+/**
+ * Card grid used by the Features Grid preset. It is a container block: every
+ * card is a `FeatureCard` whose title and description are inline Text blocks.
+ */
+export type FeatureCardsProps = {
+  items: Slot;
+};
+
+/**
+ * One card of the Features Grid. The icon is card data; the title and
+ * description are nested Text blocks so authors can edit them inline.
+ */
+export type FeatureCardProps = {
+  icon?: FeatureIconName;
+  items: Slot;
+};
 
 export type Feature2Props = WithLayout<{
   theme: 'dark' | 'light';
@@ -1065,6 +1099,8 @@ export type EditorComponentProps = {
   Stats1: Stats1Props;
   Stats2: Stats2Props;
   Feature1: Feature1Props;
+  FeatureCard: FeatureCardProps;
+  FeatureCards: FeatureCardsProps;
   Feature2: Feature2Props;
   Contact1: Contact1Props;
 };
