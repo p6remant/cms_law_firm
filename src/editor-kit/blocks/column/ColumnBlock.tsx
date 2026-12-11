@@ -1,5 +1,6 @@
 import { type CSSProperties, useRef } from 'react';
 import type { PuckContext, SlotComponent } from '@puckeditor/core';
+import { BackgroundLayers } from '@/features/editor/components/BackgroundLayers';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
@@ -34,6 +35,9 @@ const JUSTIFY_CLASS: Record<ColumnsAlignItems, string> = {
   end: 'justify-end',
   stretch: 'justify-start',
 };
+
+/** Positioned so the content paints above the background layers. */
+const CELL_FRAME_CLASS = 'cms-cell-frame relative';
 
 const SHADOW_CLASS: Record<NonNullable<ColumnBlockProps['boxShadow']>, string> = {
   none: '',
@@ -94,10 +98,11 @@ function ColumnBlockPublic(props: ColumnBlockContentProps) {
 
   return (
     <div
-      className={cn('w-full min-w-0', SHADOW_CLASS[props.boxShadow ?? 'none'])}
+      className={cn('relative h-full w-full min-w-0', SHADOW_CLASS[props.boxShadow ?? 'none'])}
       style={cardStyle(props as ColumnBlockComponentProps)}
     >
-      <BlockLayout layout={props.layout} className="cms-cell-frame">
+      <BackgroundLayers {...props} />
+      <BlockLayout layout={props.layout} className={CELL_FRAME_CLASS}>
         <ColumnContent
           {...props}
           className={className}
@@ -135,9 +140,13 @@ function ColumnBlockEditor(props: ColumnBlockComponentProps) {
   return (
     <div
       ref={rootRef}
-      className={cn('group/box relative w-full min-w-0', SHADOW_CLASS[props.boxShadow ?? 'none'])}
+      className={cn(
+        'group/box relative h-full w-full min-w-0',
+        SHADOW_CLASS[props.boxShadow ?? 'none']
+      )}
       style={cardStyle(props)}
     >
+      <BackgroundLayers {...props} />
       <ColumnBoxControls
         id={id}
         anchorRef={rootRef}
@@ -150,7 +159,7 @@ function ColumnBlockEditor(props: ColumnBlockComponentProps) {
         layout={layout}
       />
 
-      <BlockLayout layout={layout} className="cms-cell-frame">
+      <BlockLayout layout={layout} className={CELL_FRAME_CLASS}>
         <PuckSlot
           puck={puck}
           zone="items"

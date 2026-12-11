@@ -1,0 +1,23 @@
+import type { BackgroundLayerProps } from '@/features/editor/types';
+import { resolveBackgroundLayers } from '@/features/editor/utils/style-utils';
+
+const LAYER_CLASS = 'pointer-events-none absolute inset-0 rounded-[inherit]';
+
+/**
+ * Background image and overlay painted under a container's content. The parent
+ * must be positioned and its content must sit in a positioned element after
+ * these layers so it paints on top.
+ */
+export function BackgroundLayers(props: BackgroundLayerProps) {
+  const { image, overlay } = resolveBackgroundLayers(props);
+  if (!image && !overlay) return null;
+
+  return (
+    <>
+      {image ? (
+        <div aria-hidden="true" className={`${LAYER_CLASS} bg-cover bg-no-repeat`} style={image} />
+      ) : null}
+      {overlay ? <div aria-hidden="true" className={LAYER_CLASS} style={overlay} /> : null}
+    </>
+  );
+}

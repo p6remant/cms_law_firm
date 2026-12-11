@@ -145,6 +145,51 @@ export function resolveSurfaceStyle(input: SurfaceStyleInput): CSSProperties {
   return style;
 }
 
+/** Clamps a 0–100 percentage control, falling back when unset. */
+export function clampPercent(value: unknown, fallback: number): number {
+  const numeric = toFiniteNumber(value);
+  return numeric === undefined ? fallback : Math.min(100, Math.max(0, numeric));
+}
+
+export interface BackgroundLayerInput {
+  backgroundImage?: unknown;
+  backgroundImageOpacity?: unknown;
+  backgroundPosition?: unknown;
+  overlayColor?: unknown;
+  overlayOpacity?: unknown;
+}
+
+/**
+ * Inline styles for the image and overlay layers behind a container. A layer is
+ * omitted when it would paint nothing. The overlay uses `background` so a
+ * gradient works as well as a flat colour.
+ */
+export function resolveBackgroundLayers(input: BackgroundLayerInput): {
+  image?: CSSProperties;
+  overlay?: CSSProperties;
+} {
+  const imageUrl = toTrimmedString(input.backgroundImage);
+  const overlayColor = toTrimmedString(input.overlayColor);
+  const imageOpacity = clampPercent(input.backgroundImageOpacity, 100);
+  const overlayOpacity = clampPercent(input.overlayOpacity, 50);
+  const position = toTrimmedString(input.backgroundPosition) || 'center';
+
+  return {
+    image:
+      imageUrl && imageOpacity > 0
+        ? {
+            backgroundImage: `url(${JSON.stringify(imageUrl)})`,
+            backgroundPosition: position,
+            opacity: imageOpacity / 100,
+          }
+        : undefined,
+    overlay:
+      overlayColor && overlayOpacity > 0
+        ? { background: overlayColor, opacity: overlayOpacity / 100 }
+        : undefined,
+  };
+}
+
 /** True when a resolver produced no declarations, used to skip wrapper markup. */
 export function isEmptyStyle(style: CSSProperties): boolean {
   return Object.keys(style).length === 0;

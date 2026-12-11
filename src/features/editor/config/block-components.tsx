@@ -1,4 +1,16 @@
-import { ArrowRight, Check, Mail, Phone, ShieldCheck, Star, type LucideIcon } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Mail,
+  MapPin,
+  Phone,
+  Quote,
+  Scale,
+  ShieldCheck,
+  Star,
+  type LucideIcon,
+} from 'lucide-react';
 import { type ReactNode } from 'react';
 import { FieldGroup, FieldTab, type ObjectField } from '@puckeditor/core';
 import type { PuckComponent } from '@puckeditor/core';
@@ -10,6 +22,7 @@ import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import { SectionLayoutField } from '@/features/editor/components/SectionLayoutField';
 import {
   ALIGN_OPTIONS,
+  BOOLEAN_RADIO_OPTIONS,
   DEFAULT_LAYOUT,
   DEFAULT_MEDIA_BLOCK_LAYOUT,
   fitContentLayoutField,
@@ -118,6 +131,13 @@ import { FEATURE_ICON_OPTIONS } from '@/features/editor/config/feature-fields';
 import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
 import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { createMediaUploadField } from '@/features/editor/config/media-field';
+import {
+  BACKGROUND_LAYER_KEYS,
+  backgroundLayerFields,
+  hiddenBackgroundLayerKeys,
+  opacityField,
+  overlayColorField,
+} from '@/features/editor/config/background-fields';
 import { FORM_DEFAULT_ITEMS } from '@/features/editor/config/form-preset';
 import { ButtonBlock } from '@/features/editor/components/blocks/ButtonBlock';
 import { FormBlockView } from '@/features/editor/components/blocks/FormBlockView';
@@ -160,6 +180,10 @@ const iconComponents: Record<IconBlockProps['icon'], LucideIcon> = {
   phone: Phone,
   mail: Mail,
   arrow: ArrowRight,
+  scale: Scale,
+  'map-pin': MapPin,
+  clock: Clock,
+  quote: Quote,
 };
 
 const COLUMN_COUNT_OPTIONS = [
@@ -398,6 +422,18 @@ const sectionLayoutField: ObjectField<LayoutFieldProps> = {
   },
 };
 
+function renderBackgroundLayerFields(fields: Partial<Record<string, ReactNode>>) {
+  return (
+    <>
+      {fields.backgroundImage}
+      {fields.backgroundImageOpacity}
+      {fields.backgroundPosition}
+      {fields.overlayColor}
+      {fields.overlayOpacity}
+    </>
+  );
+}
+
 /**
  * Shared Style panel for Section and Navbar. Groups follow how editors think
  * about a box (size, colour, border, placement) rather than CSS property names.
@@ -418,6 +454,14 @@ function renderSectionStyleFields(
       <FieldGroup label="Colours" id="section-colours" collapsible defaultExpanded={false}>
         {fields.background}
         {fields.backgroundColor}
+      </FieldGroup>
+      <FieldGroup
+        label="Background image & overlay"
+        id="section-background-layers"
+        collapsible
+        defaultExpanded={false}
+      >
+        {renderBackgroundLayerFields(fields)}
       </FieldGroup>
       <FieldGroup label="Border & shadow" id="section-border" collapsible defaultExpanded={false}>
         {fields.borderWidth}
@@ -456,7 +500,7 @@ function resolveSectionStyleFieldVisibility<TFields extends Record<string, unkno
   const background = normalizeSectionBackground(rawProps.background);
   const borderWidth = clampSectionBorderWidth(rawProps.borderWidth);
   const position = rawProps.position;
-  const hiddenFieldKeys = new Set<string>();
+  const hiddenFieldKeys = new Set<string>(hiddenBackgroundLayerKeys(rawProps));
 
   if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
   if (borderWidth <= 0) {
@@ -488,6 +532,7 @@ export const sectionComponentConfig: NonNullable<PuckConfig['components']['Secti
     anchorId: { type: 'text', label: 'Link target' },
     background: { type: 'select', label: 'Background colour', options: SECTION_BACKGROUND_OPTIONS },
     backgroundColor: { type: 'text', label: 'Custom colour' },
+    ...backgroundLayerFields,
     heightMode: { type: 'select', label: 'Height mode', options: SECTION_HEIGHT_MODE_OPTIONS },
     contentWidth: {
       type: 'radio',
@@ -561,6 +606,11 @@ export const sectionComponentConfig: NonNullable<PuckConfig['components']['Secti
     anchorId: '',
     background: 'none',
     backgroundColor: '',
+    backgroundImage: '',
+    backgroundImageOpacity: 100,
+    backgroundPosition: 'center',
+    overlayColor: '',
+    overlayOpacity: 50,
     heightMode: 'auto',
     borderWidth: 0,
     borderStyle: 'solid',
@@ -601,7 +651,9 @@ const navbarFields = Object.fromEntries(
  * would have nothing to act on.
  */
 const formBaseFields = Object.fromEntries(
-  Object.entries(navbarFields).filter(([key]) => key !== 'contentWidth')
+  Object.entries(navbarFields).filter(
+    ([key]) => key !== 'contentWidth' && !BACKGROUND_LAYER_KEYS.includes(key)
+  )
 ) as typeof navbarFields;
 
 const formFields = {
@@ -817,7 +869,14 @@ export const blockComponents: PuckConfig['components'] = {
       borderColor: { type: 'text', label: 'Border colour' },
       borderRadius: { type: 'number', label: 'Corner radius (px)', min: 0, max: 32 },
       boxShadow: { type: 'select', label: 'Shadow', options: BOX_SHADOW_OPTIONS },
+      ...backgroundLayerFields,
       layout: layoutField,
+    },
+    resolveFields: (data, { fields }) => {
+      const hidden = hiddenBackgroundLayerKeys(data.props);
+      return Object.fromEntries(
+        Object.entries(fields).filter(([key]) => !hidden.includes(key))
+      ) as typeof fields;
     },
     renderFields: ({ fields }) => (
       <FieldTab label="Style">
@@ -831,6 +890,9 @@ export const blockComponents: PuckConfig['components'] = {
           {fields.borderColor}
           {fields.borderRadius}
           {fields.boxShadow}
+        </StyleGroup>
+        <StyleGroup label="Background image & overlay" id="box-background-layers">
+          {renderBackgroundLayerFields(fields)}
         </StyleGroup>
       </FieldTab>
     ),
@@ -878,6 +940,7 @@ export const blockComponents: PuckConfig['components'] = {
         options: COLUMNS_ALIGN_OPTIONS,
       },
       gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      stackOnMobile: { type: 'radio', label: 'Stack on mobile', options: BOOLEAN_RADIO_OPTIONS },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -888,6 +951,7 @@ export const blockComponents: PuckConfig['components'] = {
           {fields.justify}
           {fields.alignItems}
           {fields.gap}
+          {fields.stackOnMobile}
         </StyleGroup>
       </FieldTab>
     ),
@@ -1147,6 +1211,9 @@ export const blockComponents: PuckConfig['components'] = {
     fields: {
       imageUrl: { type: 'text', label: 'Image URL' },
       alt: { type: 'text', label: 'Alt text' },
+      imageOpacity: opacityField('Image opacity (%)'),
+      overlayColor: overlayColorField,
+      overlayOpacity: opacityField('Overlay opacity (%)'),
       ...surfaceStyleFields,
       layout: layoutField,
     },
@@ -1160,14 +1227,21 @@ export const blockComponents: PuckConfig['components'] = {
           </>
         }
         appearance={
-          <StyleGroup label="Frame" id="imagebox-frame">
-            {fields.surfaceColor}
-            {fields.surfaceBorderWidth}
-            {fields.surfaceBorderStyle}
-            {fields.surfaceBorderColor}
-            {fields.surfaceRadius}
-            {fields.surfaceShadow}
-          </StyleGroup>
+          <>
+            <StyleGroup label="Opacity & overlay" id="imagebox-tint">
+              {fields.imageOpacity}
+              {fields.overlayColor}
+              {fields.overlayOpacity}
+            </StyleGroup>
+            <StyleGroup label="Frame" id="imagebox-frame">
+              {fields.surfaceColor}
+              {fields.surfaceBorderWidth}
+              {fields.surfaceBorderStyle}
+              {fields.surfaceBorderColor}
+              {fields.surfaceRadius}
+              {fields.surfaceShadow}
+            </StyleGroup>
+          </>
         }
       />
     ),
@@ -1192,6 +1266,10 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'Phone', value: 'phone' },
           { label: 'Mail', value: 'mail' },
           { label: 'Arrow', value: 'arrow' },
+          { label: 'Scale', value: 'scale' },
+          { label: 'Map pin', value: 'map-pin' },
+          { label: 'Clock', value: 'clock' },
+          { label: 'Quote', value: 'quote' },
         ],
       },
       label: { type: 'text', label: 'Label' },
@@ -1969,37 +2047,46 @@ export const blockComponents: PuckConfig['components'] = {
     )) satisfies PuckComponent<FeatureHighlightProps>,
   },
   /**
-   * Internal preset blocks of the FAQ presets: the question list and one
-   * disclosure row. Both stay out of the palettes and are only composed inside
-   * FAQ Centered and FAQ Split.
+   * FAQ list and its disclosure rows. The list is in the Extra palette; rows are
+   * added from the list's inspector and hold any blocks.
    */
   FaqList: {
     label: 'FAQ questions',
     fields: {
       items: { type: 'slot', label: 'Questions', allow: ['FaqItem'] },
+      dividerColor: { type: 'text', label: 'Divider colour', placeholder: 'Blank = neutral' },
+      iconColor: { type: 'text', label: 'Icon colour', placeholder: 'Blank = neutral' },
     },
     // The slot has no inspector UI of its own, so the panel lists the rows and
     // dispatches add / duplicate / reorder / delete against the live tree.
-    renderFields: () => (
-      <SlotBlockListField
-        label="Questions"
-        componentType="FaqItem"
-        itemNoun="question"
-        itemLabel="Question"
-        summarySlot="question"
-      />
+    renderFields: ({ fields }) => (
+      <>
+        <SlotBlockListField
+          label="Questions"
+          componentType="FaqItem"
+          itemNoun="question"
+          itemLabel="Question"
+          summarySlot="question"
+        />
+        <FieldGroup label="Colours" id="faq-list-colours" collapsible defaultExpanded={false}>
+          {fields.dividerColor}
+          {fields.iconColor}
+        </FieldGroup>
+      </>
     ),
     defaultProps: {
       items: [],
       separated: false,
+      dividerColor: '',
+      iconColor: '',
     },
     render: ((props) => <FaqList {...props} />) satisfies PuckComponent<FaqListProps>,
   },
   FaqItem: {
     label: 'FAQ question',
     fields: {
-      question: { type: 'slot', label: 'Question text', allow: ['Text'] },
-      answer: { type: 'slot', label: 'Answer text', allow: ['Text'] },
+      question: { type: 'slot', label: 'Question' },
+      answer: { type: 'slot', label: 'Answer' },
     },
     defaultProps: FAQ_ITEM_DEFAULT_PROPS,
     render: ((props) => <FaqItem {...props} />) satisfies PuckComponent<FaqItemProps>,
