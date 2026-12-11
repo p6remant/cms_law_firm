@@ -301,6 +301,8 @@ void describe('features grid registration', () => {
       [
         ['Feature1', 'Features Grid'],
         ['Feature2', 'Features Split'],
+        ['FAQ1', 'FAQ Centered'],
+        ['FAQ2', 'FAQ Split'],
       ]
     );
     // The feature presets no longer live in the Design (prebuilt templates) panel.

@@ -58,9 +58,10 @@ function readSelectedId(selectedItem: unknown): string {
 
 /**
  * Rows are blocks, so the inspector lists them from the stored tree instead of a
- * repeater prop. Each summary reads the row's first Text block.
+ * repeater prop. Each summary reads the first Text block inside the configured
+ * slot, so cards read `items` while FAQ rows read `question`.
  */
-function readBlocks(data: unknown, listId: string): BlockSummary[] {
+function readBlocks(data: unknown, listId: string, summarySlot: string): BlockSummary[] {
   if (!listId) return [];
 
   const page = isRecord(data) ? data : null;
@@ -73,7 +74,7 @@ function readBlocks(data: unknown, listId: string): BlockSummary[] {
     if (!isSlotNode(block) || !isRecord(block.props)) continue;
     const blockProps = block.props;
     const blockId = typeof blockProps.id === 'string' ? blockProps.id : '';
-    const text = Array.isArray(blockProps.items) ? blockProps.items : [];
+    const text = Array.isArray(blockProps[summarySlot]) ? blockProps[summarySlot] : [];
     const titleNode = text.find(
       (child): child is SlotNode => isSlotNode(child) && child.type === 'Text'
     );
@@ -83,14 +84,19 @@ function readBlocks(data: unknown, listId: string): BlockSummary[] {
 }
 
 type SlotBlockListFieldProps = {
-  /** Group label, e.g. "Cards" or "Rows". */
+  /** Group label, e.g. "Cards", "Rows" or "Questions". */
   label: string;
   /** Component type inserted by the add action. */
-  componentType: 'FeatureCard' | 'FeatureHighlight';
+  componentType: string;
   /** Singular noun used by the rows, empty state and add button. */
   itemNoun: string;
   /** Title prefix used when a row has no copy yet. */
   itemLabel: string;
+  /**
+   * Slot that holds the row's editable summary Text. Defaults to `items`, which
+   * is the slot every card and feature row uses for its copy.
+   */
+  summarySlot?: string;
 };
 
 /**
@@ -106,6 +112,7 @@ export function SlotBlockListField({
   componentType,
   itemNoun,
   itemLabel,
+  summarySlot = 'items',
 }: SlotBlockListFieldProps) {
   const getPuck = useGetPuck();
   const fieldId = useId();
@@ -117,7 +124,7 @@ export function SlotBlockListField({
     return isRecord(value) && value.items === true;
   });
   const blocksKey = usePuckSelector((state) =>
-    JSON.stringify(readBlocks(state.appState.data, readSelectedId(state.selectedItem)))
+    JSON.stringify(readBlocks(state.appState.data, readSelectedId(state.selectedItem), summarySlot))
   );
   const blocks = useMemo(
     () => (listId ? (JSON.parse(blocksKey) as BlockSummary[]) : []),

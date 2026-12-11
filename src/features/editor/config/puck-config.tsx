@@ -6,7 +6,6 @@ import { BlockWidthWrapper } from '@/features/editor/components/BlockWidthWrappe
 import { blockComponents, sectionComponentConfig } from '@/features/editor/config/block-components';
 import { Contact1 } from '@/features/editor/components/contact';
 import { CTA1, CTA2 } from '@/features/editor/components/cta';
-import { FAQ1, FAQ2 } from '@/features/editor/components/faq';
 import {
   ClientPartnerBlock,
   HeaderBlock,
@@ -82,8 +81,6 @@ import {
   type CTAButtonProps,
   type CTAButtonVariant,
   type CTAFeatureItem,
-  type FAQContactCTAProps,
-  type FAQItem,
   type FooterColumn,
   type FooterLinkItem,
   type HeroSlideItem,
@@ -107,10 +104,11 @@ import {
 import { DEFAULT_PAGE_DATA } from '../utils/editor-storage';
 import { DEFAULT_FOOTER_2_DATA, DEFAULT_FOOTER_SIMPLE_DATA } from '../utils/footer-utils';
 import { DEFAULT_CTA1_DATA, DEFAULT_CTA2_DATA } from '../utils/cta-utils';
-import { DEFAULT_FAQ1_DATA, DEFAULT_FAQ2_DATA } from '../utils/faq-utils';
 import { DEFAULT_STATS1_DATA, DEFAULT_STATS2_DATA } from '../utils/stats-utils';
 import { FEATURE1_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature1-preset';
 import { FEATURE2_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature2-preset';
+import { FAQ1_DEFAULT_PROPS } from '@/editor-kit/blocks/faq/faq1-preset';
+import { FAQ2_DEFAULT_PROPS } from '@/editor-kit/blocks/faq/faq2-preset';
 import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
 import {
   MAX_BLOCK_WIDTH_PERCENT,
@@ -237,44 +235,6 @@ const ctaFeaturesField: ArrayField<CTAFeatureItem[]> = {
   },
   arrayFields: {
     text: { type: 'text', label: 'Feature Text' },
-  },
-};
-
-const FAQ_ALLOW_MULTIPLE_OPTIONS: { label: string; value: boolean }[] = [
-  { label: 'Single', value: false },
-  { label: 'Multiple', value: true },
-];
-
-const faqItemsField: CustomField<FAQItem[]> = createRepeaterField<FAQItem>({
-  label: 'FAQ Items',
-  defaultItem: {
-    question: 'New question?',
-    answer: 'Provide a clear, concise answer here.',
-  },
-  getSummary: (item) => item.question || 'FAQ Item',
-  addLabel: 'Add question',
-  fields: [
-    { type: 'text', key: 'question', label: 'Question' },
-    { type: 'textarea', key: 'answer', label: 'Answer' },
-  ],
-});
-
-const faqContactCtaField: ObjectField<FAQContactCTAProps> = {
-  type: 'object',
-  label: 'Contact Card CTA',
-  collapsible: true,
-  defaultExpanded: true,
-  objectFields: {
-    title: { type: 'text', label: 'Card Title' },
-    description: { type: 'textarea', label: 'Card Description' },
-    buttonText: { type: 'text', label: 'Button Text' },
-    buttonHref: { type: 'text', label: 'Button URL / Path' },
-    buttonTarget: { type: 'radio', label: 'Open Target', options: CTA_TARGET_OPTIONS },
-    buttonVariant: {
-      type: 'select',
-      label: 'Button Variant',
-      options: CTA_BUTTON_VARIANT_OPTIONS,
-    },
   },
 };
 
@@ -424,7 +384,7 @@ const puckCategories: PuckConfig['categories'] = {
   },
   sections: {
     title: 'Sections',
-    components: ['TeamSection', 'CTA1', 'CTA2', 'FAQ1', 'FAQ2'],
+    components: ['TeamSection', 'CTA1', 'CTA2'],
   },
   layout: {
     title: 'Layout',
@@ -1993,93 +1953,17 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   FAQ1: {
+    ...sectionComponentConfig,
     label: 'FAQ Centered',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      eyebrow: { type: 'text', label: 'Eyebrow' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      items: faqItemsField,
-      defaultOpenIndex: {
-        type: 'number',
-        label: 'Default Open Index',
-        min: -1,
-      },
-      allowMultipleOpen: {
-        type: 'radio',
-        label: 'Open Mode',
-        options: FAQ_ALLOW_MULTIPLE_OPTIONS,
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.eyebrow}
-            {fields.heading}
-            {fields.description}
-            {fields.items}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.allowMultipleOpen}
-            {fields.defaultOpenIndex}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FAQ1_DATA,
-    render: (props) => <FAQ1 {...props} />,
+    defaultProps: FAQ1_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="FAQ Centered" />,
   },
 
   FAQ2: {
+    ...sectionComponentConfig,
     label: 'FAQ Split',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      badge: { type: 'text', label: 'Badge' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      items: faqItemsField,
-      contactCta: faqContactCtaField,
-      defaultOpenIndex: {
-        type: 'number',
-        label: 'Default Open Index',
-        min: -1,
-      },
-      allowMultipleOpen: {
-        type: 'radio',
-        label: 'Open Mode',
-        options: FAQ_ALLOW_MULTIPLE_OPTIONS,
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.badge}
-            {fields.heading}
-            {fields.description}
-            {fields.items}
-            {fields.contactCta}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.allowMultipleOpen}
-            {fields.defaultOpenIndex}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FAQ2_DATA,
-    render: (props) => <FAQ2 {...props} />,
+    defaultProps: FAQ2_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="FAQ Split" />,
   },
 
   Stats1: {

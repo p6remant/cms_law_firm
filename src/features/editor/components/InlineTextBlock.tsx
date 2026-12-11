@@ -175,15 +175,19 @@ function resolveFontFamily(fontFamily?: string): string | undefined {
  * Optional readability controls shared by the editor and published render.
  * `maxWidthPx` keeps long lines from stretching across a wide band; the
  * uppercase transform lets an eyebrow read as a label without rewriting the
- * stored copy.
+ * stored copy. A capped line inside a centred block is centred with it.
  */
 function resolveReadabilityStyle(
   maxWidthPx?: number,
-  textTransform?: 'none' | 'uppercase'
+  textTransform?: 'none' | 'uppercase',
+  align?: TextAlign
 ): CSSProperties {
   const style: CSSProperties = {};
   if (typeof maxWidthPx === 'number' && Number.isFinite(maxWidthPx) && maxWidthPx > 0) {
     style.maxWidth = `${String(Math.round(maxWidthPx))}px`;
+    if (align === 'center') {
+      style.marginInline = 'auto';
+    }
   }
   if (textTransform === 'uppercase') {
     style.textTransform = 'uppercase';
@@ -197,7 +201,13 @@ function resolveReadabilityStyle(
  * the author picks an explicit font size from the inline toolbar.
  */
 const SIZE_PRESET_CLASSES: Record<
-  'section-title' | 'card-title' | 'card-body' | 'feature-row-title' | 'feature-row-body',
+  | 'section-title'
+  | 'card-title'
+  | 'card-body'
+  | 'feature-row-title'
+  | 'feature-row-body'
+  | 'faq-question'
+  | 'faq-answer',
   string
 > = {
   'section-title':
@@ -206,6 +216,8 @@ const SIZE_PRESET_CLASSES: Record<
   'card-body': 'text-sm leading-relaxed sm:text-base',
   'feature-row-title': 'text-base font-semibold leading-6',
   'feature-row-body': 'text-sm leading-relaxed',
+  'faq-question': 'text-base font-medium leading-6',
+  'faq-answer': 'text-sm leading-relaxed sm:text-base',
 };
 
 /** Bordered pill used by preset badges; the label hugs its copy. */
@@ -962,7 +974,7 @@ function InlineTextEditor({
               letterSpacing:
                 letterSpacingPx !== undefined ? `${String(letterSpacingPx)}px` : undefined,
               lineHeight: lineHeight,
-              ...resolveReadabilityStyle(maxWidthPx, textTransform),
+              ...resolveReadabilityStyle(maxWidthPx, textTransform, activeAlign),
             }}
             className={cn(
               'cms-inline-text rounded-xs text-slate-700 ring-1 ring-sky-500 outline-none',
@@ -1015,7 +1027,7 @@ function InlineTextEditor({
                   ? `${String(previewRenderState.letterSpacingPx)}px`
                   : undefined,
               lineHeight: previewRenderState.lineHeight,
-              ...resolveReadabilityStyle(maxWidthPx, textTransform),
+              ...resolveReadabilityStyle(maxWidthPx, textTransform, previewRenderState.align),
             };
 
             const placeholder = isLinkBlock ? 'Link' : undefined;
@@ -1102,7 +1114,7 @@ export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
           ? `${String(renderState.letterSpacingPx)}px`
           : undefined,
       lineHeight: renderState.lineHeight,
-      ...resolveReadabilityStyle(props.maxWidthPx, props.textTransform),
+      ...resolveReadabilityStyle(props.maxWidthPx, props.textTransform, renderState.align),
     };
 
     const className = cn(

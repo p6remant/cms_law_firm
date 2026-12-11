@@ -64,6 +64,7 @@ export const SECTION_BORDER_SIDE_OPTIONS: { label: string; value: SectionBorderS
 export const SECTION_CONTENT_WIDTH_OPTIONS: { label: string; value: SectionContentWidth }[] = [
   { label: 'Full width', value: 'full' },
   { label: 'Page column', value: 'page' },
+  { label: 'Narrow column', value: 'narrow' },
 ];
 
 const SURFACE_CLASS: Record<Exclude<SectionBackground, 'none' | 'custom'>, string> = {
@@ -112,7 +113,10 @@ export function normalizeSectionBorderSide(value: unknown): SectionBorderSide {
 
 /** Normalizes the stored content width, defaulting to the full band. */
 export function normalizeSectionContentWidth(value: unknown): SectionContentWidth {
-  return value === 'page' ? 'page' : 'full';
+  if (value === 'page' || value === 'narrow') {
+    return value;
+  }
+  return 'full';
 }
 
 export function clampSectionBorderWidth(value: unknown): number {

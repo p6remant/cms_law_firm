@@ -134,6 +134,7 @@ void describe('section style', () => {
     assert.equal(normalizeSectionBorderSide(undefined), 'all');
 
     assert.equal(normalizeSectionContentWidth('page'), 'page');
+    assert.equal(normalizeSectionContentWidth('narrow'), 'narrow');
     assert.equal(normalizeSectionContentWidth('weird'), 'full');
     assert.equal(normalizeSectionContentWidth(undefined), 'full');
   });
@@ -281,6 +282,10 @@ void describe('published section markup', () => {
 
     const full = publicSection({ contentWidth: 'full', items: TestSlot as never });
     assert.doesNotMatch(full, /cms-page-container/);
+
+    const narrow = publicSection({ contentWidth: 'narrow', items: TestSlot as never });
+    assert.match(narrow, /max-w-3xl/);
+    assert.doesNotMatch(narrow, /cms-page-container/);
 
     // Legacy pages without the prop keep the full-width behaviour.
     const legacy = publicSection({ items: TestSlot as never });

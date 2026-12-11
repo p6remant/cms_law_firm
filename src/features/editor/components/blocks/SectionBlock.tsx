@@ -110,10 +110,17 @@ function sectionSlotClass(contentAlign?: SectionContentAlign): string {
 /**
  * Classes for the element between the section band and its blocks. `page`
  * reuses the shared page container so the content lines up with every other
- * block, while the section background still paints edge to edge.
+ * block, while `narrow` caps the content to a centred reading column. In both
+ * cases the section background still paints edge to edge.
  */
 function sectionContentWidthClass(contentWidth?: SectionContentWidth): string | undefined {
-  return contentWidth === 'page' ? 'cms-page-container' : undefined;
+  if (contentWidth === 'page') {
+    return 'cms-page-container';
+  }
+  if (contentWidth === 'narrow') {
+    return 'mx-auto w-full max-w-3xl px-6 sm:px-8 lg:px-12';
+  }
+  return undefined;
 }
 
 /**

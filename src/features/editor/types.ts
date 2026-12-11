@@ -71,40 +71,28 @@ export type HeroProps = WithLayout<{
   theme: 'dark' | 'light';
 }>;
 
-export type FAQItem = {
-  question: string;
-  answer: string;
+export type FAQ1Props = SectionBlockProps;
+
+export type FAQ2Props = SectionBlockProps;
+
+/**
+ * One question of an FAQ preset. The question and answer are nested Text blocks
+ * so both are edited inline; the row only owns the disclosure chrome.
+ */
+export type FaqItemProps = {
+  question: Slot;
+  answer: Slot;
 };
 
-export type FAQContactCTAProps = {
-  title?: string;
-  description?: string;
-  buttonText: string;
-  buttonHref: string;
-  buttonTarget?: '_self' | '_blank';
-  buttonVariant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+/**
+ * Question list used by the FAQ presets. It owns the separators and the
+ * single-open behaviour; rows are `FaqItem` blocks.
+ */
+export type FaqListProps = {
+  items: Slot;
+  /** Adds the 40px gap the centered preset uses between header and list. */
+  separated?: boolean;
 };
-
-export type FAQ1Props = WithLayout<{
-  theme: 'dark' | 'light';
-  eyebrow?: string;
-  heading: string;
-  description?: string;
-  items: FAQItem[];
-  defaultOpenIndex?: number;
-  allowMultipleOpen?: boolean;
-}>;
-
-export type FAQ2Props = WithLayout<{
-  theme: 'dark' | 'light';
-  badge?: string;
-  heading: string;
-  description?: string;
-  items: FAQItem[];
-  contactCta?: FAQContactCTAProps;
-  defaultOpenIndex?: number;
-  allowMultipleOpen?: boolean;
-}>;
 
 export type LogoItem = {
   name: string;
@@ -307,10 +295,11 @@ export type SectionBorderSide = 'all' | 'top' | 'right' | 'bottom' | 'left';
 export type SectionContentAlign = 'start' | 'center' | 'end';
 
 /**
- * `full` lets the section content span the whole band; `page` caps it to the
- * page content column (the same `.cms-page-container` other blocks use).
+ * `full` lets the section content span the whole band, `page` caps it to the
+ * page content column (the same `.cms-page-container` other blocks use), and
+ * `narrow` caps it to a 48rem reading column for centered copy.
  */
-export type SectionContentWidth = 'full' | 'page';
+export type SectionContentWidth = 'full' | 'page' | 'narrow';
 
 export type SectionBlockProps = WithLayout<{
   anchorId?: string;
@@ -578,8 +567,9 @@ export type TextProps = WithLayout<{
   /**
    * Named type scale. A preset renders through responsive classes instead of a
    * fixed pixel size: `section-title` is the 24/30/36px band heading,
-   * `card-title` and `card-body` are the feature-card pair, and
-   * `feature-row-title` / `feature-row-body` are the split-row pair.
+   * `card-title` and `card-body` are the feature-card pair,
+   * `feature-row-title` / `feature-row-body` are the split-row pair, and
+   * `faq-question` / `faq-answer` are the FAQ disclosure pair.
    */
   sizePreset?:
     | 'none'
@@ -587,7 +577,9 @@ export type TextProps = WithLayout<{
     | 'card-title'
     | 'card-body'
     | 'feature-row-title'
-    | 'feature-row-body';
+    | 'feature-row-body'
+    | 'faq-question'
+    | 'faq-answer';
   /** Semantic element used for the text. Defaults to `div`. */
   as?: 'div' | 'p' | 'h1' | 'h2' | 'h3';
   /**
@@ -1109,6 +1101,8 @@ export type EditorComponentProps = {
   CTA2: CTA2Props;
   FAQ1: FAQ1Props;
   FAQ2: FAQ2Props;
+  FaqItem: FaqItemProps;
+  FaqList: FaqListProps;
   Stats1: Stats1Props;
   Stats2: Stats2Props;
   Feature1: Feature1Props;

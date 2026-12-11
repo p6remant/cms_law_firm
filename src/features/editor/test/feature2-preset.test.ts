@@ -370,6 +370,8 @@ void describe('features split registration', () => {
       [
         ['Feature1', 'Features Grid'],
         ['Feature2', 'Features Split'],
+        ['FAQ1', 'FAQ Centered'],
+        ['FAQ2', 'FAQ Split'],
       ]
     );
     // The split no longer lives in the Design (prebuilt templates) panel.

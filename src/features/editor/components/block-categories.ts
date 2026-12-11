@@ -35,9 +35,10 @@ type BlockCategory = {
 
 /**
  * Basic building blocks for customizing a page. Prebuilt sections that are
- * assembled from blocks (Features Grid today) live in their own group so they
- * stay insertable from the Block panel alone. Monolithic presets (Hero, CTA,
- * FAQ, Stats, Contact, Footer) remain in the Design panel.
+ * assembled from blocks (Features Grid, Features Split, FAQ Centered, FAQ
+ * Split) live in their own group so they stay insertable from the Block panel
+ * alone. Monolithic presets (Hero, CTA, Stats, Contact, Footer) remain in the
+ * Design panel.
  *
  * Layout has three structural primitives: Row & Stack (a plain flex
  * container), Column (a collection of Box cells) and Grid (a 2D card grid).
@@ -69,6 +70,8 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
     items: [
       { name: 'Feature1', label: 'Features Grid', icon: sectionIcon },
       { name: 'Feature2', label: 'Features Split', icon: layoutTwoColumnsFiftyFiftyIcon },
+      { name: 'FAQ1', label: 'FAQ Centered', icon: accordionGroupIcon },
+      { name: 'FAQ2', label: 'FAQ Split', icon: layoutTwoColumnsFiftyFiftyIcon },
     ],
   },
   {
