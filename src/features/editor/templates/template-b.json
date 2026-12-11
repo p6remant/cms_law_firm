@@ -8921,392 +8921,50 @@
               }
             },
             {
-              "type": "FaqList",
+              "type": "AccordionGroupBlock",
               "props": {
-                "id": "b-FaqList-308",
                 "items": [
                   {
-                    "type": "FaqItem",
-                    "props": {
-                      "id": "b-FaqItem-292",
-                      "question": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-290",
-                            "content": "What do you get for your attorney's fee?",
-                            "as": "h3",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 17,
-                            "color": "#ffffff",
-                            "fontFamily": "",
-                            "fontWeight": 600,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ],
-                      "answer": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-291",
-                            "content": "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin. He lay on his armour-like back, and if he lifted his head a little he could see his brown belly, slightly domed and divided by arches into stiff sections. The bedding was hardly able to cover it and seemed ready to slide off any moment. His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked. “What’s happened to me?” he thought. It wasn’t a dream. His room, a proper human.",
-                            "as": "p",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 14.5,
-                            "color": "#9e9e9e",
-                            "fontFamily": "",
-                            "lineHeight": 1.65,
-                            "maxWidthPx": 896,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ]
-                    }
+                    "label": "What do you get for your attorney's fee?",
+                    "description": "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin. He lay on his armour-like back, and if he lifted his head a little he could see his brown belly, slightly domed and divided by arches into stiff sections. The bedding was hardly able to cover it and seemed ready to slide off any moment. His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked. “What’s happened to me?” he thought. It wasn’t a dream. His room, a proper human."
                   },
                   {
-                    "type": "FaqItem",
-                    "props": {
-                      "id": "b-FaqItem-295",
-                      "question": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-293",
-                            "content": "How long is the statute of limitations to file suit for a New York personal injury case?",
-                            "as": "h3",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 17,
-                            "color": "#ffffff",
-                            "fontFamily": "",
-                            "fontWeight": 600,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ],
-                      "answer": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-294",
-                            "content": "Statutory limitation deadlines vary strictly by legal jurisdiction and cause of action. Under commercial, civil, and tort law frameworks, missing a filing window may forever bar recovery. Our attorneys immediately conduct time-sensitive audits to ensure all notices, petitions, and claims are perfected within mandatory timeframes.",
-                            "as": "p",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 14.5,
-                            "color": "#9e9e9e",
-                            "fontFamily": "",
-                            "lineHeight": 1.65,
-                            "maxWidthPx": 896,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ]
-                    }
+                    "label": "How long is the statute of limitations to file suit for a New York personal injury case?",
+                    "description": "Statutory limitation deadlines vary strictly by legal jurisdiction and cause of action. Under commercial, civil, and tort law frameworks, missing a filing window may forever bar recovery. Our attorneys immediately conduct time-sensitive audits to ensure all notices, petitions, and claims are perfected within mandatory timeframes."
                   },
                   {
-                    "type": "FaqItem",
-                    "props": {
-                      "id": "b-FaqItem-298",
-                      "question": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-296",
-                            "content": "What information do you need from me in order to get started?",
-                            "as": "h3",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 17,
-                            "color": "#ffffff",
-                            "fontFamily": "",
-                            "fontWeight": 600,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ],
-                      "answer": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-297",
-                            "content": "To initiate representation, we require pertinent corporate governance documentation, contracts, contemporaneous correspondence, incident records, and any official regulatory or judicial notices. During our initial consultation, our team will provide a tailored checklist specific to your legal matter.",
-                            "as": "p",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 14.5,
-                            "color": "#9e9e9e",
-                            "fontFamily": "",
-                            "lineHeight": 1.65,
-                            "maxWidthPx": 896,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ]
-                    }
+                    "label": "What information do you need from me in order to get started?",
+                    "description": "To initiate representation, we require pertinent corporate governance documentation, contracts, contemporaneous correspondence, incident records, and any official regulatory or judicial notices. During our initial consultation, our team will provide a tailored checklist specific to your legal matter."
                   },
                   {
-                    "type": "FaqItem",
-                    "props": {
-                      "id": "b-FaqItem-301",
-                      "question": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-299",
-                            "content": "What types of injury cases does your firm work on?",
-                            "as": "h3",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 17,
-                            "color": "#ffffff",
-                            "fontFamily": "",
-                            "fontWeight": 600,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ],
-                      "answer": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-300",
-                            "content": "Cognia represents corporations, institutions, and individuals across high-stakes commercial disputes, foreign direct investment (FDI) compliance, banking regulations, real estate development, intellectual property, and catastrophic personal injury litigation before appellate and Supreme Court benches.",
-                            "as": "p",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 14.5,
-                            "color": "#9e9e9e",
-                            "fontFamily": "",
-                            "lineHeight": 1.65,
-                            "maxWidthPx": 896,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ]
-                    }
+                    "label": "What types of injury cases does your firm work on?",
+                    "description": "Cognia represents corporations, institutions, and individuals across high-stakes commercial disputes, foreign direct investment (FDI) compliance, banking regulations, real estate development, intellectual property, and catastrophic personal injury litigation before appellate and Supreme Court benches."
                   },
                   {
-                    "type": "FaqItem",
-                    "props": {
-                      "id": "b-FaqItem-304",
-                      "question": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-302",
-                            "content": "What is my personal injury or insurance claim worth?",
-                            "as": "h3",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 17,
-                            "color": "#ffffff",
-                            "fontFamily": "",
-                            "fontWeight": 600,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ],
-                      "answer": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-303",
-                            "content": "Claim valuation depends on verifiable economic damages, loss of business revenue or earnings, past and future medical expenses, liability strength, and policy limits. We utilize leading forensic accountants and medical experts to establish comprehensive claim values for maximum recovery.",
-                            "as": "p",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 14.5,
-                            "color": "#9e9e9e",
-                            "fontFamily": "",
-                            "lineHeight": 1.65,
-                            "maxWidthPx": 896,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ]
-                    }
+                    "label": "What is my personal injury or insurance claim worth?",
+                    "description": "Claim valuation depends on verifiable economic damages, loss of business revenue or earnings, past and future medical expenses, liability strength, and policy limits. We utilize leading forensic accountants and medical experts to establish comprehensive claim values for maximum recovery."
                   },
                   {
-                    "type": "FaqItem",
-                    "props": {
-                      "id": "b-FaqItem-307",
-                      "question": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-305",
-                            "content": "On average, how long does it take before a settlement/trial is reached?",
-                            "as": "h3",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 17,
-                            "color": "#ffffff",
-                            "fontFamily": "",
-                            "fontWeight": 600,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ],
-                      "answer": [
-                        {
-                          "type": "Text",
-                          "props": {
-                            "id": "b-Text-306",
-                            "content": "While streamlined corporate negotiations and mediation may resolve within 3 to 6 months, contested trials and appellate proceedings can take 12 to 24 months. We relentlessly pursue swift, favorable resolutions while remaining fully armed to take every case to verdict if fair settlement terms are not met.",
-                            "as": "p",
-                            "align": "left",
-                            "size": "base",
-                            "fontSizePx": 14.5,
-                            "color": "#9e9e9e",
-                            "fontFamily": "",
-                            "lineHeight": 1.65,
-                            "maxWidthPx": 896,
-                            "layout": {
-                              "padding": "0px",
-                              "paddingBox": {
-                                "mode": "all",
-                                "top": 0,
-                                "right": 0,
-                                "bottom": 0,
-                                "left": 0
-                              },
-                              "widthPercent": 100,
-                              "align": "left"
-                            }
-                          }
-                        }
-                      ]
-                    }
+                    "label": "On average, how long does it take before a settlement/trial is reached?",
+                    "description": "While streamlined corporate negotiations and mediation may resolve within 3 to 6 months, contested trials and appellate proceedings can take 12 to 24 months. We relentlessly pursue swift, favorable resolutions while remaining fully armed to take every case to verdict if fair settlement terms are not met."
                   }
                 ],
-                "separated": false,
-                "dividerColor": "rgba(255,255,255,0.15)",
-                "iconColor": "#b5966d"
+                "allowMultipleOpen": false,
+                "expandIcon": "chevron",
+                "defaultOpenIndex": -1,
+                "layout": {
+                  "padding": "0px",
+                  "paddingBox": {
+                    "mode": "all",
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "widthPercent": 100,
+                  "align": "left"
+                },
+                "id": "b-FaqList-308"
               }
             }
           ],

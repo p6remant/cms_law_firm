@@ -78,8 +78,6 @@ import type {
   FeatureCardProps,
   FeatureHighlightListProps,
   FeatureHighlightProps,
-  FaqItemProps,
-  FaqListProps,
   GridBlockProps,
   TeamMemberProps,
   TeamRosterProps,
@@ -116,7 +114,6 @@ import {
 import { NAVBAR_DEFAULT_PROPS } from '@/editor-kit/blocks/navbar/navbar-preset';
 import { FEATURE_CARD_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature-card-preset';
 import { FEATURE_HIGHLIGHT_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature2-preset';
-import { FAQ_ITEM_DEFAULT_PROPS } from '@/editor-kit/blocks/faq/faq-item-preset';
 import { TEAM_MEMBER_DEFAULT_PROPS } from '@/editor-kit/blocks/team/team-member-preset';
 import {
   FeatureCard,
@@ -124,7 +121,6 @@ import {
   FeatureHighlight,
   FeatureHighlightList,
 } from '@/features/editor/components/feature';
-import { FaqItem, FaqList } from '@/features/editor/components/faq';
 import { TeamMember, TeamRoster } from '@/features/editor/components/team';
 import { SlotBlockListField } from '@/features/editor/components/SlotBlockListField';
 import { FEATURE_ICON_OPTIONS } from '@/features/editor/config/feature-fields';
@@ -2045,51 +2041,6 @@ export const blockComponents: PuckConfig['components'] = {
     render: ((props) => (
       <FeatureHighlight {...props} />
     )) satisfies PuckComponent<FeatureHighlightProps>,
-  },
-  /**
-   * FAQ list and its disclosure rows. The list is in the Extra palette; rows are
-   * added from the list's inspector and hold any blocks.
-   */
-  FaqList: {
-    label: 'FAQ questions',
-    fields: {
-      items: { type: 'slot', label: 'Questions', allow: ['FaqItem'] },
-      dividerColor: { type: 'text', label: 'Divider colour', placeholder: 'Blank = neutral' },
-      iconColor: { type: 'text', label: 'Icon colour', placeholder: 'Blank = neutral' },
-    },
-    // The slot has no inspector UI of its own, so the panel lists the rows and
-    // dispatches add / duplicate / reorder / delete against the live tree.
-    renderFields: ({ fields }) => (
-      <>
-        <SlotBlockListField
-          label="Questions"
-          componentType="FaqItem"
-          itemNoun="question"
-          itemLabel="Question"
-          summarySlot="question"
-        />
-        <FieldGroup label="Colours" id="faq-list-colours" collapsible defaultExpanded={false}>
-          {fields.dividerColor}
-          {fields.iconColor}
-        </FieldGroup>
-      </>
-    ),
-    defaultProps: {
-      items: [],
-      separated: false,
-      dividerColor: '',
-      iconColor: '',
-    },
-    render: ((props) => <FaqList {...props} />) satisfies PuckComponent<FaqListProps>,
-  },
-  FaqItem: {
-    label: 'FAQ question',
-    fields: {
-      question: { type: 'slot', label: 'Question' },
-      answer: { type: 'slot', label: 'Answer' },
-    },
-    defaultProps: FAQ_ITEM_DEFAULT_PROPS,
-    render: ((props) => <FaqItem {...props} />) satisfies PuckComponent<FaqItemProps>,
   },
   /**
    * Internal preset blocks of the Team preset: the carousel track and one card.

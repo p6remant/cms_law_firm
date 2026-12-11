@@ -1,4 +1,6 @@
 import type {
+  AccordionGroupBlockProps,
+  AccordionItem,
   ButtonProps,
   ColumnBlockProps,
   ColumnGroupBlockProps,
@@ -6,7 +8,6 @@ import type {
   SectionBlockProps,
   TextProps,
 } from '@/features/editor/types';
-import { createFaqItemNode, type FaqSeed } from '@/editor-kit/blocks/faq/faq-item-preset';
 
 /** Full-width, no outer spacing: the section owns the band and the page column. */
 const BASE_LAYOUT: LayoutFieldProps = {
@@ -137,34 +138,42 @@ const CONTACT_CARD_PROPS: ColumnBlockProps = {
   layout: CARD_LAYOUT,
 };
 
-/** Original FAQ Split copy, kept so the preset lands with real content. */
-const FAQ_SEEDS: FaqSeed[] = [
+/** The list is an Accordion block, so its rows use the accordion item shape. */
+const FAQ_ITEMS: AccordionItem[] = [
   {
-    question: 'Who will I work with day to day?',
-    answer:
+    label: 'Who will I work with day to day?',
+    description:
       'You are paired with a dedicated point of contact who coordinates every stage of the engagement and keeps communication straightforward.',
   },
   {
-    question: 'How quickly can an engagement begin?',
-    answer:
+    label: 'How quickly can an engagement begin?',
+    description:
       'Once scope and terms are confirmed, onboarding typically begins within a few business days using a shared kickoff checklist.',
   },
   {
-    question: 'How do you handle confidentiality and sensitive records?',
-    answer:
+    label: 'How do you handle confidentiality and sensitive records?',
+    description:
       'All client documents are managed under strict access controls and confidentiality protocols from the moment they are shared.',
   },
   {
-    question: 'What level of ongoing reporting is included?',
-    answer:
+    label: 'What level of ongoing reporting is included?',
+    description:
       'You receive concise status updates tied to agreed milestones along with direct access for questions between scheduled check-ins.',
   },
   {
-    question: 'Can we start with a focused initial phase?',
-    answer:
+    label: 'Can we start with a focused initial phase?',
+    description:
       'Yes. Many clients begin with an initial assessment or single phase before expanding into a broader long-term engagement.',
   },
 ];
+
+const FAQ_ACCORDION_PROPS: AccordionGroupBlockProps = {
+  items: FAQ_ITEMS,
+  allowMultipleOpen: false,
+  expandIcon: 'chevron',
+  defaultOpenIndex: -1,
+  layout: { ...BASE_LAYOUT },
+};
 
 const introBoxProps: ColumnBlockProps = {
   items: [
@@ -185,12 +194,7 @@ const introBoxProps: ColumnBlockProps = {
 };
 
 const faqBoxProps: ColumnBlockProps = {
-  items: [
-    {
-      type: 'FaqList',
-      props: { items: FAQ_SEEDS.map(createFaqItemNode) },
-    },
-  ] as ColumnBlockProps['items'],
+  items: [{ type: 'AccordionGroupBlock', props: FAQ_ACCORDION_PROPS }] as ColumnBlockProps['items'],
   gap: 0,
   horizontalAlign: 'stretch',
   verticalAlign: 'start',
@@ -219,8 +223,8 @@ const SPLIT_PROPS: ColumnGroupBlockProps = {
  *
  * The section owns the band (surface, bottom hairline, page column, 64px
  * vertical padding) and the inspector. Inside it a 50/50 row holds the intro
- * column (inline badge, heading and description plus a contact card) and the
- * question list, whose question and answer copy are inline Text blocks.
+ * column (inline badge, heading and description plus a contact card) and an
+ * Accordion block, which brings its own toolbar and inspector repeater.
  */
 export const FAQ2_DEFAULT_PROPS: SectionBlockProps = {
   anchorId: '',

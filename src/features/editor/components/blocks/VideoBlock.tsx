@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Film, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
@@ -221,6 +221,14 @@ function VideoBlockEditor({
     [updateProps]
   );
 
+  const handleChangeUrl = useCallback(
+    (url: string) => {
+      // An empty URL clears the video, matching the inspector's Clear button.
+      updateProps({ videoUrl: url });
+    },
+    [updateProps]
+  );
+
   const openPicker = useCallback(() => {
     selectBlock();
     openMediaPicker({
@@ -260,10 +268,28 @@ function VideoBlockEditor({
           ) : null}
 
           {!posterUrl && resolvedSource.isValid ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900 text-slate-300">
-              <Film aria-hidden="true" className="h-8 w-8" />
-              <p className="text-xs font-medium">Video plays in preview</p>
-            </div>
+            // Real player frame so the pasted URL is visible immediately, but
+            // inert: clicks, selection and drag still belong to the block.
+            resolvedSource.kind === 'native' ? (
+              <video
+                src={resolvedSource.src}
+                muted
+                playsInline
+                preload="metadata"
+                aria-hidden="true"
+                tabIndex={-1}
+                draggable={false}
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <iframe
+                src={resolvedSource.src}
+                title="Embedded video preview"
+                aria-hidden="true"
+                tabIndex={-1}
+                className="pointer-events-none absolute inset-0 h-full w-full border-0"
+              />
+            )
           ) : null}
 
           {!resolvedSource.isValid && !posterUrl ? (
@@ -292,12 +318,14 @@ function VideoBlockEditor({
           onDelete={canDelete ? deleteBlock : undefined}
         >
           <VideoBlockToolbar
+            videoUrl={videoUrl}
             autoplay={resolveVideoAutoplay(autoplay, autoPlayOnScroll)}
             loop={loop}
             muted={muted}
             showControls={showControls}
             aspectRatio={aspectRatio}
             onChangeVideo={openPicker}
+            onChangeUrl={handleChangeUrl}
             onChange={applyPatch}
           />
         </FloatingBlockToolbar>

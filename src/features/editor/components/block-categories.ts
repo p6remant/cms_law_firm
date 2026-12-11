@@ -83,7 +83,6 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
     items: [
       { name: 'Navbar', label: 'Navbar', icon: navbarIcon },
       { name: 'AccordionGroupBlock', label: 'Accordion', icon: accordionGroupIcon },
-      { name: 'FaqList', label: 'FAQ List', icon: accordionGroupIcon },
     ],
   },
   {

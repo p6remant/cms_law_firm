@@ -14,7 +14,7 @@ const templateARaw: unknown = JSON.parse(readFileSync(templateAPath, 'utf8'));
 const templateBRaw: unknown = JSON.parse(readFileSync(templateBPath, 'utf8'));
 
 /** Blocks inserted by a parent block rather than from the palette. */
-const NESTED_BLOCK_TYPES = new Set(['ColumnBlock', 'FaqItem', 'LogoBlock']);
+const NESTED_BLOCK_TYPES = new Set(['ColumnBlock', 'LogoBlock']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

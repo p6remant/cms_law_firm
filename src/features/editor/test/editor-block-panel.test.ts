@@ -41,7 +41,7 @@ void describe('editor block panel', () => {
       'Submit button',
       'Label',
     ]);
-    assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion', 'FAQ List']);
+    assert.deepEqual(categoryItems('extra'), ['Navbar', 'Accordion']);
     assert.deepEqual(categoryItems('widgets'), [
       'Carousel',
       'Tabs',

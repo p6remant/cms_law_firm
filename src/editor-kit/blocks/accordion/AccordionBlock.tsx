@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
 import { type PuckContext, useGetPuck, usePuck } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
@@ -75,6 +75,9 @@ function AccordionPublic({
   layout,
 }: AccordionGroupBlockProps) {
   const resolvedItems = normalizeItems(items);
+  // Panel ids must be unique per block: an FAQ section and a standalone
+  // accordion on the same page would otherwise both own `accordion-panel-0`.
+  const panelIdPrefix = useId().replace(/:/g, '');
   const [openIndexes, setOpenIndexes] = useState<number[]>(
     defaultOpenIndex >= 0 && defaultOpenIndex < resolvedItems.length ? [defaultOpenIndex] : []
   );
@@ -96,12 +99,13 @@ function AccordionPublic({
       <div className="divide-y divide-slate-200 border-y border-slate-200">
         {resolvedItems.map((item, index) => {
           const open = visibleOpenIndexes.includes(index);
+          const panelId = `${panelIdPrefix}-panel-${String(index)}`;
           return (
             <div key={`accordion-${String(index)}-${item.label}`}>
               <button
                 type="button"
                 aria-expanded={open}
-                aria-controls={`accordion-panel-${String(index)}`}
+                aria-controls={panelId}
                 onClick={() => {
                   toggle(index);
                 }}
@@ -111,10 +115,7 @@ function AccordionPublic({
                 <AccordionIconMark icon={resolveIcon(expandIcon)} open={open} />
               </button>
               {open ? (
-                <div
-                  id={`accordion-panel-${String(index)}`}
-                  className="pb-4 text-sm leading-relaxed text-slate-600"
-                >
+                <div id={panelId} className="pb-4 text-sm leading-relaxed text-slate-600">
                   {item.description}
                 </div>
               ) : null}
@@ -139,6 +140,7 @@ function AccordionEditor({
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
   const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const resolvedItems = normalizeItems(items);
+  const panelIdPrefix = useId().replace(/:/g, '');
   const [openIndexes, setOpenIndexes] = useState<number[]>(
     defaultOpenIndex >= 0 && defaultOpenIndex < resolvedItems.length ? [defaultOpenIndex] : []
   );
@@ -162,12 +164,13 @@ function AccordionEditor({
           <div className="divide-y divide-slate-200 border-y border-slate-200">
             {resolvedItems.map((item, index) => {
               const open = visibleOpenIndexes.includes(index);
+              const panelId = `${panelIdPrefix}-panel-${String(index)}`;
               return (
                 <div key={`accordion-${String(index)}-${item.label}`}>
                   <button
                     type="button"
                     aria-expanded={open}
-                    aria-controls={`accordion-panel-${String(index)}`}
+                    aria-controls={panelId}
                     onClick={() => {
                       toggle(index);
                     }}
@@ -177,10 +180,7 @@ function AccordionEditor({
                     <AccordionIconMark icon={resolveIcon(expandIcon)} open={open} />
                   </button>
                   {open ? (
-                    <div
-                      id={`accordion-panel-${String(index)}`}
-                      className="pb-4 text-sm leading-relaxed text-slate-600"
-                    >
+                    <div id={panelId} className="pb-4 text-sm leading-relaxed text-slate-600">
                       {item.description}
                     </div>
                   ) : null}

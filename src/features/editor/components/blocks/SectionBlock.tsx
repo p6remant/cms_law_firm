@@ -1,9 +1,11 @@
 import { useRef } from 'react';
+import { EyeOff } from 'lucide-react';
 import { type PuckContext, type SlotComponent } from '@puckeditor/core';
 import { BackgroundLayers } from '@/features/editor/components/BackgroundLayers';
 import { EditorSlotBox } from '@/features/editor/components/EditorSlotBox';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { SectionBlockToolbar } from '@/features/editor/components/blocks/SectionBlockToolbar';
+import { SectionVisibilityToggle } from '@/features/editor/components/blocks/SectionVisibilityToggle';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
 import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
@@ -67,6 +69,7 @@ type ResolvedSectionProps = {
   overflow: 'visible' | 'hidden';
   boxShadow: NonNullable<SectionBlockProps['boxShadow']>;
   widthMode: NonNullable<SectionBlockProps['widthMode']>;
+  hiddenOnSite: boolean;
 };
 
 /**
@@ -154,11 +157,20 @@ function resolveSectionProps(props: Partial<SectionBlockProps>): ResolvedSection
     overflow: props.overflow === 'hidden' ? 'hidden' : 'visible',
     boxShadow: props.boxShadow ?? 'none',
     widthMode: props.widthMode === 'fit' ? 'fit' : 'fill',
+    hiddenOnSite: props.hiddenOnSite === true,
   };
 }
 
 function SectionBlockPublic({ items, layout, ...props }: SectionBlockContentProps) {
   const resolved = resolveSectionProps(props);
+
+  // A section switched off in the toolbar keeps its content and props but is
+  // dropped from preview and the published page. The editor branch below never
+  // hides it, so it can always be switched back on.
+  if (resolved.hiddenOnSite) {
+    return null;
+  }
+
   const resolvedAnchorId = sanitizeAnchorId(resolved.anchorId);
   const contentClass = sectionContentClass(resolved.contentAlign);
   const contentWidthClass = sectionContentWidthClass(resolved.contentWidth);
@@ -207,13 +219,24 @@ function SectionBlockEditor({
         className={cn(
           'relative',
           resolved.widthMode === 'fit' ? 'w-fit' : 'w-full',
-          resolveSectionSurfaceClass(resolved.background)
+          resolveSectionSurfaceClass(resolved.background),
+          // Hidden sections stay on the canvas so they can be switched back on;
+          // the dashed amber frame is the only difference from a live section.
+          resolved.hiddenOnSite &&
+            'outline-2 outline-dashed outline-amber-400 outline-offset-[-2px]'
         )}
         style={resolveSectionStyle({ ...resolved, layout })}
       >
         {resolvedAnchorId && isSelected ? (
           <span className="pointer-events-none absolute -top-5 left-0 z-10 rounded bg-neutral-900/90 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white select-none">
             #{resolvedAnchorId}
+          </span>
+        ) : null}
+
+        {resolved.hiddenOnSite ? (
+          <span className="pointer-events-none absolute top-2 right-2 z-40 inline-flex items-center gap-1.5 rounded bg-amber-100/95 px-2 py-1 text-[11px] font-semibold text-amber-800 select-none">
+            <EyeOff aria-hidden="true" className="h-3.5 w-3.5" />
+            Hidden on preview and site
           </span>
         ) : null}
 
@@ -246,6 +269,15 @@ function SectionBlockEditor({
         ariaLabel={`${toolbarLabel} settings`}
         label={toolbarLabel}
         componentId={id}
+        extraActions={
+          <SectionVisibilityToggle
+            hidden={resolved.hiddenOnSite}
+            label={toolbarLabel}
+            onToggle={() => {
+              updateProps({ hiddenOnSite: !resolved.hiddenOnSite });
+            }}
+          />
+        }
         onDuplicate={canDuplicate ? duplicateBlock : undefined}
         onDelete={canDelete ? deleteBlock : undefined}
       >

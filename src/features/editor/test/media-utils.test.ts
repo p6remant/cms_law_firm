@@ -6,8 +6,10 @@ import {
   getImageAspectRatioClass,
   // getPdfViewerHeightClass,
   getVideoAspectRatioClass,
+  resolveImageUrlInput,
   resolveVideoAutoplay,
   resolveVideoSource,
+  resolveVideoUrlInput,
   validateMediaFile,
 } from '../utils/media-utils.ts';
 
@@ -140,6 +142,82 @@ void describe('media-utils', () => {
       assert.strictEqual(resolveVideoAutoplay(undefined, true), 'in-view');
       assert.strictEqual(resolveVideoAutoplay(undefined, false), 'off');
       assert.strictEqual(resolveVideoAutoplay(undefined, undefined), 'off');
+    });
+  });
+
+  void describe('resolveImageUrlInput', () => {
+    void it('accepts absolute, root-relative, blob and image data URLs', () => {
+      for (const url of [
+        'https://cdn.example.com/media/office.jpg',
+        'http://cdn.example.com/media/office.jpg',
+        '/uploads/office.jpg',
+        'blob:http://localhost:5173/abc-123',
+        'data:image/png;base64,iVBORw0KGgo=',
+      ]) {
+        const result = resolveImageUrlInput(url);
+        assert.strictEqual(result.valid, true, `${url} should be accepted`);
+        assert.strictEqual(result.url, url);
+      }
+    });
+
+    void it('trims whitespace and keeps the typed value', () => {
+      const result = resolveImageUrlInput('  https://cdn.example.com/office.jpg  ');
+      assert.strictEqual(result.valid, true);
+      assert.strictEqual(result.url, 'https://cdn.example.com/office.jpg');
+    });
+
+    void it('treats an empty field as clearing the image', () => {
+      for (const value of [undefined, '', '   ']) {
+        const result = resolveImageUrlInput(value);
+        assert.strictEqual(result.valid, true);
+        assert.strictEqual(result.url, '');
+      }
+    });
+
+    void it('rejects unsafe schemes and unusable strings', () => {
+      for (const url of [
+        'javascript:alert(1)',
+        'data:text/html,<script>alert(1)</script>',
+        'ftp://example.com/office.jpg',
+        'not a url',
+      ]) {
+        const result = resolveImageUrlInput(url);
+        assert.strictEqual(result.valid, false, `${url} should be rejected`);
+        assert.strictEqual(result.url, '');
+        assert.ok(result.errorMessage);
+      }
+    });
+  });
+
+  void describe('resolveVideoUrlInput', () => {
+    void it('accepts the same links the block can play', () => {
+      for (const url of [
+        'https://cdn.example.com/media/tour.mp4',
+        'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        'https://youtu.be/dQw4w9WgXcQ',
+        'https://vimeo.com/76979871',
+      ]) {
+        const result = resolveVideoUrlInput(url);
+        assert.strictEqual(result.valid, true, `${url} should be accepted`);
+        assert.strictEqual(result.url, url);
+      }
+    });
+
+    void it('stores the typed link rather than the embed URL', () => {
+      const result = resolveVideoUrlInput('https://youtu.be/dQw4w9WgXcQ');
+      assert.strictEqual(result.url, 'https://youtu.be/dQw4w9WgXcQ');
+    });
+
+    void it('treats an empty field as clearing the video', () => {
+      const result = resolveVideoUrlInput('   ');
+      assert.strictEqual(result.valid, true);
+      assert.strictEqual(result.url, '');
+    });
+
+    void it('rejects links that cannot be played', () => {
+      const result = resolveVideoUrlInput('javascript:alert(1)');
+      assert.strictEqual(result.valid, false);
+      assert.ok(result.errorMessage);
     });
   });
 });
