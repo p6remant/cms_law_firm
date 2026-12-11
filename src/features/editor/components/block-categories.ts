@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   accordionGroupIcon,
   buttonIcon,
+  carouselIcon,
   columnOneIcon,
   dividerIcon,
   formIcon,
@@ -12,10 +13,14 @@ import {
   layoutOneColumnIcon,
   linkIcon,
   mapIcon,
+  marqueeIcon,
   navbarIcon,
+  orbitIcon,
+  progressBarIcon,
   sectionIcon,
   selectIcon,
   spacerIcon,
+  tabsIcon,
   textareaIcon,
   textIcon,
   videoIcon,
@@ -78,6 +83,18 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
     items: [
       { name: 'Navbar', label: 'Navbar', icon: navbarIcon },
       { name: 'AccordionGroupBlock', label: 'Accordion', icon: accordionGroupIcon },
+      { name: 'FaqList', label: 'FAQ List', icon: accordionGroupIcon },
+    ],
+  },
+  {
+    id: 'widgets',
+    label: 'Widgets',
+    items: [
+      { name: 'CarouselBlock', label: 'Carousel', icon: carouselIcon },
+      { name: 'TabsBlock', label: 'Tabs', icon: tabsIcon },
+      { name: 'MarqueeBlock', label: 'Marquee', icon: marqueeIcon },
+      { name: 'ProgressBarBlock', label: 'Progress Bar', icon: progressBarIcon },
+      { name: 'OrbitBlock', label: 'Orbit', icon: orbitIcon },
     ],
   },
   {

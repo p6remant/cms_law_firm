@@ -47,6 +47,12 @@ export const navbarIcon = new URL('./navbar.svg', import.meta.url).href;
 export const accordionIcon = new URL('./accordion.svg', import.meta.url).href;
 export const accordionGroupIcon = new URL('./accordion-group.svg', import.meta.url).href;
 
+export const carouselIcon = new URL('./carousel.svg', import.meta.url).href;
+export const tabsIcon = new URL('./tabs.svg', import.meta.url).href;
+export const marqueeIcon = new URL('./marquee.svg', import.meta.url).href;
+export const progressBarIcon = new URL('./progress-bar.svg', import.meta.url).href;
+export const orbitIcon = new URL('./orbit.svg', import.meta.url).href;
+
 export const layoutOneColumnIcon = new URL('./layout-1-column.svg', import.meta.url).href;
 export const layoutTwoColumnsFiftyFiftyIcon = new URL(
   './layout-2-columns-50-50.svg',
