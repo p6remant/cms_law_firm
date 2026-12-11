@@ -75,25 +75,6 @@ export type FAQ1Props = SectionBlockProps;
 
 export type FAQ2Props = SectionBlockProps;
 
-/**
- * One question of an FAQ preset. The question and answer are nested Text blocks
- * so both are edited inline; the row only owns the disclosure chrome.
- */
-export type FaqItemProps = {
-  question: Slot;
-  answer: Slot;
-};
-
-/**
- * Question list used by the FAQ presets. It owns the separators and the
- * single-open behaviour; rows are `FaqItem` blocks.
- */
-export type FaqListProps = {
-  items: Slot;
-  /** Adds the 40px gap the centered preset uses between header and list. */
-  separated?: boolean;
-};
-
 export type LogoItem = {
   name: string;
 };
@@ -572,9 +553,8 @@ export type TextProps = WithLayout<{
   /**
    * Named type scale. A preset renders through responsive classes instead of a
    * fixed pixel size: `section-title` is the 24/30/36px band heading,
-   * `card-title` and `card-body` are the feature-card pair,
-   * `feature-row-title` / `feature-row-body` are the split-row pair, and
-   * `faq-question` / `faq-answer` are the FAQ disclosure pair.
+   * `card-title` and `card-body` are the feature-card pair, and
+   * `feature-row-title` / `feature-row-body` are the split-row pair.
    */
   sizePreset?:
     | 'none'
@@ -583,8 +563,6 @@ export type TextProps = WithLayout<{
     | 'card-body'
     | 'feature-row-title'
     | 'feature-row-body'
-    | 'faq-question'
-    | 'faq-answer'
     | 'eyebrow';
   /** Semantic element used for the text. Defaults to `div`. */
   as?: 'div' | 'p' | 'h1' | 'h2' | 'h3';
@@ -1081,8 +1059,6 @@ export type EditorComponentProps = {
   CTA2: CTA2Props;
   FAQ1: FAQ1Props;
   FAQ2: FAQ2Props;
-  FaqItem: FaqItemProps;
-  FaqList: FaqListProps;
   Stats1: Stats1Props;
   Stats2: Stats2Props;
   Feature1: Feature1Props;

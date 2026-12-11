@@ -6,6 +6,7 @@ import type {
   Website,
 } from '../types.ts';
 import { DEFAULT_PAGE_DATA } from './editor-storage.ts';
+import { migrateLegacyFaqData } from './faq-utils.ts';
 
 export type SaveStatus = 'saved' | 'unsaved' | 'saving';
 
@@ -130,7 +131,9 @@ export function normalizeWebsiteContent(
       !Array.isArray(candidate.root) &&
       Array.isArray(candidate.content)
     ) {
-      return content as PuckPageData;
+      // Saved FAQ presets used the removed FaqList/FaqItem blocks; convert them
+      // to the Accordion block before anything renders or edits the page.
+      return migrateLegacyFaqData(content as PuckPageData);
     }
   }
 
