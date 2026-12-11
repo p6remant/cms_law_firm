@@ -6,20 +6,26 @@ import {
   FLOATING_TOOLBAR_FIELD_CLASS,
   FLOATING_TOOLBAR_LABEL_CLASS,
 } from '@/features/editor/components/FloatingBlockToolbar';
+import { MediaUrlField } from '@/features/editor/components/blocks/MediaUrlField';
 import {
   VIDEO_ASPECT_RATIO_OPTIONS,
   VIDEO_AUTOPLAY_OPTIONS,
 } from '@/features/editor/config/field-options';
 import type { VideoAspectRatio, VideoAutoplay } from '@/features/editor/types';
+import { resolveVideoUrlInput } from '@/features/editor/utils/media-utils';
 import { cn } from '@/lib/utils';
 
 export type VideoBlockToolbarProps = {
+  /** Current video URL, so the field starts from the stored value. */
+  videoUrl?: string;
   autoplay: VideoAutoplay;
   loop: boolean;
   muted: boolean;
   showControls: boolean;
   aspectRatio: VideoAspectRatio;
   onChangeVideo: () => void;
+  /** Stores a pasted URL; an empty string clears the video. */
+  onChangeUrl: (url: string) => void;
   onChange: (patch: {
     autoplay?: VideoAutoplay;
     loop?: boolean;
@@ -31,15 +37,18 @@ export type VideoBlockToolbarProps = {
 
 /**
  * Editor toolbar for the Video block. It only configures playback: the editor
- * canvas never plays the video so the page stays static while editing.
+ * canvas never plays the video so the page stays static while editing. The URL
+ * field is the fast path for a link; the picker is still there for uploads.
  */
 export function VideoBlockToolbar({
+  videoUrl,
   autoplay,
   loop,
   muted,
   showControls,
   aspectRatio,
   onChangeVideo,
+  onChangeUrl,
   onChange,
 }: VideoBlockToolbarProps) {
   return (
@@ -48,6 +57,14 @@ export function VideoBlockToolbar({
         <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
         Change video
       </button>
+
+      <MediaUrlField
+        label="Video URL"
+        value={videoUrl}
+        placeholder="Paste video URL…"
+        validate={resolveVideoUrlInput}
+        onCommit={onChangeUrl}
+      />
 
       <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
 

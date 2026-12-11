@@ -94,6 +94,7 @@ void describe('image box block', () => {
       createElement(ImageBoxBlockToolbar, {
         aspectRatio: '1/1',
         onChangeImage: () => {},
+        onChangeUrl: () => {},
         onChange: () => {},
       })
     );
@@ -104,6 +105,24 @@ void describe('image box block', () => {
     assert.match(markup, /value="16\/9"/);
     assert.match(markup, /value="1\/1"/);
     assert.match(markup, /value="3\/4"/);
+  });
+
+  void it('accepts an image URL in the toolbar instead of the media picker', () => {
+    const markup = renderToStaticMarkup(
+      createElement(ImageBoxBlockToolbar, {
+        imageUrl: 'https://cdn.example.com/media/office.jpg',
+        aspectRatio: 'auto',
+        onChangeImage: () => {},
+        onChangeUrl: () => {},
+        onChange: () => {},
+      })
+    );
+
+    assert.match(markup, /aria-label="Image URL"/);
+    assert.match(markup, /type="url"/);
+    assert.match(markup, /placeholder="Paste image URL…"/);
+    assert.match(markup, /value="https:\/\/cdn\.example\.com\/media\/office\.jpg"/);
+    assert.match(markup, /aria-label="Apply Image URL"/);
   });
 
   void it('wires the Image Box palette entry to the shared block component', () => {

@@ -117,6 +117,14 @@ function ImageBoxEditor({
     [layout, updateProps]
   );
 
+  const handleChangeUrl = useCallback(
+    (url: string) => {
+      // An empty URL clears the image, matching the inspector's Clear button.
+      updateProps({ imageUrl: url });
+    },
+    [updateProps]
+  );
+
   const handleSelectImage = useCallback(
     (item: WebsiteMediaItem) => {
       const resolvedUrl = resolveMediaFileUrl(item.file);
@@ -218,8 +226,10 @@ function ImageBoxEditor({
           onDelete={canDelete ? deleteBlock : undefined}
         >
           <ImageBoxBlockToolbar
+            imageUrl={imageUrl}
             aspectRatio={resolvedAspectRatio}
             onChangeImage={openPicker}
+            onChangeUrl={handleChangeUrl}
             onChange={applyPatch}
           />
         </FloatingBlockToolbar>

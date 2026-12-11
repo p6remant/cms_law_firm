@@ -330,6 +330,11 @@ export type SectionBlockProps = WithLayout<{
   overflow?: 'visible' | 'hidden';
   boxShadow?: SectionShadow;
   widthMode?: SectionWidthMode;
+  /**
+   * Toggle from the canvas toolbar: the section keeps rendering in the editor
+   * (so it stays editable) but is dropped from preview and the published page.
+   */
+  hiddenOnSite?: boolean;
   items: Slot;
 }>;
 
