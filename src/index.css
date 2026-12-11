@@ -232,6 +232,22 @@
   -webkit-user-select: none !important;
 }
 
+/*
+ * Scroll track without a visible scrollbar. The Team carousel keeps native
+ * overflow scrolling (wheel, trackpad, keyboard, arrows) but a bar under the
+ * cards cuts the band in half, so it is hidden while the track stays scrollable.
+ */
+.cms-scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cms-scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* The cell root carries the generic pointer cursor; the grip stays a grab. */
 [data-box-controls='true'] [data-puck-drag-handle] {
   cursor: grab !important;

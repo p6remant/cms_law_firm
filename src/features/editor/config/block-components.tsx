@@ -2010,6 +2010,10 @@ export const blockComponents: PuckConfig['components'] = {
    */
   TeamRoster: {
     label: 'Team carousel',
+    // Inline so the roster is the section's direct child. Puck otherwise wraps
+    // it in a plain `div`, which shrinks to content inside a centred section
+    // and collapses the scroll track.
+    inline: true,
     fields: {
       items: { type: 'slot', label: 'Members', allow: ['TeamMember'] },
     },
@@ -2031,6 +2035,11 @@ export const blockComponents: PuckConfig['components'] = {
   },
   TeamMember: {
     label: 'Team member',
+    // The card is the carousel's flex item. Without `inline` Puck wraps it in
+    // its own `div`, and that wrapper — not the card — becomes the flex item,
+    // so the per-view width classes on the card never apply and every card is
+    // squeezed to a quarter of the track.
+    inline: true,
     fields: {
       imageUrl: createMediaUploadField({ label: 'Portrait', mediaType: 'image' }),
       alt: { type: 'text', label: 'Alt text' },
