@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Eye, Loader2 } from 'lucide-react';
+import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
 import { createWebsite } from '@/features/editor/api/website-api';
-import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
+import { puckConfig } from '@/features/editor/config/puck-config';
 import type { EditorTemplate } from '@/features/editor/api/template-api';
 
 export function TemplateCard({ template }: { template: EditorTemplate }) {
@@ -17,6 +18,7 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
     ...(colors as CSSProperties),
     backgroundColor: paperColor,
   };
+  const previewData = { ...template.puckData, content: template.puckData.content.slice(0, 6) };
 
   useEffect(() => {
     lifecycleRef.current += 1;
@@ -80,9 +82,7 @@ export function TemplateCard({ template }: { template: EditorTemplate }) {
       >
         <div className="absolute inset-0 overflow-hidden">
           <div className="origin-top-left" style={{ width: '278%', transform: 'scale(0.36)' }}>
-            {template.puckData.content.slice(0, 6).map((node, index) => (
-              <TemplateNodeView key={`${node.type}-${String(index)}`} node={node} preview />
-            ))}
+            <Render config={puckConfig as PuckCoreConfig} data={previewData} />
           </div>
         </div>
       </div>
