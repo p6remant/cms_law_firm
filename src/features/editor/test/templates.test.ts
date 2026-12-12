@@ -16,6 +16,9 @@ const templateBRaw: unknown = JSON.parse(readFileSync(templateBPath, 'utf8'));
 /** Blocks inserted by a parent block rather than from the palette. */
 const NESTED_BLOCK_TYPES = new Set(['ColumnBlock', 'LogoBlock']);
 
+/** Design-panel chrome seeded on templates, not listed in the Block palette. */
+const DESIGN_CHROME_TYPES = new Set(['FloatingContact']);
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -117,7 +120,7 @@ void describe('editor templates (Template A & Template B)', () => {
         assert.ok(types.has('SectionBlock'));
         for (const type of types) {
           assert.ok(
-            paletteTypes.has(type) || NESTED_BLOCK_TYPES.has(type),
+            paletteTypes.has(type) || NESTED_BLOCK_TYPES.has(type) || DESIGN_CHROME_TYPES.has(type),
             `${name} uses "${type}", which is not an editor block`
           );
         }
