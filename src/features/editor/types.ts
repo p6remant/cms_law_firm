@@ -213,6 +213,8 @@ export type LogoBlockProps = WithLayout<{
 }>;
 
 export type AccordionItem = {
+  /** Optional leading index shown in the number colour, e.g. `01`. */
+  number?: string;
   label: string;
   description: string;
 };
@@ -225,7 +227,7 @@ export type SectionWidthMode = 'fill' | 'fit';
 
 export type ColumnsCount = 1 | 2 | 3 | 4 | 5;
 
-export type ColumnsAlignItems = 'start' | 'center' | 'end' | 'stretch';
+export type ColumnsAlignItems = 'start' | 'center' | 'end' | 'stretch' | 'between';
 
 /**
  * One slot per row. Every row shares the same column count, widths, gap, and
@@ -544,6 +546,16 @@ export type AccordionGroupBlockProps = WithLayout<{
   allowMultipleOpen: boolean;
   expandIcon: AccordionIcon;
   defaultOpenIndex: number;
+  /** Question colour; blank keeps the default slate. */
+  titleColor?: string;
+  /** Answer colour; blank keeps the default muted slate. */
+  bodyColor?: string;
+  /** Expand icon colour; blank inherits the title colour. */
+  iconColor?: string;
+  /** Optional number colour for `item.number`; blank uses the icon colour. */
+  numberColor?: string;
+  /** Divider / outer border colour; blank keeps slate-200. */
+  dividerColor?: string;
 }>;
 
 export type FlexProps = RowProps;
@@ -1085,6 +1097,8 @@ export type TabsBlockProps = WithLayout<
 >;
 
 export type MarqueeItem = {
+  /** Optional leading index shown ahead of the text, e.g. `01`. */
+  number?: string;
   text: string;
 };
 

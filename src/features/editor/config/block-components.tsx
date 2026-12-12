@@ -195,6 +195,7 @@ const COLUMNS_ALIGN_OPTIONS = [
   { label: 'Center', value: 'center' },
   { label: 'Bottom', value: 'end' },
   { label: 'Stretch', value: 'stretch' },
+  { label: 'Space between', value: 'between' },
 ];
 
 const DEFAULT_SECTION_LAYOUT = {
@@ -257,10 +258,14 @@ const navLinksItemsField = createRepeaterField<NavLinkItem>({
 
 const accordionItemsField = createRepeaterField<AccordionItem>({
   label: 'Accordion items',
-  defaultItem: { label: 'New item', description: 'Add the answer or supporting copy.' },
-  getSummary: (item) => item.label || 'Accordion item',
+  defaultItem: { number: '', label: 'New item', description: 'Add the answer or supporting copy.' },
+  getSummary: (item) =>
+    [item.number, item.label]
+      .filter((part) => typeof part === 'string' && part.trim())
+      .join(' · ') || 'Accordion item',
   addLabel: 'Add item',
   fields: [
+    { type: 'text', key: 'number', label: 'Number (optional)' },
     { type: 'text', key: 'label', label: 'Label' },
     { type: 'textarea', key: 'description', label: 'Description' },
   ],
@@ -1929,6 +1934,11 @@ export const blockComponents: PuckConfig['components'] = {
         ],
       },
       defaultOpenIndex: { type: 'number', label: 'Default open index', min: -1 },
+      titleColor: { type: 'text', label: 'Title colour', placeholder: 'Blank = slate' },
+      bodyColor: { type: 'text', label: 'Body colour', placeholder: 'Blank = muted slate' },
+      iconColor: { type: 'text', label: 'Icon colour', placeholder: 'Blank = title colour' },
+      numberColor: { type: 'text', label: 'Number colour', placeholder: 'Blank = icon colour' },
+      dividerColor: { type: 'text', label: 'Divider colour', placeholder: 'Blank = slate line' },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1941,21 +1951,35 @@ export const blockComponents: PuckConfig['components'] = {
           </>
         }
         appearance={
-          <StyleGroup label="Appearance" id="accordion-appearance">
-            {fields.allowMultipleOpen}
-            {fields.expandIcon}
-          </StyleGroup>
+          <>
+            <StyleGroup label="Appearance" id="accordion-appearance">
+              {fields.allowMultipleOpen}
+              {fields.expandIcon}
+            </StyleGroup>
+            <StyleGroup label="Colours" id="accordion-colours" defaultExpanded={false}>
+              {fields.titleColor}
+              {fields.bodyColor}
+              {fields.iconColor}
+              {fields.numberColor}
+              {fields.dividerColor}
+            </StyleGroup>
+          </>
         }
       />
     ),
     defaultProps: {
       items: [
-        { label: 'First question', description: 'First answer.' },
-        { label: 'Second question', description: 'Second answer.' },
+        { number: '', label: 'First question', description: 'First answer.' },
+        { number: '', label: 'Second question', description: 'Second answer.' },
       ],
       allowMultipleOpen: false,
       expandIcon: 'chevron',
       defaultOpenIndex: -1,
+      titleColor: '',
+      bodyColor: '',
+      iconColor: '',
+      numberColor: '',
+      dividerColor: '',
       layout: DEFAULT_LAYOUT,
     },
     render: (props) => <AccordionBlock {...props} />,

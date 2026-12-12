@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { type CSSProperties, useId, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
 import { type PuckContext, useGetPuck, usePuck } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
@@ -43,6 +43,26 @@ function resolveIcon(value: unknown): AccordionIcon {
   return value === 'plus-minus' || value === 'arrow' ? value : 'chevron';
 }
 
+function resolveTone(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+}
+
+/** Colours are CSS variables so the sidebar fields theme the whole list. */
+function accordionStyle(props: AccordionGroupBlockProps): CSSProperties {
+  const title = resolveTone(props.titleColor, '#0f172a');
+  const body = resolveTone(props.bodyColor, '#475569');
+  const icon = resolveTone(props.iconColor, title);
+  const number = resolveTone(props.numberColor, icon);
+  const divider = resolveTone(props.dividerColor, '#e2e8f0');
+  return {
+    '--accordion-title': title,
+    '--accordion-body': body,
+    '--accordion-icon': icon,
+    '--accordion-number': number,
+    '--accordion-divider': divider,
+  } as CSSProperties;
+}
+
 function AccordionIconMark({ icon, open }: { icon: AccordionIcon; open: boolean }) {
   if (icon === 'plus-minus') {
     return open ? (
@@ -67,13 +87,15 @@ function AccordionIconMark({ icon, open }: { icon: AccordionIcon; open: boolean 
   );
 }
 
-function AccordionPublic({
+function AccordionRows({
   items,
   allowMultipleOpen,
   expandIcon,
   defaultOpenIndex,
-  layout,
-}: AccordionGroupBlockProps) {
+}: Pick<
+  AccordionGroupBlockProps,
+  'items' | 'allowMultipleOpen' | 'expandIcon' | 'defaultOpenIndex'
+>) {
   const resolvedItems = normalizeItems(items);
   // Panel ids must be unique per block: an FAQ section and a standalone
   // accordion on the same page would otherwise both own `accordion-panel-0`.
@@ -95,98 +117,68 @@ function AccordionPublic({
   };
 
   return (
-    <BlockLayout layout={layout}>
-      <div className="divide-y divide-slate-200 border-y border-slate-200">
-        {resolvedItems.map((item, index) => {
-          const open = visibleOpenIndexes.includes(index);
-          const panelId = `${panelIdPrefix}-panel-${String(index)}`;
-          return (
-            <div key={`accordion-${String(index)}-${item.label}`}>
-              <button
-                type="button"
-                aria-expanded={open}
-                aria-controls={panelId}
-                onClick={() => {
-                  toggle(index);
-                }}
-                className="flex w-full items-center justify-between gap-4 py-4 text-left text-sm font-semibold text-slate-900"
-              >
-                <span>{item.label}</span>
+    <div className="divide-y border-y border-(--accordion-divider) divide-(--accordion-divider)">
+      {resolvedItems.map((item, index) => {
+        const open = visibleOpenIndexes.includes(index);
+        const panelId = `${panelIdPrefix}-panel-${String(index)}`;
+        return (
+          <div key={`accordion-${String(index)}-${item.label}`}>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={panelId}
+              onClick={() => {
+                toggle(index);
+              }}
+              className="flex w-full items-center justify-between gap-4 py-4 text-left text-sm font-semibold text-(--accordion-title)"
+            >
+              <span className="min-w-0">
+                {item.number ? (
+                  <span className="mr-3 font-medium text-(--accordion-number)">{item.number}</span>
+                ) : null}
+                {item.label}
+              </span>
+              <span className="shrink-0 text-(--accordion-icon)">
                 <AccordionIconMark icon={resolveIcon(expandIcon)} open={open} />
-              </button>
-              {open ? (
-                <div id={panelId} className="pb-4 text-sm leading-relaxed text-slate-600">
-                  {item.description}
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
+              </span>
+            </button>
+            {open ? (
+              <div
+                id={panelId}
+                className="pb-4 text-sm leading-relaxed whitespace-pre-line text-(--accordion-body)"
+              >
+                {item.description}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function AccordionPublic(props: AccordionGroupBlockProps) {
+  return (
+    <BlockLayout layout={props.layout}>
+      <div style={accordionStyle(props)}>
+        <AccordionRows {...props} />
       </div>
     </BlockLayout>
   );
 }
 
-function AccordionEditor({
-  id,
-  items,
-  allowMultipleOpen,
-  expandIcon,
-  defaultOpenIndex,
-  layout,
-}: AccordionBlockComponentProps) {
+function AccordionEditor({ id, ...props }: AccordionBlockComponentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
   const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
-  const resolvedItems = normalizeItems(items);
-  const panelIdPrefix = useId().replace(/:/g, '');
-  const [openIndexes, setOpenIndexes] = useState<number[]>(
-    defaultOpenIndex >= 0 && defaultOpenIndex < resolvedItems.length ? [defaultOpenIndex] : []
-  );
-  const visibleOpenIndexes = openIndexes.filter((index) => index < resolvedItems.length);
-
-  const toggle = (index: number) => {
-    setOpenIndexes((current) => {
-      if (!allowMultipleOpen) {
-        return current.includes(index) ? [] : [index];
-      }
-      return current.includes(index)
-        ? current.filter((entry) => entry !== index)
-        : [...current, index];
-    });
-  };
 
   return (
     <>
       <div ref={rootRef}>
-        <BlockLayout layout={layout}>
-          <div className="divide-y divide-slate-200 border-y border-slate-200">
-            {resolvedItems.map((item, index) => {
-              const open = visibleOpenIndexes.includes(index);
-              const panelId = `${panelIdPrefix}-panel-${String(index)}`;
-              return (
-                <div key={`accordion-${String(index)}-${item.label}`}>
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    onClick={() => {
-                      toggle(index);
-                    }}
-                    className="flex w-full items-center justify-between gap-4 py-4 text-left text-sm font-semibold text-slate-900"
-                  >
-                    <span>{item.label}</span>
-                    <AccordionIconMark icon={resolveIcon(expandIcon)} open={open} />
-                  </button>
-                  {open ? (
-                    <div id={panelId} className="pb-4 text-sm leading-relaxed text-slate-600">
-                      {item.description}
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
+        <BlockLayout layout={props.layout}>
+          <div style={accordionStyle(props)}>
+            <AccordionRows {...props} />
           </div>
         </BlockLayout>
       </div>
@@ -203,8 +195,8 @@ function AccordionEditor({
       >
         <AccordionToolbar
           componentId={id}
-          allowMultipleOpen={allowMultipleOpen}
-          expandIcon={resolveIcon(expandIcon)}
+          allowMultipleOpen={props.allowMultipleOpen}
+          expandIcon={resolveIcon(props.expandIcon)}
           onChange={(patch) => {
             updateProps(patch);
           }}
