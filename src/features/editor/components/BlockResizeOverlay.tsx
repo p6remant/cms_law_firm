@@ -190,12 +190,27 @@ function measureBlockCurrentWidthPercent(
  *   3. Dragging the right edge anchors the left edge so it never moves; dragging the left edge
  *      anchors the right edge; dragging the bottom anchors the top; dragging corner anchors top-left.
  */
-export function BlockResizeOverlay({
+export function BlockResizeOverlay(props: BlockResizeOverlayProps) {
+  const [isResizeDragging, setIsResizeDragging] = useState(false);
+
+  if (!props.isSelected && !isResizeDragging) {
+    return <>{props.children}</>;
+  }
+
+  return <SelectedBlockResizeOverlay {...props} onResizeDraggingChange={setIsResizeDragging} />;
+}
+
+type SelectedBlockResizeOverlayProps = BlockResizeOverlayProps & {
+  onResizeDraggingChange: (dragging: boolean) => void;
+};
+
+function SelectedBlockResizeOverlay({
   children,
   isSelected,
   componentId,
   componentType,
-}: BlockResizeOverlayProps) {
+  onResizeDraggingChange,
+}: SelectedBlockResizeOverlayProps) {
   const getPuck = useGetPuck();
   const currentItem = usePuckSelector((state) =>
     state.getSelectorForId(componentId) ? state.getItemById(componentId) : undefined
@@ -220,8 +235,9 @@ export function BlockResizeOverlay({
   useEffect(() => {
     return () => {
       dragSessionRef.current = null;
+      onResizeDraggingChange(false);
     };
-  }, []);
+  }, [onResizeDraggingChange]);
 
   // Cells resize even while their width comes from flex grow or fit-content:
   // the drag rebuilds the layout without those flags, so there is something to
@@ -366,6 +382,7 @@ export function BlockResizeOverlay({
       initialItem: liveItem,
     };
 
+    onResizeDraggingChange(true);
     setActiveDrag({
       widthPercent: dragStartWidthPercent,
       heightPx: effectiveStartHeight,
@@ -509,6 +526,7 @@ export function BlockResizeOverlay({
 
     e.stopPropagation();
     dragSessionRef.current = null;
+    onResizeDraggingChange(false);
     setActiveDrag(null);
 
     try {
