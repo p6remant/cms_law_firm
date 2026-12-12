@@ -223,10 +223,6 @@ const puckCategories: PuckConfig['categories'] = {
     title: 'Sections',
     components: ['Feature1', 'Feature2', 'FAQ1', 'FAQ2', 'TeamSection', 'CTA1', 'CTA2'],
   },
-  layout: {
-    title: 'Layout',
-    components: ['Columns'],
-  },
   socialProof: {
     title: 'Social Proof',
     components: ['ClientPartnerSection', 'Logos', 'Stats1', 'Stats2'],
