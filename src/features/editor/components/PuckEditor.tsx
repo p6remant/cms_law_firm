@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Puck, useGetPuck, usePuck, type Config as PuckCoreConfig } from '@puckeditor/core';
+import { Puck, createUsePuck, useGetPuck, type Config as PuckCoreConfig } from '@puckeditor/core';
+
+const usePuckSelector = createUsePuck();
 import '@puckeditor/core/puck.css';
 import '@/features/editor/styles/inspector.css';
 import { AlertTriangle, ArrowLeft, Check, Globe, Loader2, Pencil, Save } from 'lucide-react';
@@ -228,9 +230,12 @@ function UnsavedChangesModal({
 }
 
 function EditorHeaderTitle({ className }: { className?: string }) {
-  const { appState, dispatch } = usePuck();
-  const rawTitle =
-    typeof appState.data.root.props?.title === 'string' ? appState.data.root.props.title : '';
+  const getPuck = useGetPuck();
+  const rawTitle = usePuckSelector((state) =>
+    typeof state.appState.data.root.props?.title === 'string'
+      ? state.appState.data.root.props.title
+      : ''
+  );
   const hasTitle = rawTitle.trim().length > 0;
   const currentTitle = hasTitle ? rawTitle : '';
   const displayTitle = hasTitle ? rawTitle : 'Untitled';
@@ -253,7 +258,7 @@ function EditorHeaderTitle({ className }: { className?: string }) {
     setIsEditing(false);
 
     if (trimmed !== currentTitle) {
-      dispatch({
+      getPuck().dispatch({
         type: 'setData',
         data: (prevData) => ({
           ...prevData,

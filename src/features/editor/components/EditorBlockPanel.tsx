@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Drawer, usePuck } from '@puckeditor/core';
+import { Drawer, useGetPuck } from '@puckeditor/core';
 import { ChevronDown } from 'lucide-react';
 import { BLOCK_CATEGORIES, toggleBlockCategory } from './block-categories.ts';
 
@@ -7,7 +7,8 @@ export function EditorBlockPanel() {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     () => new Set(['basic', 'sections', 'layout'])
   );
-  const { getPermissions } = usePuck();
+  const getPuck = useGetPuck();
+  const getPermissions = getPuck().getPermissions;
 
   const toggleCategory = (categoryId: string) => {
     setExpandedCategories((current) => toggleBlockCategory(current, categoryId));

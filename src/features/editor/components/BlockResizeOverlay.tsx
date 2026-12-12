@@ -5,7 +5,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { type ComponentData, useGetPuck, usePuck } from '@puckeditor/core';
+import { type ComponentData, createUsePuck, useGetPuck } from '@puckeditor/core';
+
+const usePuckSelector = createUsePuck();
 import { ColumnDividerHandles } from '@/features/editor/components/ColumnDividerHandles';
 import { type TextAlign } from '@/features/editor/types';
 import {
@@ -194,8 +196,18 @@ export function BlockResizeOverlay({
   componentId,
   componentType,
 }: BlockResizeOverlayProps) {
-  const { appState, config, dispatch, getItemById, getPermissions, getSelectorForId } = usePuck();
   const getPuck = useGetPuck();
+  const currentItem = usePuckSelector((state) =>
+    state.getSelectorForId(componentId) ? state.getItemById(componentId) : undefined
+  );
+  const componentFields = usePuckSelector(
+    (state) => state.config.components[componentType]?.fields
+  );
+  const canEdit = usePuckSelector((state) => {
+    const item = state.getItemById(componentId);
+    return item ? state.getPermissions({ item }).edit : false;
+  });
+  const isPuckDragging = usePuckSelector((state) => state.appState.ui.isDragging);
 
   const [activeDrag, setActiveDrag] = useState<{
     widthPercent: number;
@@ -211,16 +223,12 @@ export function BlockResizeOverlay({
     };
   }, []);
 
-  const selector = getSelectorForId(componentId);
-  const currentItem = selector ? getItemById(componentId) : undefined;
-  const componentConfig = config.components[componentType];
   // Cells resize even while their width comes from flex grow or fit-content:
   // the drag rebuilds the layout without those flags, so there is something to
   // write. Every other block keeps the stricter check.
-  const hasLayout = isLayoutResizableComponent(componentConfig?.fields, currentItem, {
+  const hasLayout = isLayoutResizableComponent(componentFields, currentItem, {
     allowDerivedWidth: componentType === 'ColumnBlock',
   });
-  const permissions = currentItem ? getPermissions({ item: currentItem }) : undefined;
   // Media blocks lock their frame to an aspect ratio; the ratio then owns the
   // height, so only the bottom corners remain as resize handles.
   const lockedRatio = resolveBlockAspectRatio(
@@ -228,17 +236,11 @@ export function BlockResizeOverlay({
     currentItem?.props as Record<string, unknown> | undefined
   );
   const isMediaBlock = isMediaAspectRatioBlockType(componentType);
-  const canResize = Boolean(
-    selector &&
-    currentItem &&
-    hasLayout &&
-    permissions?.edit !== false &&
-    !currentItem.readOnly?.layout
-  );
+  const canResize = Boolean(currentItem && hasLayout && canEdit && !currentItem.readOnly?.layout);
 
   // Requirement 1: Only display when the block is selected (or actively dragging)
   const isDragging = activeDrag !== null;
-  const showResizeOverlay = canResize && !appState.ui.isDragging && (isSelected || isDragging);
+  const showResizeOverlay = canResize && !isPuckDragging && (isSelected || isDragging);
 
   if (!canResize) {
     return <>{children}</>;
@@ -329,7 +331,7 @@ export function BlockResizeOverlay({
     }
 
     if (!isSelected) {
-      dispatch({
+      puck.dispatch({
         type: 'setUi',
         ui: { itemSelector: liveSelector },
         recordHistory: false,
@@ -486,7 +488,7 @@ export function BlockResizeOverlay({
     const liveItem = liveSelector ? livePuck.getItemById(componentId) : undefined;
     if (!liveSelector || !liveItem) return;
 
-    dispatch({
+    livePuck.dispatch({
       type: 'replace',
       destinationIndex: liveSelector.index,
       destinationZone: liveSelector.zone,
@@ -529,7 +531,7 @@ export function BlockResizeOverlay({
     const leftChanged = session.latestLeftPercent !== session.startLeftPercent;
 
     if (widthChanged || heightChanged || leftChanged) {
-      dispatch({
+      livePuck.dispatch({
         type: 'replace',
         destinationIndex: liveSelector.index,
         destinationZone: liveSelector.zone,
@@ -543,7 +545,7 @@ export function BlockResizeOverlay({
         recordHistory: true,
       });
     } else if (session.hasChanged) {
-      dispatch({
+      livePuck.dispatch({
         type: 'replace',
         destinationIndex: liveSelector.index,
         destinationZone: liveSelector.zone,

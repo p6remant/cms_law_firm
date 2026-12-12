@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
-import { type PuckContext, useGetPuck, usePuck } from '@puckeditor/core';
+import { type PuckContext, createUsePuck, useGetPuck } from '@puckeditor/core';
+
+const usePuckSelector = createUsePuck();
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import {
   FLOATING_TOOLBAR_ACTIVE_CLASS,
@@ -226,8 +228,9 @@ function AccordionToolbar({
   onChange: (patch: Record<string, unknown>) => void;
 }) {
   const getPuck = useGetPuck();
-  const { appState } = usePuck();
-  const isDataPanelActive = appState.ui.rightSideBarVisible && appState.ui.fieldTab === 'Content';
+  const isDataPanelActive = usePuckSelector(
+    (state) => state.appState.ui.rightSideBarVisible && state.appState.ui.fieldTab === 'Content'
+  );
 
   const openData = () => {
     const live = getPuck();
