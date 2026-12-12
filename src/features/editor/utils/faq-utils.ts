@@ -133,8 +133,12 @@ function migrateToStackedSections(node: UnknownRecord): UnknownRecord {
 
   const items = rows.flatMap((row, index) => {
     if (!isRecord(row) || row.type !== LEGACY_ITEM_TYPE || !isRecord(row.props)) return [];
-    const question = Array.isArray(row.props.question) ? row.props.question : [];
-    const answer = Array.isArray(row.props.answer) ? row.props.answer : [];
+    const question: unknown[] = Array.isArray(row.props.question)
+      ? (row.props.question as unknown[])
+      : [];
+    const answer: unknown[] = Array.isArray(row.props.answer)
+      ? (row.props.answer as unknown[])
+      : [];
     const rowId = typeof row.props.id === 'string' ? row.props.id : `faq-row-${String(index)}`;
     return [
       {
