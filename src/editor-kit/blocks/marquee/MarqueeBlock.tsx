@@ -16,11 +16,15 @@ export function MarqueeBlock({
   layout,
   ...typography
 }: MarqueeBlockProps) {
+  const resolvedItems = Array.isArray(items) ? items : [];
   const run = (hidden: boolean) => (
     <div aria-hidden={hidden || undefined} className="flex shrink-0 items-center gap-6 pr-6">
-      {items.map((item, index) => (
-        <Fragment key={`${item.text}-${String(index)}`}>
-          <span className="whitespace-nowrap">{item.text}</span>
+      {resolvedItems.map((item, index) => (
+        <Fragment key={`${item.number ?? ''}-${item.text}-${String(index)}`}>
+          <span className="whitespace-nowrap">
+            {item.number ? <span className="mr-2 opacity-70">{item.number}</span> : null}
+            {item.text}
+          </span>
           {separator ? <span aria-hidden="true">{separator}</span> : null}
         </Fragment>
       ))}

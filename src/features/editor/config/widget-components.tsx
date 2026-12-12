@@ -53,10 +53,16 @@ const tabsField = createRepeaterField<TabItem>({
 
 const marqueeItemsField = createRepeaterField<MarqueeItem>({
   label: 'Items',
-  defaultItem: { text: 'New item' },
-  getSummary: (item) => item.text || 'Item',
+  defaultItem: { number: '', text: 'New item' },
+  getSummary: (item) =>
+    [item.number, item.text]
+      .filter((part) => typeof part === 'string' && part.trim())
+      .join(' · ') || 'Item',
   addLabel: 'Add item',
-  fields: [{ type: 'text', key: 'text', label: 'Text' }],
+  fields: [
+    { type: 'text', key: 'number', label: 'Number (optional)' },
+    { type: 'text', key: 'text', label: 'Text' },
+  ],
 });
 
 const orbitItemsField = createRepeaterField<OrbitItem>({
