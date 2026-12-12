@@ -273,9 +273,57 @@ function auditCss() {
   const relPath = 'src/index.css';
   const content = readText(relPath);
   const hasSelectorCount = countOccurrences(content, /:has\(/g);
+  const dragHotHasSelectorCount = countOccurrences(
+    content,
+    /\[(?:data-puck-component|class\*=['"]_DraggableComponent_['"]|data-puck-dropzone[^\]]*)\]:has\(/g
+  );
   return {
     file: relPath,
     hasSelectorCount,
+    dragHotHasSelectorCount,
+  };
+}
+
+function auditResizeAndMemo() {
+  const overlayPath = 'src/features/editor/components/BlockResizeOverlay.tsx';
+  const overlaySource = readText(overlayPath);
+  const handlePointerMoveBody = extractFunctionBody(
+    overlaySource,
+    /const\s+handlePointerMove\s*=\s*\([^)]*\)\s*=>/
+  );
+  const resizePointerMoveDispatchCount = handlePointerMoveBody
+    ? countOccurrences(handlePointerMoveBody, /\.dispatch\s*\(/g)
+    : -1;
+
+  const widthWrapperPath = 'src/features/editor/components/BlockWidthWrapper.tsx';
+  const widthWrapperSource = readText(widthWrapperPath);
+  const blockWidthWrapperMemoized = /\bexport\s+const\s+BlockWidthWrapper\s*=\s*memo\s*\(/.test(
+    widthWrapperSource
+  );
+
+  const blockLayoutPath = 'src/features/editor/components/BlockLayout.tsx';
+  const blockLayoutSource = readText(blockLayoutPath);
+  const blockLayoutMemoized = /\bexport\s+const\s+BlockLayout\s*=\s*memo\s*\(/.test(
+    blockLayoutSource
+  );
+
+  const mediaDropPath = 'src/features/editor/components/MediaDropLayer.tsx';
+  const mediaDropSource = readText(mediaDropPath);
+  const insertMediaBlockBody = extractFunctionBody(
+    mediaDropSource,
+    /function\s+insertMediaBlock\s*\([^)]*\)(?:\s*:\s*void)?/
+  );
+  const mediaDropDispatchCount = insertMediaBlockBody
+    ? countOccurrences(insertMediaBlockBody, /\bpuck\.dispatch\s*\(/g)
+    : -1;
+  const mediaDropDragOverCached = /\bevent\.target\s*===\s*lastTarget\b/.test(mediaDropSource);
+
+  return {
+    resizePointerMoveDispatchCount,
+    blockWidthWrapperMemoized,
+    blockLayoutMemoized,
+    mediaDropDispatchCount,
+    mediaDropDragOverCached,
   };
 }
 
@@ -369,6 +417,7 @@ function collectReport() {
       css: auditCss(),
       puckEditor: auditPuckEditor(),
       blockPanel: auditBlockPanel(),
+      resizeAndMemo: auditResizeAndMemo(),
     },
   };
 }
@@ -443,7 +492,29 @@ function formatMarkdown(report) {
   lines.push('### CSS `:has(...)` Selectors');
   lines.push('');
   lines.push(
-    `- \`cms/${report.hotspots.css.file}\`: **${report.hotspots.css.hasSelectorCount}** \`:has(\` occurrences`
+    `- \`cms/${report.hotspots.css.file}\`: **${report.hotspots.css.hasSelectorCount}** total \`:has(\` occurrences (**${report.hotspots.css.dragHotHasSelectorCount}** drag-hot canvas \`:has(\` selectors)`
+  );
+  lines.push('');
+
+  const rm = report.hotspots.resizeAndMemo;
+  lines.push('### Resize DOM-Preview, Memoization & MediaDropLayer');
+  lines.push('');
+  lines.push('| Metric | Value |');
+  lines.push('| --- | --- |');
+  lines.push(
+    `| \`BlockResizeOverlay\` \`handlePointerMove\` \`.dispatch(\` calls | **${rm.resizePointerMoveDispatchCount}** |`
+  );
+  lines.push(
+    `| \`BlockWidthWrapper\` wrapped in \`React.memo\` | **${rm.blockWidthWrapperMemoized ? 'YES' : 'NO'}** |`
+  );
+  lines.push(
+    `| \`BlockLayout\` wrapped in \`React.memo\` | **${rm.blockLayoutMemoized ? 'YES' : 'NO'}** |`
+  );
+  lines.push(
+    `| \`MediaDropLayer\` \`insertMediaBlock\` \`puck.dispatch(\` calls | **${rm.mediaDropDispatchCount}** |`
+  );
+  lines.push(
+    `| \`MediaDropLayer\` \`handleDragOver\` target cached | **${rm.mediaDropDragOverCached ? 'YES' : 'NO'}** |`
   );
   lines.push('');
 
