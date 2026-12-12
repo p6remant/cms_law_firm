@@ -125,6 +125,54 @@ function countOccurrences(text, regex) {
   return matches ? matches.length : 0;
 }
 
+function extractFunctionBody(source, signatureRegex) {
+  const match = signatureRegex.exec(source);
+  if (!match) {
+    return null;
+  }
+
+  const startIdx = match.index + match[0].length;
+  const openBraceIdx = source.indexOf('{', startIdx);
+  if (openBraceIdx === -1) {
+    return null;
+  }
+
+  let depth = 0;
+  for (let i = openBraceIdx; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return source.slice(openBraceIdx, i + 1);
+      }
+    }
+  }
+
+  return null;
+}
+
+function walkSourceFiles(dirPath, collected = []) {
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'test' || entry.name === '__tests__') {
+        continue;
+      }
+      walkSourceFiles(fullPath, collected);
+    } else if (
+      entry.isFile() &&
+      /\.(ts|tsx)$/.test(entry.name) &&
+      !/\.test\.(ts|tsx)$/.test(entry.name)
+    ) {
+      collected.push(fullPath);
+    }
+  }
+  return collected;
+}
+
 function auditSelectors(templateANodes) {
   const targetFiles = [
     'src/features/editor/components/BlockResizeOverlay.tsx',
@@ -143,12 +191,81 @@ function auditSelectors(templateANodes) {
     totalCalls += count;
   }
 
-  const unselectedPerBlockSelectors =
-    byFile['src/features/editor/components/BlockResizeOverlay.tsx'] ?? 0;
+  const blockResizeOverlaySource = readText(
+    'src/features/editor/components/BlockResizeOverlay.tsx'
+  );
+  const blockResizeOverlayOuterBody = extractFunctionBody(
+    blockResizeOverlaySource,
+    /export\s+function\s+BlockResizeOverlay\s*\([^)]*\)/
+  );
+  const blockResizeOverlayGated = Boolean(
+    blockResizeOverlayOuterBody &&
+      /!\s*(?:props\.)?isSelected\b/.test(blockResizeOverlayOuterBody) &&
+      /return\s+<>\s*\{(?:props\.)?children\}\s*<\/>/.test(blockResizeOverlayOuterBody) &&
+      !/\busePuckSelector\s*\(/.test(blockResizeOverlayOuterBody) &&
+      /\bfunction\s+SelectedBlockResizeOverlay\s*\(/.test(blockResizeOverlaySource)
+  );
+
+  const floatingToolbarSource = readText(
+    'src/features/editor/components/FloatingBlockToolbar.tsx'
+  );
+  const floatingToolbarOuterBody = extractFunctionBody(
+    floatingToolbarSource,
+    /export\s+function\s+FloatingBlockToolbar\s*\([^)]*\)/
+  );
+  const floatingToolbarGated = Boolean(
+    floatingToolbarOuterBody &&
+      /if\s*\(\s*!\s*(?:props\.)?open\s*\)\s*\{\s*return\s+null\s*;?\s*\}/.test(
+        floatingToolbarOuterBody
+      ) &&
+      !/\buseBlockToolbarActions\s*\(/.test(floatingToolbarOuterBody)
+  );
+
+  const allowedToolbarActionFiles = new Set([
+    'src/features/editor/components/FloatingBlockToolbar.tsx',
+    'src/features/editor/hooks/useBlockToolbarActions.ts',
+  ]);
+  const allSrcFiles = walkSourceFiles(path.join(cmsRoot, 'src'));
+  let directBlockToolbarActionsCallers = 0;
+  for (const fullPath of allSrcFiles) {
+    const relPath = path.relative(cmsRoot, fullPath).replace(/\\/g, '/');
+    if (allowedToolbarActionFiles.has(relPath)) {
+      continue;
+    }
+    const content = fs.readFileSync(fullPath, 'utf8');
+    if (/\buseBlockToolbarActions\s*\(/.test(content)) {
+      directBlockToolbarActionsCallers += 1;
+    }
+  }
+
+  const inlineTextBlockSource = readText('src/features/editor/components/InlineTextBlock.tsx');
+  const inlineTextUsesSelectedToolbar = /\buseSelectedBlockToolbar\s*\(/.test(
+    inlineTextBlockSource
+  );
+
+  const anchorIdConflictSource = readText('src/features/editor/hooks/useAnchorIdConflict.ts');
+  const collectCallIdx = anchorIdConflictSource.indexOf('collectAnchorIdCounts(');
+  const beforeCollectSource =
+    collectCallIdx !== -1 ? anchorIdConflictSource.slice(0, collectCallIdx) : '';
+  const anchorIdConflictGated = Boolean(
+    collectCallIdx !== -1 &&
+      /!\s*sanitized(?:AnchorId)?\b/.test(beforeCollectSource) &&
+      /\bisDragging\b/.test(beforeCollectSource) &&
+      /\breturn\s+0\b/.test(beforeCollectSource)
+  );
+
+  const unselectedPerBlockSelectors = blockResizeOverlayGated
+    ? 0
+    : (byFile['src/features/editor/components/BlockResizeOverlay.tsx'] ?? 0);
 
   return {
     byFile,
     totalCalls,
+    blockResizeOverlayGated,
+    floatingToolbarGated,
+    directBlockToolbarActionsCallers,
+    inlineTextUsesSelectedToolbar,
+    anchorIdConflictGated,
     unselectedPerBlockSelectors,
     estimatedPerUpdateFanOutTemplateA: templateANodes * unselectedPerBlockSelectors,
   };
@@ -299,8 +416,29 @@ function formatMarkdown(report) {
   }
   lines.push(`| **Total across audited files** | **${report.hotspots.selectors.totalCalls}** |`);
   lines.push('');
+  const sel = report.hotspots.selectors;
   lines.push(
-    `- Estimated per-update selector fan-out on \`template-a.json\`: **${report.hotspots.selectors.estimatedPerUpdateFanOutTemplateA}** (${report.templates['template-a.json'].totalNodes} nodes × ${report.hotspots.selectors.unselectedPerBlockSelectors} unselected per-block selectors in \`BlockResizeOverlay.tsx\`)`
+    `- Estimated per-update selector fan-out on \`template-a.json\`: **${sel.estimatedPerUpdateFanOutTemplateA}** (${report.templates['template-a.json'].totalNodes} nodes × ${sel.unselectedPerBlockSelectors} unselected per-block selectors in \`BlockResizeOverlay.tsx\`)`
+  );
+  lines.push('');
+  lines.push('#### Per-Block Selector Gating');
+  lines.push('');
+  lines.push('| Gate / Check | Status |');
+  lines.push('| --- | --- |');
+  lines.push(
+    `| \`BlockResizeOverlay\` outer shell gated (\`!isSelected\`) | **${sel.blockResizeOverlayGated ? 'YES (gated)' : 'NO (fan-out hazard)'}** |`
+  );
+  lines.push(
+    `| \`FloatingBlockToolbar\` closed-state gated (\`!open\`) | **${sel.floatingToolbarGated ? 'YES (gated)' : 'NO (fan-out hazard)'}** |`
+  );
+  lines.push(
+    `| Direct \`useBlockToolbarActions(\` callers outside \`FloatingBlockToolbar\` | **${sel.directBlockToolbarActionsCallers}** |`
+  );
+  lines.push(
+    `| \`InlineTextBlock\` calls \`useSelectedBlockToolbar(\` | **${sel.inlineTextUsesSelectedToolbar ? 'YES (fan-out hazard)' : 'NO (migrated to useSelectBlock)'}** |`
+  );
+  lines.push(
+    `| \`useAnchorIdConflict\` empty-anchor & drag gated | **${sel.anchorIdConflictGated ? 'YES (gated)' : 'NO (full-tree scan hazard)'}** |`
   );
   lines.push('');
 
