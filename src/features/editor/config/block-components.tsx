@@ -1,4 +1,16 @@
-import { ArrowRight, Check, Mail, Phone, ShieldCheck, Star, type LucideIcon } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Mail,
+  MapPin,
+  Phone,
+  Quote,
+  Scale,
+  ShieldCheck,
+  Star,
+  type LucideIcon,
+} from 'lucide-react';
 import { type ReactNode } from 'react';
 import { FieldGroup, FieldTab, type ObjectField } from '@puckeditor/core';
 import type { PuckComponent } from '@puckeditor/core';
@@ -10,6 +22,7 @@ import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import { SectionLayoutField } from '@/features/editor/components/SectionLayoutField';
 import {
   ALIGN_OPTIONS,
+  BOOLEAN_RADIO_OPTIONS,
   DEFAULT_LAYOUT,
   DEFAULT_MEDIA_BLOCK_LAYOUT,
   fitContentLayoutField,
@@ -114,6 +127,13 @@ import { FEATURE_ICON_OPTIONS } from '@/features/editor/config/feature-fields';
 import { NavLinksBlock } from '@/editor-kit/blocks/nav-links/NavLinksBlock';
 import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { createMediaUploadField } from '@/features/editor/config/media-field';
+import {
+  BACKGROUND_LAYER_KEYS,
+  backgroundLayerFields,
+  hiddenBackgroundLayerKeys,
+  opacityField,
+  overlayColorField,
+} from '@/features/editor/config/background-fields';
 import { FORM_DEFAULT_ITEMS } from '@/features/editor/config/form-preset';
 import { ButtonBlock } from '@/features/editor/components/blocks/ButtonBlock';
 import { FormBlockView } from '@/features/editor/components/blocks/FormBlockView';
@@ -156,6 +176,10 @@ const iconComponents: Record<IconBlockProps['icon'], LucideIcon> = {
   phone: Phone,
   mail: Mail,
   arrow: ArrowRight,
+  scale: Scale,
+  'map-pin': MapPin,
+  clock: Clock,
+  quote: Quote,
 };
 
 const COLUMN_COUNT_OPTIONS = [
@@ -171,6 +195,7 @@ const COLUMNS_ALIGN_OPTIONS = [
   { label: 'Center', value: 'center' },
   { label: 'Bottom', value: 'end' },
   { label: 'Stretch', value: 'stretch' },
+  { label: 'Space between', value: 'between' },
 ];
 
 const DEFAULT_SECTION_LAYOUT = {
@@ -233,10 +258,14 @@ const navLinksItemsField = createRepeaterField<NavLinkItem>({
 
 const accordionItemsField = createRepeaterField<AccordionItem>({
   label: 'Accordion items',
-  defaultItem: { label: 'New item', description: 'Add the answer or supporting copy.' },
-  getSummary: (item) => item.label || 'Accordion item',
+  defaultItem: { number: '', label: 'New item', description: 'Add the answer or supporting copy.' },
+  getSummary: (item) =>
+    [item.number, item.label]
+      .filter((part) => typeof part === 'string' && part.trim())
+      .join(' · ') || 'Accordion item',
   addLabel: 'Add item',
   fields: [
+    { type: 'text', key: 'number', label: 'Number (optional)' },
     { type: 'text', key: 'label', label: 'Label' },
     { type: 'textarea', key: 'description', label: 'Description' },
   ],
@@ -394,6 +423,18 @@ const sectionLayoutField: ObjectField<LayoutFieldProps> = {
   },
 };
 
+function renderBackgroundLayerFields(fields: Partial<Record<string, ReactNode>>) {
+  return (
+    <>
+      {fields.backgroundImage}
+      {fields.backgroundImageOpacity}
+      {fields.backgroundPosition}
+      {fields.overlayColor}
+      {fields.overlayOpacity}
+    </>
+  );
+}
+
 /**
  * Shared Style panel for Section and Navbar. Groups follow how editors think
  * about a box (size, colour, border, placement) rather than CSS property names.
@@ -414,6 +455,14 @@ function renderSectionStyleFields(
       <FieldGroup label="Colours" id="section-colours" collapsible defaultExpanded={false}>
         {fields.background}
         {fields.backgroundColor}
+      </FieldGroup>
+      <FieldGroup
+        label="Background image & overlay"
+        id="section-background-layers"
+        collapsible
+        defaultExpanded={false}
+      >
+        {renderBackgroundLayerFields(fields)}
       </FieldGroup>
       <FieldGroup label="Border & shadow" id="section-border" collapsible defaultExpanded={false}>
         {fields.borderWidth}
@@ -452,7 +501,7 @@ function resolveSectionStyleFieldVisibility<TFields extends Record<string, unkno
   const background = normalizeSectionBackground(rawProps.background);
   const borderWidth = clampSectionBorderWidth(rawProps.borderWidth);
   const position = rawProps.position;
-  const hiddenFieldKeys = new Set<string>();
+  const hiddenFieldKeys = new Set<string>(hiddenBackgroundLayerKeys(rawProps));
 
   if (background !== 'custom') hiddenFieldKeys.add('backgroundColor');
   if (borderWidth <= 0) {
@@ -484,6 +533,7 @@ export const sectionComponentConfig: NonNullable<PuckConfig['components']['Secti
     anchorId: { type: 'text', label: 'Link target' },
     background: { type: 'select', label: 'Background colour', options: SECTION_BACKGROUND_OPTIONS },
     backgroundColor: { type: 'text', label: 'Custom colour' },
+    ...backgroundLayerFields,
     heightMode: { type: 'select', label: 'Height mode', options: SECTION_HEIGHT_MODE_OPTIONS },
     contentWidth: {
       type: 'radio',
@@ -557,6 +607,11 @@ export const sectionComponentConfig: NonNullable<PuckConfig['components']['Secti
     anchorId: '',
     background: 'none',
     backgroundColor: '',
+    backgroundImage: '',
+    backgroundImageOpacity: 100,
+    backgroundPosition: 'center',
+    overlayColor: '',
+    overlayOpacity: 50,
     heightMode: 'auto',
     borderWidth: 0,
     borderStyle: 'solid',
@@ -597,7 +652,9 @@ const navbarFields = Object.fromEntries(
  * would have nothing to act on.
  */
 const formBaseFields = Object.fromEntries(
-  Object.entries(navbarFields).filter(([key]) => key !== 'contentWidth')
+  Object.entries(navbarFields).filter(
+    ([key]) => key !== 'contentWidth' && !BACKGROUND_LAYER_KEYS.includes(key)
+  )
 ) as typeof navbarFields;
 
 const formFields = {
@@ -813,7 +870,14 @@ export const blockComponents: PuckConfig['components'] = {
       borderColor: { type: 'text', label: 'Border colour' },
       borderRadius: { type: 'number', label: 'Corner radius (px)', min: 0, max: 32 },
       boxShadow: { type: 'select', label: 'Shadow', options: BOX_SHADOW_OPTIONS },
+      ...backgroundLayerFields,
       layout: layoutField,
+    },
+    resolveFields: (data, { fields }) => {
+      const hidden = hiddenBackgroundLayerKeys(data.props);
+      return Object.fromEntries(
+        Object.entries(fields).filter(([key]) => !hidden.includes(key))
+      ) as typeof fields;
     },
     renderFields: ({ fields }) => (
       <FieldTab label="Style">
@@ -827,6 +891,9 @@ export const blockComponents: PuckConfig['components'] = {
           {fields.borderColor}
           {fields.borderRadius}
           {fields.boxShadow}
+        </StyleGroup>
+        <StyleGroup label="Background image & overlay" id="box-background-layers">
+          {renderBackgroundLayerFields(fields)}
         </StyleGroup>
       </FieldTab>
     ),
@@ -874,6 +941,7 @@ export const blockComponents: PuckConfig['components'] = {
         options: COLUMNS_ALIGN_OPTIONS,
       },
       gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      stackOnMobile: { type: 'radio', label: 'Stack on mobile', options: BOOLEAN_RADIO_OPTIONS },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -884,6 +952,7 @@ export const blockComponents: PuckConfig['components'] = {
           {fields.justify}
           {fields.alignItems}
           {fields.gap}
+          {fields.stackOnMobile}
         </StyleGroup>
       </FieldTab>
     ),
@@ -1143,6 +1212,9 @@ export const blockComponents: PuckConfig['components'] = {
     fields: {
       imageUrl: { type: 'text', label: 'Image URL' },
       alt: { type: 'text', label: 'Alt text' },
+      imageOpacity: opacityField('Image opacity (%)'),
+      overlayColor: overlayColorField,
+      overlayOpacity: opacityField('Overlay opacity (%)'),
       ...surfaceStyleFields,
       layout: layoutField,
     },
@@ -1156,14 +1228,21 @@ export const blockComponents: PuckConfig['components'] = {
           </>
         }
         appearance={
-          <StyleGroup label="Frame" id="imagebox-frame">
-            {fields.surfaceColor}
-            {fields.surfaceBorderWidth}
-            {fields.surfaceBorderStyle}
-            {fields.surfaceBorderColor}
-            {fields.surfaceRadius}
-            {fields.surfaceShadow}
-          </StyleGroup>
+          <>
+            <StyleGroup label="Opacity & overlay" id="imagebox-tint">
+              {fields.imageOpacity}
+              {fields.overlayColor}
+              {fields.overlayOpacity}
+            </StyleGroup>
+            <StyleGroup label="Frame" id="imagebox-frame">
+              {fields.surfaceColor}
+              {fields.surfaceBorderWidth}
+              {fields.surfaceBorderStyle}
+              {fields.surfaceBorderColor}
+              {fields.surfaceRadius}
+              {fields.surfaceShadow}
+            </StyleGroup>
+          </>
         }
       />
     ),
@@ -1188,6 +1267,10 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'Phone', value: 'phone' },
           { label: 'Mail', value: 'mail' },
           { label: 'Arrow', value: 'arrow' },
+          { label: 'Scale', value: 'scale' },
+          { label: 'Map pin', value: 'map-pin' },
+          { label: 'Clock', value: 'clock' },
+          { label: 'Quote', value: 'quote' },
         ],
       },
       label: { type: 'text', label: 'Label' },
@@ -1853,6 +1936,11 @@ export const blockComponents: PuckConfig['components'] = {
         ],
       },
       defaultOpenIndex: { type: 'number', label: 'Default open index', min: -1 },
+      titleColor: { type: 'text', label: 'Title colour', placeholder: 'Blank = slate' },
+      bodyColor: { type: 'text', label: 'Body colour', placeholder: 'Blank = muted slate' },
+      iconColor: { type: 'text', label: 'Icon colour', placeholder: 'Blank = title colour' },
+      numberColor: { type: 'text', label: 'Number colour', placeholder: 'Blank = icon colour' },
+      dividerColor: { type: 'text', label: 'Divider colour', placeholder: 'Blank = slate line' },
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -1865,21 +1953,35 @@ export const blockComponents: PuckConfig['components'] = {
           </>
         }
         appearance={
-          <StyleGroup label="Appearance" id="accordion-appearance">
-            {fields.allowMultipleOpen}
-            {fields.expandIcon}
-          </StyleGroup>
+          <>
+            <StyleGroup label="Appearance" id="accordion-appearance">
+              {fields.allowMultipleOpen}
+              {fields.expandIcon}
+            </StyleGroup>
+            <StyleGroup label="Colours" id="accordion-colours" defaultExpanded={false}>
+              {fields.titleColor}
+              {fields.bodyColor}
+              {fields.iconColor}
+              {fields.numberColor}
+              {fields.dividerColor}
+            </StyleGroup>
+          </>
         }
       />
     ),
     defaultProps: {
       items: [
-        { label: 'First question', description: 'First answer.' },
-        { label: 'Second question', description: 'Second answer.' },
+        { number: '', label: 'First question', description: 'First answer.' },
+        { number: '', label: 'Second question', description: 'Second answer.' },
       ],
       allowMultipleOpen: false,
       expandIcon: 'chevron',
       defaultOpenIndex: -1,
+      titleColor: '',
+      bodyColor: '',
+      iconColor: '',
+      numberColor: '',
+      dividerColor: '',
       layout: DEFAULT_LAYOUT,
     },
     render: (props) => <AccordionBlock {...props} />,

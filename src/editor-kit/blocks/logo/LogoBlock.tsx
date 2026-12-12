@@ -13,7 +13,7 @@ import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdat
 import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { LogoBlockProps } from '@/features/editor/types';
-import { resolveMediaFileUrl } from '@/features/media/api/media-api';
+import { resolveMediaFileUrl, toDisplayMediaUrl } from '@/features/media/api/media-api';
 import { useMediaPicker } from '@/features/media/hooks/useMediaPicker';
 import type { WebsiteMediaItem } from '@/features/media/types';
 import { cn } from '@/lib/utils';
@@ -63,13 +63,14 @@ function LogoSurface({
   textContent,
 }: LogoSurfaceProps) {
   const height = resolveHeightPx(heightPx);
+  const src = toDisplayMediaUrl(imageUrl);
   const resolvedTextColor = typeof textColor === 'string' ? textColor.trim() : '';
 
   const content = (
     <>
-      {imageUrl ? (
+      {src ? (
         <img
-          src={imageUrl}
+          src={src}
           alt={alt}
           style={{ height: `${String(height)}px` }}
           className="w-auto max-w-full object-contain"

@@ -62,6 +62,20 @@ export type SurfaceProps = {
   surfaceShadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
 };
 
+/** Image and tint layers painted behind a container's content. */
+export type BackgroundLayerProps = {
+  backgroundImage?: string;
+  /** 0–100. */
+  backgroundImageOpacity?: number;
+  backgroundPosition?: 'center' | 'top' | 'bottom';
+  /** Any CSS colour or gradient. */
+  overlayColor?: string;
+  /** 0–100. */
+  overlayOpacity?: number;
+};
+
+type BackgroundLayerKey = keyof BackgroundLayerProps;
+
 export type HeroProps = WithLayout<{
   eyebrow: string;
   heading: string;
@@ -111,19 +125,21 @@ export type GridProps = WithLayout<{
  * own slot, so it can hold one or many blocks, accept another Column/Row, and
  * be targeted directly when dropping content.
  */
-export type ColumnBlockProps = WithLayout<{
-  items: Slot;
-  gap: number;
-  /** Cross-axis alignment inside the column (left/center/right). */
-  horizontalAlign: ColumnsAlignItems;
-  /** Main-axis alignment inside the column (top/center/bottom). */
-  verticalAlign: ColumnsAlignItems;
-  backgroundColor?: string;
-  borderWidth?: number;
-  borderColor?: string;
-  borderRadius?: number;
-  boxShadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
-}>;
+export type ColumnBlockProps = WithLayout<
+  {
+    items: Slot;
+    gap: number;
+    /** Cross-axis alignment inside the column (left/center/right). */
+    horizontalAlign: ColumnsAlignItems;
+    /** Main-axis alignment inside the column (top/center/bottom). */
+    verticalAlign: ColumnsAlignItems;
+    backgroundColor?: string;
+    borderWidth?: number;
+    borderColor?: string;
+    borderRadius?: number;
+    boxShadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  } & BackgroundLayerProps
+>;
 
 export type RowDistribution = 'auto' | 'zones';
 
@@ -155,6 +171,8 @@ export type ColumnGroupBlockProps = WithLayout<{
   justify: 'start' | 'center' | 'end' | 'between';
   alignItems: ColumnsAlignItems;
   gap: number;
+  /** Row boxes take the full width below the `lg` breakpoint. */
+  stackOnMobile?: boolean;
 }>;
 
 export type ColumnGroupWidthMode = 'equal' | 'custom';
@@ -196,6 +214,8 @@ export type LogoBlockProps = WithLayout<{
 }>;
 
 export type AccordionItem = {
+  /** Optional leading index shown in the number colour, e.g. `01`. */
+  number?: string;
   label: string;
   description: string;
 };
@@ -208,7 +228,7 @@ export type SectionWidthMode = 'fill' | 'fit';
 
 export type ColumnsCount = 1 | 2 | 3 | 4 | 5;
 
-export type ColumnsAlignItems = 'start' | 'center' | 'end' | 'stretch';
+export type ColumnsAlignItems = 'start' | 'center' | 'end' | 'stretch' | 'between';
 
 /**
  * One slot per row. Every row shares the same column count, widths, gap, and
@@ -283,7 +303,9 @@ export type SectionContentAlign = 'start' | 'center' | 'end';
  */
 export type SectionContentWidth = 'full' | 'page' | 'narrow';
 
-export type SectionBlockProps = WithLayout<{
+export type SectionBlockProps = WithLayout<SectionBlockBaseProps & BackgroundLayerProps>;
+
+type SectionBlockBaseProps = {
   anchorId?: string;
   background?: SectionBackground;
   /** Only used when `background` is `custom`. */
@@ -318,7 +340,7 @@ export type SectionBlockProps = WithLayout<{
    */
   hiddenOnSite?: boolean;
   items: Slot;
-}>;
+};
 
 export type DividerStyle = 'solid' | 'dashed' | 'dotted' | 'double';
 
@@ -358,19 +380,32 @@ export type ImageBoxBlockProps = WithLayout<
     alt: string;
     /** 'auto' is Free form: width and height resize independently. */
     aspectRatio?: ImageAspectRatio;
-  } & SurfaceProps
+    /** 0–100. */
+    imageOpacity?: number;
+  } & Pick<BackgroundLayerProps, 'overlayColor' | 'overlayOpacity'> &
+    SurfaceProps
 >;
 
 export type IconBlockProps = WithLayout<
   {
-    icon: 'star' | 'shield' | 'check' | 'phone' | 'mail' | 'arrow';
+    icon:
+      | 'star'
+      | 'shield'
+      | 'check'
+      | 'phone'
+      | 'mail'
+      | 'arrow'
+      | 'scale'
+      | 'map-pin'
+      | 'clock'
+      | 'quote';
     label: string;
     size: number;
   } & TypographyProps
 >;
 
 export type FormBlockProps = WithLayout<
-  Omit<SectionBlockProps, 'layout' | 'anchorId' | 'items' | 'contentAlign'> & {
+  Omit<SectionBlockProps, 'layout' | 'anchorId' | 'items' | 'contentAlign' | BackgroundLayerKey> & {
     /** Vertical spacing between the form fields, in px. */
     gap?: number;
     items: Slot;
@@ -512,6 +547,16 @@ export type AccordionGroupBlockProps = WithLayout<{
   allowMultipleOpen: boolean;
   expandIcon: AccordionIcon;
   defaultOpenIndex: number;
+  /** Question colour; blank keeps the default slate. */
+  titleColor?: string;
+  /** Answer colour; blank keeps the default muted slate. */
+  bodyColor?: string;
+  /** Expand icon colour; blank inherits the title colour. */
+  iconColor?: string;
+  /** Optional number colour for `item.number`; blank uses the icon colour. */
+  numberColor?: string;
+  /** Divider / outer border colour; blank keeps slate-200. */
+  dividerColor?: string;
 }>;
 
 export type FlexProps = RowProps;
@@ -1004,6 +1049,105 @@ export type FeatureHighlightListProps = {
   variant?: 'framed' | 'inline';
 };
 
+/** Horizontal scroll track whose cards are any blocks (testimonials, cases). */
+export type CarouselBlockProps = WithLayout<{
+  items: Slot;
+  perView: 1 | 2 | 3 | 4;
+  gap: number;
+  /** 0 disables autoplay. */
+  autoplayMs: number;
+  showArrows: boolean;
+  showDots: boolean;
+  /** Arrow and dot colour; blank keeps the neutral controls. */
+  controlsColor?: string;
+}>;
+
+export const TAB_SLOT_KEYS = [
+  'tab1',
+  'tab2',
+  'tab3',
+  'tab4',
+  'tab5',
+  'tab6',
+  'tab7',
+  'tab8',
+] as const;
+
+export type TabSlotKey = (typeof TAB_SLOT_KEYS)[number];
+
+export type TabItem = {
+  label: string;
+  description?: string;
+};
+
+/** One slot per tab, so every panel holds real blocks. */
+export type TabsBlockProps = WithLayout<
+  {
+    tabs: TabItem[];
+    orientation: 'horizontal' | 'vertical';
+    /** Small heading above the tab list. */
+    listHeading?: string;
+    /** Heading of the box showing the active tab's description. */
+    descriptionHeading?: string;
+    /** Font of the tab labels. */
+    fontFamily?: string;
+    activeColor?: string;
+    textColor?: string;
+    lineColor?: string;
+  } & { [Key in TabSlotKey]?: Slot }
+>;
+
+export type MarqueeItem = {
+  /** Optional leading index shown ahead of the text, e.g. `01`. */
+  number?: string;
+  text: string;
+};
+
+export type MarqueeBlockProps = WithLayout<
+  {
+    items: MarqueeItem[];
+    separator: string;
+    /** Seconds for one full loop. */
+    durationSeconds: number;
+    textTransform?: 'none' | 'uppercase';
+  } & TypographyProps
+>;
+
+export type ProgressBarBlockProps = WithLayout<
+  {
+    label: string;
+    percent: number;
+    showValue: boolean;
+    heightPx: number;
+    barColor?: string;
+    trackColor?: string;
+  } & TypographyProps
+>;
+
+export type OrbitItem = {
+  number?: string;
+  label: string;
+  href?: string;
+};
+
+/** Practice hub: a centre link with rotating items placed on a ring. */
+export type OrbitBlockProps = WithLayout<{
+  centerEyebrow: string;
+  centerLabel: string;
+  centerHref: string;
+  items: OrbitItem[];
+  /** Items shown on the ring at once. */
+  visibleCount: number;
+  /** 0 keeps the ring still. */
+  rotateIntervalMs: number;
+  /** Font of the centre label and card titles. */
+  fontFamily?: string;
+  accentColor?: string;
+  textColor?: string;
+  surfaceColor?: string;
+  lineColor?: string;
+}>;
+
 export type EditorComponentProps = {
   Header: SectionBlockProps;
   Hero: SectionBlockProps;
@@ -1069,6 +1213,11 @@ export type EditorComponentProps = {
   FeatureHighlight: FeatureHighlightProps;
   FeatureHighlightList: FeatureHighlightListProps;
   Contact1: SectionBlockProps;
+  CarouselBlock: CarouselBlockProps;
+  TabsBlock: TabsBlockProps;
+  MarqueeBlock: MarqueeBlockProps;
+  ProgressBarBlock: ProgressBarBlockProps;
+  OrbitBlock: OrbitBlockProps;
 };
 
 export type TemplateNodeProps = {

@@ -75,6 +75,8 @@ void describe('legacy faq migration', () => {
     assert.equal(list.props.allowMultipleOpen, false);
     assert.equal(list.props.expandIcon, 'chevron');
     assert.equal(list.props.defaultOpenIndex, -1);
+    assert.equal(list.props.dividerColor, '');
+    assert.equal(list.props.iconColor, '');
   });
 
   void it('keeps the centered preset gap as accordion padding', () => {
@@ -118,7 +120,7 @@ void describe('legacy faq migration', () => {
     assert.strictEqual(migrateLegacyFaqData(data), data);
   });
 
-  void it('falls back to empty copy when a row lost its slots', () => {
+  void it('skips rows that lost every text slot', () => {
     const data = {
       root: { props: {} },
       content: [
@@ -136,9 +138,96 @@ void describe('legacy faq migration', () => {
       ],
     } as unknown as PuckPageData;
 
-    assert.deepEqual(listOf(migrateLegacyFaqData(data)).props.items, [
-      { label: '', description: '' },
-    ]);
+    assert.deepEqual(listOf(migrateLegacyFaqData(data)).props.items, []);
+  });
+
+  void it('keeps rich practice rows as stacked section blocks', () => {
+    const data = {
+      root: { props: {} },
+      content: [
+        {
+          type: 'SectionBlock',
+          props: {
+            items: [
+              {
+                type: 'FaqList',
+                props: {
+                  id: 'rich-list',
+                  dividerColor: '#dcd9d1',
+                  items: [
+                    {
+                      type: 'FaqItem',
+                      props: {
+                        id: 'rich-row',
+                        question: [
+                          {
+                            type: 'ColumnGroupBlock',
+                            props: {
+                              items: [
+                                {
+                                  type: 'ColumnBlock',
+                                  props: {
+                                    items: [
+                                      {
+                                        type: 'Text',
+                                        props: { content: '01 Business' },
+                                      },
+                                    ],
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                        ],
+                        answer: [
+                          { type: 'Text', props: { content: 'Counsel on incorporation.' } },
+                          {
+                            type: 'LinkBlock',
+                            props: { content: 'Learn more', href: '#x' },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      ],
+    } as unknown as PuckPageData;
+
+    const list = listOf(migrateLegacyFaqData(data));
+    assert.equal(list.type, 'SectionBlock');
+    assert.equal(list.props.id, 'rich-list');
+    assert.ok(Array.isArray(list.props.items));
+    assert.equal((list.props.items as UnknownRecord[]).length, 1);
+    const row = node((list.props.items as UnknownRecord[])[0]);
+    assert.equal(row.type, 'SectionBlock');
+    assert.equal(row.props.borderColor, '#dcd9d1');
+    assert.ok(Array.isArray(row.props.items));
+    assert.equal((row.props.items as UnknownRecord[]).length, 3);
+  });
+
+  void it('strips numbered HTML labels into number + plain text', () => {
+    const data = legacyListData(false);
+    const listNode = record(record(data.content[0]).props).items as UnknownRecord[];
+    const first = node(listNode[0]);
+    const rows = first.props.items as UnknownRecord[];
+    const row = node(rows[0]);
+    (row.props.question as UnknownRecord[])[0] = {
+      type: 'Text',
+      props: {
+        content: '<span style="color:#1b633e">01</span>&nbsp;&nbsp;What is mutual consent?',
+      },
+    };
+
+    const migrated = listOf(migrateLegacyFaqData(data));
+    assert.deepEqual((migrated.props.items as UnknownRecord[])[0], {
+      number: '01',
+      label: 'What is mutual consent?',
+      description: 'Reach out through the form.',
+    });
   });
 });
 

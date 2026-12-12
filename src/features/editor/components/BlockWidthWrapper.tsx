@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
 import { BlockWidthAppliedContext } from '@/features/editor/components/block-width-context';
 import { type LayoutFieldProps } from '@/features/editor/types';
 import {
@@ -27,6 +27,8 @@ type BlockWidthWrapperProps = {
   minWidthPx?: number;
   minHeightPx?: number;
   className?: string;
+  /** Extra root styles, e.g. sticky positioning that must live on the outermost box. */
+  style?: CSSProperties;
   children: ReactNode;
 };
 
@@ -46,6 +48,7 @@ export function BlockWidthWrapper({
   minWidthPx,
   minHeightPx,
   className,
+  style: rootStyle,
   children,
 }: BlockWidthWrapperProps) {
   const resolvedLayout =
@@ -65,7 +68,7 @@ export function BlockWidthWrapper({
   return (
     <div
       ref={dragRef ?? undefined}
-      style={{ ...style, ...alignStyle, ...heightStyle, ...widthStyle }}
+      style={{ ...style, ...alignStyle, ...heightStyle, ...widthStyle, ...rootStyle }}
       className={cn(!isResized && 'w-full', 'min-w-0', className)}
     >
       <BlockWidthAppliedContext.Provider value={true}>{children}</BlockWidthAppliedContext.Provider>

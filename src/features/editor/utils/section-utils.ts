@@ -252,7 +252,9 @@ export function resolveSectionStyle({
     ...resolveBlockLayoutStyle(layout, { applyWidth: false }),
     display: 'flex',
     flexDirection: 'column',
-    position: resolvedPosition,
+    // Default sections stay `relative` so background layers and absolute
+    // children are positioned against the section itself.
+    position: resolvedPosition === 'static' ? 'relative' : resolvedPosition,
     // The percentage width is applied by BlockWidthWrapper at the block root, so
     // the section only fills (or hugs) that frame. Applying the percentage here
     // as well would multiply it, because the section sits inside the wrapper.

@@ -44,6 +44,7 @@ const ALIGN_CLASS: Record<ColumnsAlignItems, string> = {
   center: 'items-center',
   end: 'items-end',
   stretch: 'items-stretch',
+  between: 'items-stretch',
 };
 
 function resolveGap(gap: unknown): number {
@@ -54,12 +55,18 @@ function resolveGap(gap: unknown): number {
 function groupClass(
   justify: RowProps['justify'],
   alignItems: ColumnsAlignItems,
-  direction: RowProps['direction']
+  direction: RowProps['direction'],
+  stackOnMobile?: boolean
 ): string {
   if (direction === 'column') {
     return cn('flex flex-col', JUSTIFY_CLASS[justify], ALIGN_CLASS[alignItems]);
   }
-  return cn('flex flex-wrap', JUSTIFY_CLASS[justify], ALIGN_CLASS[alignItems]);
+  return cn(
+    'flex flex-wrap',
+    JUSTIFY_CLASS[justify],
+    ALIGN_CLASS[alignItems],
+    stackOnMobile === true && 'cms-stack-mobile'
+  );
 }
 
 function ColumnGroupPublic({
@@ -69,6 +76,7 @@ function ColumnGroupPublic({
   justify,
   alignItems,
   gap,
+  stackOnMobile,
 }: ColumnGroupContentProps) {
   const Items = items;
   const resolvedGap = resolveGap(gap);
@@ -77,7 +85,7 @@ function ColumnGroupPublic({
     <BlockLayout layout={layout}>
       {Items ? (
         <Items
-          className={groupClass(justify, alignItems, direction)}
+          className={groupClass(justify, alignItems, direction, stackOnMobile)}
           style={{ gap: `${String(resolvedGap)}px` }}
         />
       ) : null}
@@ -112,6 +120,7 @@ function ColumnGroupEditor({
   justify,
   alignItems,
   gap,
+  stackOnMobile,
 }: Omit<ColumnGroupBlockComponentProps, 'puck'> & { puck: PuckContext }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const getPuck = useGetPuck();
@@ -213,7 +222,7 @@ function ColumnGroupEditor({
           <PuckSlot
             puck={puck}
             zone="items"
-            className={groupClass(justify, alignItems, direction)}
+            className={groupClass(justify, alignItems, direction, stackOnMobile)}
             style={{ gap: `${String(resolvedGap)}px` }}
             minEmptyHeight={48}
           />

@@ -3,6 +3,7 @@ import { User } from 'lucide-react';
 import type { PuckContext, SlotComponent } from '@puckeditor/core';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import type { TeamMemberProps } from '@/features/editor/types';
+import { toDisplayMediaUrl } from '@/features/media/api/media-api';
 
 /** Puck's drag handle ref; the card is an inline component so it must own it. */
 type DragRef = ((element: Element | null) => void) | null | undefined;
@@ -44,10 +45,12 @@ function TeamMemberFrame({
   dragRef?: DragRef;
   children: ReactNode;
 }) {
+  const src = toDisplayMediaUrl(imageUrl);
+
   return (
     <article ref={dragRef ?? undefined} className={CARD_CLASS}>
-      {imageUrl ? (
-        <img src={imageUrl} alt={alt ?? ''} className={IMAGE_CLASS} />
+      {src ? (
+        <img src={src} alt={alt ?? ''} className={IMAGE_CLASS} />
       ) : (
         <div className={IMAGE_PLACEHOLDER_CLASS} aria-hidden="true">
           <User className="h-10 w-10" />

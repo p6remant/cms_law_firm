@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { createUsePuck, useGetPuck, usePuck } from '@puckeditor/core';
+import { createUsePuck, useGetPuck } from '@puckeditor/core';
 
 const usePuckSelector = createUsePuck();
 
@@ -12,7 +12,6 @@ const usePuckSelector = createUsePuck();
  */
 export function useBlockToolbarActions(componentId: string) {
   const getPuck = useGetPuck();
-  const { config } = usePuck();
 
   const canDuplicate = usePuckSelector((state) => {
     const item = state.getItemById(componentId);
@@ -33,7 +32,9 @@ export function useBlockToolbarActions(componentId: string) {
     return typeof parent.props.id === 'string' ? parent.type : null;
   });
   const canSelectParent = parentType !== null;
-  const parentLabel = parentType ? (config.components[parentType]?.label ?? 'parent') : '';
+  const parentLabel = usePuckSelector((state) =>
+    parentType ? (state.config.components[parentType]?.label ?? 'parent') : ''
+  );
 
   const index = usePuckSelector((state) => state.getSelectorForId(componentId)?.index ?? -1);
   const canMoveUp = index > 0;

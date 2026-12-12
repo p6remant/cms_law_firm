@@ -1,7 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { deleteMedia, listMedia, listMediaPage, uploadMedia } from '../api/media-api.ts';
+import {
+  deleteMedia,
+  listMedia,
+  listMediaPage,
+  resolveMediaFileUrl,
+  toDisplayMediaUrl,
+  uploadMedia,
+} from '../api/media-api.ts';
 import type { WebsiteMediaItem } from '../types.ts';
+import { API_BASE_URL } from '@/lib/api-client';
 
 const originalFetch = globalThis.fetch;
 
@@ -27,6 +35,20 @@ function mediaItem(overrides: Partial<WebsiteMediaItem> = {}): WebsiteMediaItem 
 }
 
 void describe('media API', () => {
+  void it('turns root-relative media paths into absolute API URLs for display', () => {
+    assert.equal(toDisplayMediaUrl(''), '');
+    assert.equal(
+      toDisplayMediaUrl('https://cdn.example.com/a.jpg'),
+      'https://cdn.example.com/a.jpg'
+    );
+    assert.equal(toDisplayMediaUrl('blob:http://localhost/1'), 'blob:http://localhost/1');
+    assert.equal(
+      toDisplayMediaUrl('/media/portrait.jpg'),
+      resolveMediaFileUrl('/media/portrait.jpg')
+    );
+    assert.ok(toDisplayMediaUrl('/media/portrait.jpg')?.startsWith(API_BASE_URL));
+  });
+
   void it('normalizes the total/data response and deduplicates concurrent list requests', async () => {
     let requestCount = 0;
     globalThis.fetch = () => {

@@ -1,5 +1,7 @@
 import { type PointerEvent as ReactPointerEvent, useLayoutEffect, useRef, useState } from 'react';
-import { useGetPuck, usePuck } from '@puckeditor/core';
+import { createUsePuck, useGetPuck } from '@puckeditor/core';
+
+const usePuckSelector = createUsePuck();
 import {
   MIN_COLUMN_PERCENT,
   buildGridTemplateColumns,
@@ -38,8 +40,7 @@ type ColumnDividerHandlesProps = {
  */
 export function ColumnDividerHandles({ componentId, componentType }: ColumnDividerHandlesProps) {
   const getPuck = useGetPuck();
-  const { getItemById } = usePuck();
-  const item = getItemById(componentId);
+  const item = usePuckSelector((state) => state.getItemById(componentId));
   const containerRef = useRef<HTMLDivElement>(null);
   const dragSessionRef = useRef<DividerDragSession | null>(null);
   const gridRefs = useRef<HTMLElement[]>([]);

@@ -1,4 +1,6 @@
-import { useGetPuck, usePuck } from '@puckeditor/core';
+import { createUsePuck, useGetPuck } from '@puckeditor/core';
+
+const usePuckSelector = createUsePuck();
 import { PaddingBoxEditor } from '@/features/editor/components/PaddingBoxEditor';
 import type {
   LayoutFieldProps,
@@ -52,7 +54,7 @@ const WIDTH_MODES: { label: string; value: SectionWidthMode }[] = [
  * so the select never contradicts what is stored.
  */
 export function SectionLayoutField() {
-  const { selectedItem } = usePuck();
+  const selectedItem = usePuckSelector((state) => state.selectedItem);
   const getPuck = useGetPuck();
 
   const item = selectedItem as LayoutControlItem | null;

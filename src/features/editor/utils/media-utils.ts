@@ -297,10 +297,10 @@ export function getPdfViewerHeightClass(height?: PdfPreviewHeight): string {
     case 'sm':
       return 'h-96 w-full';
     case 'lg':
-      return 'h-[42rem] w-full';
+      return 'h-2xl w-full';
     case 'md':
     default:
-      return 'h-[32rem] w-full';
+      return 'h-lg w-full';
   }
 }
 */

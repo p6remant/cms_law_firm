@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { EyeOff } from 'lucide-react';
 import { type PuckContext, type SlotComponent } from '@puckeditor/core';
+import { BackgroundLayers } from '@/features/editor/components/BackgroundLayers';
 import { EditorSlotBox } from '@/features/editor/components/EditorSlotBox';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { SectionBlockToolbar } from '@/features/editor/components/blocks/SectionBlockToolbar';
@@ -126,6 +127,9 @@ function sectionContentWidthClass(contentWidth?: SectionContentWidth): string | 
   return undefined;
 }
 
+/** Positioned so the content paints above the background layers. */
+const SECTION_INNER_CLASS = 'relative flex min-h-0 flex-1 flex-col';
+
 /**
  * Normalizes stored props on read so pages saved before these properties existed
  * still render with the documented defaults.
@@ -183,7 +187,8 @@ function SectionBlockPublic({ items, layout, ...props }: SectionBlockContentProp
       )}
       style={resolveSectionStyle({ ...resolved, layout })}
     >
-      <div className="flex min-h-0 flex-1 flex-col">
+      <BackgroundLayers {...props} />
+      <div className={SECTION_INNER_CLASS}>
         {contentWidthClass ? <div className={contentWidthClass}>{slot}</div> : slot}
       </div>
     </section>
@@ -235,7 +240,8 @@ function SectionBlockEditor({
           </span>
         ) : null}
 
-        <div className="flex min-h-0 flex-1 flex-col">
+        <BackgroundLayers {...props} />
+        <div className={SECTION_INNER_CLASS}>
           {contentWidthClass ? (
             <div className={contentWidthClass}>
               <EditorSlotBox

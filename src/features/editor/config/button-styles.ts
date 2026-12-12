@@ -215,13 +215,10 @@ export const BUTTON_BASE_CLASS =
   'inline-flex max-w-full cursor-pointer items-center justify-center gap-2 font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 
 export const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  solid:
-    'border border-transparent bg-[var(--btn-color)] text-[var(--btn-fg)] hover:bg-[var(--btn-hover)]',
-  outline:
-    'border border-[var(--btn-line)] bg-transparent text-[var(--btn-line)] hover:bg-[var(--btn-soft)]',
-  link: 'border border-transparent bg-transparent text-[var(--btn-line)] underline-offset-4 hover:underline',
-  ghost:
-    'border border-transparent bg-transparent text-[var(--btn-line)] hover:bg-[var(--btn-soft)]',
+  solid: 'border border-transparent bg-(--btn-color) text-(--btn-fg) hover:bg-(--btn-hover)',
+  outline: 'border border-(--btn-line) bg-transparent text-(--btn-line) hover:bg-(--btn-soft)',
+  link: 'border border-transparent bg-transparent text-(--btn-line) underline-offset-4 hover:underline',
+  ghost: 'border border-transparent bg-transparent text-(--btn-line) hover:bg-(--btn-soft)',
 };
 
 export const BUTTON_SIZE_CLASSES: Record<ButtonSize, string> = {

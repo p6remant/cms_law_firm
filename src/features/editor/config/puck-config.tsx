@@ -4,6 +4,7 @@ import { FieldTab, type ArrayField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { BlockWidthWrapper } from '@/features/editor/components/BlockWidthWrapper';
 import { blockComponents, sectionComponentConfig } from '@/features/editor/config/block-components';
+import { widgetComponents } from '@/features/editor/config/widget-components';
 import {
   ClientPartnerBlock,
   HeroSliderBlock,
@@ -112,6 +113,10 @@ type ResizableRenderProps = {
   widthMode?: unknown;
   /** Button and Submit button can stretch to their parent width. */
   fullWidth?: unknown;
+  /** Section and Navbar positioning. */
+  position?: unknown;
+  insetTop?: unknown;
+  zIndex?: unknown;
   puck?: Partial<PuckContext>;
 };
 
@@ -131,6 +136,17 @@ function layoutSupportsWidthPercent(fields?: Record<string, unknown> | null): bo
 
   const objectFields = (layoutField as { objectFields?: Record<string, unknown> }).objectFields;
   return Boolean(objectFields && 'widthPercent' in objectFields);
+}
+
+/**
+ * A sticky block only sticks within its parent, and the width wrapper is that
+ * parent, so sticky positioning moves up to the wrapper.
+ */
+function stickyRootStyle(props: ResizableRenderProps): CSSProperties | undefined {
+  if (props.position !== 'sticky') return undefined;
+  const top = typeof props.insetTop === 'number' ? props.insetTop : 0;
+  const zIndex = typeof props.zIndex === 'number' ? props.zIndex : undefined;
+  return { position: 'sticky', top: `${String(Math.round(top))}px`, zIndex };
 }
 
 function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['components'] {
@@ -198,6 +214,7 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
               dragRef={props.puck?.dragRef}
               minWidthPx={cellFloorPx}
               minHeightPx={cellFloorPx}
+              style={stickyRootStyle(props)}
             >
               <OriginalRender {...props} />
             </BlockWidthWrapper>
@@ -1683,7 +1700,6 @@ const templateNodeComponents: PuckConfig['components'] = {
       },
       anchorId: { type: 'text', label: 'Anchor ID' },
       ariaLabel: { type: 'text', label: 'Accessible Label' },
-      className: { type: 'text', label: 'CSS Classes' },
     },
     resolveFields: (data, { fields }) => {
       const styleObj = data.props.style;
@@ -1724,7 +1740,6 @@ const templateNodeComponents: PuckConfig['components'] = {
       },
       text: { type: 'textarea', label: 'Text', contentEditable: true },
       anchorId: { type: 'text', label: 'Anchor ID' },
-      className: { type: 'text', label: 'CSS Classes' },
     },
     resolveFields: (data, { fields }) => {
       const hasSlotChildren =
@@ -1785,7 +1800,6 @@ const templateNodeComponents: PuckConfig['components'] = {
         label: 'Open in New Tab',
         options: BOOLEAN_RADIO_OPTIONS,
       },
-      className: { type: 'text', label: 'CSS Classes' },
     },
     resolveFields: (data, { fields }) => {
       const hasSlotChildren =
@@ -1829,8 +1843,6 @@ const templateNodeComponents: PuckConfig['components'] = {
         placeholder: '/images/banner.jpeg or https://...',
       }),
       alt: { type: 'text', label: 'Alt Text' },
-      imageClassName: { type: 'text', label: 'Image CSS Classes' },
-      wrapperClassName: { type: 'text', label: 'Wrapper CSS Classes' },
     },
     defaultProps: {},
     render: (props) => <TemplateNodeView node={{ type: 'ImageNode', props }} />,
@@ -1907,7 +1919,6 @@ const templateNodeComponents: PuckConfig['components'] = {
         mediaType: 'image',
         placeholder: 'https://...',
       }),
-      wrapperClassName: { type: 'text', label: 'Wrapper CSS Classes' },
     },
     defaultProps: {
       posterSrc: 'https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg',
@@ -2137,7 +2148,6 @@ const templateNodeComponents: PuckConfig['components'] = {
         placeholder: 'https://maps.google.com/maps?q=...&output=embed',
       },
       anchorId: { type: 'text', label: 'Anchor ID' },
-      className: { type: 'text', label: 'CSS Classes' },
     },
     defaultProps: {
       anchorId: 'map',
@@ -2209,6 +2219,7 @@ export const puckConfig: PuckConfig = {
   components: wrapPuckComponents({
     ...puckComponents,
     ...blockComponents,
+    ...widgetComponents,
     ...templateNodeComponents,
   }),
   root: {

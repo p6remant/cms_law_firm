@@ -17,11 +17,12 @@ import {
   measureMediaFrameHeight,
   withoutMinHeight,
 } from '@/features/editor/utils/resize-aspect-utils';
-import { resolveMediaFileUrl } from '@/features/media/api/media-api';
+import { resolveMediaFileUrl, toDisplayMediaUrl } from '@/features/media/api/media-api';
 import { useMediaPicker } from '@/features/media/hooks/useMediaPicker';
 import type { WebsiteMediaItem } from '@/features/media/types';
 import { cn } from '@/lib/utils';
-import { resolveSurfaceStyle } from '@/features/editor/utils/style-utils';
+import { clampPercent, resolveSurfaceStyle } from '@/features/editor/utils/style-utils';
+import { BackgroundLayers } from '@/features/editor/components/BackgroundLayers';
 
 type ImageBoxBlockComponentProps = ImageBoxBlockProps & {
   id: string;
@@ -41,21 +42,46 @@ export function ImageBoxPlaceholder({ className }: { className?: string } = {}) 
   return <MediaBlockPlaceholder label="IMAGE" mediaNoun="image" className={className} />;
 }
 
-function ImageBoxPublic({ imageUrl, alt, aspectRatio, ...surfaceProps }: ImageBoxBlockProps) {
+/** Image opacity plus the overlay painted over it. */
+function resolveImageTint({
+  imageOpacity,
+  overlayColor,
+  overlayOpacity,
+}: Pick<ImageBoxBlockProps, 'imageOpacity' | 'overlayColor' | 'overlayOpacity'>) {
+  const opacity = clampPercent(imageOpacity, 100);
+  return {
+    imageStyle: opacity < 100 ? { opacity: opacity / 100 } : undefined,
+    overlay: <BackgroundLayers overlayColor={overlayColor} overlayOpacity={overlayOpacity} />,
+  };
+}
+
+function ImageBoxPublic({
+  imageUrl,
+  alt,
+  aspectRatio,
+  imageOpacity,
+  overlayColor,
+  overlayOpacity,
+  ...surfaceProps
+}: ImageBoxBlockProps) {
   const isLocked = isAspectRatioLocked('ImageBoxBlock', { aspectRatio });
+  const { imageStyle, overlay } = resolveImageTint({ imageOpacity, overlayColor, overlayOpacity });
+  const src = toDisplayMediaUrl(imageUrl);
 
   return (
     <figure
-      className="overflow-hidden rounded-lg border border-slate-200"
+      className="relative overflow-hidden rounded-lg border border-slate-200"
       style={resolveSurfaceStyle(surfaceProps)}
     >
-      {imageUrl ? (
+      {src ? (
         <img
-          src={imageUrl}
+          src={src}
           alt={alt}
           className={cn('w-full object-cover', isLocked && getImageAspectRatioClass(aspectRatio))}
+          style={imageStyle}
         />
       ) : null}
+      {overlay}
     </figure>
   );
 }
@@ -66,8 +92,12 @@ function ImageBoxEditor({
   alt,
   aspectRatio,
   layout,
+  imageOpacity,
+  overlayColor,
+  overlayOpacity,
   ...surfaceProps
 }: Omit<ImageBoxBlockComponentProps, 'puck'>) {
+  const { imageStyle, overlay } = resolveImageTint({ imageOpacity, overlayColor, overlayOpacity });
   const getPuck = useGetPuck();
   const openMediaPicker = useMediaPicker();
   const updateProps = useBlockPropsUpdater(id);
@@ -176,7 +206,7 @@ function ImageBoxEditor({
   return (
     <BlockLayout layout={effectiveLayout} className="flex flex-col">
       <div ref={rootRef} className="relative flex w-full flex-1 flex-col">
-        {imageUrl ? (
+        {toDisplayMediaUrl(imageUrl) ? (
           <figure
             className={cn(
               'group flex flex-col overflow-hidden rounded-lg border border-slate-200',
@@ -192,10 +222,12 @@ function ImageBoxEditor({
               data-media-frame={isLocked ? 'true' : undefined}
             >
               <img
-                src={imageUrl}
+                src={toDisplayMediaUrl(imageUrl)}
                 alt={alt}
                 className={cn('w-full object-cover', (isLocked || hasResizedHeight) && 'h-full')}
+                style={imageStyle}
               />
+              {overlay}
               <button
                 type="button"
                 onClick={openPicker}

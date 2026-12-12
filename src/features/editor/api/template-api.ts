@@ -17,48 +17,26 @@ export interface EditorTemplate {
   puckData: PuckPageData;
 }
 
-export const TEMPLATE_NODE_TYPES = new Set([
-  'NavHeader',
-  'Container',
-  'TextNode',
-  'LinkNode',
-  'ImageNode',
-  'OrbitalShowcase',
-  'AccordionList',
-  'TabbedAccordion',
-  'HeroSlider',
-  'VideoFeatureCard',
-  'ReviewVideoBanner',
-  'ConsultationForm',
-  'TeamGrid',
-  'SkillBars',
-  'CaseStudiesCarousel',
-  'TestimonialCarousel',
-  'MapEmbed',
-  'NewsletterForm',
-  'ArticleList',
-  'Contact1',
-  'Footer2',
-]);
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** True for arrays of `{ type, props }` entries, i.e. Puck slot values. */
+function isSlotLike(value: unknown): value is unknown[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((entry) => isRecord(entry) && 'type' in entry && 'props' in entry)
+  );
+}
+
 function isValidTemplateNode(item: unknown): boolean {
-  if (!isRecord(item) || typeof item.type !== 'string' || !TEMPLATE_NODE_TYPES.has(item.type)) {
+  if (!isRecord(item) || typeof item.type !== 'string' || !item.type || !isRecord(item.props)) {
     return false;
   }
-  if (!isRecord(item.props)) {
-    return false;
-  }
-  if ('content' in item.props && item.props.content !== undefined) {
-    if (!Array.isArray(item.props.content)) {
-      return false;
-    }
-    return item.props.content.every(isValidTemplateNode);
-  }
-  return true;
+  return Object.values(item.props).every(
+    (value) => !isSlotLike(value) || value.every(isValidTemplateNode)
+  );
 }
 
 function isTemplatePuckData(value: unknown): value is PuckPageData {

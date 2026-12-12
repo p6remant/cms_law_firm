@@ -1,5 +1,7 @@
 import { type CSSProperties, useRef, useState } from 'react';
-import { type PuckContext, useGetPuck, usePuck } from '@puckeditor/core';
+import { type PuckContext, createUsePuck, useGetPuck } from '@puckeditor/core';
+
+const usePuckSelector = createUsePuck();
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { ColorSwatchPopover } from '@/features/editor/components/ColorSwatchPopover';
 import {
@@ -99,7 +101,7 @@ function NavLinkAnchor({
       className={cn(
         'font-medium transition-colors',
         !hasColor && !hoverColor && 'text-slate-600 hover:text-slate-900',
-        hoverColor ? 'hover:text-[var(--cms-nav-hover)]' : hasColor && 'hover:opacity-75'
+        hoverColor ? 'hover:text-(--cms-nav-hover)' : hasColor && 'hover:opacity-75'
       )}
     >
       {item.label}
@@ -156,9 +158,10 @@ function NavLinksEditor({
 }: NavLinksBlockComponentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const getPuck = useGetPuck();
-  const { appState } = usePuck();
   const updateProps = useBlockPropsUpdater(id);
-  const isDataPanelActive = appState.ui.rightSideBarVisible && appState.ui.fieldTab === 'Content';
+  const isDataPanelActive = usePuckSelector(
+    (state) => state.appState.ui.rightSideBarVisible && state.appState.ui.fieldTab === 'Content'
+  );
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
   const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const [colorOpen, setColorOpen] = useState(false);

@@ -52,6 +52,9 @@ export const ALIGN_OPTIONS: { label: string; value: TextAlign }[] = [
 export const FONT_FAMILY_OPTIONS: { label: string; value: string }[] = [
   { label: 'Default (Inherit)', value: '' },
   { label: 'Inter', value: 'Inter, ui-sans-serif, system-ui, sans-serif' },
+  { label: 'Cormorant Garamond', value: 'var(--font-serif)' },
+  { label: 'Montserrat', value: 'var(--font-montserrat)' },
+  { label: 'Noto Sans Devanagari', value: 'var(--font-devanagari)' },
   { label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
   { label: 'Helvetica', value: 'Helvetica, Arial, sans-serif' },
   { label: 'Verdana', value: 'Verdana, Geneva, sans-serif' },

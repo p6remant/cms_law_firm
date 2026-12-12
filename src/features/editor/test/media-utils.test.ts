@@ -125,8 +125,8 @@ void describe('media-utils', () => {
     /*
     void it('maps PDF viewer heights', () => {
       assert.strictEqual(getPdfViewerHeightClass('sm'), 'h-96 w-full');
-      assert.strictEqual(getPdfViewerHeightClass('md'), 'h-[32rem] w-full');
-      assert.strictEqual(getPdfViewerHeightClass('lg'), 'h-[42rem] w-full');
+      assert.strictEqual(getPdfViewerHeightClass('md'), 'h-lg w-full');
+      assert.strictEqual(getPdfViewerHeightClass('lg'), 'h-2xl w-full');
     });
     */
   });

@@ -3,6 +3,7 @@ import { Expand, Image as ImageIcon, X } from 'lucide-react';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import type { ImageBlockProps, ImageMediaItem } from '@/features/editor/types';
 import { getImageAspectRatioClass } from '@/features/editor/utils/media-utils';
+import { toDisplayMediaUrl } from '@/features/media/api/media-api';
 
 export function ImageBlock({
   eyebrow,
@@ -67,8 +68,9 @@ export function ImageBlock({
 
         {items.length > 0 ? (
           <div className={`grid gap-6 ${gridColsClass}`}>
-            {items.map((item, idx) => {
-              const hasImage = Boolean(item.imageUrl.trim());
+            {(Array.isArray(items) ? items : []).map((item, idx) => {
+              const imageSrc = toDisplayMediaUrl(item.imageUrl);
+              const hasImage = Boolean(imageSrc);
               return (
                 <figure
                   key={`${item.alt}-${String(idx)}`}
@@ -82,7 +84,7 @@ export function ImageBlock({
                     {hasImage ? (
                       <>
                         <img
-                          src={item.imageUrl}
+                          src={imageSrc}
                           alt={item.alt || 'Gallery image'}
                           loading="lazy"
                           className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.02] ${fitClass}`}
@@ -178,7 +180,7 @@ export function ImageBlock({
                 <X className="h-4 w-4" />
               </button>
               <img
-                src={lightboxItem.imageUrl}
+                src={toDisplayMediaUrl(lightboxItem.imageUrl)}
                 alt={lightboxItem.alt}
                 className="max-h-[78vh] w-auto object-contain"
               />

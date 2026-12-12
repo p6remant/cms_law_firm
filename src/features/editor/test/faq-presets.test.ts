@@ -209,7 +209,11 @@ void describe('faq list markup', () => {
     const markup = renderAccordion(centeredList.props);
     const items = centeredList.props.items as { label: string; description: string }[];
 
-    assert.match(markup, /divide-y divide-slate-200 border-y border-slate-200/);
+    assert.match(
+      markup,
+      /divide-y border-y border-\(--accordion-divider\) divide-\(--accordion-divider\)/
+    );
+    assert.match(markup, /--accordion-title:/);
     for (const item of items) {
       assert.ok(markup.includes(item.label), 'every question should render');
       assert.ok(!markup.includes(item.description), 'answers stay closed by default');
