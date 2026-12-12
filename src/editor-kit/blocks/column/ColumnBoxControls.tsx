@@ -7,7 +7,6 @@ import {
 } from '@/features/editor/components/FloatingBlockToolbar';
 import { ToolbarPopover } from '@/features/editor/components/ToolbarPopover';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import type { ColumnBlockProps } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
 import { ColumnBlockToolbar } from '@/editor-kit/blocks/column/ColumnBlockToolbar';
@@ -64,7 +63,6 @@ export function ColumnBoxControls({
   const menuCornerRef = useRef<HTMLDivElement>(null);
   const alignTriggerRef = useRef<HTMLButtonElement>(null);
   const updateProps = useBlockPropsUpdater(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const [alignOpen, setAlignOpen] = useState(false);
 
   // The alignment panel belongs to the toolbar, so it closes with it. Adjusting
@@ -150,8 +148,6 @@ export function ColumnBoxControls({
         label="Cell"
         componentId={id}
         moveAxis="horizontal"
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <button
           ref={alignTriggerRef}

@@ -10,7 +10,6 @@ import {
   FloatingBlockToolbar,
 } from '@/features/editor/components/FloatingBlockToolbar';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type {
   AccordionGroupBlockProps,
@@ -173,7 +172,6 @@ function AccordionEditor({ id, ...props }: AccordionBlockComponentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
 
   return (
     <>
@@ -192,8 +190,6 @@ function AccordionEditor({ id, ...props }: AccordionBlockComponentProps) {
         ariaLabel="Accordion settings"
         label="Accordion"
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <AccordionToolbar
           componentId={id}
