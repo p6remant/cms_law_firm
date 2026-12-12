@@ -1,13 +1,19 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Puck, createUsePuck, useGetPuck, type Config as PuckCoreConfig } from '@puckeditor/core';
 
 const usePuckSelector = createUsePuck();
 import '@puckeditor/core/puck.css';
 import '@/features/editor/styles/inspector.css';
-import { AlertTriangle, ArrowLeft, Check, Globe, Loader2, Pencil, Save } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Globe, Loader2, Pencil } from 'lucide-react';
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { toast } from 'react-toastify';
 import { BlockResizeOverlay } from '@/features/editor/components/BlockResizeOverlay';
+import {
+  EditorHeaderActionsOverride,
+  EditorHeaderActionsProvider,
+  type SaveStatus,
+  type WebsitePublishStatus,
+} from '@/features/editor/components/EditorHeaderActions';
 import { MediaActionBar } from '@/features/editor/components/MediaActionBar';
 import { MediaDropLayer } from '@/features/editor/components/MediaDropLayer';
 import { PublishWebsiteModal } from '@/features/editor/components/PublishWebsiteModal';
@@ -25,9 +31,6 @@ import {
   saveAutoSavePreference,
   savePageData,
 } from '@/features/editor/utils/editor-storage';
-
-type SaveStatus = 'saved' | 'unsaved' | 'saving';
-type WebsitePublishStatus = 'DRAFT' | 'PUBLISHED';
 
 function normalizeWebsitePublishStatus(status: string | undefined): WebsitePublishStatus {
   return status?.trim().toUpperCase() === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT';
@@ -331,116 +334,6 @@ function EditorHeaderTitle({ className }: { className?: string }) {
   );
 }
 
-function EditorHeaderActions({
-  autoSave,
-  saveStatus,
-  websiteStatus,
-  isUpdatingStatus,
-  onToggleAutoSave,
-  onStatusChange,
-  onSave,
-  onPreview,
-}: {
-  autoSave: boolean;
-  saveStatus: SaveStatus;
-  websiteStatus: WebsitePublishStatus;
-  isUpdatingStatus: boolean;
-  onToggleAutoSave: (enabled: boolean) => void;
-  onStatusChange: (nextStatus: WebsitePublishStatus) => void;
-  onSave: () => void;
-  onPreview: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      {/* Save status badge */}
-      <div className="hidden min-w-[60px] items-center gap-1 text-[11px] text-neutral-500 sm:flex">
-        {saveStatus === 'saving' && (
-          <>
-            <Loader2 className="h-3 w-3 animate-spin text-neutral-600" />
-            <span>Saving...</span>
-          </>
-        )}
-        {saveStatus === 'saved' && (
-          <>
-            <Check className="h-3 w-3 text-emerald-600" />
-            <span className="font-medium text-emerald-700">Saved</span>
-          </>
-        )}
-        {saveStatus === 'unsaved' && (
-          <>
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-            <span className="text-amber-700">Unsaved</span>
-          </>
-        )}
-      </div>
-
-      {/* Auto-save toggle switch */}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={autoSave}
-        onClick={() => {
-          onToggleAutoSave(!autoSave);
-        }}
-        className="flex h-6 items-center gap-1.5 rounded border border-neutral-200 bg-white px-2 text-[11px] font-medium text-neutral-600 transition hover:bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-neutral-400"
-        title={autoSave ? 'Auto-save is enabled' : 'Auto-save is disabled'}
-      >
-        <span>Auto-save</span>
-        <span
-          className={`relative inline-flex h-3 w-5 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out ${
-            autoSave ? 'bg-emerald-600' : 'bg-neutral-300'
-          }`}
-        >
-          <span
-            className={`mt-[1px] pointer-events-none inline-block h-2.5 w-2.5 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out ${
-              autoSave ? 'translate-x-2' : 'translate-x-0.5'
-            }`}
-          />
-        </span>
-      </button>
-
-      {/* Status selector (Draft / Published) */}
-      <select
-        aria-label="Website status"
-        value={websiteStatus}
-        disabled={isUpdatingStatus}
-        onChange={(e) => {
-          onStatusChange(e.target.value === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT');
-        }}
-        className={`h-6 cursor-pointer rounded border px-2 text-[11px] font-medium shadow-2xs transition focus:outline-none focus:ring-1 focus:ring-neutral-400 disabled:cursor-not-allowed disabled:opacity-50 ${
-          websiteStatus === 'PUBLISHED'
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70'
-            : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
-        }`}
-        title="Change website publish status"
-      >
-        <option value="DRAFT">Draft</option>
-        <option value="PUBLISHED">Published</option>
-      </select>
-
-      {/* Action buttons (Preview & Save) styled compact */}
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onPreview}
-          className="flex h-6 items-center rounded border border-neutral-300 bg-white px-2 text-[11px] font-medium text-neutral-700 shadow-2xs transition hover:bg-neutral-50 active:bg-neutral-100 focus:outline-none focus:ring-1 focus:ring-neutral-400"
-        >
-          Preview
-        </button>
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={saveStatus === 'saving'}
-          className="flex h-6 items-center gap-1 rounded bg-blue-600 px-2 text-[11px] font-medium text-white shadow-2xs transition hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-blue-500"
-        >
-          <Save className="h-3 w-3" />
-          <span>Save</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function EditorCanvasIframe({
   children,
   document,
@@ -504,6 +397,82 @@ function EditorCanvasIframe({
     </>
   );
 }
+
+function EditorHeader({ children }: { children?: React.ReactNode }) {
+  if (React.isValidElement(children)) {
+    const inner = (children.props as { children?: React.ReactNode }).children;
+    if (
+      React.isValidElement<{
+        children?: React.ReactNode[];
+        style?: React.CSSProperties;
+      }>(inner)
+    ) {
+      const innerProps = inner.props;
+      if (Array.isArray(innerProps.children)) {
+        const [toggle, , tools] = innerProps.children;
+
+        const leftSection = (
+          <div
+            key="editor-header-left"
+            className="flex min-w-0 items-center gap-2"
+            style={{ gridArea: 'left' }}
+          >
+            <div className="flex items-center gap-1 [&_button]:!h-7 [&_button]:!min-h-7 [&_button]:!w-7 [&_button]:!min-w-7 [&_button]:!p-1 [&_svg]:!h-3.5 [&_svg]:!w-3.5">
+              {toggle}
+            </div>
+            <span
+              className="hidden h-3.5 w-px shrink-0 bg-neutral-200 sm:inline-block"
+              aria-hidden="true"
+            />
+            <EditorHeaderTitle key="editor-title" />
+          </div>
+        );
+
+        const middleSpacer = <div key="editor-header-middle" style={{ gridArea: 'middle' }} />;
+
+        const styledTools = React.isValidElement<{ className?: string }>(tools)
+          ? React.cloneElement(tools, {
+              className: `${tools.props.className ?? ''} [&_[class*="history"]]:!flex [&_[class*="history"]]:!items-center [&_[class*="history"]_button]:!h-6 [&_[class*="history"]_button]:!w-6 [&_[class*="history"]_button]:!min-h-6 [&_[class*="history"]_button]:!min-w-6 [&_[class*="history"]_button]:!p-0.5 [&_[class*="history"]_button]:!rounded [&_[class*="history"]_svg]:!h-3.5 [&_[class*="history"]_svg]:!w-3.5 [&_[class*="IconButton"]]:!h-6 [&_[class*="IconButton"]]:!w-6 [&_[class*="IconButton"]]:!min-h-6 [&_[class*="IconButton"]]:!min-w-6 [&_[class*="IconButton"]]:!p-0.5 [&_[class*="IconButton"]_svg]:!h-3.5 [&_[class*="IconButton"]_svg]:!w-3.5`,
+            })
+          : tools;
+
+        const newInner = React.cloneElement(
+          inner,
+          {
+            style: {
+              ...innerProps.style,
+              paddingTop: '6px',
+              paddingBottom: '6px',
+              alignItems: 'center',
+              gridTemplateColumns: 'auto 1fr auto',
+            },
+          },
+          leftSection,
+          middleSpacer,
+          styledTools
+        );
+        return React.cloneElement(children, {}, newInner);
+      }
+    }
+    return children;
+  }
+  return <>{children}</>;
+}
+
+const EDITOR_PLUGINS = [
+  editorBlockPlugin,
+  editorDesignPlugin,
+  editorMediaPlugin,
+  editorOutlinePlugin,
+];
+
+const EDITOR_OVERRIDES = {
+  componentOverlay: BlockResizeOverlay,
+  actionBar: MediaActionBar,
+  iframe: EditorCanvasIframe,
+  header: EditorHeader,
+  headerActions: EditorHeaderActionsOverride,
+};
 
 export function PuckEditor({ websiteId }: { websiteId: string }) {
   const navigate = useNavigate();
@@ -629,7 +598,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
   const handlePuckChange = useCallback(
     (data: unknown) => {
       latestDataRef.current = data as PuckPageData;
-      setSaveStatus('unsaved');
+      setSaveStatus((current) => (current === 'unsaved' ? current : 'unsaved'));
 
       if (autoSaveRef.current) {
         if (autoSaveTimerRef.current) {
@@ -738,6 +707,39 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     }
   }, [handleSave, router, websiteId]);
 
+  const puckMetadata = useMemo(() => ({ websiteId, isCmsEditor: true }), [websiteId]);
+
+  const handleSaveClick = useCallback(() => {
+    void handleSave();
+  }, [handleSave]);
+
+  const handlePreviewClick = useCallback(() => {
+    void handlePreview();
+  }, [handlePreview]);
+
+  const headerActionsContextValue = useMemo(
+    () => ({
+      autoSave,
+      saveStatus,
+      websiteStatus,
+      isUpdatingStatus,
+      onToggleAutoSave: handleAutoSaveToggle,
+      onStatusChange: handleRequestStatusChange,
+      onSave: handleSaveClick,
+      onPreview: handlePreviewClick,
+    }),
+    [
+      autoSave,
+      saveStatus,
+      websiteStatus,
+      isUpdatingStatus,
+      handleAutoSaveToggle,
+      handleRequestStatusChange,
+      handleSaveClick,
+      handlePreviewClick,
+    ]
+  );
+
   if (isLoadingWebsite) {
     return (
       <div className="flex h-dvh items-center justify-center bg-slate-50 text-sm text-slate-600">
@@ -779,98 +781,18 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
       >
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <Puck
-        config={puckConfig as PuckCoreConfig}
-        data={initialData}
-        metadata={{ websiteId, isCmsEditor: true }}
-        plugins={[editorBlockPlugin, editorDesignPlugin, editorMediaPlugin, editorOutlinePlugin]}
-        height="100dvh"
-        _experimentalFullScreenCanvas
-        onChange={handlePuckChange}
-        overrides={{
-          componentOverlay: BlockResizeOverlay,
-          actionBar: MediaActionBar,
-          iframe: EditorCanvasIframe,
-          header: ({ children }) => {
-            if (React.isValidElement(children)) {
-              const inner = (children.props as { children?: React.ReactNode }).children;
-              if (
-                React.isValidElement<{
-                  children?: React.ReactNode[];
-                  style?: React.CSSProperties;
-                }>(inner)
-              ) {
-                const innerProps = inner.props;
-                if (Array.isArray(innerProps.children)) {
-                  const [toggle, , tools] = innerProps.children;
-
-                  const leftSection = (
-                    <div
-                      key="editor-header-left"
-                      className="flex min-w-0 items-center gap-2"
-                      style={{ gridArea: 'left' }}
-                    >
-                      <div className="flex items-center gap-1 [&_button]:!h-7 [&_button]:!min-h-7 [&_button]:!w-7 [&_button]:!min-w-7 [&_button]:!p-1 [&_svg]:!h-3.5 [&_svg]:!w-3.5">
-                        {toggle}
-                      </div>
-                      <span
-                        className="hidden h-3.5 w-px shrink-0 bg-neutral-200 sm:inline-block"
-                        aria-hidden="true"
-                      />
-                      <EditorHeaderTitle key="editor-title" />
-                    </div>
-                  );
-
-                  const middleSpacer = (
-                    <div key="editor-header-middle" style={{ gridArea: 'middle' }} />
-                  );
-
-                  const styledTools = React.isValidElement<{ className?: string }>(tools)
-                    ? React.cloneElement(tools, {
-                        className: `${tools.props.className ?? ''} [&_[class*="history"]]:!flex [&_[class*="history"]]:!items-center [&_[class*="history"]_button]:!h-6 [&_[class*="history"]_button]:!w-6 [&_[class*="history"]_button]:!min-h-6 [&_[class*="history"]_button]:!min-w-6 [&_[class*="history"]_button]:!p-0.5 [&_[class*="history"]_button]:!rounded [&_[class*="history"]_svg]:!h-3.5 [&_[class*="history"]_svg]:!w-3.5 [&_[class*="IconButton"]]:!h-6 [&_[class*="IconButton"]]:!w-6 [&_[class*="IconButton"]]:!min-h-6 [&_[class*="IconButton"]]:!min-w-6 [&_[class*="IconButton"]]:!p-0.5 [&_[class*="IconButton"]_svg]:!h-3.5 [&_[class*="IconButton"]_svg]:!w-3.5`,
-                      })
-                    : tools;
-
-                  const newInner = React.cloneElement(
-                    inner,
-                    {
-                      style: {
-                        ...innerProps.style,
-                        paddingTop: '6px',
-                        paddingBottom: '6px',
-                        alignItems: 'center',
-                        gridTemplateColumns: 'auto 1fr auto',
-                      },
-                    },
-                    leftSection,
-                    middleSpacer,
-                    styledTools
-                  );
-                  return React.cloneElement(children, {}, newInner);
-                }
-              }
-              return children;
-            }
-            return <>{children}</>;
-          },
-          headerActions: () => (
-            <EditorHeaderActions
-              autoSave={autoSave}
-              saveStatus={saveStatus}
-              websiteStatus={websiteStatus}
-              isUpdatingStatus={isUpdatingStatus}
-              onToggleAutoSave={handleAutoSaveToggle}
-              onStatusChange={handleRequestStatusChange}
-              onSave={() => {
-                void handleSave();
-              }}
-              onPreview={() => {
-                void handlePreview();
-              }}
-            />
-          ),
-        }}
-      />
+      <EditorHeaderActionsProvider value={headerActionsContextValue}>
+        <Puck
+          config={puckConfig as PuckCoreConfig}
+          data={initialData}
+          metadata={puckMetadata}
+          plugins={EDITOR_PLUGINS}
+          height="100dvh"
+          _experimentalFullScreenCanvas
+          onChange={handlePuckChange}
+          overrides={EDITOR_OVERRIDES}
+        />
+      </EditorHeaderActionsProvider>
 
       <PublishWebsiteModal
         website={pendingStatusTarget === 'PUBLISHED' ? websiteRecord : null}
