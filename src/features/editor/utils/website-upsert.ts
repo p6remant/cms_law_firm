@@ -7,6 +7,7 @@ import type {
 } from '../types.ts';
 import { DEFAULT_PAGE_DATA } from './editor-storage.ts';
 import { migrateLegacyFaqData } from './faq-utils.ts';
+import { migrateLegacyHeroSliderData } from './hero-slider-utils.ts';
 
 export type SaveStatus = 'saved' | 'unsaved' | 'saving';
 
@@ -133,7 +134,8 @@ export function normalizeWebsiteContent(
     ) {
       // Saved FAQ presets used the removed FaqList/FaqItem blocks; convert them
       // to the Accordion block before anything renders or edits the page.
-      return migrateLegacyFaqData(content as PuckPageData);
+      // Flat Design-tab HeroSlider nodes become Section + Carousel trees.
+      return migrateLegacyHeroSliderData(migrateLegacyFaqData(content as PuckPageData));
     }
   }
 

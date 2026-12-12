@@ -1,5 +1,5 @@
-export { HeroSliderBlock } from './HeroSliderBlock';
 export { ClientPartnerBlock } from './ClientPartnerBlock';
+export { FloatingContactBlock } from './FloatingContactBlock';
 export { VideoBlock } from './VideoBlock';
 export { ImageBlock } from './ImageBlock';
 export { ImageBoxBlock, ImageBoxPlaceholder } from './ImageBoxBlock';

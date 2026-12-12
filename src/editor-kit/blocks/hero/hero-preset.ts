@@ -29,7 +29,7 @@ const EYEBROW_PROPS: TextProps = {
 };
 
 const HEADING_PROPS: TextProps = {
-  content: 'Deploy instantly with Puck Cloud',
+  content: 'Trusted counsel for complex legal matters',
   as: 'h1',
   align: 'center',
   size: 'lg',
@@ -43,7 +43,7 @@ const HEADING_PROPS: TextProps = {
 
 const SUBHEADING_PROPS: TextProps = {
   content:
-    'A modular, purpose-built backend for Puck, designed to get you into production. Use as much of it as you need.',
+    'Build a clear, professional firm website with modular sections for practice areas, counsel, and client intake.',
   as: 'p',
   align: 'center',
   size: 'base',
@@ -58,7 +58,7 @@ const SUBHEADING_PROPS: TextProps = {
 };
 
 const CTA_BUTTON_PROPS: ButtonProps = {
-  label: 'Try Puck Cloud',
+  label: 'Get started',
   icon: '',
   iconPosition: 'end',
   variant: 'solid',

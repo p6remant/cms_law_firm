@@ -59,12 +59,18 @@ type FloatingBlockToolbarProps = {
   /** Block name shown in a small font at the start of the toolbar. */
   label?: string;
   /**
-   * Block node id. When set, the toolbar adds Select parent and Move up/down
-   * actions wired to the live Puck tree.
+   * Block node id. When set, the toolbar can wire Select parent and Move up/down
+   * to the live Puck tree. Always pass a real id when using those actions —
+   * an empty id crashes Puck's `getItemById` (reads `.data` on undefined).
    */
   componentId?: string;
   /** Arrow direction for the reorder buttons. Defaults to vertical. */
   moveAxis?: 'vertical' | 'horizontal';
+  /**
+   * When false, hides Move up/down even if `componentId` is set. Use for chrome
+   * blocks that only need visibility / delete (e.g. Floating Contact).
+   */
+  showReorder?: boolean;
   /**
    * Extra block actions placed between the reorder buttons and Duplicate, so a
    * block can add state toggles without forking the toolbar.
@@ -101,6 +107,7 @@ function OpenFloatingBlockToolbar({
   label,
   componentId,
   moveAxis = 'vertical',
+  showReorder = true,
   extraActions,
   onDuplicate: onDuplicateProp,
   onDelete: onDeleteProp,
@@ -129,6 +136,7 @@ function OpenFloatingBlockToolbar({
         : undefined;
   const onDelete =
     onDeleteProp !== undefined ? onDeleteProp : componentId && canDelete ? deleteBlock : undefined;
+  const showMoveActions = Boolean(componentId) && showReorder;
   const position = useFloatingToolbarPosition({
     anchorRef,
     toolbarRef,
@@ -276,7 +284,7 @@ function OpenFloatingBlockToolbar({
       {componentId || extraActions || onDuplicate || onDelete ? (
         <>
           <span aria-hidden="true" className={FLOATING_TOOLBAR_DIVIDER_CLASS} />
-          {componentId ? (
+          {showMoveActions ? (
             <>
               <button
                 type="button"

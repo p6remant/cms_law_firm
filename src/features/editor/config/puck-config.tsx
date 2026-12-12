@@ -7,7 +7,7 @@ import { blockComponents, sectionComponentConfig } from '@/features/editor/confi
 import { widgetComponents } from '@/features/editor/config/widget-components';
 import {
   ClientPartnerBlock,
-  HeroSliderBlock,
+  FloatingContactBlock,
   ImageBlock,
   // PdfBlock,
   SectionBlock,
@@ -44,7 +44,6 @@ import {
 } from '@/features/editor/utils/page-layout';
 import {
   ALIGN_OPTIONS,
-  AUTO_SCROLL_INTERVAL_OPTIONS,
   BOOLEAN_RADIO_OPTIONS,
   CLIENT_COLUMNS_OPTIONS,
   DEFAULT_LAYOUT,
@@ -55,12 +54,12 @@ import {
   IMAGE_ASPECT_RATIO_OPTIONS,
   IMAGE_COLUMNS_OPTIONS,
   IMAGE_OBJECT_FIT_OPTIONS,
+  fitContentLayoutField,
   layoutField,
   MAP_ASPECT_RATIO_OPTIONS,
   MAP_LOCATION_MODE_OPTIONS,
   // PDF_DISPLAY_MODE_OPTIONS,
   // PDF_PREVIEW_HEIGHT_OPTIONS,
-  SCROLL_DIRECTION_OPTIONS,
   SOCIAL_PLATFORM_OPTIONS,
   SPACING_OPTIONS,
   VIDEO_ASPECT_RATIO_OPTIONS,
@@ -69,7 +68,6 @@ import {
 import { createMediaUploadField } from '@/features/editor/config/media-field';
 import {
   type CmsEditorComponentProps,
-  type HeroSlideItem,
   type LayoutFieldProps,
   type PuckConfig,
   type PuckPageData,
@@ -97,9 +95,12 @@ import { TEAM_DEFAULT_PROPS } from '@/editor-kit/blocks/team/team1-preset';
 import { CTA1_DEFAULT_PROPS } from '@/editor-kit/blocks/cta/cta1-preset';
 import { CTA2_DEFAULT_PROPS } from '@/editor-kit/blocks/cta/cta2-preset';
 import { CONTACT1_PRESET } from '@/editor-kit/blocks/contact/contact1-preset';
+import { FLOATING_CONTACT_PRESET } from '@/editor-kit/blocks/contact/floating-contact-preset';
 import { HERO_PRESET } from '@/editor-kit/blocks/hero/hero-preset';
+import { HERO_SLIDER_PRESET } from '@/editor-kit/blocks/hero/hero-slider-preset';
 import { LOGOS_PRESET } from '@/editor-kit/blocks/logo/logos-preset';
 import { NAVBAR_DEFAULT_PROPS } from '@/editor-kit/blocks/navbar/navbar-preset';
+import { FLOATING_CONTACT_PLATFORM_OPTIONS } from '@/features/editor/utils/floating-contact-utils';
 import {
   MAX_BLOCK_WIDTH_PERCENT,
   clampWidthPercent,
@@ -113,9 +114,12 @@ type ResizableRenderProps = {
   widthMode?: unknown;
   /** Button and Submit button can stretch to their parent width. */
   fullWidth?: unknown;
-  /** Section and Navbar positioning. */
+  /** Section / Navbar / FloatingContact positioning. */
   position?: unknown;
   insetTop?: unknown;
+  insetRight?: unknown;
+  insetBottom?: unknown;
+  insetLeft?: unknown;
   zIndex?: unknown;
   puck?: Partial<PuckContext>;
 };
@@ -136,6 +140,57 @@ function layoutSupportsWidthPercent(fields?: Record<string, unknown> | null): bo
 
   const objectFields = (layoutField as { objectFields?: Record<string, unknown> }).objectFields;
   return Boolean(objectFields && 'widthPercent' in objectFields);
+}
+
+function insetPx(value: unknown): string | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return `${String(Math.round(value))}px`;
+}
+
+/**
+ * Sticky and fixed placement must live on the outermost block root
+ * (`BlockWidthWrapper`). Sticky only sticks within its parent; fixed must leave
+ * normal flow so the page does not keep an empty footprint for floating chrome.
+ */
+function hoistedPlacementStyle(props: ResizableRenderProps): CSSProperties | undefined {
+  if (props.position === 'sticky') {
+    const top = typeof props.insetTop === 'number' ? props.insetTop : 0;
+    const zIndex = typeof props.zIndex === 'number' ? props.zIndex : undefined;
+    return { position: 'sticky', top: `${String(Math.round(top))}px`, zIndex };
+  }
+
+  if (props.position !== 'fixed') return undefined;
+
+  // Clear flow margins from width/align resolution — auto margins on a fixed
+  // box can fall back toward the element's static (in-flow) position, which
+  // parks floating chrome at the bottom of the page instead of the viewport.
+  const top = insetPx(props.insetTop) ?? 'auto';
+  const right = insetPx(props.insetRight) ?? 'auto';
+  const bottom = insetPx(props.insetBottom) ?? 'auto';
+  const left = insetPx(props.insetLeft) ?? 'auto';
+  const zIndex =
+    typeof props.zIndex === 'number' && Number.isFinite(props.zIndex)
+      ? Math.round(props.zIndex)
+      : undefined;
+
+  // Custom properties are valid on the style object; cast once for CSSProperties.
+  return {
+    position: 'fixed',
+    top,
+    right,
+    bottom,
+    left,
+    marginTop: 0,
+    marginRight: 0,
+    marginBottom: 0,
+    marginLeft: 0,
+    // Variables consumed by `.cms-floating-contact-root` (!important rules).
+    '--cms-fc-top': top,
+    '--cms-fc-right': right === 'auto' ? '1.5rem' : right,
+    '--cms-fc-bottom': bottom === 'auto' ? '1.5rem' : bottom,
+    '--cms-fc-left': left,
+    ...(zIndex !== undefined ? { zIndex, '--cms-fc-z': String(zIndex) } : {}),
+  } as CSSProperties;
 }
 
 function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['components'] {
@@ -169,17 +224,18 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
         return ratioLocked ? withoutMinHeight(effectiveLayout) : effectiveLayout;
       }, [layout, fullWidth, ratioLocked]);
 
-      // A sticky block only sticks within its parent, and the width wrapper is
-      // that parent, so sticky positioning moves up to the wrapper.
-      const isSticky = props.position === 'sticky';
-      const insetTop = typeof props.insetTop === 'number' ? props.insetTop : 0;
-      const zIndex = typeof props.zIndex === 'number' ? props.zIndex : undefined;
-      const rootStyle = useMemo<CSSProperties | undefined>(
-        () =>
-          isSticky
-            ? { position: 'sticky', top: `${String(Math.round(insetTop))}px`, zIndex }
-            : undefined,
-        [isSticky, insetTop, zIndex]
+      // Memoised sticky/fixed hoist keeps DnD wrappers stable while still
+      // docking Floating Contact to the viewport.
+      const rootStyle = useMemo(
+        () => hoistedPlacementStyle(props),
+        [
+          props.position,
+          props.insetTop,
+          props.insetRight,
+          props.insetBottom,
+          props.insetLeft,
+          props.zIndex,
+        ]
       );
 
       if (key === 'HeroSlider' && isTemplateHeroSliderProps(props)) {
@@ -206,7 +262,7 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
         <BlockWidthWrapper
           layout={wrapperLayout}
           fitContent={fitContent}
-          alignMode={key === 'ColumnBlock' ? 'none' : 'margins'}
+          alignMode={key === 'ColumnBlock' || key === 'FloatingContact' ? 'none' : 'margins'}
           // The wrapper is the block root Puck drags and marks. A Box keeps
           // its grip affordance, but the ref must not move to that nested
           // button: the drag rect would collapse to 24px and Puck would stop
@@ -215,6 +271,11 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
           minWidthPx={cellFloorPx}
           minHeightPx={cellFloorPx}
           style={rootStyle}
+          className={
+            key === 'FloatingContact' && props.position === 'fixed'
+              ? 'cms-floating-contact-root'
+              : undefined
+          }
         >
           <OriginalRender {...props} />
         </BlockWidthWrapper>
@@ -253,7 +314,7 @@ const puckCategories: PuckConfig['categories'] = {
   },
   mediaContact: {
     title: 'Contact',
-    components: ['Contact1'],
+    components: ['Contact1', 'FloatingContact'],
   },
   primitiveBlocks: {
     visible: false,
@@ -287,97 +348,37 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   HeroSlider: {
+    ...sectionComponentConfig,
     label: 'Hero Slider',
-    fields: {
-      slides: {
-        type: 'array',
-        label: 'Slides',
-        getItemSummary: (item) => item.title || 'Slide',
-        defaultItemProps: {
-          badge: 'LEGAL EXCELLENCE',
-          title: 'Strategic Legal Counsel for Complex Challenges',
-          description:
-            'Trusted representation in corporate law, commercial litigation, and international arbitration.',
-          ctaLabel: 'Schedule a Consultation',
-          bgImage: '',
-        },
-        arrayFields: {
-          badge: { type: 'text', label: 'Badge', contentEditable: true },
-          title: { type: 'text', label: 'Title', contentEditable: true },
-          description: { type: 'textarea', label: 'Description', contentEditable: true },
-          ctaLabel: { type: 'text', label: 'Button Label', contentEditable: true },
-          bgImage: { type: 'text', label: 'Background Image URL' },
-        },
-      },
-      showArrows: {
-        type: 'radio',
-        label: 'Show Arrows',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
-      showDots: {
-        type: 'radio',
-        label: 'Show Dots',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
-      autoScroll: {
-        type: 'radio',
-        label: 'Auto Scroll',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
-      autoScrollInterval: {
-        type: 'select',
-        label: 'Scroll Speed',
-        options: AUTO_SCROLL_INTERVAL_OPTIONS,
-      },
-      scrollDirection: {
-        type: 'radio',
-        label: 'Scroll Direction',
-        options: SCROLL_DIRECTION_OPTIONS,
-      },
-      align: {
-        type: 'radio',
-        label: 'Alignment',
-        options: ALIGN_OPTIONS,
-      },
-      theme: {
-        type: 'radio',
-        label: 'Theme',
-        options: [
-          { label: 'Dark', value: 'dark' },
-          { label: 'Light', value: 'light' },
-        ],
-      },
-      layout: layoutField,
-    },
-    resolveFields: (data, { fields }) => {
+    defaultProps: HERO_SLIDER_PRESET,
+    resolveFields: (data, params) => {
       if (isTemplateHeroSliderProps(data.props)) {
-        const templateSlidesField: ArrayField<HeroSlideItem[]> = {
-          type: 'array',
-          label: 'Slides',
-          getItemSummary: (item) => item.title || 'Slide',
-          defaultItemProps: {
-            id: 'new-slide',
-            title: 'Strategic Legal Advisory',
-            subtitle:
-              'Premier corporate, commercial, and litigation counsel with proven courtroom excellence.',
-            buttonText: 'CONTACT NOW',
-            buttonHref: '#contact',
-            image: '',
-          },
-          arrayFields: {
-            title: { type: 'text', label: 'Title', contentEditable: true },
-            subtitle: { type: 'textarea', label: 'Subtitle', contentEditable: true },
-            buttonText: { type: 'text', label: 'Button Label', contentEditable: true },
-            buttonHref: { type: 'text', label: 'Button Link' },
-            image: createMediaUploadField({
-              label: 'Background Image',
-              mediaType: 'image',
-              placeholder: 'https://...',
-            }),
-          },
-        };
         return {
-          slides: templateSlidesField,
+          slides: {
+            type: 'array',
+            label: 'Slides',
+            getItemSummary: (item: { title?: string }) => item.title || 'Slide',
+            defaultItemProps: {
+              id: 'new-slide',
+              title: 'Strategic Legal Advisory',
+              subtitle:
+                'Premier corporate, commercial, and litigation counsel with proven courtroom excellence.',
+              buttonText: 'CONTACT NOW',
+              buttonHref: '#contact',
+              image: '',
+            },
+            arrayFields: {
+              title: { type: 'text', label: 'Title', contentEditable: true },
+              subtitle: { type: 'textarea', label: 'Subtitle', contentEditable: true },
+              buttonText: { type: 'text', label: 'Button Label', contentEditable: true },
+              buttonHref: { type: 'text', label: 'Button Link' },
+              image: createMediaUploadField({
+                label: 'Background Image',
+                mediaType: 'image',
+                placeholder: 'https://...',
+              }),
+            },
+          },
           autoplayDurationMs: {
             type: 'number',
             label: 'Autoplay Duration (ms)',
@@ -385,12 +386,14 @@ const puckComponents: PuckConfig['components'] = {
             max: 30000,
           },
           anchorId: { type: 'text', label: 'Anchor ID' },
-        } as typeof fields;
+        } as unknown as typeof params.fields;
       }
-      return fields;
+      return sectionComponentConfig.resolveFields
+        ? sectionComponentConfig.resolveFields(data, params)
+        : params.fields;
     },
-    renderFields: ({ fields }) => {
-      const dynamicFields = fields as Record<string, React.ReactNode>;
+    renderFields: (params) => {
+      const dynamicFields = params.fields as Record<string, React.ReactNode>;
       if ('autoplayDurationMs' in dynamicFields) {
         return (
           <>
@@ -400,65 +403,17 @@ const puckComponents: PuckConfig['components'] = {
           </>
         );
       }
-      return (
-        <FieldTabs
-          layout={fields.layout}
-          content={<>{fields.slides}</>}
-          appearance={
-            <>
-              {fields.theme}
-              {fields.align}
-              {fields.showArrows}
-              {fields.showDots}
-              {fields.autoScroll}
-            </>
-          }
-        />
+      return sectionComponentConfig.renderFields ? (
+        sectionComponentConfig.renderFields(params)
+      ) : (
+        <>{params.fields.layout}</>
       );
-    },
-    defaultProps: {
-      slides: [
-        {
-          badge: 'CORPORATE & LITIGATION',
-          title: 'Defending Your Interests with Precision and Integrity',
-          description:
-            'Decades of proven courtroom and boardroom experience guiding Fortune 500 enterprises and emerging leaders.',
-          ctaLabel: 'Request Case Evaluation',
-          bgImage:
-            'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1600&q=80',
-        },
-        {
-          badge: 'GLOBAL REACH',
-          title: 'Cross-Border Transactions & Regulatory Compliance',
-          description:
-            'Navigating international frameworks with dedicated multidisciplinary legal teams across major financial hubs.',
-          ctaLabel: 'Explore Practice Areas',
-          bgImage:
-            'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1600&q=80',
-        },
-        {
-          badge: 'CLIENT FIRST',
-          title: 'Modern Legal Solutions Tailored to Your Business',
-          description:
-            'Proactive risk management and strategic advisory designed to protect your organization at every stage.',
-          ctaLabel: 'Speak With a Partner',
-          bgImage: '',
-        },
-      ],
-      showArrows: true,
-      showDots: true,
-      autoScroll: true,
-      autoScrollInterval: 5000,
-      scrollDirection: 'right',
-      align: 'center',
-      theme: 'dark',
-      layout: { padding: '0px' },
     },
     render: (props) =>
       isTemplateHeroSliderProps(props) ? (
         <TemplateNodeView node={{ type: 'HeroSlider', props }} />
       ) : (
-        <HeroSliderBlock {...props} />
+        <SectionBlock {...props} toolbarLabel="Hero Slider" />
       ),
   },
 
@@ -1343,6 +1298,101 @@ const puckComponents: PuckConfig['components'] = {
     label: 'Contact Form',
     defaultProps: CONTACT1_PRESET,
     render: (props) => <SectionBlock {...props} toolbarLabel="Contact Form" />,
+  },
+
+  FloatingContact: {
+    label: 'Floating Contact',
+    fields: {
+      items: {
+        type: 'array',
+        label: 'Contact buttons',
+        getItemSummary: (item: { label?: string; platform?: string }) =>
+          item.label || item.platform || 'Contact',
+        defaultItemProps: {
+          id: 'floating-new',
+          platform: 'whatsapp',
+          phone: '',
+          href: '',
+          label: 'WhatsApp',
+          hiddenOnSite: false,
+        },
+        arrayFields: {
+          platform: {
+            type: 'select',
+            label: 'Platform',
+            options: FLOATING_CONTACT_PLATFORM_OPTIONS,
+          },
+          phone: { type: 'text', label: 'Phone number' },
+          href: { type: 'text', label: 'URL / deep link' },
+          label: { type: 'text', label: 'Label' },
+          hiddenOnSite: {
+            type: 'radio',
+            label: 'Hide this button on site',
+            options: BOOLEAN_RADIO_OPTIONS,
+          },
+        },
+      },
+      widthMode: {
+        type: 'radio',
+        label: 'Width',
+        options: [
+          { label: 'Fit to content', value: 'fit' },
+          { label: 'Full width', value: 'fill' },
+        ],
+      },
+      position: {
+        type: 'select',
+        label: 'Placement',
+        options: [
+          { label: 'Fixed to the screen', value: 'fixed' },
+          { label: 'Sticks while scrolling', value: 'sticky' },
+          { label: 'In normal flow', value: 'static' },
+          { label: 'Offset from its spot', value: 'relative' },
+          { label: 'Free position', value: 'absolute' },
+        ],
+      },
+      insetTop: { type: 'number', label: 'Distance from top (px)' },
+      insetRight: { type: 'number', label: 'Distance from right (px)' },
+      insetBottom: { type: 'number', label: 'Distance from bottom (px)' },
+      insetLeft: { type: 'number', label: 'Distance from left (px)' },
+      zIndex: { type: 'number', label: 'Stack order' },
+      layout: fitContentLayoutField,
+    },
+    resolveFields: (data, { fields }) => {
+      if (data.props.position === 'static') {
+        const next = { ...fields };
+        delete next.insetTop;
+        delete next.insetRight;
+        delete next.insetBottom;
+        delete next.insetLeft;
+        delete next.zIndex;
+        return next;
+      }
+      return fields;
+    },
+    renderFields: ({ fields }) => (
+      <FieldTabs
+        layout={fields.layout}
+        content={
+          <>
+            {fields.items}
+            {fields.widthMode}
+          </>
+        }
+        appearance={
+          <>
+            {fields.position}
+            {fields.insetTop}
+            {fields.insetRight}
+            {fields.insetBottom}
+            {fields.insetLeft}
+            {fields.zIndex}
+          </>
+        }
+      />
+    ),
+    defaultProps: FLOATING_CONTACT_PRESET,
+    render: (props) => <FloatingContactBlock {...props} />,
   },
 };
 
