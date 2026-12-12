@@ -1,4 +1,3 @@
-export { HeaderBlock } from './HeaderBlock';
 export { HeroSliderBlock } from './HeroSliderBlock';
 export { ClientPartnerBlock } from './ClientPartnerBlock';
 export { VideoBlock } from './VideoBlock';

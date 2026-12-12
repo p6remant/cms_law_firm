@@ -1005,8 +1005,8 @@ export type FeatureHighlightListProps = {
 };
 
 export type EditorComponentProps = {
-  Header: HeaderProps;
-  Hero: HeroProps;
+  Header: SectionBlockProps;
+  Hero: SectionBlockProps;
   HeroSlider: HeroSliderProps;
   TeamSection: TeamSectionProps;
   TeamRoster: TeamRosterProps;
@@ -1021,7 +1021,7 @@ export type EditorComponentProps = {
   // Steps: StepsProps;
   // FeatureSplit: FeatureSplitProps;
   // Bento: BentoProps;
-  Logos: LogosProps;
+  Logos: SectionBlockProps;
   Grid: GridProps;
   Columns: ColumnsProps;
   ColumnBlock: ColumnBlockProps;

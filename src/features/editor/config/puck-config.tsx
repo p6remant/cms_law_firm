@@ -6,7 +6,6 @@ import { BlockWidthWrapper } from '@/features/editor/components/BlockWidthWrappe
 import { blockComponents, sectionComponentConfig } from '@/features/editor/config/block-components';
 import {
   ClientPartnerBlock,
-  HeaderBlock,
   HeroSliderBlock,
   ImageBlock,
   // PdfBlock,
@@ -34,7 +33,6 @@ import {
 } from '@/features/editor/config/form-action-fields';
 import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
-import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
 import { MapBlock } from '@/features/editor/components/MapBlock';
 import { isAspectRatioLocked, withoutMinHeight } from '@/features/editor/utils/resize-aspect-utils';
@@ -72,7 +70,6 @@ import {
   type CmsEditorComponentProps,
   type HeroSlideItem,
   type LayoutFieldProps,
-  type NavItem,
   type PuckConfig,
   type PuckPageData,
   type TemplateArticleItem,
@@ -99,22 +96,14 @@ import { TEAM_DEFAULT_PROPS } from '@/editor-kit/blocks/team/team1-preset';
 import { CTA1_DEFAULT_PROPS } from '@/editor-kit/blocks/cta/cta1-preset';
 import { CTA2_DEFAULT_PROPS } from '@/editor-kit/blocks/cta/cta2-preset';
 import { CONTACT1_PRESET } from '@/editor-kit/blocks/contact/contact1-preset';
+import { HERO_PRESET } from '@/editor-kit/blocks/hero/hero-preset';
+import { LOGOS_PRESET } from '@/editor-kit/blocks/logo/logos-preset';
+import { NAVBAR_DEFAULT_PROPS } from '@/editor-kit/blocks/navbar/navbar-preset';
 import {
   MAX_BLOCK_WIDTH_PERCENT,
   clampWidthPercent,
   isTemplateHeroSliderProps,
 } from '../utils/layout-utils';
-
-const headerNavItemsField: CustomField<NavItem[]> = createRepeaterField<NavItem>({
-  label: 'Navigation Links',
-  defaultItem: { label: 'New link', href: '#section' },
-  getSummary: (item) => item.label || 'Nav Item',
-  addLabel: 'Add nav link',
-  fields: [
-    { type: 'text', key: 'label', label: 'Label' },
-    { type: 'text', key: 'href', label: 'Link URL / Anchor' },
-  ],
-});
 
 type ResizableRenderProps = {
   id: string;
@@ -271,69 +260,10 @@ const puckCategories: PuckConfig['categories'] = {
 
 const puckComponents: PuckConfig['components'] = {
   Header: {
+    ...sectionComponentConfig,
     label: 'Header',
-    fields: {
-      brandName: { type: 'text', label: 'Brand Name', contentEditable: true },
-      logoUrl: { type: 'text', label: 'Logo URL' },
-      navItems: headerNavItemsField,
-      ctaLabel: { type: 'text', label: 'CTA Label', contentEditable: true },
-      ctaHref: { type: 'text', label: 'CTA Link URL / Anchor' },
-      showCta: {
-        type: 'radio',
-        label: 'Show CTA',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
-      sticky: {
-        type: 'radio',
-        label: 'Sticky Header',
-        options: BOOLEAN_RADIO_OPTIONS,
-      },
-      theme: {
-        type: 'radio',
-        label: 'Theme',
-        options: MAP_THEME_OPTIONS,
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.brandName}
-            {fields.logoUrl}
-            {fields.navItems}
-            {fields.ctaLabel}
-            {fields.ctaHref}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.sticky}
-            {fields.showCta}
-          </>
-        }
-      />
-    ),
-    defaultProps: {
-      brandName: 'Vanguard Legal LLP',
-      logoUrl: '',
-      navItems: [
-        { label: 'Practice Areas', href: '#practice-areas' },
-        { label: 'Our Attorneys', href: '#our-attorneys' },
-        { label: 'Case Results', href: '#case-results' },
-        { label: 'Insights', href: '#insights' },
-        { label: 'Contact', href: '#contact' },
-      ],
-      ctaLabel: 'Book Consultation',
-      ctaHref: '#contact',
-      showCta: true,
-      sticky: false,
-      theme: 'light',
-      layout: { padding: '24px' },
-    },
-    render: (props) => <HeaderBlock {...props} />,
+    defaultProps: NAVBAR_DEFAULT_PROPS,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Header" />,
   },
 
   HeroSlider: {
@@ -876,154 +806,17 @@ const puckComponents: PuckConfig['components'] = {
     */
 
   Hero: {
+    ...sectionComponentConfig,
     label: 'Hero',
-    fields: {
-      eyebrow: { type: 'text', label: 'Eyebrow' },
-      heading: { type: 'text', label: 'Heading' },
-      subheading: { type: 'textarea', label: 'Subheading' },
-      ctaLabel: { type: 'text', label: 'Button Label' },
-      align: { type: 'radio', label: 'Alignment', options: ALIGN_OPTIONS },
-      theme: {
-        type: 'radio',
-        label: 'Theme',
-        options: [
-          { label: 'Dark', value: 'dark' },
-          { label: 'Light', value: 'light' },
-        ],
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.eyebrow}
-            {fields.heading}
-            {fields.subheading}
-            {fields.ctaLabel}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.align}
-          </>
-        }
-      />
-    ),
-    defaultProps: {
-      eyebrow: 'CMS LAW PLATFORM',
-      heading: 'Deploy instantly with Puck Cloud',
-      subheading:
-        'A modular, purpose-built backend for Puck, designed to get you into production. Use as much of it as you need.',
-      ctaLabel: 'Try Puck Cloud',
-      align: 'center',
-      theme: 'dark',
-      layout: { padding: '0px' },
-    },
-    render: ({ eyebrow, heading, subheading, ctaLabel, align, theme, layout }) => {
-      const isDark = theme === 'dark';
-      return (
-        <section
-          className={
-            isDark
-              ? 'w-full border-b border-neutral-800 bg-neutral-950 text-white'
-              : 'w-full border-b border-slate-200 bg-slate-50 text-slate-900'
-          }
-        >
-          <BlockLayout layout={layout} className="cms-page-container">
-            <div
-              className={`mx-auto max-w-3xl space-y-4 py-16 sm:py-24 ${getTextAlignClass(align)}`}
-            >
-              {eyebrow && (
-                <p
-                  className={`text-xs font-semibold tracking-widest uppercase ${
-                    isDark ? 'text-slate-400' : 'text-slate-500'
-                  }`}
-                >
-                  {eyebrow}
-                </p>
-              )}
-              <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{heading}</h1>
-              <p
-                className={`text-base leading-relaxed ${
-                  isDark ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                {subheading}
-              </p>
-              {ctaLabel && (
-                <div className="pt-3">
-                  <span
-                    className={`inline-flex items-center px-5 py-2.5 text-sm font-semibold ${
-                      isDark ? 'bg-white text-slate-950' : 'bg-slate-900 text-white'
-                    }`}
-                  >
-                    {ctaLabel}
-                  </span>
-                </div>
-              )}
-            </div>
-          </BlockLayout>
-        </section>
-      );
-    },
+    defaultProps: HERO_PRESET,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Hero" />,
   },
 
   Logos: {
+    ...sectionComponentConfig,
     label: 'Logo Strip',
-    fields: {
-      heading: { type: 'text', label: 'Heading' },
-      logos: {
-        type: 'array',
-        label: 'Partners',
-        getItemSummary: (item) => item.name || 'Partner',
-        defaultItemProps: { name: 'Partner Firm' },
-        arrayFields: {
-          name: { type: 'text', label: 'Name' },
-        },
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.heading}
-            {fields.logos}
-          </>
-        }
-      />
-    ),
-    defaultProps: {
-      heading: 'Trusted by leading global organizations',
-      logos: [
-        { name: 'LexCorp' },
-        { name: 'Apex Legal' },
-        { name: 'Vanguard LLP' },
-        { name: 'veriTech' },
-      ],
-      layout: { padding: '32px' },
-    },
-    render: ({ heading, logos, layout }) => (
-      <section className="w-full border-b border-slate-200 bg-white">
-        <BlockLayout layout={layout} className="cms-page-container py-8 text-center">
-          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{heading}</p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-8">
-            {logos.map((logo, idx) => (
-              <span
-                key={`${logo.name}-${String(idx)}`}
-                className="text-sm font-bold tracking-tight text-slate-400"
-              >
-                {logo.name}
-              </span>
-            ))}
-          </div>
-        </BlockLayout>
-      </section>
-    ),
+    defaultProps: LOGOS_PRESET,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Logo Strip" />,
   },
 
   Grid: {
