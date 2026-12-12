@@ -76,6 +76,20 @@ export function resolveMediaFileUrl(file: string): string | null {
   }
 }
 
+/**
+ * URL used to paint an image/video in the canvas or media UI. Absolute http(s),
+ * blob and data URLs pass through; root-relative library paths are joined to
+ * {@link API_BASE_URL} so `/media/...` loads from the API host.
+ */
+export function toDisplayMediaUrl(file: string | undefined | null): string {
+  const trimmed = typeof file === 'string' ? file.trim() : '';
+  if (!trimmed) return '';
+  if (trimmed.startsWith('blob:') || trimmed.startsWith('data:') || /^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return resolveMediaFileUrl(trimmed) ?? trimmed;
+}
+
 function parseMediaPage(response: unknown): MediaPage {
   const parsed = mediaPageSchema.safeParse(response);
   if (!parsed.success) {

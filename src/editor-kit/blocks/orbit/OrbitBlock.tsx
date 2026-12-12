@@ -57,20 +57,24 @@ export function OrbitBlock({
   layout,
 }: OrbitBlockComponentProps) {
   const [offset, setOffset] = useState(0);
-  const count = Math.min(items.length, Math.max(3, Math.round(visibleCount)));
-  const rotates = !puck?.isEditing && rotateIntervalMs > 0 && items.length > count;
+  const resolvedItems = Array.isArray(items) ? items : [];
+  const count = Math.min(resolvedItems.length, Math.max(3, Math.round(visibleCount)));
+  const rotates = !puck?.isEditing && rotateIntervalMs > 0 && resolvedItems.length > count;
 
   useEffect(() => {
     if (!rotates) return;
     const timer = window.setInterval(() => {
-      setOffset((current) => (current + 1) % items.length);
+      setOffset((current) => (current + 1) % resolvedItems.length);
     }, rotateIntervalMs);
     return () => {
       window.clearInterval(timer);
     };
-  }, [items.length, rotateIntervalMs, rotates]);
+  }, [resolvedItems.length, rotateIntervalMs, rotates]);
 
-  const ring = Array.from({ length: count }, (_, index) => items[(offset + index) % items.length]);
+  const ring = Array.from(
+    { length: count },
+    (_, index) => resolvedItems[(offset + index) % resolvedItems.length]
+  );
   const style = {
     '--orbit-accent': accentColor?.trim() || 'currentColor',
     '--orbit-surface': surfaceColor?.trim() || '#ffffff',
@@ -119,7 +123,7 @@ export function OrbitBlock({
           )}
         </div>
         <div className="grid grid-cols-1 gap-3 sm:hidden">
-          {items.map((item, index) => (
+          {resolvedItems.map((item, index) => (
             <OrbitLink key={`${item.label}-${String(index)}`} item={item} className={CARD_CLASS} />
           ))}
         </div>

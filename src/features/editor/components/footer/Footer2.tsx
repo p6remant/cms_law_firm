@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { type Footer2Props } from '@/features/editor/types';
 import { resolveFooter2Props, type ResolvedFooterLink } from '@/features/editor/utils/footer-utils';
+import { toDisplayMediaUrl } from '@/features/media/api/media-api';
 
 function getLinkColumnsGridClass(count: number): string {
   if (count >= 4) {
@@ -57,6 +58,7 @@ function FooterLinkAnchor({
  */
 export function Footer2(props: Footer2Props) {
   const resolved = resolveFooter2Props(props);
+  const logoSrc = toDisplayMediaUrl(resolved.logoUrl);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
   const newsletterInputId = useId();
@@ -163,9 +165,9 @@ export function Footer2(props: Footer2Props) {
           {/* Left Column: Brand & Identity + Optional Contact */}
           <div className={resolved.linkColumns.length > 0 ? 'lg:col-span-4' : 'lg:col-span-6'}>
             <div className="flex flex-col items-start gap-1">
-              {resolved.logoUrl ? (
+              {logoSrc ? (
                 <img
-                  src={resolved.logoUrl}
+                  src={logoSrc}
                   alt={resolved.logoText}
                   className="h-8 max-w-[160px] object-contain"
                 />

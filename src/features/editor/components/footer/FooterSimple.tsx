@@ -1,9 +1,11 @@
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { type FooterSimpleProps } from '@/features/editor/types';
 import { resolveFooterSimpleProps } from '@/features/editor/utils/footer-utils';
+import { toDisplayMediaUrl } from '@/features/media/api/media-api';
 
 export function FooterSimple(props: FooterSimpleProps) {
   const resolved = resolveFooterSimpleProps(props);
+  const logoSrc = toDisplayMediaUrl(resolved.logoUrl);
   const hasContactColumn =
     Boolean(resolved.contactTitle) ||
     resolved.addressLines.length > 0 ||
@@ -22,9 +24,9 @@ export function FooterSimple(props: FooterSimpleProps) {
           {/* Column 1: Brand / Identity */}
           <div>
             <div className="flex flex-col gap-1">
-              {resolved.logoUrl ? (
+              {logoSrc ? (
                 <img
-                  src={resolved.logoUrl}
+                  src={logoSrc}
                   alt={resolved.logoText}
                   className="h-8 max-w-[160px] object-contain"
                 />

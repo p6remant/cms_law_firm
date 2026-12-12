@@ -3,6 +3,7 @@ import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { getTextAlignClass } from '@/features/editor/config/field-options';
 import { useSlider } from '@/features/editor/hooks/useSlider';
 import type { HeroSliderProps } from '@/features/editor/types';
+import { toDisplayMediaUrl } from '@/features/media/api/media-api';
 
 export function HeroSliderBlock({
   slides,
@@ -33,7 +34,8 @@ export function HeroSliderBlock({
     bgImage: '',
   };
 
-  const hasBgImage = Boolean(activeSlide.bgImage?.trim());
+  const bgImageSrc = toDisplayMediaUrl(activeSlide.bgImage);
+  const hasBgImage = Boolean(bgImageSrc);
 
   const alignContainerClass =
     align === 'center'
@@ -53,7 +55,7 @@ export function HeroSliderBlock({
       {hasBgImage && (
         <div className="absolute inset-0 z-0">
           <img
-            src={activeSlide.bgImage}
+            src={bgImageSrc}
             alt={activeSlide.title || 'Slide background'}
             className="h-full w-full object-cover transition-opacity duration-500"
           />

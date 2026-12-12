@@ -23,7 +23,7 @@ import {
   measureMediaFrameHeight,
   withoutMinHeight,
 } from '@/features/editor/utils/resize-aspect-utils';
-import { resolveMediaFileUrl } from '@/features/media/api/media-api';
+import { resolveMediaFileUrl, toDisplayMediaUrl } from '@/features/media/api/media-api';
 import { useMediaPicker } from '@/features/media/hooks/useMediaPicker';
 import type { WebsiteMediaItem } from '@/features/media/types';
 import { cn } from '@/lib/utils';
@@ -76,11 +76,13 @@ function VideoBlockPublic({
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const resolvedSource = resolveVideoSource(videoUrl);
+  const displayVideoUrl = toDisplayMediaUrl(videoUrl) || videoUrl;
+  const displayPosterUrl = toDisplayMediaUrl(posterUrl);
+  const resolvedSource = resolveVideoSource(displayVideoUrl);
   const resolvedAutoplay = resolveVideoAutoplay(autoplay, autoPlayOnScroll);
   const [posterDismissed, setPosterDismissed] = useState(false);
   // Embeds cannot show a poster themselves, so a click-to-play facade stands in.
-  const showPoster = Boolean(posterUrl) && resolvedAutoplay === 'off' && !posterDismissed;
+  const showPoster = Boolean(displayPosterUrl) && resolvedAutoplay === 'off' && !posterDismissed;
 
   const { isMuted, setIsPlaying } = useVideoScrollPlay({
     containerRef,
@@ -115,7 +117,7 @@ function VideoBlockPublic({
           <video
             ref={videoRef}
             src={resolvedSource.src}
-            poster={posterUrl || undefined}
+            poster={displayPosterUrl || undefined}
             loop={loop}
             muted={isMuted}
             controls={showControls}
@@ -138,7 +140,7 @@ function VideoBlockPublic({
               setPosterDismissed(true);
             }}
           >
-            <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+            <img src={displayPosterUrl} alt="" className="h-full w-full object-cover" />
             <span className="absolute top-1/2 left-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-900 shadow-lg transition-transform group-hover:scale-105">
               <Play className="ml-1 h-6 w-6 fill-current" />
             </span>
@@ -187,7 +189,9 @@ function VideoBlockEditor({
   // letting Puck toggle the selection off on a repeat click.
   useBlockClickSelection({ rootRef, onActivate: activateBlock });
 
-  const resolvedSource = resolveVideoSource(videoUrl);
+  const displayVideoUrl = toDisplayMediaUrl(videoUrl) || videoUrl;
+  const displayPosterUrl = toDisplayMediaUrl(posterUrl);
+  const resolvedSource = resolveVideoSource(displayVideoUrl);
   const isLocked = isAspectRatioLocked('VideoUpload', { aspectRatio });
   const heightPx = isLocked ? 0 : resolveFrameHeight(layout);
 
@@ -258,16 +262,16 @@ function VideoBlockEditor({
           data-media-frame="true"
           style={frameStyle}
         >
-          {posterUrl ? (
+          {displayPosterUrl ? (
             <img
-              src={posterUrl}
+              src={displayPosterUrl}
               alt=""
               className="h-full w-full object-cover opacity-90"
               draggable={false}
             />
           ) : null}
 
-          {!posterUrl && resolvedSource.isValid ? (
+          {!displayPosterUrl && resolvedSource.isValid ? (
             // Real player frame so the pasted URL is visible immediately, but
             // inert: clicks, selection and drag still belong to the block.
             resolvedSource.kind === 'native' ? (
@@ -292,7 +296,7 @@ function VideoBlockEditor({
             )
           ) : null}
 
-          {!resolvedSource.isValid && !posterUrl ? (
+          {!resolvedSource.isValid && !displayPosterUrl ? (
             <MediaBlockPlaceholder
               label="VIDEO"
               mediaNoun="video"
@@ -300,7 +304,7 @@ function VideoBlockEditor({
             />
           ) : null}
 
-          {!resolvedSource.isValid && posterUrl ? (
+          {!resolvedSource.isValid && displayPosterUrl ? (
             <div className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-[11px] font-medium text-white">
               No video selected
             </div>

@@ -36,7 +36,7 @@ export function TabsBlock({
 }: TabsBlockComponentProps) {
   const baseId = useId();
   const [active, setActive] = useState(0);
-  const visibleTabs = tabs.slice(0, TAB_SLOT_KEYS.length);
+  const visibleTabs = (Array.isArray(tabs) ? tabs : []).slice(0, TAB_SLOT_KEYS.length);
   const activeIndex = Math.min(active, Math.max(0, visibleTabs.length - 1));
   const activeTab = visibleTabs.at(activeIndex);
   const zone = TAB_SLOT_KEYS[activeIndex] ?? 'tab1';

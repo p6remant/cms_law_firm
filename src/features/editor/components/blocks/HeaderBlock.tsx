@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, Scale, X } from 'lucide-react';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import type { HeaderProps } from '@/features/editor/types';
+import { toDisplayMediaUrl } from '@/features/media/api/media-api';
 
 function getNavigationHref(label: string, href?: string): string {
   if (href) return href;
@@ -27,6 +28,9 @@ export function HeaderBlock({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isDark = theme === 'dark';
   const resolvedCtaHref = ctaHref?.trim() || '#contact';
+  const logoSrc = toDisplayMediaUrl(logoUrl);
+  // Saved/partial page data can omit array props; never crash the dashboard preview.
+  const links = Array.isArray(navItems) ? navItems : [];
 
   return (
     <header
@@ -39,9 +43,9 @@ export function HeaderBlock({
       <BlockLayout layout={layout} className="cms-page-container">
         <div className="flex min-h-16 items-center justify-between gap-6">
           <div className="flex items-center gap-3.5">
-            {logoUrl ? (
+            {logoSrc ? (
               <img
-                src={logoUrl}
+                src={logoSrc}
                 alt={brandName || 'Brand Logo'}
                 className="h-10 w-10 object-cover"
               />
@@ -58,7 +62,7 @@ export function HeaderBlock({
           </div>
 
           <nav className="hidden items-center gap-8 md:flex">
-            {navItems.map((item, idx) => (
+            {links.map((item, idx) => (
               <a
                 key={`${item.label}-${String(idx)}`}
                 href={getNavigationHref(item.label, item.href)}
@@ -109,7 +113,7 @@ export function HeaderBlock({
             }`}
           >
             <nav className="flex flex-col space-y-1">
-              {navItems.map((item, idx) => (
+              {links.map((item, idx) => (
                 <a
                   key={`mobile-${item.label}-${String(idx)}`}
                   href={getNavigationHref(item.label, item.href)}

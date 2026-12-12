@@ -1,5 +1,6 @@
 import type { BackgroundLayerProps } from '@/features/editor/types';
 import { resolveBackgroundLayers } from '@/features/editor/utils/style-utils';
+import { toDisplayMediaUrl } from '@/features/media/api/media-api';
 
 const LAYER_CLASS = 'pointer-events-none absolute inset-0 rounded-[inherit]';
 
@@ -9,7 +10,10 @@ const LAYER_CLASS = 'pointer-events-none absolute inset-0 rounded-[inherit]';
  * these layers so it paints on top.
  */
 export function BackgroundLayers(props: BackgroundLayerProps) {
-  const { image, overlay } = resolveBackgroundLayers(props);
+  const { image, overlay } = resolveBackgroundLayers({
+    ...props,
+    backgroundImage: toDisplayMediaUrl(props.backgroundImage),
+  });
   if (!image && !overlay) return null;
 
   return (
