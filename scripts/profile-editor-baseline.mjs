@@ -307,16 +307,19 @@ function auditResizeAndMemo() {
     blockLayoutSource
   );
 
-  const mediaDropPath = 'src/features/editor/components/MediaDropLayer.tsx';
-  const mediaDropSource = readText(mediaDropPath);
+  const mediaDropUtilPath = 'src/features/editor/utils/media-drop.ts';
+  const mediaDropUtilSource = readText(mediaDropUtilPath);
   const insertMediaBlockBody = extractFunctionBody(
-    mediaDropSource,
+    mediaDropUtilSource,
     /function\s+insertMediaBlock\s*\([^)]*\)(?:\s*:\s*void)?/
   );
   const mediaDropDispatchCount = insertMediaBlockBody
     ? countOccurrences(insertMediaBlockBody, /\bpuck\.dispatch\s*\(/g)
     : -1;
-  const mediaDropDragOverCached = /\bevent\.target\s*===\s*lastTarget\b/.test(mediaDropSource);
+
+  const mediaDropLayerPath = 'src/features/editor/components/MediaDropLayer.tsx';
+  const mediaDropLayerSource = readText(mediaDropLayerPath);
+  const mediaDropDragOverCached = /\bevent\.target\s*===\s*lastTarget\b/.test(mediaDropLayerSource);
 
   return {
     resizePointerMoveDispatchCount,

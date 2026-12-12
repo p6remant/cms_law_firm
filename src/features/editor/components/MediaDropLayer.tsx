@@ -1,11 +1,8 @@
 import { useEffect } from 'react';
 import { useGetPuck } from '@puckeditor/core';
+import { hasMediaDragPayload, readMediaDragPayload } from '@/features/media/drag';
 import {
-  hasMediaDragPayload,
-  readMediaDragPayload,
-  type MediaDragPayload,
-} from '@/features/media/drag';
-import {
+  insertMediaBlock,
   resolveDropAxis,
   resolveDropIndex,
   type DropRect,
@@ -13,11 +10,6 @@ import {
 
 /** Applied to the slot under the pointer while a media card is being dragged. */
 const DROP_TARGET_CLASS = 'cms-media-drop-target';
-
-const MEDIA_COMPONENT = {
-  image: 'ImageBoxBlock',
-  video: 'VideoUpload',
-} as const;
 
 function toDropRect(rect: DOMRect): DropRect {
   return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
@@ -29,45 +21,6 @@ function findDropZone(target: EventTarget | null): HTMLElement | null {
   }
 
   return (target as Element).closest<HTMLElement>('[data-puck-dropzone]');
-}
-
-export function insertMediaBlock(
-  getPuck: ReturnType<typeof useGetPuck>,
-  payload: MediaDragPayload,
-  zone: string,
-  index: number
-): void {
-  const puck = getPuck();
-  const componentType = MEDIA_COMPONENT[payload.kind];
-  const defaults = (puck.config.components[componentType]?.defaultProps ?? {}) as Record<
-    string,
-    unknown
-  >;
-  const id = `${componentType}-${globalThis.crypto.randomUUID().slice(0, 8)}`;
-  const mediaProps =
-    payload.kind === 'video'
-      ? { videoUrl: payload.url }
-      : { imageUrl: payload.url, alt: payload.name };
-
-  // Puck's insert uses `defaultProps` only, so the media is applied by replacing
-  // the node we just created with the same id in the same history entry.
-  // Passing `ui.itemSelector` on `replace` selects the new block (opening its
-  // toolbar) in the same update, avoiding a separate trailing `setUi` dispatch.
-  puck.dispatch({
-    type: 'insert',
-    componentType,
-    destinationZone: zone,
-    destinationIndex: index,
-    id,
-  });
-  puck.dispatch({
-    type: 'replace',
-    destinationZone: zone,
-    destinationIndex: index,
-    data: { type: componentType, props: { ...defaults, ...mediaProps, id } },
-    ui: { itemSelector: { zone, index } },
-    recordHistory: false,
-  });
 }
 
 /**

@@ -9,7 +9,7 @@ import {
   INLINE_EDITING_ANCESTOR_ATTR,
   syncInlineEditingAncestors,
 } from '@/features/editor/components/InlineTextBlock';
-import { insertMediaBlock } from '@/features/editor/components/MediaDropLayer';
+import { insertMediaBlock } from '@/features/editor/utils/media-drop';
 import {
   applyBlockPreviewStyles,
   captureBlockPreviewStyles,
