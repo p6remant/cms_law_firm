@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { memo, useMemo, type ReactNode } from 'react';
 import {
   BlockWidthAppliedContext,
   useBlockWidthApplied,
@@ -16,10 +16,19 @@ type BlockLayoutProps = {
   children: ReactNode;
 };
 
-export function BlockLayout({ layout, className, children }: BlockLayoutProps) {
+export const BlockLayout = memo(function BlockLayout({
+  layout,
+  className,
+  children,
+}: BlockLayoutProps) {
   const isWidthHandledByWrapper = useBlockWidthApplied();
-  const { isResized } = resolveBlockWidthStyle(layout);
-  const style = resolveBlockLayoutStyle(layout, { applyWidth: !isWidthHandledByWrapper });
+  const { isResized, style } = useMemo(
+    () => ({
+      isResized: resolveBlockWidthStyle(layout).isResized,
+      style: resolveBlockLayoutStyle(layout, { applyWidth: !isWidthHandledByWrapper }),
+    }),
+    [layout, isWidthHandledByWrapper]
+  );
   const mergedClassName = cn((isWidthHandledByWrapper || !isResized) && 'w-full', className);
 
   return (
@@ -29,4 +38,4 @@ export function BlockLayout({ layout, className, children }: BlockLayoutProps) {
       </BlockWidthAppliedContext.Provider>
     </div>
   );
-}
+});
