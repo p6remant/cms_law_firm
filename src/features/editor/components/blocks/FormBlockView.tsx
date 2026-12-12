@@ -12,7 +12,6 @@ import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlock
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { SectionBlockToolbar } from '@/features/editor/components/blocks/SectionBlockToolbar';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { FormBlockProps, LayoutFieldProps } from '@/features/editor/types';
 import { resolveFormGap } from '@/features/editor/utils/form-style-utils';
@@ -119,7 +118,6 @@ function FormBlockEditor({ id, items, puck, ...props }: FormBlockEditorProps) {
   const { formRef, registerSubmitHandler, handleSubmit } = useFormOwner();
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const surface = resolveFormSurface(props);
   const Items = items;
 
@@ -150,8 +148,6 @@ function FormBlockEditor({ id, items, puck, ...props }: FormBlockEditorProps) {
         ariaLabel="Form settings"
         label="Form"
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <SectionBlockToolbar
           componentId={id}

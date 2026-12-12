@@ -11,7 +11,6 @@ import { InlineTextEditor } from '@/features/editor/components/InlineTextEditor'
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { LayoutFieldProps, TextAlign } from '@/features/editor/types';
 
@@ -150,7 +149,6 @@ function FormFieldEditor({
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const [isEditingLabel, setIsEditingLabel] = useState(false);
 
   const activate = useCallback(() => {
@@ -196,8 +194,6 @@ function FormFieldEditor({
         ariaLabel={`${toolbarLabel} settings`}
         label={toolbarLabel}
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <button
           type="button"
