@@ -155,4 +155,59 @@ void describe('editor block panel', () => {
     assert.ok(/plugins=\{EDITOR_PLUGINS\}/.test(puckCall));
     assert.ok(/onChange=\{handlePuckChange\}/.test(puckCall));
   });
+
+  void it('conditionally unmounts collapsed categories while preserving accessibility and insert permissions', () => {
+    const panelSource = readFileSync(
+      resolve(cmsRootDir, 'src/features/editor/components/EditorBlockPanel.tsx'),
+      'utf8'
+    );
+
+    assert.ok(
+      /\{isExpanded\s*&&\s*\(/.test(panelSource),
+      'Expected EditorBlockPanel to gate category body rendering with {isExpanded && ('
+    );
+    assert.equal(
+      /hidden=\{!isExpanded\}/.test(panelSource),
+      false,
+      'Expected zero hidden={!isExpanded} attributes in EditorBlockPanel'
+    );
+    assert.ok(
+      /aria-expanded=\{isExpanded\}/.test(panelSource),
+      'Expected aria-expanded={isExpanded} on category toggle button'
+    );
+    assert.ok(
+      /aria-controls=\{contentId\}/.test(panelSource),
+      'Expected aria-controls={contentId} on category toggle button'
+    );
+    assert.ok(
+      /isDragDisabled=\{!getPermissions\(\{\s*type:\s*item\.name\s*\}\)\.insert\}/.test(
+        panelSource
+      ),
+      'Expected insert permission check on every Drawer.Item'
+    );
+  });
+
+  void it('mounts 13 of 26 palette items by default and adjusts mounted count when toggling categories', () => {
+    const countMountedItems = (expanded: Set<string>) =>
+      BLOCK_CATEGORIES.filter((category) => expanded.has(category.id)).reduce(
+        (sum, category) => sum + category.items.length,
+        0
+      );
+
+    const totalItems = BLOCK_CATEGORIES.reduce((sum, category) => sum + category.items.length, 0);
+    assert.equal(totalItems, 26);
+
+    const defaultExpanded = new Set(['basic', 'sections', 'layout']);
+    assert.equal(countMountedItems(defaultExpanded), 13);
+
+    const formsCount =
+      BLOCK_CATEGORIES.find((category) => category.id === 'forms')?.items.length ?? 0;
+    const withForms = toggleBlockCategory(defaultExpanded, 'forms');
+    assert.equal(countMountedItems(withForms), 13 + formsCount);
+
+    const withoutBasic = toggleBlockCategory(withForms, 'basic');
+    const basicCount =
+      BLOCK_CATEGORIES.find((category) => category.id === 'basic')?.items.length ?? 0;
+    assert.equal(countMountedItems(withoutBasic), 13 + formsCount - basicCount);
+  });
 });
