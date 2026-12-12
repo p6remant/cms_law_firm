@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType, type CSSProperties } from 'react';
+import { memo, useMemo, type ComponentType, type CSSProperties } from 'react';
 import type { CustomField } from '@puckeditor/core';
 import { FieldTab, type ArrayField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
@@ -138,6 +138,34 @@ function layoutSupportsWidthPercent(fields?: Record<string, unknown> | null): bo
   return Boolean(objectFields && 'widthPercent' in objectFields);
 }
 
+function areWrappedBlockPropsEqual(
+  prev: ResizableRenderProps,
+  next: ResizableRenderProps
+): boolean {
+  if (
+    prev.puck?.isEditing !== next.puck?.isEditing ||
+    prev.puck?.dragRef !== next.puck?.dragRef ||
+    prev.puck?.metadata !== next.puck?.metadata
+  ) {
+    return false;
+  }
+
+  const prevKeys = Object.keys(prev) as (keyof ResizableRenderProps)[];
+  const nextKeys = Object.keys(next) as (keyof ResizableRenderProps)[];
+  if (prevKeys.length !== nextKeys.length) {
+    return false;
+  }
+
+  for (const key of prevKeys) {
+    if (key === 'puck') continue;
+    if (!Object.is(prev[key], next[key])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['components'] {
   const entries = (Object.keys(components) as (keyof CmsEditorComponentProps)[]).map((key) => {
     const config = components[key];
@@ -221,12 +249,14 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
       );
     }
 
+    const MemoWrappedBlock = memo(WrappedBlock, areWrappedBlockPropsEqual);
+
     return [
       key,
       {
         ...config,
         inline: true,
-        render: WrappedBlock,
+        render: MemoWrappedBlock,
       },
     ] as const;
   });

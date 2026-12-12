@@ -459,6 +459,10 @@ function EditorHeader({ children }: { children?: React.ReactNode }) {
   return <>{children}</>;
 }
 
+const EDITOR_DND_CONFIG = {
+  behavior: 'static' as const,
+};
+
 const EDITOR_PLUGINS = [
   editorBlockPlugin,
   editorDesignPlugin,
@@ -787,6 +791,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
           data={initialData}
           metadata={puckMetadata}
           plugins={EDITOR_PLUGINS}
+          dnd={EDITOR_DND_CONFIG}
           height="100dvh"
           _experimentalFullScreenCanvas
           onChange={handlePuckChange}

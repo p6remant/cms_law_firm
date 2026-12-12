@@ -67,8 +67,9 @@
 .animate-marquee:hover,
 .animate-marquee:focus-within,
 .animate-hero-float:hover,
-.animate-hero-float:focus-within {
-  animation-play-state: paused;
+.animate-hero-float:focus-within,
+[data-puck-entry][data-puck-dragging] * {
+  animation-play-state: paused !important;
 }
 
 /* Preserve template layout & positioning inside Puck's editor canvas */
