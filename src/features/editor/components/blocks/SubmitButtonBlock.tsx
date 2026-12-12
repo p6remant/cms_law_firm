@@ -13,7 +13,6 @@ import {
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { FormButtonBlockProps } from '@/features/editor/types';
 import { executeFormButtonAction } from '@/features/editor/utils/form-submission';
@@ -159,7 +158,6 @@ function SubmitButtonEditor({
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const [isEditingLabel, setIsEditingLabel] = useState(false);
 
   const activate = useCallback(() => {
@@ -248,8 +246,6 @@ function SubmitButtonEditor({
         ariaLabel="Submit button settings"
         label="Submit button"
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <ButtonBlockToolbar
           variant={variant}
