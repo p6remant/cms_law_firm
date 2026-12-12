@@ -173,7 +173,8 @@ function hoistedPlacementStyle(props: ResizableRenderProps): CSSProperties | und
       ? Math.round(props.zIndex)
       : undefined;
 
-  const style: CSSProperties = {
+  // Custom properties are valid on the style object; cast once for CSSProperties.
+  return {
     position: 'fixed',
     top,
     right,
@@ -184,16 +185,12 @@ function hoistedPlacementStyle(props: ResizableRenderProps): CSSProperties | und
     marginBottom: 0,
     marginLeft: 0,
     // Variables consumed by `.cms-floating-contact-root` (!important rules).
-    ['--cms-fc-top' as string]: top,
-    ['--cms-fc-right' as string]: right === 'auto' ? '1.5rem' : right,
-    ['--cms-fc-bottom' as string]: bottom === 'auto' ? '1.5rem' : bottom,
-    ['--cms-fc-left' as string]: left,
-  };
-  if (zIndex !== undefined) {
-    style.zIndex = zIndex;
-    style['--cms-fc-z' as string] = String(zIndex);
-  }
-  return style;
+    '--cms-fc-top': top,
+    '--cms-fc-right': right === 'auto' ? '1.5rem' : right,
+    '--cms-fc-bottom': bottom === 'auto' ? '1.5rem' : bottom,
+    '--cms-fc-left': left,
+    ...(zIndex !== undefined ? { zIndex, '--cms-fc-z': String(zIndex) } : {}),
+  } as CSSProperties;
 }
 
 function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['components'] {

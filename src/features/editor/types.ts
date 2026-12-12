@@ -902,7 +902,8 @@ export type HeroSliderProps = WithLayout<{
 export type FloatingContactPlatform = 'whatsapp' | 'messenger' | 'viber';
 
 export type FloatingContactItem = {
-  id: string;
+  /** Stable key for React lists; generated when missing. */
+  id?: string;
   platform: FloatingContactPlatform;
   /** Used for WhatsApp / Viber deep links when `href` is empty. */
   phone?: string;
