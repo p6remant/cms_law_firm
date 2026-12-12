@@ -297,9 +297,7 @@ function formatMarkdown(report) {
   for (const [file, count] of Object.entries(report.hotspots.selectors.byFile)) {
     lines.push(`| \`cms/${file}\` | ${count} |`);
   }
-  lines.push(
-    `| **Total across audited files** | **${report.hotspots.selectors.totalCalls}** |`
-  );
+  lines.push(`| **Total across audited files** | **${report.hotspots.selectors.totalCalls}** |`);
   lines.push('');
   lines.push(
     `- Estimated per-update selector fan-out on \`template-a.json\`: **${report.hotspots.selectors.estimatedPerUpdateFanOutTemplateA}** (${report.templates['template-a.json'].totalNodes} nodes × ${report.hotspots.selectors.unselectedPerBlockSelectors} unselected per-block selectors in \`BlockResizeOverlay.tsx\`)`
@@ -314,20 +312,30 @@ function formatMarkdown(report) {
   lines.push('');
 
   const pe = report.hotspots.puckEditor;
-  lines.push('### `<Puck>` Inline Prop Hazards (`cms/src/features/editor/components/PuckEditor.tsx`)');
+  lines.push(
+    '### `<Puck>` Inline Prop Hazards (`cms/src/features/editor/components/PuckEditor.tsx`)'
+  );
   lines.push('');
   lines.push(`- Inline \`plugins={[\`: **${pe.inlinePlugins ? 'YES (hazard)' : 'NO (stable)'}**`);
   lines.push(`- Inline \`metadata={{\`: **${pe.inlineMetadata ? 'YES (hazard)' : 'NO (stable)'}**`);
-  lines.push(`- Inline \`overrides={{\`: **${pe.inlineOverrides ? 'YES (hazard)' : 'NO (stable)'}**`);
-  lines.push(`- Inline arrow functions inside \`overrides\`: **${pe.inlineOverrideArrowFunctions}**`);
+  lines.push(
+    `- Inline \`overrides={{\`: **${pe.inlineOverrides ? 'YES (hazard)' : 'NO (stable)'}**`
+  );
+  lines.push(
+    `- Inline arrow functions inside \`overrides\`: **${pe.inlineOverrideArrowFunctions}**`
+  );
   lines.push(`- Total \`<Puck>\` prop hazards: **${pe.totalHazards}**`);
   lines.push('');
 
   const bp = report.hotspots.blockPanel;
   lines.push('### `EditorBlockPanel` Drawer Mount Strategy');
   lines.push('');
-  lines.push(`- Uses \`hidden={!isExpanded}\` (mounts collapsed \`Drawer.Item\`): **${bp.usesHiddenAttribute ? 'YES' : 'NO'}**`);
-  lines.push(`- Uses conditional rendering (\`isExpanded &&\`): **${bp.usesConditionalRender ? 'YES' : 'NO'}**`);
+  lines.push(
+    `- Uses \`hidden={!isExpanded}\` (mounts collapsed \`Drawer.Item\`): **${bp.usesHiddenAttribute ? 'YES' : 'NO'}**`
+  );
+  lines.push(
+    `- Uses conditional rendering (\`isExpanded &&\`): **${bp.usesConditionalRender ? 'YES' : 'NO'}**`
+  );
   lines.push(`- Default expanded categories: \`${bp.defaultExpandedIds.join(', ')}\``);
   lines.push(
     `- \`BLOCK_CATEGORIES\` items: **${bp.totalCategoryItems}** total / **${bp.defaultExpandedItems}** default-expanded / **${bp.collapsedItemsMountedByDefault}** collapsed items mounted by default`
