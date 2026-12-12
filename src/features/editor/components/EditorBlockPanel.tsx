@@ -41,60 +41,64 @@ export function EditorBlockPanel() {
                 />
               </button>
             </h2>
-            <div id={contentId} hidden={!isExpanded} className="px-1 pb-2 pt-1">
-              {category.items.length === 0 ? (
-                <p className="px-1 py-2 text-xs text-slate-500">No blocks available yet.</p>
-              ) : (
-                <div className="grid grid-cols-2 gap-1.5">
-                  {category.items.map((item) => {
-                    const ItemIcon = typeof item.icon === 'function' ? item.icon : undefined;
-                    const customIcon = typeof item.icon === 'string' ? item.icon : undefined;
-                    const isWideLayout = category.id === 'layout';
-                    const id = `${category.id}-${item.name}`;
+            {isExpanded && (
+              <div id={contentId} className="px-1 pb-2 pt-1">
+                {category.items.length === 0 ? (
+                  <p className="px-1 py-2 text-xs text-slate-500">No blocks available yet.</p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {category.items.map((item) => {
+                      const ItemIcon = typeof item.icon === 'function' ? item.icon : undefined;
+                      const customIcon = typeof item.icon === 'string' ? item.icon : undefined;
+                      const isWideLayout = category.id === 'layout';
+                      const id = `${category.id}-${item.name}`;
 
-                    return (
-                      <div key={id} className={isWideLayout ? 'col-span-2' : undefined}>
-                        <Drawer.Item
-                          id={id}
-                          name={item.name}
-                          label={item.label}
-                          isDragDisabled={!getPermissions({ type: item.name }).insert}
-                        >
-                          {() => (
-                            <div
-                              className={`flex w-full flex-col items-center justify-center rounded-lg border border-slate-200 bg-white text-center transition-colors hover:border-slate-300 hover:bg-slate-50 ${
-                                isWideLayout
-                                  ? 'min-h-[46px] gap-1 px-2 py-1.5'
-                                  : 'min-h-[68px] gap-1 p-1.5'
-                              }`}
-                            >
-                              {customIcon ? (
-                                <img
-                                  aria-hidden="true"
-                                  src={customIcon}
-                                  alt=""
-                                  draggable={false}
-                                  className={isWideLayout ? 'h-4 w-full object-contain' : 'h-5 w-5'}
-                                />
-                              ) : ItemIcon ? (
-                                <ItemIcon
-                                  aria-hidden="true"
-                                  className="h-5 w-5 text-slate-500"
-                                  strokeWidth={1.75}
-                                />
-                              ) : null}
-                              <span className="text-[11px] font-medium leading-3.5 text-slate-700">
-                                {item.label}
-                              </span>
-                            </div>
-                          )}
-                        </Drawer.Item>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                      return (
+                        <div key={id} className={isWideLayout ? 'col-span-2' : undefined}>
+                          <Drawer.Item
+                            id={id}
+                            name={item.name}
+                            label={item.label}
+                            isDragDisabled={!getPermissions({ type: item.name }).insert}
+                          >
+                            {() => (
+                              <div
+                                className={`flex w-full flex-col items-center justify-center rounded-lg border border-slate-200 bg-white text-center transition-colors hover:border-slate-300 hover:bg-slate-50 ${
+                                  isWideLayout
+                                    ? 'min-h-[46px] gap-1 px-2 py-1.5'
+                                    : 'min-h-[68px] gap-1 p-1.5'
+                                }`}
+                              >
+                                {customIcon ? (
+                                  <img
+                                    aria-hidden="true"
+                                    src={customIcon}
+                                    alt=""
+                                    draggable={false}
+                                    className={
+                                      isWideLayout ? 'h-4 w-full object-contain' : 'h-5 w-5'
+                                    }
+                                  />
+                                ) : ItemIcon ? (
+                                  <ItemIcon
+                                    aria-hidden="true"
+                                    className="h-5 w-5 text-slate-500"
+                                    strokeWidth={1.75}
+                                  />
+                                ) : null}
+                                <span className="text-[11px] font-medium leading-3.5 text-slate-700">
+                                  {item.label}
+                                </span>
+                              </div>
+                            )}
+                          </Drawer.Item>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </section>
         );
       })}
