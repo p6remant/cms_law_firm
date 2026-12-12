@@ -32,7 +32,7 @@ function createHeaderActionsValue(
 }
 
 void describe('PuckEditor prop stability', () => {
-  void it('declares module-scope Puck plugins, overrides, and helpers with zero inline <Puck> prop literals', () => {
+  void it('declares module-scope Puck plugins, overrides, and helpers with zero inline Puck prop literals', () => {
     const source = readFileSync(puckEditorPath, 'utf8');
     const puckEditorStart = source.indexOf('export function PuckEditor(');
     assert.ok(puckEditorStart > 0, 'Expected export function PuckEditor(');
@@ -61,7 +61,7 @@ void describe('PuckEditor prop stability', () => {
     );
 
     const puckCall = source.match(/<Puck(?=\s|>)[\s\S]*?\/>/)?.[0];
-    assert.ok(puckCall, 'Expected <Puck ... /> invocation in PuckEditor.tsx');
+    assert.ok(puckCall, 'Expected Puck component invocation in PuckEditor.tsx');
 
     assert.ok(/plugins=\{EDITOR_PLUGINS\}/.test(puckCall), 'Expected plugins={EDITOR_PLUGINS}');
     assert.ok(
@@ -73,17 +73,17 @@ void describe('PuckEditor prop stability', () => {
     assert.equal(
       /=\{\s*\[/.test(puckCall),
       false,
-      'Expected zero inline array literals inside <Puck /> props'
+      'Expected zero inline array literals inside Puck props'
     );
     assert.equal(
       /=\{\s*\{/.test(puckCall),
       false,
-      'Expected zero inline object literals inside <Puck /> props'
+      'Expected zero inline object literals inside Puck props'
     );
     assert.equal(
       /=>/.test(puckCall),
       false,
-      'Expected zero inline arrow functions inside <Puck /> props'
+      'Expected zero inline arrow functions inside Puck props'
     );
   });
 
@@ -108,17 +108,14 @@ void describe('PuckEditor prop stability', () => {
     assert.equal(outsideMarkup, '', 'Expected empty markup outside EditorHeaderActionsProvider');
 
     const savedMarkup = renderToStaticMarkup(
-      React.createElement(
-        EditorHeaderActionsProvider,
-        {
-          value: createHeaderActionsValue({
-            saveStatus: 'saved',
-            autoSave: false,
-            websiteStatus: 'DRAFT',
-          }),
-        },
-        React.createElement(overrideRef)
-      )
+      React.createElement(EditorHeaderActionsProvider, {
+        value: createHeaderActionsValue({
+          saveStatus: 'saved',
+          autoSave: false,
+          websiteStatus: 'DRAFT',
+        }),
+        children: React.createElement(overrideRef),
+      })
     );
     assert.equal(overrideRef, EditorHeaderActionsOverride);
     assert.ok(savedMarkup.includes('Saved'), 'Expected Saved badge when saveStatus is saved');
@@ -137,17 +134,14 @@ void describe('PuckEditor prop stability', () => {
     );
 
     const unsavedMarkup = renderToStaticMarkup(
-      React.createElement(
-        EditorHeaderActionsProvider,
-        {
-          value: createHeaderActionsValue({
-            saveStatus: 'unsaved',
-            autoSave: true,
-            websiteStatus: 'PUBLISHED',
-          }),
-        },
-        React.createElement(overrideRef)
-      )
+      React.createElement(EditorHeaderActionsProvider, {
+        value: createHeaderActionsValue({
+          saveStatus: 'unsaved',
+          autoSave: true,
+          websiteStatus: 'PUBLISHED',
+        }),
+        children: React.createElement(overrideRef),
+      })
     );
     assert.equal(overrideRef, EditorHeaderActionsOverride);
     assert.ok(
@@ -164,17 +158,14 @@ void describe('PuckEditor prop stability', () => {
     );
 
     const savingMarkup = renderToStaticMarkup(
-      React.createElement(
-        EditorHeaderActionsProvider,
-        {
-          value: createHeaderActionsValue({
-            saveStatus: 'saving',
-            autoSave: true,
-            websiteStatus: 'DRAFT',
-          }),
-        },
-        React.createElement(overrideRef)
-      )
+      React.createElement(EditorHeaderActionsProvider, {
+        value: createHeaderActionsValue({
+          saveStatus: 'saving',
+          autoSave: true,
+          websiteStatus: 'DRAFT',
+        }),
+        children: React.createElement(overrideRef),
+      })
     );
     assert.equal(overrideRef, EditorHeaderActionsOverride);
     assert.ok(
