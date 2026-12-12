@@ -11613,6 +11613,57 @@
             "align": "center"
           }
         }
+      },
+      {
+        "type": "FloatingContact",
+        "props": {
+          "items": [
+            {
+              "id": "floating-whatsapp",
+              "platform": "whatsapp",
+              "phone": "+97714258910",
+              "href": "",
+              "label": "WhatsApp",
+              "hiddenOnSite": false
+            },
+            {
+              "id": "floating-messenger",
+              "platform": "messenger",
+              "phone": "",
+              "href": "https://m.me/cmslaw",
+              "label": "Messenger",
+              "hiddenOnSite": false
+            },
+            {
+              "id": "floating-viber",
+              "platform": "viber",
+              "phone": "+97714258910",
+              "href": "",
+              "label": "Viber",
+              "hiddenOnSite": false
+            }
+          ],
+          "position": "fixed",
+          "insetRight": 24,
+          "insetBottom": 24,
+          "zIndex": 40,
+          "widthMode": "fit",
+          "anchorId": "",
+          "layout": {
+            "padding": "0px",
+            "paddingBox": {
+              "mode": "all",
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "widthPercent": 100,
+            "align": "left",
+            "fitContent": true
+          },
+          "id": "b-FloatingContact-1"
+        }
       }
     ]
   }

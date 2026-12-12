@@ -899,6 +899,41 @@ export type HeroSliderProps = WithLayout<{
   };
 }>;
 
+export type FloatingContactPlatform = 'whatsapp' | 'messenger' | 'viber';
+
+export type FloatingContactItem = {
+  id: string;
+  platform: FloatingContactPlatform;
+  /** Used for WhatsApp / Viber deep links when `href` is empty. */
+  phone?: string;
+  /** Messenger page URL, or an optional deep-link override for any platform. */
+  href?: string;
+  label?: string;
+  /**
+   * Per-button hide: the item stays editable in the editor but is dropped from
+   * preview and the published page (same semantics as section `hiddenOnSite`).
+   */
+  hiddenOnSite?: boolean;
+};
+
+/**
+ * Fixed quick-contact FAB stack (WhatsApp, Messenger, Viber). Placement is
+ * hoisted onto the block root; whole-stack visibility uses the canvas Eye
+ * toggle like Section.
+ */
+export type FloatingContactProps = WithLayout<{
+  items: FloatingContactItem[];
+  position?: SectionPosition;
+  insetTop?: number;
+  insetRight?: number;
+  insetBottom?: number;
+  insetLeft?: number;
+  zIndex?: number;
+  widthMode?: SectionWidthMode;
+  hiddenOnSite?: boolean;
+  anchorId?: string;
+}>;
+
 export type TeamSectionProps = SectionBlockProps;
 
 /**
@@ -1151,7 +1186,8 @@ export type OrbitBlockProps = WithLayout<{
 export type EditorComponentProps = {
   Header: SectionBlockProps;
   Hero: SectionBlockProps;
-  HeroSlider: HeroSliderProps;
+  /** Design path is a Section preset; template-shaped props still render via TemplateNodeView. */
+  HeroSlider: SectionBlockProps;
   TeamSection: TeamSectionProps;
   TeamRoster: TeamRosterProps;
   TeamMember: TeamMemberProps;
@@ -1213,6 +1249,7 @@ export type EditorComponentProps = {
   FeatureHighlight: FeatureHighlightProps;
   FeatureHighlightList: FeatureHighlightListProps;
   Contact1: SectionBlockProps;
+  FloatingContact: FloatingContactProps;
   CarouselBlock: CarouselBlockProps;
   TabsBlock: TabsBlockProps;
   MarqueeBlock: MarqueeBlockProps;
