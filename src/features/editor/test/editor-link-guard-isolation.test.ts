@@ -152,13 +152,9 @@ void describe('editor link guard isolation across CMS and public-instance', () =
       const requiredFiles = [
         'features/puck/components/PuckPageRenderer.tsx',
         'features/puck/config/puck.config.tsx',
-        'components/ui/AppLink.tsx',
-        'components/ui/ButtonLink.tsx',
-        'components/ui/NavHeaderWidget.tsx',
-        'features/puck/cms/components/cta/cta-action-link.tsx',
-        'features/puck/cms/components/footer/Footer2.tsx',
-        'features/puck/cms/components/footer/FooterSimple.tsx',
-        'features/puck/cms/components/faq/faq-2.tsx',
+        'features/puck/cms/components/InlineTextBlock.tsx',
+        'features/puck/cms/components/blocks/ButtonBlock.tsx',
+        'features/puck/editor-kit/blocks/nav-links/NavLinksBlock.tsx',
         'features/puck/cms/components/MapBlock.tsx',
       ];
 
@@ -172,19 +168,9 @@ void describe('editor link guard isolation across CMS and public-instance', () =
         contentsByFile.set(relPath, source);
       }
 
-      const appLinkSource = contentsByFile.get('components/ui/AppLink.tsx');
-      assert.ok(appLinkSource !== undefined);
-      assert.match(appLinkSource, /import\s+Link\s+from\s+['"]next\/link['"]/);
-      assert.match(appLinkSource, /<Link[\s\S]*href=\{href\}/);
-      assert.strictEqual(appLinkSource.includes('preventDefault'), false);
-
       const zeroPreventDefaultFiles = [
         'features/puck/components/PuckPageRenderer.tsx',
-        'components/ui/ButtonLink.tsx',
-        'components/ui/NavHeaderWidget.tsx',
-        'features/puck/cms/components/cta/cta-action-link.tsx',
-        'features/puck/cms/components/footer/FooterSimple.tsx',
-        'features/puck/cms/components/faq/faq-2.tsx',
+        'features/puck/config/puck.config.tsx',
         'features/puck/cms/components/MapBlock.tsx',
       ];
       for (const relPath of zeroPreventDefaultFiles) {
@@ -207,48 +193,11 @@ void describe('editor link guard isolation across CMS and public-instance', () =
       const puckConfigSource = contentsByFile.get('features/puck/config/puck.config.tsx');
       assert.ok(puckConfigSource !== undefined);
       assert.strictEqual(puckConfigSource.includes('preventDefault'), false);
-      const buttonStart = puckConfigSource.indexOf('Button: {');
-      const mapStart = puckConfigSource.indexOf('Map: {', buttonStart);
-      assert.notStrictEqual(buttonStart, -1);
-      assert.notStrictEqual(mapStart, -1);
-      const buttonSection = puckConfigSource.slice(buttonStart, mapStart);
-      // The Button delegates to ButtonSurface with a sanitized destination, so
-      // anchors and links navigate naturally instead of calling preventDefault.
-      assert.match(buttonSection, /as=\{destination\.as\}/);
-      assert.match(buttonSection, /href=\{destination\.href \|\| undefined\}/);
-      assert.strictEqual(buttonSection.includes('onClick'), false);
-      assert.strictEqual(buttonSection.includes('preventDefault'), false);
-
-      const footer2Source = contentsByFile.get('features/puck/cms/components/footer/Footer2.tsx');
-      assert.ok(footer2Source !== undefined);
-      const preventDefaultMatches = footer2Source.match(/preventDefault/g) ?? [];
-      assert.strictEqual(
-        preventDefaultMatches.length,
-        1,
-        'Expected Footer2.tsx to contain exactly one preventDefault call (newsletter form submit)'
+      const buttonBlockSource = contentsByFile.get(
+        'features/puck/cms/components/blocks/ButtonBlock.tsx'
       );
-
-      const footerLinkAnchorStart = footer2Source.indexOf('function FooterLinkAnchor(');
-      const footer2ExportStart = footer2Source.indexOf('export function Footer2(');
-      assert.notStrictEqual(footerLinkAnchorStart, -1);
-      assert.notStrictEqual(footer2ExportStart, -1);
-      const footerLinkAnchorSection = footer2Source.slice(
-        footerLinkAnchorStart,
-        footer2ExportStart
-      );
-      assert.strictEqual(footerLinkAnchorSection.includes('onClick'), false);
-      assert.strictEqual(footerLinkAnchorSection.includes('preventDefault'), false);
-
-      const newsletterHandlerStart = footer2Source.indexOf('const handleNewsletterSubmit');
-      const footer2ReturnStart = footer2Source.indexOf('return (', newsletterHandlerStart);
-      assert.notStrictEqual(newsletterHandlerStart, -1);
-      assert.notStrictEqual(footer2ReturnStart, -1);
-      const newsletterHandlerSection = footer2Source.slice(
-        newsletterHandlerStart,
-        footer2ReturnStart
-      );
-      assert.match(newsletterHandlerSection, /e\.preventDefault\(\)/);
-      assert.match(footer2Source, /<form\s+onSubmit=\{handleNewsletterSubmit\}/);
+      assert.ok(buttonBlockSource !== undefined);
+      assert.strictEqual(buttonBlockSource.includes('canvas-link-guard'), false);
     });
   });
 });
