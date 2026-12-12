@@ -10,7 +10,6 @@ import {
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { LogoBlockProps } from '@/features/editor/types';
 import { resolveMediaFileUrl, toDisplayMediaUrl } from '@/features/media/api/media-api';
@@ -137,7 +136,6 @@ function LogoBlockEditor({
   const updateProps = useBlockPropsUpdater(id);
   const openMediaPicker = useMediaPicker();
   const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const [isEditingText, setIsEditingText] = useState(false);
 
   const activate = useCallback(() => {
@@ -205,8 +203,6 @@ function LogoBlockEditor({
           label="Logo"
           componentId={id}
           moveAxis="horizontal"
-          onDuplicate={canDuplicate ? duplicateBlock : undefined}
-          onDelete={canDelete ? deleteBlock : undefined}
         >
           <button type="button" onClick={openPicker} className={FLOATING_TOOLBAR_BUTTON_CLASS}>
             <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />

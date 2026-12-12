@@ -4,7 +4,6 @@ import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { ColumnsAlignItems, FlexProps, RowProps } from '@/features/editor/types';
 import { RowBlockToolbar } from '@/editor-kit/blocks/row/RowBlockToolbar';
@@ -75,7 +74,6 @@ function RowBlockEditor({
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const resolvedGap = resolveGap(gap);
 
   return (
@@ -99,8 +97,6 @@ function RowBlockEditor({
         ariaLabel="Row settings"
         label="Row & Stack"
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <RowBlockToolbar
           direction={direction}
