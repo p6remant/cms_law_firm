@@ -4,7 +4,6 @@ import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { ColumnsBlockToolbar } from '@/features/editor/components/ColumnsBlockToolbar';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useColumnsActions } from '@/features/editor/hooks/useColumnsActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import {
@@ -213,7 +212,6 @@ function ColumnsEditor({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const actions = useColumnsActions(id);
 
   const [announcement, setAnnouncement] = useState('');
@@ -267,8 +265,6 @@ function ColumnsEditor({
         ariaLabel="Column layout"
         label="Columns"
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <ColumnsBlockToolbar
           columnCount={count}

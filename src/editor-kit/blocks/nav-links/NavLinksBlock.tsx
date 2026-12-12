@@ -11,7 +11,6 @@ import {
 } from '@/features/editor/components/FloatingBlockToolbar';
 import { SURFACE_SWATCHES } from '@/features/editor/config/color-swatches';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { NavLinkItem, NavLinksBlockProps } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
@@ -163,7 +162,6 @@ function NavLinksEditor({
     (state) => state.appState.ui.rightSideBarVisible && state.appState.ui.fieldTab === 'Content'
   );
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const [colorOpen, setColorOpen] = useState(false);
   const resolvedItems = resolveItems(items);
   const resolvedGap = resolveGap(gap);
@@ -219,8 +217,6 @@ function NavLinksEditor({
         ariaLabel="Nav links settings"
         label="Nav Links"
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <button
           type="button"

@@ -86,8 +86,19 @@ type FloatingBlockToolbarProps = {
  * toolbar chrome. It portals to the canvas document body, closes on Escape or a
  * pointer press outside the block, and ignores presses inside the media picker
  * or on resize handles so choosing media and resizing keep the toolbar open.
+ *
+ * Returns `null` before running any hooks when `open` is `false` so closed
+ * toolbars on unselected blocks mount zero store selectors or DOM listeners.
  */
-export function FloatingBlockToolbar({
+export function FloatingBlockToolbar(props: FloatingBlockToolbarProps) {
+  if (!props.open) {
+    return null;
+  }
+
+  return <OpenFloatingBlockToolbar {...props} />;
+}
+
+function OpenFloatingBlockToolbar({
   anchorRef,
   open,
   onClose,
@@ -98,13 +109,17 @@ export function FloatingBlockToolbar({
   moveAxis = 'vertical',
   showReorder = true,
   extraActions,
-  onDuplicate,
-  onDelete,
+  onDuplicate: onDuplicateProp,
+  onDelete: onDeleteProp,
   children,
 }: FloatingBlockToolbarProps) {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const {
+    canDuplicate,
+    canDelete,
+    duplicateBlock,
+    deleteBlock,
     canMoveUp,
     canMoveDown,
     moveBlockUp,
@@ -113,6 +128,14 @@ export function FloatingBlockToolbar({
     parentLabel,
     selectParent,
   } = useBlockToolbarActions(componentId ?? '');
+  const onDuplicate =
+    onDuplicateProp !== undefined
+      ? onDuplicateProp
+      : componentId && canDuplicate
+        ? duplicateBlock
+        : undefined;
+  const onDelete =
+    onDeleteProp !== undefined ? onDeleteProp : componentId && canDelete ? deleteBlock : undefined;
   const showMoveActions = Boolean(componentId) && showReorder;
   const position = useFloatingToolbarPosition({
     anchorRef,

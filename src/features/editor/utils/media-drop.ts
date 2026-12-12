@@ -1,3 +1,6 @@
+import type { useGetPuck } from '@puckeditor/core';
+import type { MediaDragPayload } from '@/features/media/drag';
+
 /**
  * Placement math for the media drop layer.
  *
@@ -92,4 +95,48 @@ export function resolveDropIndex(params: {
     }
   }
   return count;
+}
+
+const MEDIA_COMPONENT = {
+  image: 'ImageBoxBlock',
+  video: 'VideoUpload',
+} as const;
+
+export function insertMediaBlock(
+  getPuck: ReturnType<typeof useGetPuck>,
+  payload: MediaDragPayload,
+  zone: string,
+  index: number
+): void {
+  const puck = getPuck();
+  const componentType = MEDIA_COMPONENT[payload.kind];
+  const defaults = (puck.config.components[componentType]?.defaultProps ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const id = `${componentType}-${globalThis.crypto.randomUUID().slice(0, 8)}`;
+  const mediaProps =
+    payload.kind === 'video'
+      ? { videoUrl: payload.url }
+      : { imageUrl: payload.url, alt: payload.name };
+
+  // Puck's insert uses `defaultProps` only, so the media is applied by replacing
+  // the node we just created with the same id in the same history entry.
+  // Passing `ui.itemSelector` on `replace` selects the new block (opening its
+  // toolbar) in the same update, avoiding a separate trailing `setUi` dispatch.
+  puck.dispatch({
+    type: 'insert',
+    componentType,
+    destinationZone: zone,
+    destinationIndex: index,
+    id,
+  });
+  puck.dispatch({
+    type: 'replace',
+    destinationZone: zone,
+    destinationIndex: index,
+    data: { type: componentType, props: { ...defaults, ...mediaProps, id } },
+    ui: { itemSelector: { zone, index } },
+    recordHistory: false,
+  });
 }

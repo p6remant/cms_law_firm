@@ -1,4 +1,4 @@
-import { type ComponentType, type CSSProperties } from 'react';
+import { useMemo, type ComponentType, type CSSProperties } from 'react';
 import type { CustomField } from '@puckeditor/core';
 import { FieldTab, type ArrayField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
@@ -211,67 +211,86 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
     const ownsWidth = 'widthMode' in config.fields;
     const supportsFullWidth = 'fullWidth' in config.fields;
     const OriginalRender = config.render as unknown as ComponentType<ResizableRenderProps>;
+
+    function WrappedBlock(props: ResizableRenderProps) {
+      const layout = isLayoutFieldValue(props.layout) ? props.layout : undefined;
+      const fullWidth = supportsFullWidth && props.fullWidth === true;
+      // A locked aspect ratio owns the frame height, so a stale dragged
+      // height must not add empty space below the media frame.
+      const ratioLocked = isAspectRatioLocked(key, props);
+      const wrapperLayout = useMemo(() => {
+        // A full-width button ignores its fit-content defaults and fills the
+        // wrapper. Everything else keeps the existing sizing rules.
+        const effectiveLayout = fullWidth
+          ? { ...layout, fitContent: false, widthPercent: MAX_BLOCK_WIDTH_PERCENT }
+          : layout;
+        return ratioLocked ? withoutMinHeight(effectiveLayout) : effectiveLayout;
+      }, [layout, fullWidth, ratioLocked]);
+
+      // Memoised sticky/fixed hoist keeps DnD wrappers stable while still
+      // docking Floating Contact to the viewport.
+      const rootStyle = useMemo(
+        () => hoistedPlacementStyle(props),
+        [
+          props.position,
+          props.insetTop,
+          props.insetRight,
+          props.insetBottom,
+          props.insetLeft,
+          props.zIndex,
+        ]
+      );
+
+      if (key === 'HeroSlider' && isTemplateHeroSliderProps(props)) {
+        return <OriginalRender {...props} />;
+      }
+
+      // A section that was switched to "hug content" keeps its fitted frame;
+      // everything else fills its parent so page-level widths can act. A
+      // section the user has narrowed keeps its percentage, so dragging a
+      // width while in fit mode still changes something.
+      const narrowed = clampWidthPercent(layout?.widthPercent) < MAX_BLOCK_WIDTH_PERCENT;
+      const fitContent = fullWidth
+        ? false
+        : ownsWidth
+          ? props.widthMode === 'fit' && !narrowed
+          : !supportsWidthPercent;
+      // A Box cell is a slot child that needs a comfortable floor while
+      // editing: its corner controls need room, and a tiny drag rect makes
+      // reordering jumpy.
+      const cellFloorPx =
+        key === 'ColumnBlock' && props.puck?.isEditing === true ? EDITOR_CELL_MIN_PX : undefined;
+
+      return (
+        <BlockWidthWrapper
+          layout={wrapperLayout}
+          fitContent={fitContent}
+          alignMode={key === 'ColumnBlock' || key === 'FloatingContact' ? 'none' : 'margins'}
+          // The wrapper is the block root Puck drags and marks. A Box keeps
+          // its grip affordance, but the ref must not move to that nested
+          // button: the drag rect would collapse to 24px and Puck would stop
+          // finding the cell as a direct child of its slot.
+          dragRef={props.puck?.dragRef}
+          minWidthPx={cellFloorPx}
+          minHeightPx={cellFloorPx}
+          style={rootStyle}
+          className={
+            key === 'FloatingContact' && props.position === 'fixed'
+              ? 'cms-floating-contact-root'
+              : undefined
+          }
+        >
+          <OriginalRender {...props} />
+        </BlockWidthWrapper>
+      );
+    }
+
     return [
       key,
       {
         ...config,
         inline: true,
-        render: (props: ResizableRenderProps) => {
-          if (key === 'HeroSlider' && isTemplateHeroSliderProps(props)) {
-            return <OriginalRender {...props} />;
-          }
-
-          const layout = isLayoutFieldValue(props.layout) ? props.layout : undefined;
-          // A section that was switched to "hug content" keeps its fitted frame;
-          // everything else fills its parent so page-level widths can act. A
-          // section the user has narrowed keeps its percentage, so dragging a
-          // width while in fit mode still changes something.
-          const narrowed = clampWidthPercent(layout?.widthPercent) < MAX_BLOCK_WIDTH_PERCENT;
-          const fullWidth = supportsFullWidth && props.fullWidth === true;
-          // A full-width button ignores its fit-content defaults and fills the
-          // wrapper. Everything else keeps the existing sizing rules.
-          const effectiveLayout = fullWidth
-            ? { ...layout, fitContent: false, widthPercent: MAX_BLOCK_WIDTH_PERCENT }
-            : layout;
-          const fitContent = fullWidth
-            ? false
-            : ownsWidth
-              ? props.widthMode === 'fit' && !narrowed
-              : !supportsWidthPercent;
-          // A locked aspect ratio owns the frame height, so a stale dragged
-          // height must not add empty space below the media frame.
-          const ratioLocked = isAspectRatioLocked(key, props);
-          // A Box cell is a slot child that needs a comfortable floor while
-          // editing: its corner controls need room, and a tiny drag rect makes
-          // reordering jumpy.
-          const cellFloorPx =
-            key === 'ColumnBlock' && props.puck?.isEditing === true
-              ? EDITOR_CELL_MIN_PX
-              : undefined;
-
-          return (
-            <BlockWidthWrapper
-              layout={ratioLocked ? withoutMinHeight(effectiveLayout) : effectiveLayout}
-              fitContent={fitContent}
-              alignMode={key === 'ColumnBlock' || key === 'FloatingContact' ? 'none' : 'margins'}
-              // The wrapper is the block root Puck drags and marks. A Box keeps
-              // its grip affordance, but the ref must not move to that nested
-              // button: the drag rect would collapse to 24px and Puck would stop
-              // finding the cell as a direct child of its slot.
-              dragRef={props.puck?.dragRef}
-              minWidthPx={cellFloorPx}
-              minHeightPx={cellFloorPx}
-              style={hoistedPlacementStyle(props)}
-              className={
-                key === 'FloatingContact' && props.position === 'fixed'
-                  ? 'cms-floating-contact-root'
-                  : undefined
-              }
-            >
-              <OriginalRender {...props} />
-            </BlockWidthWrapper>
-          );
-        },
+        render: WrappedBlock,
       },
     ] as const;
   });
@@ -336,7 +355,7 @@ const puckComponents: PuckConfig['components'] = {
     label: 'Hero Slider',
     defaultProps: HERO_SLIDER_PRESET,
     resolveFields: (data, params) => {
-      if (isTemplateHeroSliderProps(data.props as Record<string, unknown>)) {
+      if (isTemplateHeroSliderProps(data.props)) {
         return {
           slides: {
             type: 'array',
@@ -394,7 +413,7 @@ const puckComponents: PuckConfig['components'] = {
       );
     },
     render: (props) =>
-      isTemplateHeroSliderProps(props as Record<string, unknown>) ? (
+      isTemplateHeroSliderProps(props) ? (
         <TemplateNodeView node={{ type: 'HeroSlider', props }} />
       ) : (
         <SectionBlock {...props} toolbarLabel="Hero Slider" />

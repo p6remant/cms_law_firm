@@ -37,7 +37,12 @@ void describe('editor media shell', () => {
       source,
       /import\s*\{\s*editorMediaPlugin\s*\}\s*from\s*['"]@\/features\/media\/editorMediaPlugin['"]/
     );
-    assert.match(puckProps, /plugins=\{\[[^\]]*editorMediaPlugin[^\]]*\]\}/);
+    assert.match(
+      source,
+      /const\s+EDITOR_PLUGINS\s*=\s*\[[^\]]*editorMediaPlugin[^\]]*\]/,
+      'Expected module-scope EDITOR_PLUGINS to include editorMediaPlugin'
+    );
+    assert.match(puckProps, /plugins=\{EDITOR_PLUGINS\}/);
     assert.match(puckProps, /onChange=\{handlePuckChange\}/);
   });
 });

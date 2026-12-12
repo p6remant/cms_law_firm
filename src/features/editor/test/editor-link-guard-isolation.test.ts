@@ -75,10 +75,17 @@ void describe('editor link guard isolation across CMS and public-instance', () =
       assert.match(editorCanvasIframeSource, /toast\.info\(/);
       assert.match(editorCanvasIframeSource, /toastId\s*:\s*['"]editor-canvas-link-guard['"]/);
 
+      const moduleScopeSource = source.slice(0, puckEditorMatch.index);
+      assert.match(
+        moduleScopeSource,
+        /const\s+EDITOR_OVERRIDES\s*=\s*\{[\s\S]*iframe:\s*EditorCanvasIframe/,
+        'Expected module-scope EDITOR_OVERRIDES before PuckEditor to map iframe to EditorCanvasIframe'
+      );
+
       const puckJsxStart = source.indexOf(PUCK_COMPONENT_TAG, puckEditorMatch.index);
       assert.notStrictEqual(puckJsxStart, -1, 'Expected Puck component call inside PuckEditor');
       const puckJsxSlice = source.slice(puckJsxStart);
-      assert.match(puckJsxSlice, /overrides=\{\{[\s\S]*iframe:\s*EditorCanvasIframe/);
+      assert.match(puckJsxSlice, /overrides=\{EDITOR_OVERRIDES\}/);
     });
 
     void it('confirms PuckEditor.tsx is the sole Puck component call site across cms/src', () => {

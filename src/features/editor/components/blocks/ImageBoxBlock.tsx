@@ -8,7 +8,6 @@ import { MediaBlockPlaceholder } from '@/features/editor/components/blocks/Media
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { ImageAspectRatio, ImageBoxBlockProps } from '@/features/editor/types';
 import { getImageAspectRatioClass } from '@/features/editor/utils/media-utils';
@@ -104,7 +103,6 @@ function ImageBoxEditor({
   const rootRef = useRef<HTMLDivElement>(null);
   // Controls show as soon as the block is selected; double-click is a shortcut.
   const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
 
   const activateBlock = useCallback(() => {
     selectBlock();
@@ -254,8 +252,6 @@ function ImageBoxEditor({
           ariaLabel="Image settings"
           label="Image Box"
           componentId={id}
-          onDuplicate={canDuplicate ? duplicateBlock : undefined}
-          onDelete={canDelete ? deleteBlock : undefined}
         >
           <ImageBoxBlockToolbar
             imageUrl={imageUrl}

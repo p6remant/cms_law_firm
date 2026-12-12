@@ -3,7 +3,6 @@ import { createUsePuck, type PuckContext, type SlotComponent, useGetPuck } from 
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type {
   ColumnGroupBlockProps,
@@ -125,7 +124,6 @@ function ColumnGroupEditor({
   const rootRef = useRef<HTMLDivElement>(null);
   const getPuck = useGetPuck();
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const resolvedGap = resolveGap(gap);
   const zone = `${id}:items`;
 
@@ -236,8 +234,6 @@ function ColumnGroupEditor({
         ariaLabel="Column settings"
         label="Column"
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <ColumnGroupToolbar
           widthMode={widthMode}

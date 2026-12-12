@@ -8,7 +8,6 @@ import { VideoBlockToolbar } from '@/features/editor/components/blocks/VideoBloc
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import { useVideoScrollPlay } from '@/features/editor/hooks/useVideoScrollPlay';
 import type { VideoAspectRatio, VideoAutoplay, VideoBlockProps } from '@/features/editor/types';
@@ -178,7 +177,6 @@ function VideoBlockEditor({
   const updateProps = useBlockPropsUpdater(id);
   // Controls show as soon as the block is selected; double-click is a shortcut.
   const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
 
   const activateBlock = useCallback(() => {
     selectBlock();
@@ -318,8 +316,6 @@ function VideoBlockEditor({
           ariaLabel="Video settings"
           label="Video Box"
           componentId={id}
-          onDuplicate={canDuplicate ? duplicateBlock : undefined}
-          onDelete={canDelete ? deleteBlock : undefined}
         >
           <VideoBlockToolbar
             videoUrl={videoUrl}

@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { type ComponentData, createUsePuck, useGetPuck } from '@puckeditor/core';
+import { createUsePuck, useGetPuck } from '@puckeditor/core';
 
 const usePuckSelector = createUsePuck();
 import { ColumnDividerHandles } from '@/features/editor/components/ColumnDividerHandles';
@@ -31,6 +31,12 @@ import {
   isVerticallyLockedBlock,
   resolveBlockAspectRatio,
 } from '@/features/editor/utils/resize-aspect-utils';
+import {
+  type SavedBlockPreviewStyles,
+  applyBlockPreviewStyles,
+  captureBlockPreviewStyles,
+  restoreBlockPreviewStyles,
+} from '@/features/editor/utils/resize-preview-utils';
 import { cn } from '@/lib/utils';
 
 type BlockResizeOverlayProps = {
@@ -62,8 +68,15 @@ type ResizeDragSession = {
   latestHeightPx: number;
   latestLeftPercent: number;
   hasChanged: boolean;
-  initialItem: ComponentData;
+  targetEl: HTMLElement | null;
+  savedStyles: SavedBlockPreviewStyles | null;
 };
+
+function findBlockElement(buttonEl: HTMLElement, componentId: string): HTMLElement | null {
+  return buttonEl.ownerDocument.querySelector<HTMLElement>(
+    `[data-puck-component="${CSS.escape(componentId)}"]`
+  );
+}
 
 function measureResizeContainerWidth(
   buttonEl: HTMLElement,
@@ -190,12 +203,27 @@ function measureBlockCurrentWidthPercent(
  *   3. Dragging the right edge anchors the left edge so it never moves; dragging the left edge
  *      anchors the right edge; dragging the bottom anchors the top; dragging corner anchors top-left.
  */
-export function BlockResizeOverlay({
+export function BlockResizeOverlay(props: BlockResizeOverlayProps) {
+  const [isResizeDragging, setIsResizeDragging] = useState(false);
+
+  if (!props.isSelected && !isResizeDragging) {
+    return <>{props.children}</>;
+  }
+
+  return <SelectedBlockResizeOverlay {...props} onResizeDraggingChange={setIsResizeDragging} />;
+}
+
+type SelectedBlockResizeOverlayProps = BlockResizeOverlayProps & {
+  onResizeDraggingChange: (dragging: boolean) => void;
+};
+
+function SelectedBlockResizeOverlay({
   children,
   isSelected,
   componentId,
   componentType,
-}: BlockResizeOverlayProps) {
+  onResizeDraggingChange,
+}: SelectedBlockResizeOverlayProps) {
   const getPuck = useGetPuck();
   const currentItem = usePuckSelector((state) =>
     state.getSelectorForId(componentId) ? state.getItemById(componentId) : undefined
@@ -219,9 +247,16 @@ export function BlockResizeOverlay({
 
   useEffect(() => {
     return () => {
+      if (dragSessionRef.current?.targetEl && dragSessionRef.current.savedStyles) {
+        restoreBlockPreviewStyles(
+          dragSessionRef.current.targetEl,
+          dragSessionRef.current.savedStyles
+        );
+      }
       dragSessionRef.current = null;
+      onResizeDraggingChange(false);
     };
-  }, []);
+  }, [onResizeDraggingChange]);
 
   // Cells resize even while their width comes from flex grow or fit-content:
   // the drag rebuilds the layout without those flags, so there is something to
@@ -344,6 +379,9 @@ export function BlockResizeOverlay({
       // Ignore synthetic pointer events without an active OS pointer capture.
     }
 
+    const targetEl = findBlockElement(e.currentTarget, componentId);
+    const savedStyles = targetEl ? captureBlockPreviewStyles(targetEl) : null;
+
     dragSessionRef.current = {
       kind,
       pointerId: e.pointerId,
@@ -363,9 +401,11 @@ export function BlockResizeOverlay({
       latestHeightPx: effectiveStartHeight,
       latestLeftPercent: startLeftPercent,
       hasChanged: false,
-      initialItem: liveItem,
+      targetEl,
+      savedStyles,
     };
 
+    onResizeDraggingChange(true);
     setActiveDrag({
       widthPercent: dragStartWidthPercent,
       heightPx: effectiveStartHeight,
@@ -468,8 +508,6 @@ export function BlockResizeOverlay({
       }
     }
 
-    setActiveDrag({ widthPercent: nextWidthPercent, heightPx: nextHeightPx, kind: session.kind });
-
     if (
       nextWidthPercent === session.latestWidthPercent &&
       nextHeightPx === session.latestHeightPx &&
@@ -483,24 +521,17 @@ export function BlockResizeOverlay({
     session.latestLeftPercent = nextLeftPercent;
     session.hasChanged = true;
 
-    const livePuck = getPuck();
-    const liveSelector = livePuck.getSelectorForId(componentId);
-    const liveItem = liveSelector ? livePuck.getItemById(componentId) : undefined;
-    if (!liveSelector || !liveItem) return;
+    if (session.targetEl) {
+      applyBlockPreviewStyles(session.targetEl, {
+        widthPercent: nextWidthPercent,
+        minHeightPx: nextHeightPx,
+        marginLeftPercent: nextLeftPercent,
+        heightLocked: session.heightLocked,
+        applyMargins: componentType !== 'ColumnBlock',
+      });
+    }
 
-    livePuck.dispatch({
-      type: 'replace',
-      destinationIndex: liveSelector.index,
-      destinationZone: liveSelector.zone,
-      data: buildComponentDataWithDimensions(
-        liveItem,
-        nextWidthPercent,
-        nextHeightPx,
-        session.align,
-        nextLeftPercent
-      ),
-      recordHistory: false,
-    });
+    setActiveDrag({ widthPercent: nextWidthPercent, heightPx: nextHeightPx, kind: session.kind });
   };
 
   const finishResize = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -508,7 +539,13 @@ export function BlockResizeOverlay({
     if (!session || e.pointerId !== session.pointerId) return;
 
     e.stopPropagation();
+
+    if (session.targetEl && session.savedStyles) {
+      restoreBlockPreviewStyles(session.targetEl, session.savedStyles);
+    }
+
     dragSessionRef.current = null;
+    onResizeDraggingChange(false);
     setActiveDrag(null);
 
     try {
@@ -543,14 +580,6 @@ export function BlockResizeOverlay({
           session.latestLeftPercent
         ),
         recordHistory: true,
-      });
-    } else if (session.hasChanged) {
-      livePuck.dispatch({
-        type: 'replace',
-        destinationIndex: liveSelector.index,
-        destinationZone: liveSelector.zone,
-        data: session.initialItem,
-        recordHistory: false,
       });
     }
   };

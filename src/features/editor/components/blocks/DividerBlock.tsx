@@ -4,7 +4,6 @@ import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { DividerBlockToolbar } from '@/features/editor/components/blocks/DividerBlockToolbar';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { DividerBlockProps, DividerStyle } from '@/features/editor/types';
 import {
@@ -51,7 +50,6 @@ function DividerBlockEditor({ id, layout, ...props }: Omit<DividerBlockComponent
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
 
   const resolved = resolveDividerProps(props);
 
@@ -78,8 +76,6 @@ function DividerBlockEditor({ id, layout, ...props }: Omit<DividerBlockComponent
           ariaLabel="Divider settings"
           label="Divider"
           componentId={id}
-          onDuplicate={canDuplicate ? duplicateBlock : undefined}
-          onDelete={canDelete ? deleteBlock : undefined}
         >
           <DividerBlockToolbar
             style={resolved.style}

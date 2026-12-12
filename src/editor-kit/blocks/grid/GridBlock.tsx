@@ -4,7 +4,6 @@ import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { GridBlockProps } from '@/features/editor/types';
 
@@ -51,7 +50,6 @@ function GridBlockEditor({ id, puck, layout, columns, gap }: GridBlockComponentP
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const resolvedColumns = resolveColumns(columns);
   const resolvedGap = resolveGap(gap);
 
@@ -76,8 +74,6 @@ function GridBlockEditor({ id, puck, layout, columns, gap }: GridBlockComponentP
         ariaLabel="Grid settings"
         label="Grid"
         componentId={id}
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <label className="flex items-center gap-1.5 text-[11px] text-neutral-300">
           Cols
