@@ -180,6 +180,10 @@ void describe('editor block panel', () => {
       'Expected aria-controls={contentId} on category toggle button'
     );
     assert.ok(
+      /<Drawer>[\s\S]*<Drawer\.Item[\s\S]*<\/Drawer>/.test(panelSource),
+      'Expected EditorBlockPanel to wrap Drawer.Item elements in Puck <Drawer> void dropzone'
+    );
+    assert.ok(
       /isDragDisabled=\{!getPermissions\(\{\s*type:\s*item\.name\s*\}\)\.insert\}/.test(
         panelSource
       ),
