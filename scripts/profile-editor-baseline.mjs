@@ -200,25 +200,23 @@ function auditSelectors(templateANodes) {
   );
   const blockResizeOverlayGated = Boolean(
     blockResizeOverlayOuterBody &&
-      /!\s*(?:props\.)?isSelected\b/.test(blockResizeOverlayOuterBody) &&
-      /return\s+<>\s*\{(?:props\.)?children\}\s*<\/>/.test(blockResizeOverlayOuterBody) &&
-      !/\busePuckSelector\s*\(/.test(blockResizeOverlayOuterBody) &&
-      /\bfunction\s+SelectedBlockResizeOverlay\s*\(/.test(blockResizeOverlaySource)
+    /!\s*(?:props\.)?isSelected\b/.test(blockResizeOverlayOuterBody) &&
+    /return\s+<>\s*\{(?:props\.)?children\}\s*<\/>/.test(blockResizeOverlayOuterBody) &&
+    !/\busePuckSelector\s*\(/.test(blockResizeOverlayOuterBody) &&
+    /\bfunction\s+SelectedBlockResizeOverlay\s*\(/.test(blockResizeOverlaySource)
   );
 
-  const floatingToolbarSource = readText(
-    'src/features/editor/components/FloatingBlockToolbar.tsx'
-  );
+  const floatingToolbarSource = readText('src/features/editor/components/FloatingBlockToolbar.tsx');
   const floatingToolbarOuterBody = extractFunctionBody(
     floatingToolbarSource,
     /export\s+function\s+FloatingBlockToolbar\s*\([^)]*\)/
   );
   const floatingToolbarGated = Boolean(
     floatingToolbarOuterBody &&
-      /if\s*\(\s*!\s*(?:props\.)?open\s*\)\s*\{\s*return\s+null\s*;?\s*\}/.test(
-        floatingToolbarOuterBody
-      ) &&
-      !/\buseBlockToolbarActions\s*\(/.test(floatingToolbarOuterBody)
+    /if\s*\(\s*!\s*(?:props\.)?open\s*\)\s*\{\s*return\s+null\s*;?\s*\}/.test(
+      floatingToolbarOuterBody
+    ) &&
+    !/\buseBlockToolbarActions\s*\(/.test(floatingToolbarOuterBody)
   );
 
   const allowedToolbarActionFiles = new Set([
@@ -249,9 +247,9 @@ function auditSelectors(templateANodes) {
     collectCallIdx !== -1 ? anchorIdConflictSource.slice(0, collectCallIdx) : '';
   const anchorIdConflictGated = Boolean(
     collectCallIdx !== -1 &&
-      /!\s*sanitized(?:AnchorId)?\b/.test(beforeCollectSource) &&
-      /\bisDragging\b/.test(beforeCollectSource) &&
-      /\breturn\s+0\b/.test(beforeCollectSource)
+    /!\s*sanitized(?:AnchorId)?\b/.test(beforeCollectSource) &&
+    /\bisDragging\b/.test(beforeCollectSource) &&
+    /\breturn\s+0\b/.test(beforeCollectSource)
   );
 
   const unselectedPerBlockSelectors = blockResizeOverlayGated
