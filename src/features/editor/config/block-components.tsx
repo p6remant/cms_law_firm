@@ -799,7 +799,7 @@ export const blockComponents: PuckConfig['components'] = {
       },
       letterSpacingPx: letterSpacingField,
       lineHeight: lineHeightField,
-      layout: fitContentLayoutField,
+      layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
@@ -1040,7 +1040,7 @@ export const blockComponents: PuckConfig['components'] = {
       fontWeight: fontWeightField,
       letterSpacingPx: letterSpacingField,
       lineHeight: lineHeightField,
-      layout: fitContentLayoutField,
+      layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
@@ -1828,6 +1828,7 @@ export const blockComponents: PuckConfig['components'] = {
     label: 'Logo',
     fields: {
       text: { type: 'text', label: 'Text' },
+      textColor: textColorField,
       imageUrl: createMediaUploadField({ label: 'Logo image', mediaType: 'image' }),
       alt: { type: 'text', label: 'Image alt text' },
       href: { type: 'text', label: 'Link URL / Anchor', placeholder: '/, #home, https://...' },
@@ -1855,7 +1856,8 @@ export const blockComponents: PuckConfig['components'] = {
           </>
         }
         appearance={
-          <StyleGroup label="Size" id="logo-size">
+          <StyleGroup label="Style" id="logo-style">
+            {fields.textColor}
             {fields.heightPx}
           </StyleGroup>
         }

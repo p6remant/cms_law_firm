@@ -37,6 +37,7 @@ function logoTarget(target: string): '_blank' | undefined {
 
 type LogoSurfaceProps = {
   text: string;
+  textColor?: string;
   imageUrl: string;
   alt: string;
   href: string;
@@ -53,6 +54,7 @@ type LogoSurfaceProps = {
  */
 function LogoSurface({
   text,
+  textColor,
   imageUrl,
   alt,
   href,
@@ -62,6 +64,7 @@ function LogoSurface({
 }: LogoSurfaceProps) {
   const height = resolveHeightPx(heightPx);
   const src = toDisplayMediaUrl(imageUrl);
+  const resolvedTextColor = typeof textColor === 'string' ? textColor.trim() : '';
 
   const content = (
     <>
@@ -74,7 +77,12 @@ function LogoSurface({
         />
       ) : null}
       {text || textContent ? (
-        <span className="text-sm font-semibold text-slate-900">{textContent ?? text}</span>
+        <span
+          style={resolvedTextColor ? { color: resolvedTextColor } : undefined}
+          className={cn('text-sm font-semibold', !resolvedTextColor && 'text-slate-900')}
+        >
+          {textContent ?? text}
+        </span>
       ) : null}
     </>
   );
@@ -103,6 +111,7 @@ function LogoBlockPublic(props: LogoBlockProps) {
     <BlockLayout layout={props.layout}>
       <LogoSurface
         text={props.text}
+        textColor={props.textColor}
         imageUrl={props.imageUrl}
         alt={props.alt}
         href={props.href}
@@ -116,6 +125,7 @@ function LogoBlockPublic(props: LogoBlockProps) {
 function LogoBlockEditor({
   id,
   text,
+  textColor,
   imageUrl,
   alt,
   href,
@@ -163,6 +173,7 @@ function LogoBlockEditor({
       <div ref={rootRef} className="relative inline-flex min-w-0">
         <LogoSurface
           text={text}
+          textColor={textColor}
           imageUrl={imageUrl}
           alt={alt}
           href={href}
