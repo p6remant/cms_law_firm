@@ -26,13 +26,13 @@ const SIZE_CLASS: Record<NavLinksBlockProps['size'], string> = {
   lg: 'text-base',
 };
 
-const ALIGN_CLASS: Record<NavLinksBlockProps['align'], string> = {
-  start: 'items-center justify-start',
-  center: 'items-center justify-center',
-  end: 'items-center justify-end',
+const ROW_ALIGN_CLASS: Record<NavLinksBlockProps['align'], string> = {
+  start: 'justify-start',
+  center: 'justify-center',
+  end: 'justify-end',
 };
 
-const COLUMN_ALIGN_CLASS: Record<NavLinksBlockProps['align'], string> = {
+const COL_ALIGN_CLASS: Record<NavLinksBlockProps['align'], string> = {
   start: 'items-start',
   center: 'items-center',
   end: 'items-end',
@@ -58,12 +58,13 @@ function linksClass(
   props: NavLinksBlockProps,
   gap: number
 ): { className: string; style: { gap: string } } {
+  const isColumn = props.direction === 'column';
   return {
     className: cn(
-      'flex min-w-0',
-      props.direction === 'column' ? 'flex-col' : 'flex-row',
-      props.wrap && props.direction === 'row' && 'flex-wrap',
-      (props.direction === 'column' ? COLUMN_ALIGN_CLASS : ALIGN_CLASS)[props.align],
+      'flex w-full min-w-0',
+      isColumn ? 'flex-col' : 'flex-row items-center',
+      props.wrap && !isColumn && 'flex-wrap',
+      isColumn ? COL_ALIGN_CLASS[props.align] : ROW_ALIGN_CLASS[props.align],
       SIZE_CLASS[props.size]
     ),
     style: { gap: `${String(gap)}px` },
@@ -122,7 +123,7 @@ function NavLinksPublic(props: NavLinksBlockProps) {
 
   return (
     <BlockLayout layout={props.layout}>
-      <nav aria-label={resolveLabel(props.ariaLabel)}>
+      <nav aria-label={resolveLabel(props.ariaLabel)} className="w-full">
         <ul className={resolved.className} style={resolved.style}>
           {items.map((item, index) => (
             <li key={`${item.label}-${String(index)}`}>
@@ -193,7 +194,7 @@ function NavLinksEditor({
     <>
       <div ref={rootRef}>
         <BlockLayout layout={layout}>
-          <nav aria-label={resolveLabel(ariaLabel)}>
+          <nav aria-label={resolveLabel(ariaLabel)} className="w-full">
             <ul className={resolved.className} style={resolved.style}>
               {resolvedItems.map((item, index) => (
                 <li key={`${item.label}-${String(index)}`}>

@@ -98,7 +98,7 @@ void describe('basic button block', () => {
 
   void it('composes the variant, size, and radius classes', () => {
     const classes = resolveButtonClasses({ variant: 'outline', size: 'lg', borderRadius: 'pill' });
-    assert.match(classes, /border-\[var\(--btn-line\)\]/);
+    assert.match(classes, /border-(?:\[var\(--btn-line\)\]|\(--btn-line\))/);
     assert.match(classes, /min-h-12/);
     assert.match(classes, /rounded-full/);
   });
