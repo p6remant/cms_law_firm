@@ -31,7 +31,7 @@ function findDropZone(target: EventTarget | null): HTMLElement | null {
   return (target as Element).closest<HTMLElement>('[data-puck-dropzone]');
 }
 
-function insertMediaBlock(
+export function insertMediaBlock(
   getPuck: ReturnType<typeof useGetPuck>,
   payload: MediaDragPayload,
   zone: string,
@@ -51,6 +51,8 @@ function insertMediaBlock(
 
   // Puck's insert uses `defaultProps` only, so the media is applied by replacing
   // the node we just created with the same id in the same history entry.
+  // Passing `ui.itemSelector` on `replace` selects the new block (opening its
+  // toolbar) in the same update, avoiding a separate trailing `setUi` dispatch.
   puck.dispatch({
     type: 'insert',
     componentType,
@@ -63,10 +65,9 @@ function insertMediaBlock(
     destinationZone: zone,
     destinationIndex: index,
     data: { type: componentType, props: { ...defaults, ...mediaProps, id } },
+    ui: { itemSelector: { zone, index } },
     recordHistory: false,
   });
-  // Selecting it opens the new block's toolbar (the toolbars follow selection).
-  puck.dispatch({ type: 'setUi', ui: { itemSelector: { zone, index } }, recordHistory: false });
 }
 
 /**
@@ -92,10 +93,17 @@ export function MediaDropLayer({ document }: { document?: Document | null }) {
     }
 
     let highlighted: HTMLElement | null = null;
+    let lastTarget: EventTarget | null = null;
+    let lastZone: HTMLElement | null = null;
 
     const clearHighlight = () => {
       highlighted?.classList.remove(DROP_TARGET_CLASS);
       highlighted = null;
+    };
+
+    const resetDragCache = () => {
+      lastTarget = null;
+      lastZone = null;
     };
 
     const handleDragOver = (event: DragEvent) => {
@@ -103,7 +111,10 @@ export function MediaDropLayer({ document }: { document?: Document | null }) {
         return;
       }
 
-      const zone = findDropZone(event.target);
+      const zone = event.target === lastTarget ? lastZone : findDropZone(event.target);
+      lastTarget = event.target;
+      lastZone = zone;
+
       if (!zone) {
         clearHighlight();
         return;
@@ -133,18 +144,21 @@ export function MediaDropLayer({ document }: { document?: Document | null }) {
       }
 
       clearHighlight();
+      resetDragCache();
     };
 
     // A drag cancelled outside the canvas (Escape, drop on the sidebar) never
     // reaches the drop handler, so the outline is cleared here too.
     const handleDragEnd = () => {
       clearHighlight();
+      resetDragCache();
     };
 
     const handleDrop = (event: DragEvent) => {
       const payload = readMediaDragPayload(event.dataTransfer);
       const zone = findDropZone(event.target);
       clearHighlight();
+      resetDragCache();
 
       if (!payload || !zone) {
         return;
@@ -200,6 +214,7 @@ export function MediaDropLayer({ document }: { document?: Document | null }) {
 
     return () => {
       clearHighlight();
+      resetDragCache();
       for (const cleanup of cleanups) {
         cleanup();
       }
