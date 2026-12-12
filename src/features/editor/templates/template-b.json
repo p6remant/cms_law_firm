@@ -8964,7 +8964,12 @@
                   "widthPercent": 100,
                   "align": "left"
                 },
-                "id": "b-FaqList-308"
+                "id": "b-FaqList-308",
+                "titleColor": "#ffffff",
+                "bodyColor": "#c4c4c4",
+                "iconColor": "#b5966d",
+                "numberColor": "#b5966d",
+                "dividerColor": "rgba(255,255,255,0.18)"
               }
             }
           ],
