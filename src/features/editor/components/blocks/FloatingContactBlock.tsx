@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { type PuckContext } from '@puckeditor/core';
 import { EyeOff } from 'lucide-react';
@@ -129,7 +129,17 @@ function FloatingContactStack({
 }
 
 function FloatingContactPublic(props: FloatingContactProps) {
+  const hostRef = useRef<HTMLSpanElement>(null);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const resolved = resolveFloatingContactProps(props);
+
+  // Resolve the body of the document that hosts this block. Template preview
+  // portals Puck into an iframe; using the parent `document.body` would dock
+  // the FAB stack on the CMS chrome instead of inside the preview frame.
+  useLayoutEffect(() => {
+    setPortalTarget(hostRef.current?.ownerDocument.body ?? null);
+  }, []);
+
   if (resolved.hiddenOnSite) {
     return null;
   }
@@ -148,12 +158,15 @@ function FloatingContactPublic(props: FloatingContactProps) {
     </div>
   );
 
-  // Portal out of the page tree so ancestor overflow/transform cannot turn
-  // `position: fixed` into page-bottom placement.
-  if (typeof document !== 'undefined') {
-    return createPortal(stack, document.body);
-  }
-  return stack;
+  // Portal to the host document body so ancestor overflow/transform cannot
+  // turn `position: fixed` into page-bottom placement, while still docking
+  // correctly inside iframe preview documents.
+  return (
+    <>
+      <span ref={hostRef} hidden aria-hidden="true" data-cms-floating-contact-host="" />
+      {portalTarget ? createPortal(stack, portalTarget) : null}
+    </>
+  );
 }
 
 function FloatingContactEditor({ id, puck: _puck, ...props }: FloatingContactComponentProps) {
@@ -214,10 +227,11 @@ function FloatingContactEditor({ id, puck: _puck, ...props }: FloatingContactCom
 
 /**
  * Fixed bottom-right messaging FAB stack. Docks to the viewport via fixed
- * placement on the block root (and a document.body portal on the public path).
+ * placement on the block root (and an ownerDocument.body portal on the public
+ * path, so iframe template previews keep the stack inside the preview frame).
  */
 export function FloatingContactBlock(props: FloatingContactComponentProps) {
-  if (!props.puck?.isEditing) {
+  if (!props.puck.isEditing) {
     return <FloatingContactPublic {...props} />;
   }
   return <FloatingContactEditor {...props} />;
