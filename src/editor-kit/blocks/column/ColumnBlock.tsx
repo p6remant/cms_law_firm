@@ -27,6 +27,7 @@ const ITEMS_CLASS: Record<ColumnsAlignItems, string> = {
   center: 'items-center',
   end: 'items-end',
   stretch: 'items-stretch',
+  between: 'items-stretch',
 };
 
 const JUSTIFY_CLASS: Record<ColumnsAlignItems, string> = {
@@ -34,6 +35,7 @@ const JUSTIFY_CLASS: Record<ColumnsAlignItems, string> = {
   center: 'justify-center',
   end: 'justify-end',
   stretch: 'justify-start',
+  between: 'justify-between',
 };
 
 /** Positioned so the content paints above the background layers. */
@@ -53,7 +55,11 @@ function resolveGap(gap: unknown): number {
 }
 
 function resolveAlign(value: unknown): ColumnsAlignItems {
-  return value === 'start' || value === 'center' || value === 'end' || value === 'stretch'
+  return value === 'start' ||
+    value === 'center' ||
+    value === 'end' ||
+    value === 'stretch' ||
+    value === 'between'
     ? value
     : 'stretch';
 }

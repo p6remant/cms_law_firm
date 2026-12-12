@@ -44,6 +44,7 @@ const ALIGN_CLASS: Record<ColumnsAlignItems, string> = {
   center: 'items-center',
   end: 'items-end',
   stretch: 'items-stretch',
+  between: 'items-stretch',
 };
 
 function resolveGap(gap: unknown): number {
