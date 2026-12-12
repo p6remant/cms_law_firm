@@ -4,7 +4,6 @@ import { FieldTab, type ArrayField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { BlockWidthWrapper } from '@/features/editor/components/BlockWidthWrapper';
 import { blockComponents, sectionComponentConfig } from '@/features/editor/config/block-components';
-import { Contact1 } from '@/features/editor/components/contact';
 import {
   ClientPartnerBlock,
   HeaderBlock,
@@ -37,9 +36,7 @@ import { InlineTextBlock } from '@/features/editor/components/InlineTextBlock';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { createRepeaterField } from '@/features/editor/config/repeater-field';
 import { TemplateNodeView } from '@/features/editor/components/TemplateNodeRenderer';
-import { Footer2, FooterSimple } from '@/features/editor/components/footer';
 import { MapBlock } from '@/features/editor/components/MapBlock';
-import { Stats1, Stats2 } from '@/features/editor/components/stats';
 import { isAspectRatioLocked, withoutMinHeight } from '@/features/editor/utils/resize-aspect-utils';
 import {
   DEFAULT_PAGE_CONTENT_WIDTH,
@@ -73,15 +70,11 @@ import {
 import { createMediaUploadField } from '@/features/editor/config/media-field';
 import {
   type CmsEditorComponentProps,
-  type FooterColumn,
-  type FooterLinkItem,
   type HeroSlideItem,
   type LayoutFieldProps,
   type NavItem,
   type PuckConfig,
   type PuckPageData,
-  type SocialLinkItem,
-  type StatItem,
   type TemplateArticleItem,
   type TemplateCaseStudyItem,
   type TemplateFAQCategory,
@@ -94,8 +87,10 @@ import {
   type TemplateTestimonialItem,
 } from '@/features/editor/types';
 import { DEFAULT_PAGE_DATA } from '../utils/editor-storage';
-import { DEFAULT_FOOTER_2_DATA, DEFAULT_FOOTER_SIMPLE_DATA } from '../utils/footer-utils';
-import { DEFAULT_STATS1_DATA, DEFAULT_STATS2_DATA } from '../utils/stats-utils';
+import { FOOTER_SIMPLE_PRESET } from '@/editor-kit/blocks/footer/footer-simple-preset';
+import { FOOTER_2_PRESET } from '@/editor-kit/blocks/footer/footer2-preset';
+import { STATS1_PRESET } from '@/editor-kit/blocks/stats/stats1-preset';
+import { STATS2_PRESET } from '@/editor-kit/blocks/stats/stats2-preset';
 import { FEATURE1_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature1-preset';
 import { FEATURE2_DEFAULT_PROPS } from '@/editor-kit/blocks/feature/feature2-preset';
 import { FAQ1_DEFAULT_PROPS } from '@/editor-kit/blocks/faq/faq1-preset';
@@ -103,109 +98,12 @@ import { FAQ2_DEFAULT_PROPS } from '@/editor-kit/blocks/faq/faq2-preset';
 import { TEAM_DEFAULT_PROPS } from '@/editor-kit/blocks/team/team1-preset';
 import { CTA1_DEFAULT_PROPS } from '@/editor-kit/blocks/cta/cta1-preset';
 import { CTA2_DEFAULT_PROPS } from '@/editor-kit/blocks/cta/cta2-preset';
-import { DEFAULT_CONTACT1_DATA } from '../utils/contact-utils';
+import { CONTACT1_PRESET } from '@/editor-kit/blocks/contact/contact1-preset';
 import {
   MAX_BLOCK_WIDTH_PERCENT,
   clampWidthPercent,
   isTemplateHeroSliderProps,
 } from '../utils/layout-utils';
-
-const footerSocialLinksField: ArrayField<SocialLinkItem[]> = {
-  type: 'array',
-  label: 'Social Icons',
-  getItemSummary: (item) => item.label || item.platform,
-  defaultItemProps: {
-    platform: 'facebook',
-    href: 'https://facebook.com',
-    label: 'Facebook',
-  },
-  arrayFields: {
-    platform: {
-      type: 'select',
-      label: 'Platform',
-      options: SOCIAL_PLATFORM_OPTIONS,
-    },
-    href: { type: 'text', label: 'Profile URL' },
-    label: { type: 'text', label: 'Accessible Label (Optional)' },
-  },
-};
-
-const footerLinkColumnsField: ArrayField<FooterColumn[]> = {
-  type: 'array',
-  label: 'Link Columns',
-  getItemSummary: (item) => item.title || 'Link Column',
-  defaultItemProps: {
-    title: 'Links',
-    links: [{ label: 'New Link', href: '#', isExternal: false }],
-  },
-  arrayFields: {
-    title: { type: 'text', label: 'Column Title (Optional)' },
-    links: {
-      type: 'array',
-      label: 'Links',
-      getItemSummary: (item) => item.label || 'Link',
-      defaultItemProps: {
-        label: 'New Link',
-        href: '#',
-        isExternal: false,
-      },
-      arrayFields: {
-        label: { type: 'text', label: 'Link Label' },
-        href: { type: 'text', label: 'URL / Path' },
-        isExternal: {
-          type: 'radio',
-          label: 'Open in New Tab',
-          options: [
-            { label: 'Auto', value: false },
-            { label: 'External', value: true },
-          ],
-        },
-      },
-    },
-  },
-};
-
-const footerBottomLinksField: ArrayField<FooterLinkItem[]> = {
-  type: 'array',
-  label: 'Bottom Bar Links',
-  getItemSummary: (item) => item.label || 'Link',
-  defaultItemProps: {
-    label: 'Link',
-    href: '#',
-    isExternal: false,
-  },
-  arrayFields: {
-    label: { type: 'text', label: 'Link Label' },
-    href: { type: 'text', label: 'URL / Path' },
-    isExternal: {
-      type: 'radio',
-      label: 'Open in New Tab',
-      options: [
-        { label: 'Auto', value: false },
-        { label: 'External', value: true },
-      ],
-    },
-  },
-};
-
-const statItemsField: CustomField<StatItem[]> = createRepeaterField<StatItem>({
-  label: 'Metrics',
-  defaultItem: {
-    value: '95%',
-    label: 'New Metric',
-    description: 'Brief supporting context for this figure.',
-  },
-  getSummary: (item) =>
-    item.value && item.label
-      ? `${item.value} — ${item.label}`
-      : item.label || item.value || 'Metric',
-  addLabel: 'Add metric',
-  fields: [
-    { type: 'text', key: 'value', label: 'Metric Value' },
-    { type: 'text', key: 'label', label: 'Metric Label' },
-    { type: 'textarea', key: 'description', label: 'Supporting Note (Optional)' },
-  ],
-});
 
 const headerNavItemsField: CustomField<NavItem[]> = createRepeaterField<NavItem>({
   label: 'Navigation Links',
@@ -1558,139 +1456,17 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   FooterSimple: {
+    ...sectionComponentConfig,
     label: 'Footer Simple',
-    fields: {
-      logoText: { type: 'text', label: 'Logo Text' },
-      logoUrl: { type: 'text', label: 'Logo URL' },
-      brandSubtitle: { type: 'text', label: 'Tagline' },
-      description: { type: 'textarea', label: 'Description' },
-      socialLinks: footerSocialLinksField,
-      contactTitle: { type: 'text', label: 'Contact Heading' },
-      address: { type: 'textarea', label: 'Address' },
-      phone: { type: 'text', label: 'Phone' },
-      email: { type: 'text', label: 'Email' },
-      linkColumns: footerLinkColumnsField,
-      copyrightNotice: { type: 'text', label: 'Copyright' },
-      bottomLinks: footerBottomLinksField,
-      theme: {
-        type: 'radio',
-        label: 'Theme',
-        options: MAP_THEME_OPTIONS,
-      },
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.logoText}
-            {fields.logoUrl}
-            {fields.brandSubtitle}
-            {fields.description}
-            {fields.socialLinks}
-            {fields.contactTitle}
-            {fields.address}
-            {fields.phone}
-            {fields.email}
-            {fields.linkColumns}
-            {fields.copyrightNotice}
-            {fields.bottomLinks}
-          </>
-        }
-        appearance={<>{fields.theme}</>}
-      />
-    ),
-    defaultProps: DEFAULT_FOOTER_SIMPLE_DATA,
-    render: (props) => <FooterSimple {...props} />,
+    defaultProps: FOOTER_SIMPLE_PRESET,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Footer Simple" />,
   },
 
   Footer2: {
+    ...sectionComponentConfig,
     label: 'Footer Newsletter',
-    fields: {
-      logoText: { type: 'text', label: 'Logo Text' },
-      logoUrl: { type: 'text', label: 'Logo URL' },
-      brandSubtitle: { type: 'text', label: 'Tagline' },
-      description: { type: 'textarea', label: 'Description' },
-      newsletterHeading: { type: 'text', label: 'Newsletter Heading' },
-      newsletterDescription: { type: 'textarea', label: 'Newsletter Description' },
-      newsletterPlaceholder: { type: 'text', label: 'Email Placeholder' },
-      newsletterButtonText: { type: 'text', label: 'Button Label' },
-      ...createFormButtonActionFields(),
-      linkColumns: footerLinkColumnsField,
-      contactTitle: { type: 'text', label: 'Contact Heading' },
-      address: { type: 'textarea', label: 'Address' },
-      phone: { type: 'text', label: 'Phone' },
-      email: { type: 'text', label: 'Email' },
-      socialLinks: footerSocialLinksField,
-      copyrightNotice: { type: 'text', label: 'Copyright' },
-      bottomLinks: footerBottomLinksField,
-      theme: {
-        type: 'radio',
-        label: 'Theme',
-        options: MAP_THEME_OPTIONS,
-      },
-      showNewsletter: {
-        type: 'radio',
-        label: 'Newsletter Strip',
-        options: [
-          { label: 'Show', value: true },
-          { label: 'Hide', value: false },
-        ],
-      },
-      showBackToTop: {
-        type: 'radio',
-        label: 'Back to Top',
-        options: [
-          { label: 'Show', value: true },
-          { label: 'Hide', value: false },
-        ],
-      },
-      layout: layoutField,
-    },
-    resolveFields: (data, { fields }) =>
-      resolveFormButtonActionFields(
-        fields,
-        data.props.submitMode,
-        data.props.showNewsletter !== false
-      ),
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.logoText}
-            {fields.logoUrl}
-            {fields.brandSubtitle}
-            {fields.description}
-            {fields.newsletterHeading}
-            {fields.newsletterDescription}
-            {fields.newsletterPlaceholder}
-            {fields.newsletterButtonText}
-            {fields.submitMode}
-            {fields.actionType}
-            {fields.redirectUrl}
-            {fields.linkColumns}
-            {fields.contactTitle}
-            {fields.address}
-            {fields.phone}
-            {fields.email}
-            {fields.socialLinks}
-            {fields.copyrightNotice}
-            {fields.bottomLinks}
-          </>
-        }
-        appearance={
-          <>
-            {fields.theme}
-            {fields.showNewsletter}
-            {fields.showBackToTop}
-          </>
-        }
-      />
-    ),
-    defaultProps: DEFAULT_FOOTER_2_DATA,
-    render: (props) => <Footer2 {...props} />,
+    defaultProps: FOOTER_2_PRESET,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Footer Newsletter" />,
   },
 
   CTA1: {
@@ -1722,31 +1498,17 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   Stats1: {
+    ...sectionComponentConfig,
     label: 'Stats Strip',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      items: statItemsField,
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs layout={fields.layout} content={fields.items} appearance={<>{fields.theme}</>} />
-    ),
-    defaultProps: DEFAULT_STATS1_DATA,
-    render: (props) => <Stats1 {...props} />,
+    defaultProps: STATS1_PRESET,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Stats Strip" />,
   },
 
   Stats2: {
+    ...sectionComponentConfig,
     label: 'Stats Cards',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      items: statItemsField,
-      layout: layoutField,
-    },
-    renderFields: ({ fields }) => (
-      <FieldTabs layout={fields.layout} content={fields.items} appearance={<>{fields.theme}</>} />
-    ),
-    defaultProps: DEFAULT_STATS2_DATA,
-    render: (props) => <Stats2 {...props} />,
+    defaultProps: STATS2_PRESET,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Stats Cards" />,
   },
 
   Feature1: {
@@ -1764,49 +1526,10 @@ const puckComponents: PuckConfig['components'] = {
   },
 
   Contact1: {
+    ...sectionComponentConfig,
     label: 'Contact Form',
-    fields: {
-      theme: { type: 'radio', label: 'Theme', options: MAP_THEME_OPTIONS },
-      eyebrow: { type: 'text', label: 'Eyebrow' },
-      heading: { type: 'text', label: 'Heading' },
-      description: { type: 'textarea', label: 'Description' },
-      nameLabel: { type: 'text', label: 'Name Label' },
-      emailLabel: { type: 'text', label: 'Email Label' },
-      subjectLabel: { type: 'text', label: 'Subject Label (Optional)' },
-      messageLabel: { type: 'text', label: 'Message Label' },
-      submitLabel: { type: 'text', label: 'Submit Label' },
-      ...createFormButtonActionFields(),
-      successMessage: { type: 'textarea', label: 'Success Message' },
-      errorMessage: { type: 'textarea', label: 'Error Message' },
-      layout: layoutField,
-    },
-    resolveFields: (data, { fields }) =>
-      resolveFormButtonActionFields(fields, data.props.submitMode),
-    renderFields: ({ fields }) => (
-      <FieldTabs
-        layout={fields.layout}
-        content={
-          <>
-            {fields.eyebrow}
-            {fields.heading}
-            {fields.description}
-            {fields.nameLabel}
-            {fields.emailLabel}
-            {fields.subjectLabel}
-            {fields.messageLabel}
-            {fields.submitLabel}
-            {fields.submitMode}
-            {fields.actionType}
-            {fields.redirectUrl}
-            {fields.successMessage}
-            {fields.errorMessage}
-          </>
-        }
-        appearance={<>{fields.theme}</>}
-      />
-    ),
-    defaultProps: DEFAULT_CONTACT1_DATA,
-    render: (props) => <Contact1 {...props} />,
+    defaultProps: CONTACT1_PRESET,
+    render: (props) => <SectionBlock {...props} toolbarLabel="Contact Form" />,
   },
 };
 

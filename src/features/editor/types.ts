@@ -187,6 +187,7 @@ export type NavLinksBlockProps = WithLayout<{
 
 export type LogoBlockProps = WithLayout<{
   text: string;
+  textColor?: string;
   imageUrl: string;
   alt: string;
   href: string;
@@ -1053,21 +1054,21 @@ export type EditorComponentProps = {
   RichText: RichTextProps;
   Button: ButtonProps;
   Map: MapProps;
-  FooterSimple: FooterSimpleProps;
-  Footer2: Footer2Props;
+  FooterSimple: SectionBlockProps;
+  Footer2: SectionBlockProps;
   CTA1: CTA1Props;
   CTA2: CTA2Props;
   FAQ1: FAQ1Props;
   FAQ2: FAQ2Props;
-  Stats1: Stats1Props;
-  Stats2: Stats2Props;
+  Stats1: SectionBlockProps;
+  Stats2: SectionBlockProps;
   Feature1: Feature1Props;
   FeatureCard: FeatureCardProps;
   FeatureCards: FeatureCardsProps;
   Feature2: Feature2Props;
   FeatureHighlight: FeatureHighlightProps;
   FeatureHighlightList: FeatureHighlightListProps;
-  Contact1: Contact1Props;
+  Contact1: SectionBlockProps;
 };
 
 export type TemplateNodeProps = {
