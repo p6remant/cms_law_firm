@@ -147,10 +147,12 @@ void describe('editor block panel', () => {
 
     assert.ok(puckCall, 'Expected the editor to render Puck');
     assert.ok(
-      /plugins=\{\[\s*editorBlockPlugin,\s*editorDesignPlugin,\s*editorMediaPlugin,\s*editorOutlinePlugin\s*\]\}/.test(
-        puckCall
-      )
+      /const\s+EDITOR_PLUGINS\s*=\s*\[\s*editorBlockPlugin,\s*editorDesignPlugin,\s*editorMediaPlugin,\s*editorOutlinePlugin,?\s*\]/.test(
+        source
+      ),
+      'Expected module-scope EDITOR_PLUGINS to list Block, Design, Media, and Outline plugins in order'
     );
+    assert.ok(/plugins=\{EDITOR_PLUGINS\}/.test(puckCall));
     assert.ok(/onChange=\{handlePuckChange\}/.test(puckCall));
   });
 });

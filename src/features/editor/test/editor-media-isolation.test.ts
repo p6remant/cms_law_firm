@@ -34,7 +34,12 @@ void describe('editor media isolation', () => {
     const puckCall = source.match(/<Puck(?=\s|>)[\s\S]*?\/>/)?.[0];
 
     assert.ok(puckCall, 'Expected the editor to render Puck');
+    assert.match(
+      source,
+      /const\s+EDITOR_PLUGINS\s*=\s*\[[^\]]*editorMediaPlugin[^\]]*\]/,
+      'Expected module-scope EDITOR_PLUGINS to include editorMediaPlugin'
+    );
     assert.match(puckCall, /onChange=\{handlePuckChange\}/);
-    assert.match(puckCall, /plugins=\{\[[^\]]*editorMediaPlugin[^\]]*\]\}/);
+    assert.match(puckCall, /plugins=\{EDITOR_PLUGINS\}/);
   });
 });
