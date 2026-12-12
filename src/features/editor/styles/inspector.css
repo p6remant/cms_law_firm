@@ -191,7 +191,7 @@
 }
 
 /* Keep custom block panel Drawer full-height so dragging back to empty sidebar space cancels the drop. */
-.cms-editor [data-puck-drawer] {
+.cms-editor [aria-label='Blocks'] [data-puck-drawer] {
   min-height: 100%;
   gap: 0;
 }
