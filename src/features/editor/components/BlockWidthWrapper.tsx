@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode } from 'react';
+import { memo, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { BlockWidthAppliedContext } from '@/features/editor/components/block-width-context';
 import { type LayoutFieldProps } from '@/features/editor/types';
 import {
@@ -40,7 +40,7 @@ function toPositivePx(value: number | undefined): number {
  * Applies percentage width, horizontal alignment, and optional minHeight at the block render
  * boundary while forwarding Puck's dragRef and marking width as already applied for inner BlockLayouts.
  */
-export function BlockWidthWrapper({
+export const BlockWidthWrapper = memo(function BlockWidthWrapper({
   layout,
   fitContent = false,
   alignMode = 'margins',
@@ -51,27 +51,42 @@ export function BlockWidthWrapper({
   style: rootStyle,
   children,
 }: BlockWidthWrapperProps) {
-  const resolvedLayout =
-    fitContent && !isFitContentLayout(layout) ? { ...layout, fitContent: true } : layout;
-  const { isResized, style } = resolveBlockWidthStyle(resolvedLayout);
-  const storedMinHeightPx = clampMinHeightPx(resolvedLayout?.minHeightPx);
-  // A cell floor never shrinks a taller height the user set themselves.
-  const effectiveMinHeightPx = Math.max(storedMinHeightPx, toPositivePx(minHeightPx));
-  const heightStyle =
-    effectiveMinHeightPx > DEFAULT_BLOCK_MIN_HEIGHT_PX
-      ? { minHeight: `${String(effectiveMinHeightPx)}px` }
-      : {};
-  const widthStyle =
-    toPositivePx(minWidthPx) > 0 ? { minWidth: `${String(toPositivePx(minWidthPx))}px` } : {};
-  const alignStyle = alignMode === 'none' ? { marginLeft: undefined, marginRight: undefined } : {};
+  const { isResized, mergedStyle } = useMemo(() => {
+    const resolvedLayout =
+      fitContent && !isFitContentLayout(layout) ? { ...layout, fitContent: true } : layout;
+    const { isResized: nextIsResized, style } = resolveBlockWidthStyle(resolvedLayout);
+    const storedMinHeightPx = clampMinHeightPx(resolvedLayout?.minHeightPx);
+    // A cell floor never shrinks a taller height the user set themselves.
+    const effectiveMinHeightPx = Math.max(storedMinHeightPx, toPositivePx(minHeightPx));
+    const heightStyle =
+      effectiveMinHeightPx > DEFAULT_BLOCK_MIN_HEIGHT_PX
+        ? { minHeight: `${String(effectiveMinHeightPx)}px` }
+        : {};
+    const positiveMinWidthPx = toPositivePx(minWidthPx);
+    const widthStyle =
+      positiveMinWidthPx > 0 ? { minWidth: `${String(positiveMinWidthPx)}px` } : {};
+    const alignStyle =
+      alignMode === 'none' ? { marginLeft: undefined, marginRight: undefined } : {};
+
+    return {
+      isResized: nextIsResized,
+      mergedStyle: {
+        ...style,
+        ...alignStyle,
+        ...heightStyle,
+        ...widthStyle,
+        ...rootStyle,
+      },
+    };
+  }, [layout, fitContent, alignMode, minWidthPx, minHeightPx, rootStyle]);
 
   return (
     <div
       ref={dragRef ?? undefined}
-      style={{ ...style, ...alignStyle, ...heightStyle, ...widthStyle, ...rootStyle }}
+      style={mergedStyle}
       className={cn(!isResized && 'w-full', 'min-w-0', className)}
     >
       <BlockWidthAppliedContext.Provider value={true}>{children}</BlockWidthAppliedContext.Provider>
     </div>
   );
-}
+});

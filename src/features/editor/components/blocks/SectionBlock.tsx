@@ -7,7 +7,6 @@ import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlock
 import { SectionBlockToolbar } from '@/features/editor/components/blocks/SectionBlockToolbar';
 import { SectionVisibilityToggle } from '@/features/editor/components/blocks/SectionVisibilityToggle';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type {
   SectionBackground,
@@ -205,7 +204,6 @@ function SectionBlockEditor({
   const rootRef = useRef<HTMLElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isSelected, isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
 
   const resolved = resolveSectionProps(props);
   const resolvedAnchorId = sanitizeAnchorId(resolved.anchorId);
@@ -278,8 +276,6 @@ function SectionBlockEditor({
             }}
           />
         }
-        onDuplicate={canDuplicate ? duplicateBlock : undefined}
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         <SectionBlockToolbar
           componentId={id}

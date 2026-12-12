@@ -46,7 +46,7 @@ void describe('media API', () => {
       toDisplayMediaUrl('/media/portrait.jpg'),
       resolveMediaFileUrl('/media/portrait.jpg')
     );
-    assert.ok(toDisplayMediaUrl('/media/portrait.jpg')?.startsWith(API_BASE_URL));
+    assert.ok(toDisplayMediaUrl('/media/portrait.jpg').startsWith(API_BASE_URL));
   });
 
   void it('normalizes the total/data response and deduplicates concurrent list requests', async () => {

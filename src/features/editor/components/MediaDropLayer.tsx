@@ -1,11 +1,8 @@
 import { useEffect } from 'react';
 import { useGetPuck } from '@puckeditor/core';
+import { hasMediaDragPayload, readMediaDragPayload } from '@/features/media/drag';
 import {
-  hasMediaDragPayload,
-  readMediaDragPayload,
-  type MediaDragPayload,
-} from '@/features/media/drag';
-import {
+  insertMediaBlock,
   resolveDropAxis,
   resolveDropIndex,
   type DropRect,
@@ -13,11 +10,6 @@ import {
 
 /** Applied to the slot under the pointer while a media card is being dragged. */
 const DROP_TARGET_CLASS = 'cms-media-drop-target';
-
-const MEDIA_COMPONENT = {
-  image: 'ImageBoxBlock',
-  video: 'VideoUpload',
-} as const;
 
 function toDropRect(rect: DOMRect): DropRect {
   return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
@@ -29,44 +21,6 @@ function findDropZone(target: EventTarget | null): HTMLElement | null {
   }
 
   return (target as Element).closest<HTMLElement>('[data-puck-dropzone]');
-}
-
-function insertMediaBlock(
-  getPuck: ReturnType<typeof useGetPuck>,
-  payload: MediaDragPayload,
-  zone: string,
-  index: number
-): void {
-  const puck = getPuck();
-  const componentType = MEDIA_COMPONENT[payload.kind];
-  const defaults = (puck.config.components[componentType]?.defaultProps ?? {}) as Record<
-    string,
-    unknown
-  >;
-  const id = `${componentType}-${globalThis.crypto.randomUUID().slice(0, 8)}`;
-  const mediaProps =
-    payload.kind === 'video'
-      ? { videoUrl: payload.url }
-      : { imageUrl: payload.url, alt: payload.name };
-
-  // Puck's insert uses `defaultProps` only, so the media is applied by replacing
-  // the node we just created with the same id in the same history entry.
-  puck.dispatch({
-    type: 'insert',
-    componentType,
-    destinationZone: zone,
-    destinationIndex: index,
-    id,
-  });
-  puck.dispatch({
-    type: 'replace',
-    destinationZone: zone,
-    destinationIndex: index,
-    data: { type: componentType, props: { ...defaults, ...mediaProps, id } },
-    recordHistory: false,
-  });
-  // Selecting it opens the new block's toolbar (the toolbars follow selection).
-  puck.dispatch({ type: 'setUi', ui: { itemSelector: { zone, index } }, recordHistory: false });
 }
 
 /**
@@ -92,10 +46,17 @@ export function MediaDropLayer({ document }: { document?: Document | null }) {
     }
 
     let highlighted: HTMLElement | null = null;
+    let lastTarget: EventTarget | null = null;
+    let lastZone: HTMLElement | null = null;
 
     const clearHighlight = () => {
       highlighted?.classList.remove(DROP_TARGET_CLASS);
       highlighted = null;
+    };
+
+    const resetDragCache = () => {
+      lastTarget = null;
+      lastZone = null;
     };
 
     const handleDragOver = (event: DragEvent) => {
@@ -103,7 +64,10 @@ export function MediaDropLayer({ document }: { document?: Document | null }) {
         return;
       }
 
-      const zone = findDropZone(event.target);
+      const zone = event.target === lastTarget ? lastZone : findDropZone(event.target);
+      lastTarget = event.target;
+      lastZone = zone;
+
       if (!zone) {
         clearHighlight();
         return;
@@ -133,18 +97,21 @@ export function MediaDropLayer({ document }: { document?: Document | null }) {
       }
 
       clearHighlight();
+      resetDragCache();
     };
 
     // A drag cancelled outside the canvas (Escape, drop on the sidebar) never
     // reaches the drop handler, so the outline is cleared here too.
     const handleDragEnd = () => {
       clearHighlight();
+      resetDragCache();
     };
 
     const handleDrop = (event: DragEvent) => {
       const payload = readMediaDragPayload(event.dataTransfer);
       const zone = findDropZone(event.target);
       clearHighlight();
+      resetDragCache();
 
       if (!payload || !zone) {
         return;
@@ -200,6 +167,7 @@ export function MediaDropLayer({ document }: { document?: Document | null }) {
 
     return () => {
       clearHighlight();
+      resetDragCache();
       for (const cleanup of cleanups) {
         cleanup();
       }

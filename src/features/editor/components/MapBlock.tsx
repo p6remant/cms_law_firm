@@ -11,7 +11,6 @@ import { getMapContainerClass } from '@/features/editor/config/field-options';
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useBlockDoubleClick } from '@/features/editor/hooks/useBlockDoubleClick';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { MapAspectRatio, MapProps } from '@/features/editor/types';
 import { clampMinHeightPx } from '@/features/editor/utils/layout-utils';
@@ -105,7 +104,6 @@ function MapBlockEditor({
   const updateProps = useBlockPropsUpdater(id);
   // Controls show as soon as the block is selected; double-click is a shortcut.
   const { isToolbarOpen, closeToolbar, openToolbar, selectBlock } = useSelectedBlockToolbar(id);
-  const { canDuplicate, canDelete, duplicateBlock, deleteBlock } = useBlockToolbarActions(id);
   const [isLocationOpen, setIsLocationOpen] = useState(false);
   const [wasToolbarOpen, setWasToolbarOpen] = useState(isToolbarOpen);
 
@@ -206,8 +204,6 @@ function MapBlockEditor({
           ariaLabel="Map settings"
           label="Map"
           componentId={id}
-          onDuplicate={canDuplicate ? duplicateBlock : undefined}
-          onDelete={canDelete ? deleteBlock : undefined}
         >
           <MapBlockToolbar
             locationMode={locationMode}

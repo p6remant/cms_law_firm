@@ -1,8 +1,52 @@
 import { useCallback, useState } from 'react';
 import { createUsePuck, useGetPuck } from '@puckeditor/core';
-import { isSameItemSelector } from '@/features/editor/utils/selection-utils';
+import { isSameItemSelector, type ItemSelectorLike } from '@/features/editor/utils/selection-utils';
 
 const usePuckSelector = createUsePuck();
+
+/**
+ * Encodes a block's selection + drag state as a single primitive so unselected
+ * blocks return `0` regardless of `state.appState.ui.isDragging` transitions:
+ * - `0`: unselected
+ * - `1`: selected while dragging
+ * - `2`: selected and idle
+ */
+export type BlockToolbarSelectionMode = 0 | 1 | 2;
+
+export function selectBlockToolbarMode(
+  state: {
+    appState: { ui: { itemSelector?: ItemSelectorLike; isDragging?: boolean } };
+    getSelectorForId: (id: string) => ItemSelectorLike;
+  },
+  componentId: string
+): BlockToolbarSelectionMode {
+  if (!isSameItemSelector(state.appState.ui.itemSelector, state.getSelectorForId(componentId))) {
+    return 0;
+  }
+
+  return state.appState.ui.isDragging ? 1 : 2;
+}
+
+/**
+ * Returns a stable callback that selects `componentId` without recording
+ * history, using only `useGetPuck()` with zero store selector subscriptions.
+ */
+export function useSelectBlock(componentId: string): () => void {
+  const getPuck = useGetPuck();
+
+  return useCallback(() => {
+    const livePuck = getPuck();
+    const liveSelector = livePuck.getSelectorForId(componentId);
+    if (!liveSelector) return;
+    if (isSameItemSelector(livePuck.appState.ui.itemSelector, liveSelector)) return;
+
+    livePuck.dispatch({
+      type: 'setUi',
+      ui: { itemSelector: liveSelector },
+      recordHistory: false,
+    });
+  }, [componentId, getPuck]);
+}
 
 /**
  * Tracks whether an editor block is the selected node and derives its floating
@@ -11,11 +55,9 @@ const usePuckSelector = createUsePuck();
  * hidden until the block is selected or clicked again.
  */
 export function useSelectedBlockToolbar(componentId: string) {
-  const getPuck = useGetPuck();
-  const isSelected = usePuckSelector((state) =>
-    isSameItemSelector(state.appState.ui.itemSelector, state.getSelectorForId(componentId))
-  );
-  const isDragging = usePuckSelector((state) => state.appState.ui.isDragging);
+  const selectionMode = usePuckSelector((state) => selectBlockToolbarMode(state, componentId));
+  const isSelected = selectionMode !== 0;
+  const isDraggingSelected = selectionMode === 1;
   const [isDismissed, setIsDismissed] = useState(false);
   const [wasSelected, setWasSelected] = useState(isSelected);
 
@@ -29,19 +71,7 @@ export function useSelectedBlockToolbar(componentId: string) {
     }
   }
 
-  /** Selects this block without recording history, if it is not selected yet. */
-  const selectBlock = useCallback(() => {
-    const livePuck = getPuck();
-    const liveSelector = livePuck.getSelectorForId(componentId);
-    if (!liveSelector) return;
-    if (isSameItemSelector(livePuck.appState.ui.itemSelector, liveSelector)) return;
-
-    livePuck.dispatch({
-      type: 'setUi',
-      ui: { itemSelector: liveSelector },
-      recordHistory: false,
-    });
-  }, [componentId, getPuck]);
+  const selectBlock = useSelectBlock(componentId);
 
   const closeToolbar = useCallback(() => {
     setIsDismissed(true);
@@ -52,7 +82,7 @@ export function useSelectedBlockToolbar(componentId: string) {
   }, []);
 
   return {
-    isToolbarOpen: isSelected && !isDismissed && !isDragging,
+    isToolbarOpen: isSelected && !isDismissed && !isDraggingSelected,
     isSelected,
     selectBlock,
     closeToolbar,
