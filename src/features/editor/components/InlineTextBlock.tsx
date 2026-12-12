@@ -15,7 +15,7 @@ import { InlineTextToolbar, type LinkTarget } from '@/features/editor/components
 import { getTextAlignClass } from '@/features/editor/config/field-options';
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useFloatingToolbarPosition } from '@/features/editor/hooks/useFloatingToolbarPosition';
-import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
+import { useSelectBlock } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { LinkBlockProps, TextAlign, TextProps } from '@/features/editor/types';
 import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
 import { resolveBlockAlignment } from '@/features/editor/utils/layout-utils';
@@ -295,7 +295,7 @@ function InlineTextEditor({
   const savedRangeRef = useRef<Range | null>(null);
   const persistedContentRef = useRef(content);
   const lastRecordedContentRef = useRef(content);
-  const { selectBlock } = useSelectedBlockToolbar(id);
+  const selectBlock = useSelectBlock(id);
 
   // Keep Text/Link selected on a single click instead of letting Puck's
   // full-screen canvas toggle selection off on a repeat click.
