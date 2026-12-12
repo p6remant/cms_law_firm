@@ -58,6 +58,47 @@ type InlineTextBlockProps = TextProps & {
   anchorId?: string;
 };
 
+export const INLINE_EDITING_ANCESTOR_ATTR = 'data-cms-inline-editing';
+
+/**
+ * Toggles `data-cms-inline-editing="true"` directly on the closest ancestor
+ * Puck wrappers (`[data-puck-component]` and `[class*="_DraggableComponent_"]`)
+ * so canvas CSS can use O(1) attribute selectors instead of drag-hot `:has()`.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function syncInlineEditingAncestors(
+  rootEl: Pick<Element, 'closest'> | null,
+  active: boolean
+): () => void {
+  if (!rootEl) {
+    return () => {};
+  }
+
+  const puckComponent = rootEl.closest('[data-puck-component]');
+  const draggableComponent = rootEl.closest('[class*="_DraggableComponent_"]');
+  const targets: Element[] = [];
+  if (puckComponent) {
+    targets.push(puckComponent);
+  }
+  if (draggableComponent && draggableComponent !== puckComponent) {
+    targets.push(draggableComponent);
+  }
+
+  for (const el of targets) {
+    if (active) {
+      el.setAttribute(INLINE_EDITING_ANCESTOR_ATTR, 'true');
+    } else {
+      el.removeAttribute(INLINE_EDITING_ANCESTOR_ATTR);
+    }
+  }
+
+  return () => {
+    for (const el of targets) {
+      el.removeAttribute(INLINE_EDITING_ANCESTOR_ATTR);
+    }
+  };
+}
+
 const LINK_JUSTIFY_CLASS: Record<TextAlign, string> = {
   left: 'justify-start',
   center: 'justify-center',
@@ -602,6 +643,13 @@ function InlineTextEditor({
       }
     };
   }, [getPuck, id]);
+
+  // Mark ancestor Puck wrappers directly so index.css can match O(1) attributes
+  // instead of drag-hot :has([data-inline-text-editing='true']) selectors.
+  useEffect(() => {
+    if (!isEditingInline) return;
+    return syncInlineEditingAncestors(rootRef.current, true);
+  }, [isEditingInline]);
 
   // Focus editable element when entering inline mode, track selection, and close on outside click
   useEffect(() => {
