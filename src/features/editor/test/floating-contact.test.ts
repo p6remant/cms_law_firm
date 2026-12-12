@@ -32,7 +32,11 @@ void describe('content stacking', () => {
   void it('keeps floating contact under the sticky navbar band', () => {
     assert.equal(CONTENT_STACK.floatingContact, 40);
     assert.equal(CONTENT_STACK.navbar, 50);
-    assert.ok(CONTENT_STACK.floatingContact < CONTENT_STACK.navbar);
+    assert.equal(
+      CONTENT_STACK.navbar - CONTENT_STACK.floatingContact > 0,
+      true,
+      'Expected floating contact z-index below the sticky navbar band'
+    );
   });
 });
 
@@ -48,6 +52,14 @@ void describe('placement hoist', () => {
     assert.match(puckConfigSource, /marginLeft:\s*0/);
     assert.match(puckConfigSource, /cms-floating-contact-root/);
     assert.match(puckConfigSource, /key === 'FloatingContact'/);
+  });
+
+  void it('portals the public stack to the host ownerDocument body', () => {
+    // Template preview renders into an iframe; a hard-coded `document.body`
+    // portal would dock the FAB stack on the CMS chrome instead of the frame.
+    assert.match(floatingBlockSource, /ownerDocument\.body/);
+    assert.match(floatingBlockSource, /data-cms-floating-contact-host/);
+    assert.doesNotMatch(floatingBlockSource, /createPortal\(stack,\s*document\.body\)/);
   });
 
   void it('resolves viewport docking styles for bottom-right fixed stacks', () => {
@@ -124,7 +136,7 @@ void describe('floating contact preset', () => {
     assert.equal(FLOATING_CONTACT_PRESET.insetRight, 24);
     assert.equal(FLOATING_CONTACT_PRESET.insetBottom, 24);
     assert.equal(FLOATING_CONTACT_PRESET.zIndex, CONTENT_STACK.floatingContact);
-    assert.equal(FLOATING_CONTACT_PRESET.layout?.fitContent, true);
+    assert.equal(FLOATING_CONTACT_PRESET.layout.fitContent, true);
     assert.deepEqual(
       FLOATING_CONTACT_PRESET.items.map((item) => item.platform),
       ['whatsapp', 'messenger', 'viber']
@@ -205,13 +217,12 @@ void describe('floating contact visibility', () => {
 void describe('floating contact template seed', () => {
   for (const file of ['template-a.json', 'template-b.json'] as const) {
     void it(`seeds ${file} with a top-level FloatingContact node`, () => {
-      const raw = JSON.parse(
+      const raw: unknown = JSON.parse(
         readFileSync(resolve(cmsRootDir, `src/features/editor/templates/${file}`), 'utf8')
       );
       const template = parseEditorTemplate(raw);
       const topLevel = template.puckData.content.filter(
-        (node) =>
-          node && typeof node === 'object' && (node as { type?: string }).type === 'FloatingContact'
+        (node) => (node as { type?: string }).type === 'FloatingContact'
       );
       assert.equal(topLevel.length, 1);
       const props = (topLevel[0] as { props: Record<string, unknown> }).props;
