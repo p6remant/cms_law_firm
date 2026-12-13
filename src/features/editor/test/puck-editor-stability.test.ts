@@ -68,7 +68,27 @@ void describe('PuckEditor prop stability', () => {
       /overrides=\{EDITOR_OVERRIDES\}/.test(puckCall),
       'Expected overrides={EDITOR_OVERRIDES}'
     );
+    assert.ok(
+      /iframe=\{EDITOR_IFRAME_CONFIG\}/.test(puckCall),
+      'Expected iframe={EDITOR_IFRAME_CONFIG}'
+    );
     assert.ok(/metadata=\{puckMetadata\}/.test(puckCall), 'Expected metadata={puckMetadata}');
+    // Root virt is on; Floating Contact FABs stay mounted via canvas chrome.
+    assert.equal(
+      /^\s*_experimentalVirtualization\s*$/m.test(puckCall),
+      true,
+      'Expected _experimentalVirtualization for root canvas mount savings'
+    );
+    assert.match(
+      source,
+      /FloatingContactCanvasChrome/,
+      'Expected FloatingContactCanvasChrome so virt can unmount in-tree FC safely'
+    );
+    assert.match(
+      source,
+      /const\s+EDITOR_IFRAME_CONFIG\s*=\s*\{[\s\S]*waitForStyles:\s*false/,
+      'Expected EDITOR_IFRAME_CONFIG.waitForStyles false so canvas loader is not gated on style sync'
+    );
 
     assert.equal(
       /=\{\s*\[/.test(puckCall),

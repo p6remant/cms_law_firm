@@ -206,11 +206,36 @@ void describe('floating contact visibility', () => {
     );
   });
 
-  void it('keeps hidden stacks editable in the editor branch', () => {
+  void it('keeps hidden stacks editable via always-on canvas chrome', () => {
     const publicReturn = floatingBlockSource.indexOf('if (resolved.hiddenOnSite) {');
     const editorStart = floatingBlockSource.indexOf('function FloatingContactEditor');
+    const chromeStart = floatingBlockSource.indexOf('function FloatingContactChromeInstance');
     assert.ok(publicReturn > 0 && publicReturn < editorStart);
+    assert.ok(chromeStart > editorStart);
     assert.match(floatingBlockSource, /outline-dashed outline-amber-400/);
+    assert.match(floatingBlockSource, /data-cms-floating-contact-placeholder/);
+    assert.match(floatingBlockSource, /export function FloatingContactCanvasChrome/);
+  });
+
+  void it('keeps editor FAB buttons non-navigating so Puck can drag/select them', () => {
+    const stackStart = floatingBlockSource.indexOf('function FloatingContactStack');
+    const publicStart = floatingBlockSource.indexOf('function FloatingContactPublic');
+    assert.ok(stackStart > 0 && publicStart > stackStart);
+    const stackSource = floatingBlockSource.slice(stackStart, publicStart);
+    assert.match(stackSource, /href=\{null\}/);
+    assert.match(stackSource, /never render real anchors/);
+  });
+
+  void it('renders a zero-size placeholder in the editor tree (chrome owns FABs)', () => {
+    const html = renderToStaticMarkup(
+      createElement(FloatingContactBlock, {
+        ...FLOATING_CONTACT_PRESET,
+        id: 'fc-1',
+        puck: { isEditing: true } as never,
+      })
+    );
+    assert.match(html, /data-cms-floating-contact-placeholder/);
+    assert.doesNotMatch(html, /aria-label="WhatsApp"/);
   });
 });
 
