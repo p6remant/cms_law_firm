@@ -504,6 +504,9 @@ function renderSectionStyleFields(
         {fields.insetLeft}
         {fields.zIndex}
       </FieldGroup>
+      <FieldGroup label="Responsive" id="section-responsive" collapsible defaultExpanded={false}>
+        {fields.responsive}
+      </FieldGroup>
       <FieldGroup label="Advanced" id="section-advanced" collapsible defaultExpanded={false}>
         {fields.overflow}
         {options.includeAnchor ? fields.anchorId : null}
@@ -622,6 +625,7 @@ export const sectionComponentConfig: NonNullable<PuckConfig['components']['Secti
       ],
     },
     items: { type: 'slot', label: 'Content' },
+    responsive: createResponsiveField({ hide: true, paddingBox: true }),
     layout: sectionLayoutField,
   },
   resolveFields: (data, { fields }) => resolveSectionStyleFieldVisibility(data.props, fields),
@@ -838,11 +842,17 @@ export const blockComponents: PuckConfig['components'] = {
       },
       letterSpacingPx: letterSpacingField,
       lineHeight: lineHeightField,
+      responsive: createResponsiveField({ hide: true, direction: true, gap: true, align: true }),
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
         layout={fields.layout}
+        responsive={
+          <StyleGroup label="Responsive" id="navlinks-responsive">
+            {fields.responsive}
+          </StyleGroup>
+        }
         content={
           <>
             {fields.items}
@@ -1087,11 +1097,17 @@ export const blockComponents: PuckConfig['components'] = {
       fontWeight: fontWeightField,
       letterSpacingPx: letterSpacingField,
       lineHeight: lineHeightField,
+      responsive: createResponsiveField({ hide: true, direction: true, gap: true, align: true }),
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
         layout={fields.layout}
+        responsive={
+          <StyleGroup label="Responsive" id="navlinks-responsive">
+            {fields.responsive}
+          </StyleGroup>
+        }
         content={
           <>
             {fields.content}
