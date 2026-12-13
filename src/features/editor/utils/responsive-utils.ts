@@ -71,6 +71,13 @@ function normalizeJustify(value: unknown): 'start' | 'center' | 'end' | 'between
     : undefined;
 }
 
+function normalizeFlexAlignToJustify(value: unknown): 'start' | 'center' | 'end' | undefined {
+  if (value === 'left' || value === 'start') return 'start';
+  if (value === 'center') return 'center';
+  if (value === 'right' || value === 'end') return 'end';
+  return undefined;
+}
+
 function isPaddingBox(value: unknown): value is PaddingBoxValue {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -186,7 +193,7 @@ export function resolveFlexResponsiveProps(
       vars['--cms-gap-tablet'] = `${String(clampGapPx(tablet.gap, baseGap))}px`;
       hasOverrides = true;
     }
-    const j = normalizeJustify(tablet.justify);
+    const j = normalizeJustify(tablet.justify) ?? normalizeFlexAlignToJustify(tablet.align);
     if (j) {
       vars['--cms-justify-tablet'] = JUSTIFY_CSS_MAP[j];
       hasOverrides = true;
@@ -204,7 +211,7 @@ export function resolveFlexResponsiveProps(
       vars['--cms-gap-mobile'] = `${String(clampGapPx(mobile.gap, baseGap))}px`;
       hasOverrides = true;
     }
-    const j = normalizeJustify(mobile.justify);
+    const j = normalizeJustify(mobile.justify) ?? normalizeFlexAlignToJustify(mobile.align);
     if (j) {
       vars['--cms-justify-mobile'] = JUSTIFY_CSS_MAP[j];
       hasOverrides = true;
