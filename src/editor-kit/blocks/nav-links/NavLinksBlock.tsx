@@ -1,4 +1,5 @@
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { type PuckContext, createUsePuck, useGetPuck } from '@puckeditor/core';
 
 const usePuckSelector = createUsePuck();
@@ -176,7 +177,9 @@ function NavLinksNav({
   direction: NavLinksBlockProps['direction'];
   visibilityClass?: string;
 }) {
+  const navRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const useMobileMenu = mobileMenu === true && direction !== 'column';
   const trimmedCtaLabel = typeof mobileCtaLabel === 'string' ? mobileCtaLabel.trim() : '';
   const resolvedCtaHref =
@@ -184,8 +187,92 @@ function NavLinksNav({
       ? mobileCtaHref.trim()
       : '#contact';
 
+  useEffect(() => {
+    const doc =
+      navRef.current?.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
+    if (doc?.body) {
+      setPortalTarget(doc.body);
+    }
+  }, []);
+
+  const drawerContent = useMobileMenu ? (
+    <>
+      <div
+        aria-hidden="true"
+        onClick={() => {
+          setMenuOpen(false);
+        }}
+        className={cn(
+          'fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 ease-out lg:hidden',
+          menuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+        )}
+      />
+
+      <div
+        aria-hidden={!menuOpen}
+        className={cn(
+          'fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-white p-6 shadow-2xl transition-[transform,visibility] duration-300 ease-out lg:hidden',
+          menuOpen
+            ? 'visible translate-x-0 pointer-events-auto'
+            : 'invisible -translate-x-full pointer-events-none'
+        )}
+      >
+        <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
+          <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            Menu
+          </span>
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => {
+              setMenuOpen(false);
+            }}
+            className="inline-flex h-10 w-10 shrink-0 aspect-square items-center justify-center rounded-md border border-slate-200 p-0 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <MobileMenuIcon open />
+          </button>
+        </div>
+
+        <ul className={cn('flex flex-col items-start gap-4', sizeClass)}>
+          {items.map((item, index) => (
+            <li key={`${item.label}-mobile-${String(index)}`} className="w-full">
+              <NavLinkAnchor
+                item={item}
+                style={typography}
+                hoverColor={hoverColor}
+                onClick={() => {
+                  setMenuOpen(false);
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+
+        {trimmedCtaLabel && (
+          <div className="mt-8 border-t border-slate-100 pt-6">
+            <a
+              href={resolvedCtaHref}
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={() => {
+                setMenuOpen(false);
+              }}
+              className="inline-flex w-full items-center justify-center rounded-md bg-emerald-900 px-4 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-emerald-800"
+            >
+              {trimmedCtaLabel}
+            </a>
+          </div>
+        )}
+      </div>
+    </>
+  ) : null;
+
   return (
-    <nav aria-label={resolveLabel(ariaLabel)} className={cn('w-full', visibilityClass)}>
+    <nav
+      ref={navRef}
+      aria-label={resolveLabel(ariaLabel)}
+      className={cn('w-full', visibilityClass)}
+    >
       <ul
         className={cn(resolved.className, useMobileMenu && 'hidden lg:flex')}
         style={resolved.style}
@@ -198,7 +285,7 @@ function NavLinksNav({
       </ul>
 
       {useMobileMenu && (
-        <div className="flex items-center justify-end lg:hidden">
+        <div className="flex w-full items-center justify-end lg:hidden">
           <button
             type="button"
             aria-expanded={menuOpen}
@@ -206,78 +293,12 @@ function NavLinksNav({
             onClick={() => {
               setMenuOpen((prev) => !prev);
             }}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white/90 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+            className="ml-auto inline-flex h-10 w-10 shrink-0 aspect-square items-center justify-center rounded-md border border-slate-200 bg-white/90 p-0 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
             <MobileMenuIcon open={menuOpen} />
           </button>
 
-          <div
-            aria-hidden="true"
-            onClick={() => {
-              setMenuOpen(false);
-            }}
-            className={cn(
-              'fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 ease-out lg:hidden',
-              menuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
-            )}
-          />
-
-          <div
-            aria-hidden={!menuOpen}
-            className={cn(
-              'fixed inset-0 z-50 flex w-full flex-col bg-white p-6 shadow-2xl transition-[transform,visibility] duration-300 ease-out lg:hidden',
-              menuOpen
-                ? 'visible translate-x-0 pointer-events-auto'
-                : 'invisible -translate-x-full pointer-events-none'
-            )}
-          >
-            <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
-              <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                Menu
-              </span>
-              <button
-                type="button"
-                aria-label="Close navigation menu"
-                tabIndex={menuOpen ? 0 : -1}
-                onClick={() => {
-                  setMenuOpen(false);
-                }}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
-              >
-                <MobileMenuIcon open />
-              </button>
-            </div>
-
-            <ul className={cn('flex flex-col items-start gap-4', sizeClass)}>
-              {items.map((item, index) => (
-                <li key={`${item.label}-mobile-${String(index)}`} className="w-full">
-                  <NavLinkAnchor
-                    item={item}
-                    style={typography}
-                    hoverColor={hoverColor}
-                    onClick={() => {
-                      setMenuOpen(false);
-                    }}
-                  />
-                </li>
-              ))}
-            </ul>
-
-            {trimmedCtaLabel && (
-              <div className="mt-8 border-t border-slate-100 pt-6">
-                <a
-                  href={resolvedCtaHref}
-                  tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => {
-                    setMenuOpen(false);
-                  }}
-                  className="inline-flex w-full items-center justify-center rounded-md bg-emerald-900 px-4 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-emerald-800"
-                >
-                  {trimmedCtaLabel}
-                </a>
-              </div>
-            )}
-          </div>
+          {portalTarget ? createPortal(drawerContent, portalTarget) : drawerContent}
         </div>
       )}
     </nav>

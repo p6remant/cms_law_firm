@@ -354,8 +354,8 @@
                         "grow": true
                       },
                       "responsive": {
-                        "tablet": { "widthPercent": 20 },
-                        "mobile": { "widthPercent": 20 }
+                        "tablet": { "widthPercent": 25 },
+                        "mobile": { "widthPercent": 25 }
                       }
                     }
                   },
