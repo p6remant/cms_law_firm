@@ -233,6 +233,26 @@ void describe('website-upsert', () => {
       assert.strictEqual(getWebsiteTitle({ content: nonStringTitle }), 'Untitled');
       assert.strictEqual(getWebsiteTitle({ content: nullContent }, 'Custom Title'), 'Custom Title');
     });
+
+    void it('prefers top-level name when present and falls back to content.root.props.title', () => {
+      const titleFromName = getWebsiteTitle({
+        name: '  Top-Level Name  ',
+        content: {
+          root: { props: { title: 'Editor Title' } },
+          content: [],
+        },
+      });
+      assert.strictEqual(titleFromName, 'Top-Level Name');
+
+      const fallbackToEditor = getWebsiteTitle({
+        name: '   ',
+        content: {
+          root: { props: { title: 'Editor Title' } },
+          content: [],
+        },
+      });
+      assert.strictEqual(fallbackToEditor, 'Editor Title');
+    });
   });
 
   // -------------------------------------------------------------------------

@@ -29,6 +29,7 @@ function isWebsite(value: unknown): value is Website {
     typeof value.is_deleted === 'boolean' &&
     (value.deleted_at === null || typeof value.deleted_at === 'string') &&
     typeof value.created_at === 'string' &&
+    (!('name' in value) || value.name === null || typeof value.name === 'string') &&
     'content' in value &&
     typeof value.status === 'string' &&
     typeof value.version === 'number' &&
@@ -44,23 +45,61 @@ function normalizeWebsiteStatus(status: string): string {
   return trimmed ? trimmed.toUpperCase() : 'DRAFT';
 }
 
-function normalizeWebsitePayload<T extends { status?: string }>(
+function extractContentTitle(content: Record<string, unknown>): string | undefined {
+  const root = isRecord(content.root) ? content.root : null;
+  const props = root && isRecord(root.props) ? root.props : null;
+  if (props && typeof props.title === 'string') {
+    return props.title.trim();
+  }
+  return undefined;
+}
+
+function withContentTitle(
+  content: Record<string, unknown>,
+  title: string
+): Record<string, unknown> {
+  const existingRoot = isRecord(content.root) ? content.root : {};
+  const existingProps = isRecord(existingRoot.props) ? existingRoot.props : {};
+  if (existingProps.title === title) {
+    return content;
+  }
+  return {
+    ...content,
+    root: {
+      ...existingRoot,
+      props: {
+        ...existingProps,
+        title,
+      },
+    },
+  };
+}
+
+function normalizeWebsitePayload<T extends { name?: string; status?: string; content?: unknown }>(
   payload: T,
   defaultToDraft = false
 ): T {
+  const nextPayload: Record<string, unknown> = { ...payload };
+
   if (typeof payload.status === 'string') {
-    return {
-      ...payload,
-      status: normalizeWebsiteStatus(payload.status),
-    };
+    nextPayload.status = normalizeWebsiteStatus(payload.status);
+  } else if (defaultToDraft) {
+    nextPayload.status = 'DRAFT';
   }
-  if (defaultToDraft) {
-    return {
-      ...payload,
-      status: 'DRAFT',
-    };
+
+  const explicitName = typeof payload.name === 'string' ? payload.name.trim() : undefined;
+  const contentRecord = isRecord(payload.content) ? payload.content : null;
+  const contentTitle = contentRecord ? extractContentTitle(contentRecord) : undefined;
+  const resolvedTitle = explicitName !== undefined ? explicitName : contentTitle;
+
+  if (resolvedTitle !== undefined) {
+    nextPayload.name = resolvedTitle;
+    if (contentRecord) {
+      nextPayload.content = withContentTitle(contentRecord, resolvedTitle);
+    }
   }
-  return payload;
+
+  return nextPayload as T;
 }
 
 function parseWebsite(response: unknown): Website {
@@ -146,6 +185,10 @@ function parsePublishResponse(
         ? record.deleted_at
         : (payload.deleted_at ?? null),
     created_at: typeof record.created_at === 'string' ? record.created_at : nowIso,
+    name:
+      record.name === null || typeof record.name === 'string'
+        ? record.name
+        : (payload.name ?? null),
     content:
       'content' in record && isRecord(record.content) ? record.content : (payload.content ?? {}),
     status:
@@ -172,7 +215,7 @@ export async function publishWebsite(
     throw new Error('Website ID is required to publish a website.');
   }
 
-  const validatedPayload = publishWebsiteSchema.parse(payload);
+  const validatedPayload = normalizeWebsitePayload(publishWebsiteSchema.parse(payload));
   const response = await apiClient<unknown>(WEBSITE_ENDPOINTS.PUBLISH(trimmedId), {
     method: 'POST',
     body: JSON.stringify(validatedPayload),

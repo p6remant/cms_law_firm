@@ -98,6 +98,7 @@ void describe('useWebsites publish workflow', () => {
       });
 
       assert.deepStrictEqual(buildPublishWebsitePayload(draftSite), {
+        name: 'Sterling & Partners',
         status: 'PUBLISHED',
         content: { root: { props: { title: 'Sterling & Partners' } }, content: [] },
         version: 3,
@@ -116,6 +117,7 @@ void describe('useWebsites publish workflow', () => {
       });
 
       assert.deepStrictEqual(buildPublishWebsitePayload(archivedSite), {
+        name: 'Archived Firm',
         status: 'PUBLISHED',
         content: { root: { props: { title: 'Archived Firm' } }, content: [] },
         version: 5,
@@ -298,6 +300,7 @@ void describe('useWebsites publish workflow', () => {
       assert.strictEqual(postReq.pathname, '/api/v1.1/admin_user/website/website/site-2/publish/');
       assert.strictEqual(postReq.auth, 'Bearer test-token');
       assert.deepStrictEqual(JSON.parse(postReq.body) as unknown, {
+        name: 'New Live Firm',
         status: 'PUBLISHED',
         content: { root: { props: { title: 'New Live Firm' } }, content: [] },
         version: 4,

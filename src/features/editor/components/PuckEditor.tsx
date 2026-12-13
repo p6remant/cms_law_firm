@@ -27,6 +27,8 @@ import { getWebsite, patchWebsite, publishWebsite } from '@/features/editor/api/
 import { attachCanvasLinkNavigationGuard } from '@/features/editor/utils/canvas-link-guard';
 import { launchPreview } from '@/features/editor/utils/preview-launch';
 import {
+  buildRenamedWebsiteContent,
+  getWebsiteTitle,
   normalizeWebsiteContent,
   prepareWebsiteContentForSave,
 } from '@/features/editor/utils/website-upsert';
@@ -537,7 +539,16 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
         if (isCancelled) {
           return;
         }
-        const pageData = normalizeWebsiteContent(website.content);
+        const normalizedContent = normalizeWebsiteContent(website.content);
+        const currentContentTitle =
+          typeof normalizedContent.root.props?.title === 'string'
+            ? normalizedContent.root.props.title.trim()
+            : '';
+        const serverName = typeof website.name === 'string' ? website.name.trim() : '';
+        const pageData =
+          !currentContentTitle && serverName
+            ? buildRenamedWebsiteContent(normalizedContent, serverName)
+            : normalizedContent;
         const normalizedStatus = normalizeWebsitePublishStatus(website.status);
         websiteStatusRef.current = normalizedStatus;
         latestDataRef.current = pageData;
@@ -584,6 +595,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     const savePromise = saveQueueRef.current.then(async () => {
       try {
         const savedWebsite = await patchWebsite(websiteId, {
+          name: getWebsiteTitle({ content: contentForSave }, ''),
           content: contentForSave,
           status: websiteStatusRef.current,
         });
@@ -691,8 +703,10 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     setIsUpdatingStatus(true);
     setStatusUpdateError(null);
     try {
+      const draftContent = prepareWebsiteContentForSave(latestDataRef.current);
       const updated = await patchWebsite(websiteId, {
-        content: prepareWebsiteContentForSave(latestDataRef.current),
+        name: getWebsiteTitle({ content: draftContent }, ''),
+        content: draftContent,
         status: 'DRAFT',
       });
       const nextStatus = normalizeWebsitePublishStatus(updated.status || 'DRAFT');

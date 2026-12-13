@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Loader2 } from 'lucide-react';
 import { createWebsite } from '@/features/editor/api/website-api';
 import { DEFAULT_PAGE_DATA } from '@/features/editor/utils/editor-storage';
+import { buildRenamedWebsiteContent } from '@/features/editor/utils/website-upsert';
 
 export function CreateWebsiteRedirect() {
   const navigate = useNavigate();
@@ -21,7 +22,8 @@ export function CreateWebsiteRedirect() {
 
     try {
       const website = await createWebsite({
-        content: DEFAULT_PAGE_DATA,
+        name: 'Untitled',
+        content: buildRenamedWebsiteContent(DEFAULT_PAGE_DATA, 'Untitled'),
         status: 'DRAFT',
       });
 

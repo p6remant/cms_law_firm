@@ -39,10 +39,17 @@ export async function upsertWebsite(
 }
 
 /**
- * Safely extracts and trims `content.root.props.title` from a website object,
- * falling back to `fallback` when missing, non-string, or blank.
+ * Safely extracts and trims the website title, checking top-level `name` first
+ * and falling back to `content.root.props.title`, then `fallback` when missing or blank.
  */
-export function getWebsiteTitle(website: Pick<Website, 'content'>, fallback = 'Untitled'): string {
+export function getWebsiteTitle(
+  website: Pick<Website, 'content'> & { name?: string | null },
+  fallback = 'Untitled'
+): string {
+  if (typeof website.name === 'string' && website.name.trim().length > 0) {
+    return website.name.trim();
+  }
+
   const content: unknown = website.content;
   if (!content || typeof content !== 'object' || Array.isArray(content)) {
     return fallback;

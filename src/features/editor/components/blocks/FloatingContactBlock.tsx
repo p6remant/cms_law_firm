@@ -1,7 +1,8 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createUsePuck, type PuckContext } from '@puckeditor/core';
 import { EyeOff } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { SectionVisibilityToggle } from '@/features/editor/components/blocks/SectionVisibilityToggle';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
@@ -17,6 +18,7 @@ import type {
 import {
   FLOATING_CONTACT_BRAND,
   isExternalFloatingHref,
+  isViberFloatingHref,
   resolveFloatingContactHref,
   resolveFloatingContactPlacementStyle,
   resolveFloatingContactProps,
@@ -49,7 +51,7 @@ function MessengerIcon(): ReactNode {
 function ViberIcon(): ReactNode {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current">
-      <path d="M11.398.002C9.473.028 5.553.344 3.069 2.823.209 5.862.02 11.165.002 12.641v.032c0 4.872 3.971 9.04 9.197 9.04h.038c4.975-.002 9.04-3.965 9.04-9.04v-.032c0-1.477-.205-6.78-3.068-9.818C12.76.344 8.84.028 6.915.002h-.004zm.012 1.655c1.68.023 4.953.308 6.98 2.462 2.373 2.523 2.557 7.053 2.557 8.356 0 3.95-3.216 7.17-7.165 7.172h-.032c-3.996 0-7.336-3.286-7.336-7.172v-.026c.016-1.303.2-5.833 2.574-8.356 2.027-2.154 5.3-2.44 6.98-2.462h.442zm-2.39 3.208c-.266.01-.53.08-.766.21-.73.39-1.22 1.24-1.38 1.81-.28.99-.09 2.28.42 3.64.5 1.34 1.35 2.76 2.45 3.94 1.12 1.2 2.46 2.17 3.86 2.72.71.28 1.35.4 1.9.36.55-.04 1.14-.28 1.53-.74.29-.34.45-.75.5-1.16.03-.24.01-.47-.05-.68l-1.03-2.42c-.12-.28-.34-.5-.63-.6-.29-.1-.61-.07-.87.08l-.9.53c-.2.12-.44.14-.66.06-.22-.08-.4-.24-.5-.45-.34-.68-.7-1.55-.74-2.03-.02-.22.04-.44.17-.62.13-.18.33-.3.55-.34l1.02-.18c.31-.05.57-.26.68-.55.11-.29.06-.62-.13-.86L14.03 5.5c-.17-.22-.42-.36-.7-.39-.09-.01-.19-.01-.28 0-.2.02-.39.08-.56.18-.4.24-.75.6-.99 1.02-.12.21-.26.4-.43.56-.17.16-.37.28-.58.35-.21.07-.43.09-.65.08z" />
+      <path d="M11.4 0C9.473.028 5.333.344 3.02 2.467 1.302 4.187.696 6.7.633 9.817.57 12.933.488 18.782 6.12 20.37h.01l-.006 2.426s-.038.983.61 1.183c.783.243 1.246-.5 1.995-1.304.41-.441.976-1.088 1.404-1.584 3.868.325 6.84-.419 7.177-.527.78-.252 5.197-.819 5.913-6.678.74-6.038-.36-9.855-2.345-11.573l-.003-.003C19.86 1.298 16.342.028 11.4 0zm.322 1.883c4.178.027 7.152 1.073 7.99 1.908 1.67 1.43 2.536 4.777 1.915 9.82-.587 4.78-4.07 5.084-4.735 5.297-.28.09-2.893.74-6.18.52 0 0-2.45 2.952-3.213 3.72-.252.253-.547.345-.739.297-.273-.068-.349-.39-.346-.86l.014-2.826c-4.745-1.317-4.467-6.27-4.415-8.902.052-2.633.548-4.788 2.008-6.245 1.954-1.766 5.51-2.703 7.701-2.729zm.29 2.457a.466.466 0 0 0-.013.932c2.99.043 5.512 2.444 5.586 5.654a.466.466 0 1 0 .931-.022c-.083-3.65-2.976-6.517-6.504-6.564zm.516 1.805a.466.466 0 0 0-.023.932c2.012.063 3.438 1.565 3.53 3.635a.466.466 0 1 0 .93-.042c-.11-2.502-1.912-4.45-4.437-4.525zm.43 1.796a.466.466 0 0 0-.051.93c.882.064 1.416.652 1.466 1.552a.466.466 0 1 0 .93-.052c-.075-1.361-.983-2.326-2.345-2.43zM8.316 5.47c-.305 0-.606.103-.884.33-.502.412-1.264 1.182-1.525 1.964-.26.782.025 1.787.482 2.662.775 1.482 1.662 2.707 2.86 3.904 1.196 1.198 2.42 2.084 3.903 2.86.875.456 1.88.74 2.662.481.782-.26 1.552-1.023 1.964-1.525.454-.554.442-1.158-.038-1.588-.479-.43-1.488-1.161-2.16-1.576-.672-.415-1.337-.156-1.613.218-.275.374-.623.733-.623.733s-.456.373-1.242-.14c-.786-.513-1.745-1.448-2.257-2.234-.513-.786-.14-1.242-.14-1.242s.359-.348.733-.623c.374-.276.633-.941.218-1.613-.415-.672-1.146-1.681-1.576-2.16-.215-.24-.495-.357-.76-.357z" />
     </svg>
   );
 }
@@ -78,6 +80,16 @@ function ContactButton({
   );
   const style = { backgroundColor: brand.background };
 
+  const fallbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (fallbackTimerRef.current !== null) {
+        window.clearTimeout(fallbackTimerRef.current);
+      }
+    };
+  }, []);
+
   if (!href) {
     return (
       <span className={className} style={style} title={label} aria-label={label}>
@@ -87,6 +99,38 @@ function ContactButton({
   }
 
   const external = isExternalFloatingHref(href);
+  const isViber = isViberFloatingHref(href);
+
+  const handleClick = isViber
+    ? () => {
+        if (typeof window === 'undefined') return;
+        if (fallbackTimerRef.current !== null) {
+          window.clearTimeout(fallbackTimerRef.current);
+        }
+        const doc = document;
+        const clearFallback = () => {
+          if (fallbackTimerRef.current !== null) {
+            window.clearTimeout(fallbackTimerRef.current);
+            fallbackTimerRef.current = null;
+          }
+          window.removeEventListener('blur', clearFallback);
+          doc.removeEventListener('visibilitychange', clearFallback);
+        };
+        window.addEventListener('blur', clearFallback, { once: true });
+        doc.addEventListener('visibilitychange', clearFallback, { once: true });
+        fallbackTimerRef.current = window.setTimeout(() => {
+          window.removeEventListener('blur', clearFallback);
+          doc.removeEventListener('visibilitychange', clearFallback);
+          fallbackTimerRef.current = null;
+          if (doc.hasFocus() && doc.visibilityState === 'visible') {
+            toast.info('Viber links require the Viber app installed on your device.', {
+              toastId: 'floating-contact-viber-fallback',
+            });
+          }
+        }, 700);
+      }
+    : undefined;
+
   return (
     <a
       href={href}
@@ -94,8 +138,9 @@ function ContactButton({
       style={style}
       title={label}
       aria-label={label}
-      target={external ? '_blank' : undefined}
+      target={external ? '_blank' : isViber ? '_top' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
+      onClick={handleClick}
     >
       <Icon />
     </a>
