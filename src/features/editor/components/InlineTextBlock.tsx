@@ -18,6 +18,7 @@ import { useFloatingToolbarPosition } from '@/features/editor/hooks/useFloatingT
 import { useSelectBlock } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { LinkBlockProps, TextAlign, TextProps } from '@/features/editor/types';
 import { sanitizeAnchorId } from '@/features/editor/utils/anchor-utils';
+import { shouldActivateBlockOnClick } from '@/features/editor/utils/block-click-selection';
 import { resolveBlockAlignment } from '@/features/editor/utils/layout-utils';
 import {
   clampFontSizePx,
@@ -56,6 +57,11 @@ type InlineTextBlockProps = TextProps & {
   target?: LinkTarget;
   /** Block-level anchor destination, used by the Link block. */
   anchorId?: string;
+};
+
+type InlineTextEditorProps = Omit<InlineTextBlockProps, 'puck'> & {
+  /** Enter contentEditable immediately after a deferred dormant block arms on dblclick. */
+  startInlineEditing?: boolean;
 };
 
 export const INLINE_EDITING_ANCESTOR_ATTR = 'data-cms-inline-editing';
@@ -301,6 +307,157 @@ function resolveEventElement(target: unknown): ElementLike | null {
   return parentElement && typeof parentElement.closest === 'function' ? parentElement : null;
 }
 
+function InlineTextStaticView({
+  content,
+  size,
+  align,
+  fontSizePx,
+  fontSizeRem,
+  color,
+  fontFamily,
+  fontWeight,
+  letterSpacingPx,
+  lineHeight,
+  maxWidthPx,
+  textTransform,
+  sizePreset,
+  chip,
+  as,
+  layout,
+  toolbarVariant = 'full',
+  href,
+  target = '_self',
+  anchorId,
+}: Omit<InlineTextBlockProps, 'puck' | 'id'>) {
+  const renderState = resolvePublicTextRenderState({
+    content,
+    size,
+    fontSizePx,
+    fontSizeRem,
+    align,
+    color,
+    fontFamily,
+    fontWeight,
+    letterSpacingPx,
+    lineHeight,
+  });
+
+  const isLinkBlock = toolbarVariant === 'link';
+  const resolvedHref = isLinkBlock ? resolveHref(href) : '';
+  const resolvedAnchorId = isLinkBlock ? sanitizeAnchorId(anchorId) : '';
+  const linkTarget: LinkTarget = target === '_blank' ? '_blank' : '_self';
+  const presetClass = resolveSizePresetClass(sizePreset, fontSizePx, fontSizeRem);
+  const usesSizePreset = presetClass !== undefined;
+  const TextTag = resolveTextTag(as);
+  const displayClass = chip
+    ? CHIP_CLASS
+    : isLinkBlock
+      ? 'inline-block w-fit max-w-full'
+      : 'block w-full';
+
+  const renderProps =
+    renderState.mode === 'html'
+      ? {
+          dangerouslySetInnerHTML: {
+            __html: isLinkBlock ? stripInlineAnchorTags(renderState.html) : renderState.html,
+          },
+        }
+      : { children: renderState.text };
+
+  const style = {
+    fontSize: usesSizePreset ? undefined : `${String(renderState.fontSizePx)}px`,
+    color: renderState.color,
+    fontFamily: renderState.fontFamily,
+    fontWeight: renderState.fontWeight,
+    letterSpacing:
+      renderState.letterSpacingPx !== undefined
+        ? `${String(renderState.letterSpacingPx)}px`
+        : undefined,
+    lineHeight: renderState.lineHeight,
+    ...resolveReadabilityStyle(maxWidthPx, textTransform, renderState.align),
+  };
+
+  const className = cn(
+    'cms-inline-text text-slate-700',
+    usesSizePreset ? presetClass : 'leading-7',
+    displayClass,
+    getTextAlignClass(renderState.align)
+  );
+
+  return (
+    <BlockLayout layout={layout}>
+      {isLinkBlock && resolvedHref ? (
+        <a
+          href={resolvedHref}
+          target={linkTarget}
+          rel={linkTarget === '_blank' ? 'noopener noreferrer' : undefined}
+          style={style}
+          className={className}
+          {...renderProps}
+        />
+      ) : (
+        createElement(TextTag, {
+          id: resolvedAnchorId || undefined,
+          style,
+          className,
+          ...renderProps,
+        })
+      )}
+    </BlockLayout>
+  );
+}
+
+/**
+ * Dormant Text/Link shell: paints like the published view and only mounts the
+ * full inline editor (effects, document listeners, toolbars) after the first
+ * click. Avoids store subscriptions so unselected Text does not reintroduce
+ * per-block selector fan-out. `event.detail >= 2` arms directly into edit mode
+ * when the second click of a double-click still lands on this dormant shell.
+ */
+function DeferredInlineTextEditor(props: Omit<InlineTextBlockProps, 'puck'>) {
+  const [armed, setArmed] = useState(false);
+  const [startInlineEditing, setStartInlineEditing] = useState(false);
+  const selectBlock = useSelectBlock(props.id);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (armed) return;
+
+    const root = rootRef.current;
+    if (!root) return;
+
+    const parent = root.parentElement;
+    const hasPuckWrapper = parent?.hasAttribute('data-puck-component') ?? true;
+    const surface = parent && !hasPuckWrapper ? parent : root;
+
+    const handleClick = (event: MouseEvent) => {
+      if (!shouldActivateBlockOnClick(event.target, { activateOnInteractive: true })) return;
+      event.preventDefault();
+      event.stopPropagation();
+      selectBlock();
+      if (event.detail >= 2) {
+        setStartInlineEditing(true);
+      }
+      setArmed(true);
+    };
+
+    surface.addEventListener('click', handleClick);
+    return () => {
+      surface.removeEventListener('click', handleClick);
+    };
+  }, [armed, selectBlock]);
+
+  if (!armed) {
+    return (
+      <div ref={rootRef} className="relative">
+        <InlineTextStaticView {...props} />
+      </div>
+    );
+  }
+
+  return <InlineTextEditor {...props} startInlineEditing={startInlineEditing} />;
+}
+
 function InlineTextEditor({
   id,
   content,
@@ -324,7 +481,8 @@ function InlineTextEditor({
   href,
   target = '_self',
   anchorId,
-}: Omit<InlineTextBlockProps, 'puck'>) {
+  startInlineEditing = false,
+}: InlineTextEditorProps) {
   const isLinkBlock = toolbarVariant === 'link';
   const resolvedHref = resolveHref(href);
   const resolvedLinkTarget: LinkTarget = target === '_blank' ? '_blank' : '_self';
@@ -346,7 +504,7 @@ function InlineTextEditor({
     activateOnInteractive: true,
   });
 
-  const [isEditingInline, setIsEditingInline] = useState(false);
+  const [isEditingInline, setIsEditingInline] = useState(startInlineEditing);
   const toolbarPosition = useFloatingToolbarPosition({
     anchorRef: rootRef,
     toolbarRef,
@@ -1110,90 +1268,15 @@ function InlineTextEditor({
 /**
  * Renders Text blocks cleanly on the public site and enables double-click rich inline
  * formatting + resize properties in the Puck editor (never activating on hover).
+ *
+ * In the editor, Text stays dormant (static paint only) until the first click or
+ * double-click so large templates do not mount hundreds of document listeners
+ * and toolbar effects up front.
  */
 export function InlineTextBlock({ puck, ...props }: InlineTextBlockProps) {
   if (!puck.isEditing) {
-    const renderState = resolvePublicTextRenderState({
-      content: props.content,
-      size: props.size,
-      fontSizePx: props.fontSizePx,
-      fontSizeRem: props.fontSizeRem,
-      align: props.align,
-      color: props.color,
-      fontFamily: props.fontFamily,
-      fontWeight: props.fontWeight,
-      letterSpacingPx: props.letterSpacingPx,
-      lineHeight: props.lineHeight,
-    });
-
-    const isLinkBlock = props.toolbarVariant === 'link';
-    const resolvedHref = isLinkBlock ? resolveHref(props.href) : '';
-    const resolvedAnchorId = isLinkBlock ? sanitizeAnchorId(props.anchorId) : '';
-    const linkTarget: LinkTarget = props.target === '_blank' ? '_blank' : '_self';
-    const presetClass = resolveSizePresetClass(
-      props.sizePreset,
-      props.fontSizePx,
-      props.fontSizeRem
-    );
-    const usesSizePreset = presetClass !== undefined;
-    const TextTag = resolveTextTag(props.as);
-    const displayClass = props.chip
-      ? CHIP_CLASS
-      : isLinkBlock
-        ? 'inline-block w-fit max-w-full'
-        : 'block w-full';
-
-    const renderProps =
-      renderState.mode === 'html'
-        ? {
-            dangerouslySetInnerHTML: {
-              __html: isLinkBlock ? stripInlineAnchorTags(renderState.html) : renderState.html,
-            },
-          }
-        : { children: renderState.text };
-
-    const style = {
-      fontSize: usesSizePreset ? undefined : `${String(renderState.fontSizePx)}px`,
-      color: renderState.color,
-      fontFamily: renderState.fontFamily,
-      fontWeight: renderState.fontWeight,
-      letterSpacing:
-        renderState.letterSpacingPx !== undefined
-          ? `${String(renderState.letterSpacingPx)}px`
-          : undefined,
-      lineHeight: renderState.lineHeight,
-      ...resolveReadabilityStyle(props.maxWidthPx, props.textTransform, renderState.align),
-    };
-
-    const className = cn(
-      'cms-inline-text text-slate-700',
-      usesSizePreset ? presetClass : 'leading-7',
-      displayClass,
-      getTextAlignClass(renderState.align)
-    );
-
-    return (
-      <BlockLayout layout={props.layout}>
-        {isLinkBlock && resolvedHref ? (
-          <a
-            href={resolvedHref}
-            target={linkTarget}
-            rel={linkTarget === '_blank' ? 'noopener noreferrer' : undefined}
-            style={style}
-            className={className}
-            {...renderProps}
-          />
-        ) : (
-          createElement(TextTag, {
-            id: resolvedAnchorId || undefined,
-            style,
-            className,
-            ...renderProps,
-          })
-        )}
-      </BlockLayout>
-    );
+    return <InlineTextStaticView {...props} />;
   }
 
-  return <InlineTextEditor {...props} />;
+  return <DeferredInlineTextEditor {...props} />;
 }
