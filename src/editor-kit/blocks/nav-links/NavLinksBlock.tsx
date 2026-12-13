@@ -96,10 +96,12 @@ function NavLinkAnchor({
   item,
   style,
   hoverColor,
+  onClick,
 }: {
   item: NavLinkItem;
   style: CSSProperties;
   hoverColor: string;
+  onClick?: () => void;
 }) {
   const hasColor = Boolean(style.color);
   return (
@@ -107,6 +109,7 @@ function NavLinkAnchor({
       href={item.href || '#'}
       target={item.target === '_blank' ? '_blank' : undefined}
       rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+      onClick={onClick}
       style={hoverColor ? ({ ...style, '--cms-nav-hover': hoverColor } as CSSProperties) : style}
       className={cn(
         'font-medium transition-colors',
@@ -116,6 +119,110 @@ function NavLinkAnchor({
     >
       {item.label}
     </a>
+  );
+}
+
+function MobileMenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {open ? (
+        <>
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </>
+      ) : (
+        <>
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function NavLinksNav({
+  items,
+  ariaLabel,
+  resolved,
+  typography,
+  hoverColor,
+  sizeClass,
+  mobileMenu,
+  direction,
+  visibilityClass,
+}: {
+  items: NavLinkItem[];
+  ariaLabel?: string;
+  resolved: { className: string; style: CSSProperties };
+  typography: CSSProperties;
+  hoverColor: string;
+  sizeClass: string;
+  mobileMenu?: boolean;
+  direction: NavLinksBlockProps['direction'];
+  visibilityClass?: string;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const useMobileMenu = mobileMenu === true && direction !== 'column';
+
+  return (
+    <nav aria-label={resolveLabel(ariaLabel)} className={cn('w-full', visibilityClass)}>
+      <ul
+        className={cn(resolved.className, useMobileMenu && 'hidden md:flex')}
+        style={resolved.style}
+      >
+        {items.map((item, index) => (
+          <li key={`${item.label}-${String(index)}`}>
+            <NavLinkAnchor item={item} style={typography} hoverColor={hoverColor} />
+          </li>
+        ))}
+      </ul>
+
+      {useMobileMenu && (
+        <div className="flex items-center justify-end md:hidden">
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => {
+              setMenuOpen((prev) => !prev);
+            }}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white/90 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <MobileMenuIcon open={menuOpen} />
+          </button>
+
+          {menuOpen && (
+            <div className="fixed inset-x-0 z-50 mt-3 border-y border-slate-200 bg-white/95 px-6 py-4 shadow-lg backdrop-blur md:hidden">
+              <ul className={cn('flex flex-col items-center gap-3', sizeClass)}>
+                {items.map((item, index) => (
+                  <li key={`${item.label}-mobile-${String(index)}`}>
+                    <NavLinkAnchor
+                      item={item}
+                      style={typography}
+                      hoverColor={hoverColor}
+                      onClick={() => {
+                        setMenuOpen(false);
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </nav>
   );
 }
 
@@ -136,15 +243,17 @@ function NavLinksPublic(props: NavLinksBlockProps) {
 
   return (
     <BlockLayout layout={props.layout}>
-      <nav aria-label={resolveLabel(props.ariaLabel)} className={cn('w-full', visibilityClass)}>
-        <ul className={resolved.className} style={resolved.style}>
-          {items.map((item, index) => (
-            <li key={`${item.label}-${String(index)}`}>
-              <NavLinkAnchor item={item} style={typography} hoverColor={hoverColor} />
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <NavLinksNav
+        items={items}
+        ariaLabel={props.ariaLabel}
+        resolved={resolved}
+        typography={typography}
+        hoverColor={hoverColor}
+        sizeClass={SIZE_CLASS[props.size]}
+        mobileMenu={props.mobileMenu}
+        direction={props.direction}
+        visibilityClass={visibilityClass}
+      />
     </BlockLayout>
   );
 }
@@ -156,6 +265,7 @@ function NavLinksEditor({
   gap,
   align,
   wrap,
+  mobileMenu,
   size,
   ariaLabel,
   color,
@@ -208,15 +318,16 @@ function NavLinksEditor({
     <>
       <div ref={rootRef}>
         <BlockLayout layout={layout}>
-          <nav aria-label={resolveLabel(ariaLabel)} className="w-full">
-            <ul className={resolved.className} style={resolved.style}>
-              {resolvedItems.map((item, index) => (
-                <li key={`${item.label}-${String(index)}`}>
-                  <NavLinkAnchor item={item} style={typography} hoverColor={resolvedHoverColor} />
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <NavLinksNav
+            items={resolvedItems}
+            ariaLabel={ariaLabel}
+            resolved={resolved}
+            typography={typography}
+            hoverColor={resolvedHoverColor}
+            sizeClass={SIZE_CLASS[size]}
+            mobileMenu={mobileMenu}
+            direction={direction}
+          />
         </BlockLayout>
       </div>
 

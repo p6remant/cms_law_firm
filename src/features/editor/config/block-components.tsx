@@ -842,6 +842,14 @@ export const blockComponents: PuckConfig['components'] = {
       },
       letterSpacingPx: letterSpacingField,
       lineHeight: lineHeightField,
+      mobileMenu: {
+        type: 'radio',
+        label: 'Mobile Menu',
+        options: [
+          { label: 'Off', value: false },
+          { label: 'Hamburger', value: true },
+        ],
+      },
       responsive: createResponsiveField({ hide: true, direction: true, gap: true, align: true }),
       layout: layoutField,
     },
@@ -857,6 +865,7 @@ export const blockComponents: PuckConfig['components'] = {
           <>
             {fields.items}
             {fields.ariaLabel}
+            {fields.mobileMenu}
           </>
         }
         appearance={

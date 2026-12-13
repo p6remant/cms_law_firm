@@ -211,6 +211,7 @@ export type NavLinksBlockProps = WithLayout<{
   gap: number;
   align: 'start' | 'center' | 'end';
   wrap: boolean;
+  mobileMenu?: boolean;
   size: 'sm' | 'base' | 'lg';
   /** Link colour override; blank keeps the theme slate. */
   color?: string;

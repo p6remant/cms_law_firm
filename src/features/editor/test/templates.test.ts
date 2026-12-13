@@ -336,16 +336,20 @@ void describe('editor templates (Template A & Template B)', () => {
       );
       assert.ok(navGroupRes.className.includes('cms-flex-responsive'));
       assert.strictEqual(
-        (navGroupRes.style as Record<string, unknown>)['--cms-flex-dir-mobile'],
-        'column'
+        (navGroupRes.style as Record<string, unknown>)['--cms-gap-tablet'],
+        '16px'
       );
+
+      const navCtaCol = byId.get('a-ColumnBlock-13');
+      assert.ok(navCtaCol);
       assert.strictEqual(
-        (navGroupRes.style as Record<string, unknown>)['--cms-gap-mobile'],
-        '12px'
+        (navCtaCol.props.responsive as ResponsiveProps | undefined)?.mobile?.hidden,
+        true
       );
 
       const navLinks = byId.get('a-NavLinksBlock-10');
       assert.ok(navLinks);
+      assert.strictEqual(navLinks.props.mobileMenu, true);
       const navLinksRes = resolveFlexResponsiveProps(
         (navLinks.props.direction as 'row' | 'column' | undefined) ?? 'row',
         (navLinks.props.gap as number | undefined) ?? 0,
@@ -354,12 +358,8 @@ void describe('editor templates (Template A & Template B)', () => {
       );
       assert.ok(navLinksRes.className.includes('cms-flex-responsive'));
       assert.strictEqual(
-        (navLinksRes.style as Record<string, unknown>)['--cms-flex-dir-mobile'],
-        'column'
-      );
-      assert.strictEqual(
-        (navLinksRes.style as Record<string, unknown>)['--cms-gap-mobile'],
-        '12px'
+        (navLinksRes.style as Record<string, unknown>)['--cms-gap-tablet'],
+        '20px'
       );
 
       const heroFlex = byId.get('a-Flex-24');
