@@ -110,8 +110,8 @@ void describe('CMS Editor DnD & Resize Milestone Performance Gate', () => {
     const profile = runJsonScript(profilerPath) as ProfilerReport;
 
     void it('locks template fixture node count baselines', () => {
-      assert.equal(profile.templates['template-a.json'].totalNodes, 791);
-      assert.equal(profile.templates['template-b.json'].totalNodes, 375);
+      assert.equal(profile.templates['template-a.json'].totalNodes, 792);
+      assert.equal(profile.templates['template-b.json'].totalNodes, 376);
     });
 
     void it('enforces all Phase 1 Puck prop stability and block panel invariants', () => {
@@ -159,7 +159,7 @@ void describe('CMS Editor DnD & Resize Milestone Performance Gate', () => {
 
     void it('reduces template-a.json drag-frame selector fan-out by > 99% with zero drag tree scans', () => {
       const templateA = benchmark.suites.dragSelectorFanOut['template-a.json'];
-      assert.equal(templateA.totalNodes, 791);
+      assert.equal(templateA.totalNodes, 792);
       assert.ok(
         templateA.selectorReductionPct > 99,
         `Expected template-a.json selectorReductionPct > 99, got ${String(templateA.selectorReductionPct)}`

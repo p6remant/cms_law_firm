@@ -27,6 +27,7 @@ const SUPPRESSED_LABELS = [
   'Select',
   'Label',
   'Form',
+  'Floating Contact',
 ];
 
 void describe('custom action bar override', () => {

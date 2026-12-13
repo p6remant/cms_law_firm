@@ -12,12 +12,17 @@ const usePuckSelector = createUsePuck();
  */
 export function useBlockToolbarActions(componentId: string) {
   const getPuck = useGetPuck();
+  // Puck's `getItemById` does `nodes[id].data` with no guard — an empty id
+  // throws "Cannot read properties of undefined (reading 'data')".
+  const hasComponentId = componentId.trim().length > 0;
 
   const canDuplicate = usePuckSelector((state) => {
+    if (!hasComponentId) return false;
     const item = state.getItemById(componentId);
     return item ? state.getPermissions({ item }).duplicate : false;
   });
   const canDelete = usePuckSelector((state) => {
+    if (!hasComponentId) return false;
     const item = state.getItemById(componentId);
     return item ? state.getPermissions({ item }).delete : false;
   });
@@ -27,6 +32,7 @@ export function useBlockToolbarActions(componentId: string) {
    * action bar hides "Select parent" for root-level areas, so mirror that here.
    */
   const parentType = usePuckSelector((state) => {
+    if (!hasComponentId) return null;
     const parent = state.getParentById(componentId);
     if (!parent || parent.type === 'root') return null;
     return typeof parent.props.id === 'string' ? parent.type : null;
@@ -36,9 +42,12 @@ export function useBlockToolbarActions(componentId: string) {
     parentType ? (state.config.components[parentType]?.label ?? 'parent') : ''
   );
 
-  const index = usePuckSelector((state) => state.getSelectorForId(componentId)?.index ?? -1);
+  const index = usePuckSelector((state) =>
+    hasComponentId ? (state.getSelectorForId(componentId)?.index ?? -1) : -1
+  );
   const canMoveUp = index > 0;
   const canMoveDown = usePuckSelector((state) => {
+    if (!hasComponentId) return false;
     const selector = state.getSelectorForId(componentId);
     if (!selector) return false;
     return Boolean(state.getItemBySelector({ index: selector.index + 1, zone: selector.zone }));

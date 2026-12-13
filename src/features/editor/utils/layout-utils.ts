@@ -462,7 +462,7 @@ export function resolveBlockLayoutStyle(
 
 /**
  * Detects whether a HeroSlider props object represents a supplied-template HeroSlider
- * rather than the standard CMS layout-wrapped HeroSliderBlock.
+ * rather than the Design-tab Section + Carousel preset.
  */
 export function isTemplateHeroSliderProps(props?: Record<string, unknown> | null): boolean {
   if (!props || typeof props !== 'object') {

@@ -16,6 +16,9 @@ const templateBRaw: unknown = JSON.parse(readFileSync(templateBPath, 'utf8'));
 /** Blocks inserted by a parent block rather than from the palette. */
 const NESTED_BLOCK_TYPES = new Set(['ColumnBlock', 'LogoBlock']);
 
+/** Design-panel chrome seeded on templates, not listed in the Block palette. */
+const DESIGN_CHROME_TYPES = new Set(['FloatingContact']);
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -117,11 +120,48 @@ void describe('editor templates (Template A & Template B)', () => {
         assert.ok(types.has('SectionBlock'));
         for (const type of types) {
           assert.ok(
-            paletteTypes.has(type) || NESTED_BLOCK_TYPES.has(type),
+            paletteTypes.has(type) || NESTED_BLOCK_TYPES.has(type) || DESIGN_CHROME_TYPES.has(type),
             `${name} uses "${type}", which is not an editor block`
           );
         }
       });
     }
+  });
+
+  void describe('Template preview modal integration', () => {
+    void it('wires TemplateCard preview trigger to TemplatePreviewModal on the templates route', () => {
+      const cardSource = readFileSync(
+        resolve(currentDir, '../components/TemplateCard.tsx'),
+        'utf8'
+      );
+      const modalSource = readFileSync(
+        resolve(currentDir, '../components/TemplatePreviewModal.tsx'),
+        'utf8'
+      );
+      const templatesRouteSource = readFileSync(
+        resolve(currentDir, '../../../routes/_authenticated/templates.tsx'),
+        'utf8'
+      );
+
+      assert.ok(
+        cardSource.includes('onPreview?.(template)'),
+        'Expected TemplateCard preview button to invoke onPreview with selected template'
+      );
+      assert.ok(
+        !cardSource.includes('Preview is not available yet'),
+        'Expected disabled placeholder preview tooltip to be removed from TemplateCard'
+      );
+      assert.ok(
+        modalSource.includes('aria-modal="true"') &&
+          modalSource.includes('Customise this template') &&
+          modalSource.includes('isPreview: true'),
+        'Expected TemplatePreviewModal to render accessible preview dialog and customise action'
+      );
+      assert.ok(
+        templatesRouteSource.includes('<TemplatePreviewModal') &&
+          templatesRouteSource.includes('onPreview={setSelectedTemplate}'),
+        'Expected templates route to connect TemplateCard onPreview to TemplatePreviewModal'
+      );
+    });
   });
 });
