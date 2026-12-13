@@ -13,11 +13,14 @@ type FieldTabsProps = {
    * labelled "Layout", so it supplies its own group header.
    */
   layout?: ReactNode;
+  /** Optional collapsible Responsive breakpoint-override group rendered after appearance. */
+  responsive?: ReactNode;
 };
 
-export function FieldTabs({ content, appearance, layout }: FieldTabsProps) {
+export function FieldTabs({ content, appearance, layout, responsive }: FieldTabsProps) {
   const showContent = hasVisibleNodes(content);
-  const showAppearance = hasVisibleNodes(appearance) || hasVisibleNodes(layout);
+  const showAppearance =
+    hasVisibleNodes(appearance) || hasVisibleNodes(layout) || hasVisibleNodes(responsive);
 
   return (
     <>
@@ -26,6 +29,7 @@ export function FieldTabs({ content, appearance, layout }: FieldTabsProps) {
         <FieldTab label="Style">
           {layout}
           {appearance}
+          {responsive}
         </FieldTab>
       )}
     </>
