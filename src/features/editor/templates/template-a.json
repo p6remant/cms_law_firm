@@ -720,7 +720,8 @@
                               },
                               "widthPercent": 100,
                               "align": "left"
-                            }
+                            },
+                            "responsive": { "mobile": { "gap": 12 } }
                           }
                         }
                       ],
@@ -2146,7 +2147,8 @@
                   "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
                   "widthPercent": 100,
                   "align": "left"
-                }
+                },
+                "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
               }
             }
           ],
@@ -4131,7 +4133,8 @@
                   "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
                   "widthPercent": 100,
                   "align": "left"
-                }
+                },
+                "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
               }
             }
           ],
@@ -12552,7 +12555,8 @@
                   "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
                   "widthPercent": 100,
                   "align": "left"
-                }
+                },
+                "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
               }
             }
           ],
@@ -13514,7 +13518,8 @@
                         "widthPercent": 47,
                         "align": "center",
                         "grow": false
-                      }
+                      },
+                      "responsive": { "tablet": { "widthPercent": 47 } }
                     }
                   },
                   {
@@ -14269,7 +14274,8 @@
                         "widthPercent": 47,
                         "align": "center",
                         "grow": false
-                      }
+                      },
+                      "responsive": { "tablet": { "widthPercent": 47 } }
                     }
                   },
                   {
@@ -15024,7 +15030,8 @@
                         "widthPercent": 47,
                         "align": "center",
                         "grow": false
-                      }
+                      },
+                      "responsive": { "tablet": { "widthPercent": 47 } }
                     }
                   },
                   {
@@ -15779,7 +15786,8 @@
                         "widthPercent": 47,
                         "align": "center",
                         "grow": false
-                      }
+                      },
+                      "responsive": { "tablet": { "widthPercent": 47 } }
                     }
                   }
                 ],
@@ -15793,7 +15801,8 @@
                   "paddingBox": { "mode": "sides", "top": 48, "right": 0, "bottom": 0, "left": 0 },
                   "widthPercent": 100,
                   "align": "left"
-                }
+                },
+                "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
               }
             }
           ],
@@ -18130,7 +18139,8 @@
                               },
                               "widthPercent": 100,
                               "align": "left"
-                            }
+                            },
+                            "responsive": { "mobile": { "gap": 12 } }
                           }
                         }
                       ],
@@ -18798,7 +18808,8 @@
                   "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
                   "widthPercent": 100,
                   "align": "left"
-                }
+                },
+                "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
               }
             }
           ],
@@ -19982,7 +19993,8 @@
                   "paddingBox": { "mode": "sides", "top": 40, "right": 0, "bottom": 40, "left": 0 },
                   "widthPercent": 100,
                   "align": "left"
-                }
+                },
+                "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
               }
             },
             {
@@ -20108,7 +20120,8 @@
                               "widthPercent": 100,
                               "align": "left",
                               "fitContent": true
-                            }
+                            },
+                            "responsive": { "mobile": { "gap": 12 } }
                           }
                         }
                       ],
@@ -20139,7 +20152,8 @@
                   "paddingBox": { "mode": "sides", "top": 24, "right": 0, "bottom": 0, "left": 0 },
                   "widthPercent": 100,
                   "align": "left"
-                }
+                },
+                "responsive": { "mobile": { "gap": 12, "justify": "start" } }
               }
             }
           ],
