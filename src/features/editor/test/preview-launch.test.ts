@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   PREVIEW_LOADING_HTML,
   launchPreview,
+  writePreviewLoadingShell,
   type OpenPreviewWindowFn,
   type PreviewWindowLike,
 } from '@/features/editor/utils/preview-launch';
@@ -178,6 +179,87 @@ void describe('launchPreview', () => {
       { url: '', target: '_blank', features: undefined },
       { url: '/preview/site-fallback', target: '_blank', features: 'noopener,noreferrer' },
     ]);
+  });
+
+  void it('handles null previewWindow.document cleanly and still saves and navigates', async () => {
+    let hrefValue = 'about:blank';
+    const previewWindow: PreviewWindowLike = {
+      opener: { mockParent: true },
+      document: null,
+      location: {
+        get href() {
+          return hrefValue;
+        },
+        set href(nextHref: string) {
+          hrefValue = nextHref;
+        },
+      },
+      close: () => {},
+    };
+
+    assert.doesNotThrow(() => {
+      writePreviewLoadingShell(previewWindow);
+    });
+
+    let saveCalled = false;
+    const result = await launchPreview({
+      previewHref: '/preview/site-null-doc',
+      saveStatus: 'unsaved',
+      save: () => {
+        saveCalled = true;
+        return Promise.resolve(true);
+      },
+      openWindow: () => previewWindow,
+    });
+
+    assert.equal(saveCalled, true);
+    assert.equal(result, 'saved-and-navigated');
+    assert.equal(previewWindow.opener, null);
+    assert.equal(previewWindow.location.href, '/preview/site-null-doc');
+  });
+
+  void it('catches errors when previewWindow.document.open() or write() throws and still saves and navigates', async () => {
+    let hrefValue = 'about:blank';
+    const previewWindow: PreviewWindowLike = {
+      opener: { mockParent: true },
+      document: {
+        open: () => {
+          throw new Error('Blocked a frame with origin');
+        },
+        write: () => {
+          throw new Error('Blocked a frame with origin');
+        },
+      },
+      location: {
+        get href() {
+          return hrefValue;
+        },
+        set href(nextHref: string) {
+          hrefValue = nextHref;
+        },
+      },
+      close: () => {},
+    };
+
+    assert.doesNotThrow(() => {
+      writePreviewLoadingShell(previewWindow);
+    });
+
+    let saveCalled = false;
+    const result = await launchPreview({
+      previewHref: '/preview/site-throwing-doc',
+      saveStatus: 'unsaved',
+      save: () => {
+        saveCalled = true;
+        return Promise.resolve(true);
+      },
+      openWindow: () => previewWindow,
+    });
+
+    assert.equal(saveCalled, true);
+    assert.equal(result, 'saved-and-navigated');
+    assert.equal(previewWindow.opener, null);
+    assert.equal(previewWindow.location.href, '/preview/site-throwing-doc');
   });
 });
 
