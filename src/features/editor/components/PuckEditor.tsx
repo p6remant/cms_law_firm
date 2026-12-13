@@ -17,6 +17,7 @@ import {
 import { MediaActionBar } from '@/features/editor/components/MediaActionBar';
 import { MediaDropLayer } from '@/features/editor/components/MediaDropLayer';
 import { PublishWebsiteModal } from '@/features/editor/components/PublishWebsiteModal';
+import { FloatingContactCanvasChrome } from '@/features/editor/components/blocks/FloatingContactBlock';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import { editorBlockPlugin } from '@/features/editor/editorBlockPlugin';
 import { editorOutlinePlugin, editorDesignPlugin } from '@/features/editor/editorPlugins';
@@ -25,7 +26,10 @@ import type { PuckPageData, Website } from '@/features/editor/types';
 import { getWebsite, patchWebsite, publishWebsite } from '@/features/editor/api/website-api';
 import { attachCanvasLinkNavigationGuard } from '@/features/editor/utils/canvas-link-guard';
 import { launchPreview } from '@/features/editor/utils/preview-launch';
-import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
+import {
+  normalizeWebsiteContent,
+  prepareWebsiteContentForSave,
+} from '@/features/editor/utils/website-upsert';
 import {
   DEFAULT_PAGE_DATA,
   loadAutoSavePreference,
@@ -369,7 +373,7 @@ function EditorCanvasIframe({
       if (!target || typeof target.closest !== 'function') return;
       if (
         target.closest(
-          '[data-puck-component], [data-puck-overlay], [data-puck-overlay-portal], [role="toolbar"], [data-media-picker-dialog], [data-resize-handle="true"], [data-column-menu-panel]'
+          '[data-puck-component], [data-puck-overlay], [data-puck-overlay-portal], [role="toolbar"], [data-media-picker-dialog], [data-resize-handle="true"], [data-column-menu-panel], [data-cms-floating-contact]'
         )
       ) {
         return;
@@ -394,6 +398,7 @@ function EditorCanvasIframe({
   return (
     <>
       <MediaDropLayer document={document} />
+      <FloatingContactCanvasChrome document={document} />
       {children}
     </>
   );
@@ -462,6 +467,12 @@ function EditorHeader({ children }: { children?: React.ReactNode }) {
 
 const EDITOR_DND_CONFIG = {
   behavior: 'static' as const,
+};
+
+// Hide PuckCanvas loader without waiting for CopyHostStyles → READY. Styles
+// still sync via syncHostStyles; waitForStyles only gates the spinner CSS.
+const EDITOR_IFRAME_CONFIG = {
+  waitForStyles: false,
 };
 
 const EDITOR_PLUGINS = [
@@ -567,12 +578,13 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     saveStatusRef.current = 'saving';
     setSaveStatus('saving');
     const pageData = latestDataRef.current;
-    savePageData(pageData);
+    const contentForSave = prepareWebsiteContentForSave(pageData);
+    savePageData(contentForSave);
 
     const savePromise = saveQueueRef.current.then(async () => {
       try {
         const savedWebsite = await patchWebsite(websiteId, {
-          content: pageData,
+          content: contentForSave,
           status: websiteStatusRef.current,
         });
         const normalizedStatus = normalizeWebsitePublishStatus(savedWebsite.status);
@@ -680,7 +692,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     setStatusUpdateError(null);
     try {
       const updated = await patchWebsite(websiteId, {
-        content: latestDataRef.current,
+        content: prepareWebsiteContentForSave(latestDataRef.current),
         status: 'DRAFT',
       });
       const nextStatus = normalizeWebsitePublishStatus(updated.status || 'DRAFT');
@@ -792,8 +804,13 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
           metadata={puckMetadata}
           plugins={EDITOR_PLUGINS}
           dnd={EDITOR_DND_CONFIG}
+          iframe={EDITOR_IFRAME_CONFIG}
           height="100dvh"
           _experimentalFullScreenCanvas
+          // Root virtualization keeps off-screen roots unmounted. Floating
+          // Contact FABs stay visible via FloatingContactCanvasChrome (iframe
+          // body portal), not the in-tree placeholder that virt may unmount.
+          _experimentalVirtualization
           onChange={handlePuckChange}
           overrides={EDITOR_OVERRIDES}
         />

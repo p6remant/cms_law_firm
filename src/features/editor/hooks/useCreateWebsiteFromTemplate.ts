@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import type { EditorTemplate } from '@/features/editor/api/template-api';
+import { getEditorTemplate, type EditorTemplate } from '@/features/editor/api/template-api';
 import { createWebsite } from '@/features/editor/api/website-api';
+import { prepareWebsiteContentForSave } from '@/features/editor/utils/website-upsert';
 
 export interface UseCreateWebsiteFromTemplateReturn {
   isCreating: boolean;
@@ -35,8 +36,10 @@ export function useCreateWebsiteFromTemplate(): UseCreateWebsiteFromTemplateRetu
       setError(null);
 
       try {
+        // Gallery cards may only hold a preview slice; always create from the full body.
+        const fullTemplate = await getEditorTemplate(template.id);
         const website = await createWebsite({
-          content: template.puckData,
+          content: prepareWebsiteContentForSave(fullTemplate.puckData),
           status: 'DRAFT',
         });
         if (lifecycleRef.current !== lifecycle) {

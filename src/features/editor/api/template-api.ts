@@ -1,5 +1,7 @@
 import templateAUrl from '../templates/template-a.json?url';
 import templateBUrl from '../templates/template-b.json?url';
+import templateAPreviewUrl from '../templates/template-a.preview.json?url';
+import templateBPreviewUrl from '../templates/template-b.preview.json?url';
 import type { PuckPageData } from '../types.ts';
 
 export interface EditorTemplate {
@@ -16,6 +18,18 @@ export interface EditorTemplate {
   };
   puckData: PuckPageData;
 }
+
+const FULL_TEMPLATE_URLS = {
+  'template-a': templateAUrl,
+  'template-b': templateBUrl,
+} as const;
+
+type EditorTemplateId = keyof typeof FULL_TEMPLATE_URLS;
+
+const PREVIEW_TEMPLATE_URLS: Record<EditorTemplateId, string> = {
+  'template-a': templateAPreviewUrl,
+  'template-b': templateBPreviewUrl,
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -114,6 +128,25 @@ async function loadTemplate(url: string): Promise<EditorTemplate> {
   return parseEditorTemplate(template);
 }
 
+/**
+ * Gallery cards use compact preview payloads (first root sections only) so the
+ * templates page does not download full Template A/B trees up front.
+ */
 export function listEditorTemplates(): Promise<EditorTemplate[]> {
-  return Promise.all([loadTemplate(templateAUrl), loadTemplate(templateBUrl)]);
+  return Promise.all([
+    loadTemplate(PREVIEW_TEMPLATE_URLS['template-a']),
+    loadTemplate(PREVIEW_TEMPLATE_URLS['template-b']),
+  ]);
+}
+
+function isEditorTemplateId(id: string): id is EditorTemplateId {
+  return Object.prototype.hasOwnProperty.call(FULL_TEMPLATE_URLS, id);
+}
+
+/** Loads the full template body for preview modal or website creation. */
+export async function getEditorTemplate(id: string): Promise<EditorTemplate> {
+  if (!isEditorTemplateId(id)) {
+    throw new Error(`Unknown template id: ${id}`);
+  }
+  return loadTemplate(FULL_TEMPLATE_URLS[id]);
 }

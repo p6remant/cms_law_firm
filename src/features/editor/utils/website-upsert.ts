@@ -8,6 +8,7 @@ import type {
 import { DEFAULT_PAGE_DATA } from './editor-storage.ts';
 import { migrateLegacyFaqData } from './faq-utils.ts';
 import { migrateLegacyHeroSliderData } from './hero-slider-utils.ts';
+import { omitDefaultPropsFromPageData } from './omit-default-props.ts';
 
 export type SaveStatus = 'saved' | 'unsaved' | 'saving';
 
@@ -140,4 +141,12 @@ export function normalizeWebsiteContent(
   }
 
   return fallback;
+}
+
+/**
+ * Prepares page data for persistence: run legacy migrations, then drop props that
+ * equal render-time defaults so saved payloads stay lean without changing output.
+ */
+export function prepareWebsiteContentForSave(content: unknown): PuckPageData {
+  return omitDefaultPropsFromPageData(normalizeWebsiteContent(content));
 }

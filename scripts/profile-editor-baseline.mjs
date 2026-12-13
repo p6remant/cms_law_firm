@@ -32,29 +32,121 @@ function isPuckComponentNode(value) {
   );
 }
 
+/**
+ * Render-time defaults that match missing-prop behaviour in section/column
+ * resolvers. Used only for payload redundancy reporting (and the omit utility).
+ * Never treat authored non-defaults (e.g. Section borderWidth: 1) as redundant.
+ */
+const SHARED_BACKGROUND_LAYER_DEFAULTS = {
+  backgroundImage: '',
+  backgroundImageOpacity: 100,
+  backgroundPosition: 'center',
+  overlayColor: '',
+  overlayOpacity: 50,
+};
+
+const SECTION_LIKE_OMITTABLE_DEFAULTS = {
+  anchorId: '',
+  background: 'none',
+  backgroundColor: '',
+  ...SHARED_BACKGROUND_LAYER_DEFAULTS,
+  heightMode: 'auto',
+  borderWidth: 0,
+  borderStyle: 'solid',
+  borderSides: 'all',
+  borderColor: '',
+  borderRadius: 0,
+  borderRadiusFull: false,
+  boxShadow: 'none',
+  contentWidth: 'full',
+  widthMode: 'fill',
+  position: 'static',
+  overflow: 'visible',
+};
+
+const COLUMN_BLOCK_OMITTABLE_DEFAULTS = {
+  gap: 0,
+  horizontalAlign: 'stretch',
+  verticalAlign: 'start',
+  backgroundColor: '',
+  borderWidth: 0,
+  borderColor: '',
+  borderRadius: 0,
+  boxShadow: 'none',
+  ...SHARED_BACKGROUND_LAYER_DEFAULTS,
+};
+
+const TYPE_OMITTABLE_DEFAULTS = {
+  SectionBlock: SECTION_LIKE_OMITTABLE_DEFAULTS,
+  Navbar: SECTION_LIKE_OMITTABLE_DEFAULTS,
+  Hero: SECTION_LIKE_OMITTABLE_DEFAULTS,
+  Logos: SECTION_LIKE_OMITTABLE_DEFAULTS,
+  FormBlock: {
+    backgroundColor: '',
+    ...SHARED_BACKGROUND_LAYER_DEFAULTS,
+    heightMode: 'auto',
+    borderStyle: 'solid',
+    borderRadiusFull: false,
+    widthMode: 'fill',
+    position: 'static',
+    overflow: 'visible',
+  },
+  ColumnBlock: COLUMN_BLOCK_OMITTABLE_DEFAULTS,
+};
+
+function countRedundantDefaultsOnNode(node, totals) {
+  if (!isPuckComponentNode(node)) {
+    return;
+  }
+  const defaults = TYPE_OMITTABLE_DEFAULTS[node.type];
+  if (!defaults) {
+    return;
+  }
+  for (const [key, defaultValue] of Object.entries(defaults)) {
+    if (!Object.prototype.hasOwnProperty.call(node.props, key)) {
+      continue;
+    }
+    if (Object.is(node.props[key], defaultValue)) {
+      totals.redundantPropHits += 1;
+      totals.byKey[key] = (totals.byKey[key] ?? 0) + 1;
+      totals.byType[node.type] = (totals.byType[node.type] ?? 0) + 1;
+    }
+  }
+}
+
 function analyzeTemplate(filename) {
   const relPath = path.join('src/features/editor/templates', filename);
   const fullPath = path.join(cmsRoot, relPath);
   const raw = fs.readFileSync(fullPath, 'utf8');
   const sizeBytes = Buffer.byteLength(raw, 'utf8');
   const sizeKB = Number((sizeBytes / 1024).toFixed(2));
+  const parseStarted = performance.now();
   const parsed = JSON.parse(raw);
+  const parseMs = Number((performance.now() - parseStarted).toFixed(3));
   const data = parsed && typeof parsed === 'object' && parsed.puckData ? parsed.puckData : parsed;
 
   let totalNodes = 0;
   let inlineSlotArrays = 0;
   let maxDepth = 0;
+  let totalPropKeys = 0;
   const typeCounts = new Map();
+  const redundantDefaults = {
+    redundantPropHits: 0,
+    byKey: {},
+    byType: {},
+  };
 
   function visitNode(node, depth) {
     if (!isPuckComponentNode(node)) {
       return;
     }
     totalNodes += 1;
+    totalPropKeys += Object.keys(node.props).length;
     if (depth > maxDepth) {
       maxDepth = depth;
     }
     typeCounts.set(node.type, (typeCounts.get(node.type) ?? 0) + 1);
+    countRedundantDefaultsOnNode(node, redundantDefaults);
     visitProps(node.props, depth);
   }
 
@@ -106,17 +198,36 @@ function analyzeTemplate(filename) {
     .slice(0, 8)
     .map(([type, count]) => ({ type, count }));
 
+  const redundantByKey = Object.entries(redundantDefaults.byKey)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 12)
+    .map(([key, count]) => ({ key, count }));
+
   return {
     file: relPath.replace(/\\/g, '/'),
     sizeBytes,
     sizeKB,
+    parseMs,
     totalNodes,
+    totalPropKeys,
+    avgPropKeysPerNode: totalNodes > 0 ? Number((totalPropKeys / totalNodes).toFixed(2)) : 0,
     topLevelContentCount: topLevelContent.length,
     zoneCount: zoneKeys.length,
     inlineSlotArrays,
     maxDepth,
     uniqueComponentTypes: typeCounts.size,
     topComponents,
+    redundantDefaults: {
+      redundantPropHits: redundantDefaults.redundantPropHits,
+      byKey: redundantByKey,
+      byType: redundantDefaults.byType,
+    },
+    measurementChecklist: {
+      editorLoadPath: 'PuckEditor mount → canvas interactive (Performance panel)',
+      publishedRenderPath: 'PuckPageRenderer <Render /> first paint (React Profiler)',
+      fieldUpdateNestedText: 'Edit nested Text prop duration',
+      fieldUpdateParentSection: 'Edit parent Section/ColumnGroup prop duration',
+    },
   };
 }
 
@@ -321,12 +432,23 @@ function auditResizeAndMemo() {
   const mediaDropLayerSource = readText(mediaDropLayerPath);
   const mediaDropDragOverCached = /\bevent\.target\s*===\s*lastTarget\b/.test(mediaDropLayerSource);
 
+  const backgroundLayersSource = readText('src/features/editor/components/BackgroundLayers.tsx');
+  const backgroundLayersMemoized = /\bexport\s+const\s+BackgroundLayers\s*=\s*memo\s*\(/.test(
+    backgroundLayersSource
+  );
+
+  const iconBlockMemoized = /\bconst\s+IconBlockView\s*=\s*memo\s*\(/.test(
+    readText('src/features/editor/config/block-components.tsx')
+  );
+
   return {
     resizePointerMoveDispatchCount,
     blockWidthWrapperMemoized,
     blockLayoutMemoized,
     mediaDropDispatchCount,
     mediaDropDragOverCached,
+    backgroundLayersMemoized,
+    iconBlockMemoized,
   };
 }
 
@@ -337,6 +459,16 @@ function auditPuckEditor() {
   const inlinePlugins = /plugins=\{\[/.test(content);
   const inlineMetadata = /metadata=\{\{/.test(content);
   const inlineOverrides = /overrides=\{\{/.test(content);
+  const experimentalVirtualizationEnabled =
+    /_experimentalVirtualization(?:\s|=\{true\}|\/>)/.test(content) &&
+    !/_experimentalVirtualization=\{false\}/.test(content);
+  const deferredInlineText =
+    /\bfunction\s+DeferredInlineTextEditor\b/.test(
+      readText('src/features/editor/components/InlineTextBlock.tsx')
+    ) &&
+    /\bDeferredInlineTextEditor\b/.test(
+      readText('src/features/editor/components/InlineTextBlock.tsx')
+    );
 
   let inlineOverrideArrowFunctions = 0;
   const overridesBlockMatch = content.match(/overrides=\{\{([\s\S]*?)\n\s*\}\}/);
@@ -353,6 +485,8 @@ function auditPuckEditor() {
     inlineMetadata,
     inlineOverrides,
     inlineOverrideArrowFunctions,
+    experimentalVirtualizationEnabled,
+    deferredInlineText,
     totalHazards:
       Number(inlinePlugins) +
       Number(inlineMetadata) +
@@ -434,12 +568,12 @@ function formatMarkdown(report) {
   lines.push('## Template Complexity');
   lines.push('');
   lines.push(
-    '| Template | Size (KB) | Total Nodes | Top-Level Content | Zones | Inline Slot Arrays | Max Depth | Unique Types |'
+    '| Template | Size (KB) | Parse (ms) | Total Nodes | Prop Keys | Avg Props/Node | Top-Level | Zones | Inline Slots | Max Depth | Unique Types |'
   );
-  lines.push('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+  lines.push('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
   for (const [name, t] of Object.entries(report.templates)) {
     lines.push(
-      `| \`${name}\` | ${t.sizeKB} | ${t.totalNodes} | ${t.topLevelContentCount} | ${t.zoneCount} | ${t.inlineSlotArrays} | ${t.maxDepth} | ${t.uniqueComponentTypes} |`
+      `| \`${name}\` | ${t.sizeKB} | ${t.parseMs} | ${t.totalNodes} | ${t.totalPropKeys} | ${t.avgPropKeysPerNode} | ${t.topLevelContentCount} | ${t.zoneCount} | ${t.inlineSlotArrays} | ${t.maxDepth} | ${t.uniqueComponentTypes} |`
     );
   }
   lines.push('');
@@ -452,6 +586,25 @@ function formatMarkdown(report) {
     for (const item of t.topComponents) {
       lines.push(`| \`${item.type}\` | ${item.count} |`);
     }
+    lines.push('');
+    lines.push(`### Redundant Default Props — \`${name}\``);
+    lines.push('');
+    lines.push(
+      `- Omittable prop hits (equals render-time default): **${t.redundantDefaults.redundantPropHits}**`
+    );
+    lines.push('');
+    lines.push('| Prop Key | Hits |');
+    lines.push('| --- | ---: |');
+    for (const item of t.redundantDefaults.byKey) {
+      lines.push(`| \`${item.key}\` | ${item.count} |`);
+    }
+    lines.push('');
+    lines.push('#### Manual Runtime Measurement Checklist');
+    lines.push('');
+    lines.push(`- Editor load: ${t.measurementChecklist.editorLoadPath}`);
+    lines.push(`- Published render: ${t.measurementChecklist.publishedRenderPath}`);
+    lines.push(`- Nested Text edit: ${t.measurementChecklist.fieldUpdateNestedText}`);
+    lines.push(`- Parent section edit: ${t.measurementChecklist.fieldUpdateParentSection}`);
     lines.push('');
   }
 
@@ -519,6 +672,12 @@ function formatMarkdown(report) {
   lines.push(
     `| \`MediaDropLayer\` \`handleDragOver\` target cached | **${rm.mediaDropDragOverCached ? 'YES' : 'NO'}** |`
   );
+  lines.push(
+    `| \`BackgroundLayers\` wrapped in \`React.memo\` | **${rm.backgroundLayersMemoized ? 'YES' : 'NO'}** |`
+  );
+  lines.push(
+    `| \`IconBlockView\` wrapped in \`React.memo\` | **${rm.iconBlockMemoized ? 'YES' : 'NO'}** |`
+  );
   lines.push('');
 
   const pe = report.hotspots.puckEditor;
@@ -535,6 +694,12 @@ function formatMarkdown(report) {
     `- Inline arrow functions inside \`overrides\`: **${pe.inlineOverrideArrowFunctions}**`
   );
   lines.push(`- Total \`<Puck>\` prop hazards: **${pe.totalHazards}**`);
+  lines.push(
+    `- \`_experimentalVirtualization\` enabled: **${pe.experimentalVirtualizationEnabled ? 'YES' : 'NO'}**`
+  );
+  lines.push(
+    `- Deferred dormant \`InlineText\` editor: **${pe.deferredInlineText ? 'YES' : 'NO'}**`
+  );
   lines.push('');
 
   const bp = report.hotspots.blockPanel;

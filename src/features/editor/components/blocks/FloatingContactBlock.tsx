@@ -1,11 +1,14 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { type PuckContext } from '@puckeditor/core';
+import { createUsePuck, type PuckContext } from '@puckeditor/core';
 import { EyeOff } from 'lucide-react';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { SectionVisibilityToggle } from '@/features/editor/components/blocks/SectionVisibilityToggle';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
+import {
+  useSelectBlock,
+  useSelectedBlockToolbar,
+} from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type {
   FloatingContactItem,
   FloatingContactPlatform,
@@ -19,6 +22,8 @@ import {
   resolveFloatingContactProps,
 } from '@/features/editor/utils/floating-contact-utils';
 import { cn } from '@/lib/utils';
+
+const usePuckSelector = createUsePuck();
 
 type FloatingContactComponentProps = FloatingContactProps & {
   id: string;
@@ -104,6 +109,9 @@ function FloatingContactStack({
   items: FloatingContactItem[];
   editing: boolean;
 }) {
+  // In the editor, never render real anchors: `<a href>` steals pointer events
+  // from Puck's drag/select hit target on the fixed FAB cluster. Show muted
+  // spans instead; live links only belong on the public / preview path.
   const rendered = editing
     ? items.map((item) => {
         const href = item.hiddenOnSite ? null : resolveFloatingContactHref(item);
@@ -111,7 +119,7 @@ function FloatingContactStack({
           <ContactButton
             key={item.id}
             item={item}
-            href={href}
+            href={null}
             muted={item.hiddenOnSite === true || !href}
           />
         );
@@ -168,26 +176,54 @@ function FloatingContactPublic(props: FloatingContactProps) {
   );
 }
 
-function FloatingContactEditor({ id, puck: _puck, ...props }: FloatingContactComponentProps) {
+/**
+ * In-tree editor node is a zero-size placeholder only. Visible FABs + toolbar
+ * live in `FloatingContactCanvasChrome` so root virtualization can unmount this
+ * index without hiding quick-contact chrome.
+ */
+function FloatingContactEditor(_props: FloatingContactComponentProps) {
+  return (
+    <div
+      data-cms-floating-contact-placeholder=""
+      className="pointer-events-none h-0 w-0 overflow-hidden"
+      aria-hidden="true"
+    />
+  );
+}
+
+function FloatingContactChromeInstance({ id }: { id: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const selectBlock = useSelectBlock(id);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const resolved = resolveFloatingContactProps(props);
+  const liveProps = usePuckSelector((state) => {
+    const item = state.getItemById(id) as { props?: Partial<FloatingContactProps> } | undefined;
+    return item?.props;
+  });
+  const resolved = resolveFloatingContactProps(liveProps ?? {});
 
-  // Placement (fixed + insets) lives only on BlockWidthWrapper. A second fixed
-  // child would leave the puck hit-target at 0×0, so clicks never select it and
-  // the Eye toolbar never opens.
-  // Toolbar is visibility + delete only (no reorder / duplicate), matching the
-  // chrome role of this fixed stack.
+  const placementStyle = resolveFloatingContactPlacementStyle(resolved);
+
   return (
     <>
       <div
         ref={rootRef}
+        data-cms-floating-contact="true"
+        data-cms-floating-contact-id={id}
         className={cn(
-          'relative w-fit',
+          'cms-floating-contact-root',
           resolved.hiddenOnSite &&
             'outline-2 outline-dashed outline-amber-400 outline-offset-[-2px]'
         )}
+        style={placementStyle}
+        onPointerDown={(event) => {
+          event.stopPropagation();
+          selectBlock();
+        }}
+        onClick={(event) => {
+          event.stopPropagation();
+          selectBlock();
+        }}
       >
         {resolved.hiddenOnSite ? (
           <span className="pointer-events-none absolute -top-7 right-0 z-40 inline-flex items-center gap-1.5 rounded bg-amber-100/95 px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-amber-800 select-none">
@@ -224,9 +260,44 @@ function FloatingContactEditor({ id, puck: _puck, ...props }: FloatingContactCom
 }
 
 /**
+ * Always-mounted editor chrome for Floating Contact. Portals into the canvas
+ * iframe body so root `_experimentalVirtualization` can unmount the in-tree
+ * placeholder without hiding the FAB stack.
+ */
+export function FloatingContactCanvasChrome({ document }: { document?: Document }) {
+  // Return a primitive so usePuckSelector identity checks stay stable; a fresh
+  // array each call would re-render forever and trip max update depth.
+  const floatingIdsKey = usePuckSelector((state) => {
+    const content = state.appState.data.content;
+    const ids: string[] = [];
+    for (const node of content) {
+      if (node.type !== 'FloatingContact') continue;
+      const id = (node.props as { id?: unknown }).id;
+      if (typeof id === 'string' && id) ids.push(id);
+    }
+    return ids.join('\0');
+  });
+  const floatingIds = floatingIdsKey ? floatingIdsKey.split('\0') : [];
+
+  const portalTarget = document?.body ?? null;
+  if (!portalTarget || floatingIds.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      {floatingIds.map((id) =>
+        createPortal(<FloatingContactChromeInstance key={id} id={id} />, portalTarget)
+      )}
+    </>
+  );
+}
+
+/**
  * Fixed bottom-right messaging FAB stack. Docks to the viewport via fixed
  * placement on the block root (and an ownerDocument.body portal on the public
  * path, so iframe template previews keep the stack inside the preview frame).
+ * In the editor, visuals are owned by `FloatingContactCanvasChrome`.
  */
 export function FloatingContactBlock(props: FloatingContactComponentProps) {
   if (!props.puck.isEditing) {
