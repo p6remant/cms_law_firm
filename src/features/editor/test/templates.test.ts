@@ -337,7 +337,7 @@ void describe('editor templates (Template A & Template B)', () => {
       assert.ok(navGroupRes.className.includes('cms-flex-responsive'));
       assert.strictEqual(
         (navGroupRes.style as Record<string, unknown>)['--cms-gap-tablet'],
-        '16px'
+        '12px'
       );
 
       const navCtaCol = byId.get('a-ColumnBlock-13');

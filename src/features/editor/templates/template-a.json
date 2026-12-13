@@ -1,7 +1,7 @@
 {
   "id": "template-a",
   "name": "Template A",
-  "subtitle": "Law Chambers & Legal Research â€” Full-Service Law Firm",
+  "subtitle": "Law Chambers & Legal Research — Full-Service Law Firm",
   "description": "Editorial Nepali & English legal chambers template featuring an interactive orbital practice areas hub, chronological firm history, expandable statutory mandates, partner profiles, categorized legal FAQs, Supreme Court judgment index, and chambers directory.",
   "badge": "Editorial Legal Theme",
   "location": "Ramshah Path, Kathmandu, Nepal",
@@ -138,7 +138,8 @@
                                     "align": "center",
                                     "grow": false,
                                     "fitContent": true
-                                  }
+                                  },
+                                  "responsive": { "mobile": { "widthPercent": 22 } }
                                 }
                               },
                               {
@@ -209,7 +210,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-6",
-                                        "content": "à¤² à¤šà¥‡à¤®à¥à¤¬à¤°à¥à¤¸ à¤à¤£à¥à¤¡ à¤°à¤¿à¤¸à¤°à¥à¤š à¤¸à¥‡à¤¨à¥à¤Ÿà¤°",
+                                        "content": "ल चेम्बर्स एण्ड रिसर्च सेन्टर",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -245,7 +246,8 @@
                                     "align": "center",
                                     "grow": false,
                                     "fitContent": true
-                                  }
+                                  },
+                                  "responsive": { "mobile": { "widthPercent": 72 } }
                                 }
                               }
                             ],
@@ -265,7 +267,8 @@
                               },
                               "widthPercent": 100,
                               "align": "left"
-                            }
+                            },
+                            "responsive": { "mobile": { "gap": 8 } }
                           }
                         }
                       ],
@@ -284,8 +287,8 @@
                         "fitContent": true
                       },
                       "responsive": {
-                        "tablet": { "widthPercent": 78 },
-                        "mobile": { "widthPercent": 78 }
+                        "tablet": { "widthPercent": 72 },
+                        "mobile": { "widthPercent": 72 }
                       }
                     }
                   },
@@ -351,8 +354,8 @@
                         "grow": true
                       },
                       "responsive": {
-                        "tablet": { "widthPercent": 22 },
-                        "mobile": { "widthPercent": 22 }
+                        "tablet": { "widthPercent": 20 },
+                        "mobile": { "widthPercent": 20 }
                       }
                     }
                   },
@@ -428,7 +431,10 @@
                   "widthPercent": 100,
                   "align": "left"
                 },
-                "responsive": { "tablet": { "gap": 16 } }
+                "responsive": {
+                  "tablet": { "gap": 12, "justify": "between" },
+                  "mobile": { "gap": 8, "justify": "between" }
+                }
               }
             }
           ],
@@ -480,7 +486,7 @@
                     "type": "Text",
                     "props": {
                       "id": "a-Text-16",
-                      "content": "à¤¨à¥à¤¯à¤¾à¤¯",
+                      "content": "न्याय",
                       "as": "p",
                       "align": "left",
                       "size": "base",
@@ -608,7 +614,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-21",
-                            "content": "A full-service law firm practising in Nepal since 1998 â€” in the courts, and in the drafting of the statutes those courts apply.",
+                            "content": "A full-service law firm practising in Nepal since 1998 — in the courts, and in the drafting of the statutes those courts apply.",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -906,7 +912,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-75",
-                            "content": "Law Chambers Â· Core Mandates",
+                            "content": "Law Chambers · Core Mandates",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -1157,7 +1163,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-35",
-                                                    "content": "Labour Act, 2074 (2017)Â Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "Labour Act, 2074 (2017)    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -1377,7 +1383,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-44",
-                                                    "content": "Electronic Transactions Act, 2063Â Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "Electronic Transactions Act, 2063    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -1597,7 +1603,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-53",
-                                                    "content": "Consumer Protection Act, 2075Â Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "Consumer Protection Act, 2075    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -1817,7 +1823,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-62",
-                                                    "content": "Immigration Act, 2049 Â· NRN ActÂ Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "Immigration Act, 2049 · NRN Act    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -2037,7 +2043,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-71",
-                                                    "content": "FITTA, 2075 (2019)Â Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "FITTA, 2075 (2019)    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -2204,7 +2210,7 @@
                   { "text": "Intellectual Property Law", "number": "12" },
                   { "text": "Secretarial and Compliance", "number": "13" }
                 ],
-                "separator": "Â·",
+                "separator": "·",
                 "durationSeconds": 38,
                 "textTransform": "uppercase",
                 "fontFamily": "",
@@ -2288,7 +2294,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-86",
-                                  "content": "<span style=\"font-size:48px;letter-spacing:-1.2px;color:#191919\">2055</span>Â <span style=\"font-size:18px;font-style:italic;color:#1b633e\">B.S.</span>",
+                                  "content": "<span style=\"font-size:48px;letter-spacing:-1.2px;color:#191919\">2055</span> <span style=\"font-size:18px;font-style:italic;color:#1b633e\">B.S.</span>",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -2432,7 +2438,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-91",
-                                  "content": "<span style=\"font-size:48px;letter-spacing:-1.2px;color:#191919\">28</span>Â <span style=\"font-size:18px;font-style:italic;color:#1b633e\">Yrs</span>",
+                                  "content": "<span style=\"font-size:48px;letter-spacing:-1.2px;color:#191919\">28</span> <span style=\"font-size:18px;font-style:italic;color:#1b633e\">Yrs</span>",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -2982,7 +2988,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-131",
-                            "content": "Rather than operating as a high-volume consultancy, the firm maintains deliberate partner involvement across every briefâ€”from initial statutory opinion and pleadings drafting to oral arguments before constitutional and division benches.",
+                            "content": "Rather than operating as a high-volume consultancy, the firm maintains deliberate partner involvement across every brief—from initial statutory opinion and pleadings drafting to oral arguments before constitutional and division benches.",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -3404,7 +3410,7 @@
                                 "type": "LinkBlock",
                                 "props": {
                                   "id": "a-LinkBlock-148",
-                                  "content": "MEET THE PARTNERS AND COUNSEL  â†’",
+                                  "content": "MEET THE PARTNERS AND COUNSEL  →",
                                   "href": "#partners",
                                   "target": "_self",
                                   "anchorId": "",
@@ -3571,7 +3577,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-107",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2055 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(1998 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2055 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(1998 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -3668,7 +3674,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-111",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2063 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2006 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2063 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2006 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -3765,7 +3771,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-115",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2072 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2015 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2072 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2015 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -3862,7 +3868,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-119",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2075 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2018 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2075 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2018 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -3959,7 +3965,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-123",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2080 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2023 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2080 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2023 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -4389,7 +4395,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-160",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">01</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Business and Corporate Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">01</span>   <span style=\"font-size:27px;color:#191919\">Business and Corporate Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -4415,7 +4421,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-161",
-                                        "content": "à¤µà¥à¤¯à¤¾à¤µà¤¸à¤¾à¤¯à¤¿à¤• à¤¤à¤¥à¤¾ à¤•à¤®à¥à¤ªà¤¨à¥€ à¤•à¤¾à¤¨à¥à¤¨",
+                                        "content": "व्यावसायिक तथा कम्पनी कानुन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -4467,7 +4473,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-163",
-                                        "content": "Companies Act, 2063 (2006) Â· Insolvency Act, 2063 Â· Rastra Bank Act, 2058",
+                                        "content": "Companies Act, 2063 (2006) · Insolvency Act, 2063 · Rastra Bank Act, 2058",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -4706,7 +4712,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-172",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Private and public company incorporation, conversion, and capital structuring<br><span style=\"color:#1b633e\">â€”</span>Â Â Shareholder agreements, share purchase transactions, and due diligence<br><span style=\"color:#1b633e\">â€”</span>Â Â Commercial lending documentation and banking regulatory compliance",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Private and public company incorporation, conversion, and capital structuring<br><span style=\"color:#1b633e\">—</span>  Shareholder agreements, share purchase transactions, and due diligence<br><span style=\"color:#1b633e\">—</span>  Commercial lending documentation and banking regulatory compliance",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -4813,7 +4819,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-176",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -4978,7 +4984,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-184",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">02</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Civil Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">02</span>   <span style=\"font-size:27px;color:#191919\">Civil Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -5004,7 +5010,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-185",
-                                        "content": "à¤¦à¥‡à¤µà¤¾à¤¨à¥€ à¤•à¤¾à¤¨à¥à¤¨ à¤¤à¤¥à¤¾ à¤¸à¤®à¥à¤ªà¤¤à¥à¤¤à¥€ à¤µà¤¿à¤µà¤¾à¤¦",
+                                        "content": "देवानी कानुन तथा सम्पत्ती विवाद",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -5056,7 +5062,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-187",
-                                        "content": "National Civil Code (Muluki Dewani Samhita), 2074 (2017) Â· Civil Procedure Code, 2074",
+                                        "content": "National Civil Code (Muluki Dewani Samhita), 2074 (2017) · Civil Procedure Code, 2074",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -5295,7 +5301,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-196",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Ancestral property partition, succession, and testamentary instruments<br><span style=\"color:#1b633e\">â€”</span>Â Â Land ownership, boundary disputes, and guthi or public land regularisation<br><span style=\"color:#1b633e\">â€”</span>Â Â Breach of contract, specific performance, and recovery of debt",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Ancestral property partition, succession, and testamentary instruments<br><span style=\"color:#1b633e\">—</span>  Land ownership, boundary disputes, and guthi or public land regularisation<br><span style=\"color:#1b633e\">—</span>  Breach of contract, specific performance, and recovery of debt",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -5402,7 +5408,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-200",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -5567,7 +5573,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-208",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">03</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Criminal Defence</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">03</span>   <span style=\"font-size:27px;color:#191919\">Criminal Defence</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -5593,7 +5599,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-209",
-                                        "content": "à¤«à¥Œà¤œà¤¦à¤¾à¤°à¥€ à¤ªà¥à¤°à¤¤à¤¿à¤°à¤•à¥à¤·à¤¾",
+                                        "content": "फौजदारी प्रतिरक्षा",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -5645,7 +5651,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-211",
-                                        "content": "National Penal Code, 2074 (2017) Â· Criminal Procedure Code, 2074 Â· Banking Offence and Punishment Act, 2064",
+                                        "content": "National Penal Code, 2074 (2017) · Criminal Procedure Code, 2074 · Banking Offence and Punishment Act, 2064",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -5884,7 +5890,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-220",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Detention review, bail applications (Thunchek), and interlocutory petitions under Section 73<br><span style=\"color:#1b633e\">â€”</span>Â Â Defence in banking offence, financial crime, and regulatory prosecutions<br><span style=\"color:#1b633e\">â€”</span>Â Â Criminal appeals and revision petitions before the High Courts and Supreme Court",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Detention review, bail applications (Thunchek), and interlocutory petitions under Section 73<br><span style=\"color:#1b633e\">—</span>  Defence in banking offence, financial crime, and regulatory prosecutions<br><span style=\"color:#1b633e\">—</span>  Criminal appeals and revision petitions before the High Courts and Supreme Court",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -5991,7 +5997,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-224",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -6156,7 +6162,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-232",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">04</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Family Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">04</span>   <span style=\"font-size:27px;color:#191919\">Family Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -6182,7 +6188,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-233",
-                                        "content": "à¤ªà¤¾à¤°à¤¿à¤µà¤¾à¤°à¤¿à¤• à¤•à¤¾à¤¨à¥à¤¨",
+                                        "content": "पारिवारिक कानुन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -6473,7 +6479,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-244",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Child custody, guardianship appointments, and visitation frameworks<br><span style=\"color:#1b633e\">â€”</span>Â Â Maintenance claims and interim protection applications<br><span style=\"color:#1b633e\">â€”</span>Â Â Domestic and inter-country adoption procedures and statutory clearances",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Child custody, guardianship appointments, and visitation frameworks<br><span style=\"color:#1b633e\">—</span>  Maintenance claims and interim protection applications<br><span style=\"color:#1b633e\">—</span>  Domestic and inter-country adoption procedures and statutory clearances",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -6580,7 +6586,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-248",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -6745,7 +6751,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-256",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">05</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Divorce Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">05</span>   <span style=\"font-size:27px;color:#191919\">Divorce Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -6771,7 +6777,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-257",
-                                        "content": "à¤¸à¤®à¥à¤¬à¤¨à¥à¤§ à¤µà¤¿à¤šà¥à¤›à¥‡à¤¦ à¤•à¤¾à¤¨à¥à¤¨",
+                                        "content": "सम्बन्ध विच्छेद कानुन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -6823,7 +6829,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-259",
-                                        "content": "National Civil Code, 2074 (Chapter on Divorce, Sections 93â€“104)",
+                                        "content": "National Civil Code, 2074 (Chapter on Divorce, Sections 93–104)",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -7062,7 +7068,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-268",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Mutual consent petitions and expedited settlement drafting<br><span style=\"color:#1b633e\">â€”</span>Â Â Contested divorce petitions by husband or wife under statutory grounds<br><span style=\"color:#1b633e\">â€”</span>Â Â Matrimonial property partition (Angsha) and lump-sum alimony negotiation",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Mutual consent petitions and expedited settlement drafting<br><span style=\"color:#1b633e\">—</span>  Contested divorce petitions by husband or wife under statutory grounds<br><span style=\"color:#1b633e\">—</span>  Matrimonial property partition (Angsha) and lump-sum alimony negotiation",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -7169,7 +7175,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-272",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -7334,7 +7340,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-280",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">06</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Tort Litigation</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">06</span>   <span style=\"font-size:27px;color:#191919\">Tort Litigation</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -7360,7 +7366,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-281",
-                                        "content": "à¤¦à¥à¤·à¥à¤•à¥ƒà¤¤à¤¿ à¤¤à¤¥à¤¾ à¤•à¥à¤·à¤¤à¤¿à¤ªà¥‚à¤°à¥à¤¤à¤¿ à¤µà¤¿à¤µà¤¾à¤¦",
+                                        "content": "दुष्कृति तथा क्षतिपूर्ति विवाद",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -7412,7 +7418,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-283",
-                                        "content": "National Civil Code, 2074 (Part 5: Provisions Relating to Torts) Â· Defamation and Libel Act, 2016",
+                                        "content": "National Civil Code, 2074 (Part 5: Provisions Relating to Torts) · Defamation and Libel Act, 2016",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -7651,7 +7657,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-292",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Civil defamation, reputational harm, and publication retractions<br><span style=\"color:#1b633e\">â€”</span>Â Â Professional negligence, occupier liability, and property damage claims<br><span style=\"color:#1b633e\">â€”</span>Â Â Vicarious liability and quantum of compensation litigation",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Civil defamation, reputational harm, and publication retractions<br><span style=\"color:#1b633e\">—</span>  Professional negligence, occupier liability, and property damage claims<br><span style=\"color:#1b633e\">—</span>  Vicarious liability and quantum of compensation litigation",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -7758,7 +7764,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-296",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -7923,7 +7929,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-304",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">07</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Employment and Labour Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">07</span>   <span style=\"font-size:27px;color:#191919\">Employment and Labour Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -7949,7 +7955,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-305",
-                                        "content": "à¤¶à¥à¤°à¤® à¤¤à¤¥à¤¾ à¤°à¥‹à¤œà¤—à¤¾à¤°à¥€ à¤•à¤¾à¤¨à¥à¤¨",
+                                        "content": "श्रम तथा रोजगारी कानुन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -8001,7 +8007,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-307",
-                                        "content": "Labour Act, 2074 (2017) Â· Contribution-Based Social Security Act, 2074 Â· Bonus Act, 2030",
+                                        "content": "Labour Act, 2074 (2017) · Contribution-Based Social Security Act, 2074 · Bonus Act, 2030",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -8240,7 +8246,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-316",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Drafting compliant employment contracts, HR bylaws, and workplace codes<br><span style=\"color:#1b633e\">â€”</span>Â Â Social Security Fund (SSF) registration, gratuity, and provident fund disputes<br><span style=\"color:#1b633e\">â€”</span>Â Â Representation before the Department of Labour and the Labour Court",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Drafting compliant employment contracts, HR bylaws, and workplace codes<br><span style=\"color:#1b633e\">—</span>  Social Security Fund (SSF) registration, gratuity, and provident fund disputes<br><span style=\"color:#1b633e\">—</span>  Representation before the Department of Labour and the Labour Court",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -8347,7 +8353,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-320",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -8512,7 +8518,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-328",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">08</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Cybercrime and IT Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">08</span>   <span style=\"font-size:27px;color:#191919\">Cybercrime and IT Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -8538,7 +8544,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-329",
-                                        "content": "à¤¸à¤¾à¤‡à¤¬à¤° à¤…à¤ªà¤°à¤¾à¤§ à¤¤à¤¥à¤¾ à¤¸à¥‚à¤šà¤¨à¤¾ à¤ªà¥à¤°à¤µà¤¿à¤§à¤¿ à¤•à¤¾à¤¨à¥à¤¨",
+                                        "content": "साइबर अपराध तथा सूचना प्रविधि कानुन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -8590,7 +8596,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-331",
-                                        "content": "Electronic Transactions Act, 2063 (2006) Â· Individual Privacy Act, 2075 (2018)",
+                                        "content": "Electronic Transactions Act, 2063 (2006) · Individual Privacy Act, 2075 (2018)",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -8829,7 +8835,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-340",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Criminal defence and complaints under Section 47 of the Electronic Transactions Act<br><span style=\"color:#1b633e\">â€”</span>Â Â Data protection policies, SaaS contracts, and software development agreements<br><span style=\"color:#1b633e\">â€”</span>Â Â E-commerce compliance and digital payment gateway licensing",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Criminal defence and complaints under Section 47 of the Electronic Transactions Act<br><span style=\"color:#1b633e\">—</span>  Data protection policies, SaaS contracts, and software development agreements<br><span style=\"color:#1b633e\">—</span>  E-commerce compliance and digital payment gateway licensing",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -8936,7 +8942,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-344",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -9101,7 +9107,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-352",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">09</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Consumer Protection Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">09</span>   <span style=\"font-size:27px;color:#191919\">Consumer Protection Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -9127,7 +9133,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-353",
-                                        "content": "à¤‰à¤ªà¤­à¥‹à¤•à¥à¤¤à¤¾ à¤¹à¤¿à¤¤ à¤¸à¤‚à¤°à¤•à¥à¤·à¤£ à¤•à¤¾à¤¨à¥à¤¨",
+                                        "content": "उपभोक्ता हित संरक्षण कानुन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -9179,7 +9185,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-355",
-                                        "content": "Consumer Protection Act, 2075 (2018) Â· Competition Promotion and Market Protection Act, 2063",
+                                        "content": "Consumer Protection Act, 2075 (2018) · Competition Promotion and Market Protection Act, 2063",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -9418,7 +9424,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-364",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Regulatory responses to market inspection actions and show-cause notices<br><span style=\"color:#1b633e\">â€”</span>Â Â Defence and prosecution of consumer compensation petitions<br><span style=\"color:#1b633e\">â€”</span>Â Â Supply-chain compliance, pricing regulations, and anti-hoarding mandates",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Regulatory responses to market inspection actions and show-cause notices<br><span style=\"color:#1b633e\">—</span>  Defence and prosecution of consumer compensation petitions<br><span style=\"color:#1b633e\">—</span>  Supply-chain compliance, pricing regulations, and anti-hoarding mandates",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -9525,7 +9531,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-368",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -9690,7 +9696,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-376",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">10</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Immigration Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">10</span>   <span style=\"font-size:27px;color:#191919\">Immigration Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -9716,7 +9722,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-377",
-                                        "content": "à¤…à¤§à¥à¤¯à¤¾à¤—à¤®à¤¨ à¤¤à¤¥à¤¾ à¤—à¥ˆà¤°à¤†à¤µà¤¾à¤¸à¥€à¤¯ à¤¨à¥‡à¤ªà¤¾à¤²à¥€ à¤•à¤¾à¤¨à¥à¤¨",
+                                        "content": "अध्यागमन तथा गैरआवासीय नेपाली कानुन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -9768,7 +9774,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-379",
-                                        "content": "Immigration Act, 2049 (1992) Â· Non-Resident Nepali Act, 2064 (2008) Â· Citizenship Act, 2063",
+                                        "content": "Immigration Act, 2049 (1992) · Non-Resident Nepali Act, 2064 (2008) · Citizenship Act, 2063",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -10007,7 +10013,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-388",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Business visas for foreign investors and dependent family endorsements<br><span style=\"color:#1b633e\">â€”</span>Â Â Expatriate work permits, labour clearances, and visa regularisation<br><span style=\"color:#1b633e\">â€”</span>Â Â NRN citizenship rights, property holding approvals, and inheritance transfers",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Business visas for foreign investors and dependent family endorsements<br><span style=\"color:#1b633e\">—</span>  Expatriate work permits, labour clearances, and visa regularisation<br><span style=\"color:#1b633e\">—</span>  NRN citizenship rights, property holding approvals, and inheritance transfers",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -10114,7 +10120,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-392",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -10279,7 +10285,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-400",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">11</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Foreign Direct Investment</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">11</span>   <span style=\"font-size:27px;color:#191919\">Foreign Direct Investment</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -10305,7 +10311,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-401",
-                                        "content": "à¤µà¥ˆà¤¦à¥‡à¤¶à¤¿à¤• à¤²à¤—à¤¾à¤¨à¥€ à¤¤à¤¥à¤¾ à¤ªà¥à¤°à¤µà¤¿à¤§à¤¿ à¤¹à¤¸à¥à¤¤à¤¾à¤¨à¥à¤¤à¤°à¤£",
+                                        "content": "वैदेशिक लगानी तथा प्रविधि हस्तान्तरण",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -10357,7 +10363,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-403",
-                                        "content": "Foreign Investment and Technology Transfer Act (FITTA), 2075 (2019) Â· Foreign Exchange Regulation Act, 2019",
+                                        "content": "Foreign Investment and Technology Transfer Act (FITTA), 2075 (2019) · Foreign Exchange Regulation Act, 2019",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -10596,7 +10602,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-412",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â FDI approval filings, joint-venture structuring, and branch/liaison offices<br><span style=\"color:#1b633e\">â€”</span>Â Â Technology Transfer Agreements (TTA), royalty approvals, and trademark licensing<br><span style=\"color:#1b633e\">â€”</span>Â Â Nepal Rastra Bank (NRB) foreign exchange recording and dividend repatriation",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  FDI approval filings, joint-venture structuring, and branch/liaison offices<br><span style=\"color:#1b633e\">—</span>  Technology Transfer Agreements (TTA), royalty approvals, and trademark licensing<br><span style=\"color:#1b633e\">—</span>  Nepal Rastra Bank (NRB) foreign exchange recording and dividend repatriation",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -10703,7 +10709,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-416",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -10868,7 +10874,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-424",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">12</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Intellectual Property Law</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">12</span>   <span style=\"font-size:27px;color:#191919\">Intellectual Property Law</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -10894,7 +10900,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-425",
-                                        "content": "à¤¬à¥Œà¤¦à¥à¤§à¤¿à¤• à¤¸à¤®à¥à¤ªà¤¤à¥à¤¤à¥€ à¤•à¤¾à¤¨à¥à¤¨",
+                                        "content": "बौद्धिक सम्पत्ती कानुन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -10946,7 +10952,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-427",
-                                        "content": "Patent, Design and Trade Mark Act, 2022 (1965) Â· Copyright Act, 2059 (2002)",
+                                        "content": "Patent, Design and Trade Mark Act, 2022 (1965) · Copyright Act, 2059 (2002)",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -11185,7 +11191,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-436",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Trademark searches, registration filings, and opposition hearings at DOI<br><span style=\"color:#1b633e\">â€”</span>Â Â Infringement actions, raids, and injunctions against counterfeit goods<br><span style=\"color:#1b633e\">â€”</span>Â Â Copyright registration, licensing, and franchise IP protection",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Trademark searches, registration filings, and opposition hearings at DOI<br><span style=\"color:#1b633e\">—</span>  Infringement actions, raids, and injunctions against counterfeit goods<br><span style=\"color:#1b633e\">—</span>  Copyright registration, licensing, and franchise IP protection",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -11292,7 +11298,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-440",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -11457,7 +11463,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-448",
-                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">13</span>Â Â Â <span style=\"font-size:27px;color:#191919\">Secretarial and Compliance</span>",
+                                        "content": "<span style=\"font-size:14px;font-weight:500;color:#1b633e\">13</span>   <span style=\"font-size:27px;color:#191919\">Secretarial and Compliance</span>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -11483,7 +11489,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-449",
-                                        "content": "à¤•à¤®à¥à¤ªà¤¨à¥€ à¤¸à¤šà¤¿à¤µà¥€à¤¯ à¤¤à¤¥à¤¾ à¤¨à¤¿à¤¯à¤¾à¤®à¤• à¤…à¤¨à¥à¤ªà¤¾à¤²à¤¨",
+                                        "content": "कम्पनी सचिवीय तथा नियामक अनुपालन",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -11535,7 +11541,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-451",
-                                        "content": "Companies Act, 2063 (Sections 51, 78, 80 & 108) Â· Income Tax Act, 2058",
+                                        "content": "Companies Act, 2063 (Sections 51, 78, 80 & 108) · Income Tax Act, 2058",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -11774,7 +11780,7 @@
                                                         "type": "Text",
                                                         "props": {
                                                           "id": "a-Text-460",
-                                                          "content": "<span style=\"color:#1b633e\">â€”</span>Â Â Annual returns (Section 80), AGM convening, and board resolution drafting<br><span style=\"color:#1b633e\">â€”</span>Â Â Share allotment, transfer recording (Lagat Katta), and director updates<br><span style=\"color:#1b633e\">â€”</span>Â Â Tax clearance coordination, industry renewal, and sector-specific licensing",
+                                                          "content": "<span style=\"color:#1b633e\">—</span>  Annual returns (Section 80), AGM convening, and board resolution drafting<br><span style=\"color:#1b633e\">—</span>  Share allotment, transfer recording (Lagat Katta), and director updates<br><span style=\"color:#1b633e\">—</span>  Tax clearance coordination, industry renewal, and sector-specific licensing",
                                                           "as": "p",
                                                           "align": "left",
                                                           "size": "base",
@@ -11881,7 +11887,7 @@
                                                               "type": "LinkBlock",
                                                               "props": {
                                                                 "id": "a-LinkBlock-464",
-                                                                "content": "INQUIRE  â†’",
+                                                                "content": "INQUIRE  →",
                                                                 "href": "#contact",
                                                                 "target": "_self",
                                                                 "anchorId": "",
@@ -12165,7 +12171,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-485",
-                                  "content": "à¤µà¤°à¤¿à¤·à¥à¤  à¤…à¤§à¤¿à¤µà¤•à¥à¤¤à¤¾ à¤¦à¥‡à¤µà¥‡à¤¨à¥à¤¦à¥à¤° à¤°à¤¾à¤œ à¤†à¤šà¤¾à¤°à¥à¤¯",
+                                  "content": "वरिष्ठ अधिवक्ता देवेन्द्र राज आचार्य",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -12346,7 +12352,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-492",
-                                        "content": "<em>â€œLaw is not only about resolving disputes. It is about building trust, protecting rights, and advancing society.â€</em>",
+                                        "content": "<em>“Law is not only about resolving disputes. It is about building trust, protecting rights, and advancing society.”</em>",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -12402,7 +12408,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-495",
-                            "content": "It gives me great pride to introduce Law Chambers & Legal Research, a trusted institution in Nepalâ€™s legal fraternity since its establishment in 1998. When I founded this firm, my vision was to create a platform where integrity, professionalism and public service come together to deliver justice and empower clients. Over the past three decades, this vision has guided our work and allowed us to contribute meaningfully to the legal, social and constitutional development of our nation.",
+                            "content": "It gives me great pride to introduce Law Chambers & Legal Research, a trusted institution in Nepal’s legal fraternity since its establishment in 1998. When I founded this firm, my vision was to create a platform where integrity, professionalism and public service come together to deliver justice and empower clients. Over the past three decades, this vision has guided our work and allowed us to contribute meaningfully to the legal, social and constitutional development of our nation.",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -12842,7 +12848,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-512",
-                                        "content": "01 Â· Senior Counsel Â· Constitutional, Civil & Appellate Litigation",
+                                        "content": "01 · Senior Counsel · Constitutional, Civil & Appellate Litigation",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -12893,7 +12899,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-514",
-                                        "content": "à¤¦à¥‡à¤µà¥‡à¤¨à¥à¤¦à¥à¤° à¤°à¤¾à¤œ à¤†à¤šà¤¾à¤°à¥à¤¯",
+                                        "content": "देवेन्द्र राज आचार्य",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -13048,7 +13054,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-520",
-                                        "content": "Nepali Â· English Â· Sanskrit Â· Hindi",
+                                        "content": "Nepali · English · Sanskrit · Hindi",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -13131,7 +13137,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-524",
-                            "content": "Devendra Raj Acharya leads the firmâ€™s Supreme Court and Constitutional Bench litigation practice, bringing nearly three decades of courtroom advocacy in complex property, banking, and public law disputes.",
+                            "content": "Devendra Raj Acharya leads the firm’s Supreme Court and Constitutional Bench litigation practice, bringing nearly three decades of courtroom advocacy in complex property, banking, and public law disputes.",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -13598,7 +13604,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-542",
-                                        "content": "02 Â· Advocate Â· Corporate, FDI & Banking Practice",
+                                        "content": "02 · Advocate · Corporate, FDI & Banking Practice",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -13649,7 +13655,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-544",
-                                        "content": "à¤¶à¥ˆà¤²à¤œà¤¾ à¤•à¥‹à¤‡à¤°à¤¾à¤²à¤¾",
+                                        "content": "शैलजा कोइराला",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -13674,7 +13680,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-545",
-                                        "content": "Senior Partner â€” Corporate & FDI",
+                                        "content": "Senior Partner — Corporate & FDI",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -13804,7 +13810,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-550",
-                                        "content": "Nepali Â· English",
+                                        "content": "Nepali · English",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -14354,7 +14360,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-572",
-                                        "content": "03 Â· Advocate Â· Commercial Litigation, IP & IT Law",
+                                        "content": "03 · Advocate · Commercial Litigation, IP & IT Law",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -14405,7 +14411,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-574",
-                                        "content": "à¤¸à¤¿à¤¦à¥à¤§à¤¾à¤°à¥à¤¥ à¤µà¤¿à¤•à¥à¤°à¤® à¤¶à¤¾à¤¹",
+                                        "content": "सिद्धार्थ विक्रम शाह",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -14430,7 +14436,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-575",
-                                        "content": "Partner â€” Commercial & Technology Disputes",
+                                        "content": "Partner — Commercial & Technology Disputes",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -14560,7 +14566,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-580",
-                                        "content": "Nepali Â· English Â· Hindi",
+                                        "content": "Nepali · English · Hindi",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -15110,7 +15116,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-602",
-                                        "content": "04 Â· Advocate Â· Family, Matrimonial & Consumer Law",
+                                        "content": "04 · Advocate · Family, Matrimonial & Consumer Law",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -15161,7 +15167,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-604",
-                                        "content": "à¤…à¤¨à¥à¤°à¤¾à¤§à¤¾ à¤ªà¥à¤°à¤§à¤¾à¤¨",
+                                        "content": "अनुराधा प्रधान",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -15186,7 +15192,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-605",
-                                        "content": "Partner â€” Private Client, Family & Civil Practice",
+                                        "content": "Partner — Private Client, Family & Civil Practice",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -15316,7 +15322,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-610",
-                                        "content": "Nepali Â· English Â· Newari",
+                                        "content": "Nepali · English · Newari",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -16057,17 +16063,17 @@
                               {
                                 "number": "01",
                                 "label": "How long does a mutual-consent divorce take compared to a contested divorce in Nepal?",
-                                "description": "Under Chapter 3 of Part 3 of the National Civil Code, 2074 (2017), when both spouses agree to dissolve their marriage and have settled property and custody terms in writing, a mutual-consent petition before the concerned District Court is generally concluded within a few court working days after verification of identity and consent. By contrast, a contested divorce filed unilaterally by either spouse requires statutory service of summons, mandatory mediation referral, and a one-year reconciliation window (Section 97) if the court deems conciliation possible, frequently extending proceedings to twelve months or more.\n\nStatutory Reference:\n\nNational Civil Code, 2074 â€” Sections 93 to 97"
+                                "description": "Under Chapter 3 of Part 3 of the National Civil Code, 2074 (2017), when both spouses agree to dissolve their marriage and have settled property and custody terms in writing, a mutual-consent petition before the concerned District Court is generally concluded within a few court working days after verification of identity and consent. By contrast, a contested divorce filed unilaterally by either spouse requires statutory service of summons, mandatory mediation referral, and a one-year reconciliation window (Section 97) if the court deems conciliation possible, frequently extending proceedings to twelve months or more.\n\nStatutory Reference:\n\nNational Civil Code, 2074 — Sections 93 to 97"
                               },
                               {
                                 "number": "02",
                                 "label": "Can a Nepali citizen residing abroad file or respond to a divorce petition without returning to Nepal?",
-                                "description": "Yes. A party residing outside Nepal may appoint an authorised representative in Nepal by executing a Power of Attorney (Warisnama) attested before the Nepali Embassy or Consulate in their country of residence. The attested Warisnama, accompanied by passport, citizenship, and photograph verification, allows the appointed representative and legal counsel to file pleadings, participate in mediation, and complete court formalities on the partyâ€™s behalf.\n\nStatutory Reference:\n\nNational Civil Procedure Code, 2074 â€” Chapter on Authorised Representatives"
+                                "description": "Yes. A party residing outside Nepal may appoint an authorised representative in Nepal by executing a Power of Attorney (Warisnama) attested before the Nepali Embassy or Consulate in their country of residence. The attested Warisnama, accompanied by passport, citizenship, and photograph verification, allows the appointed representative and legal counsel to file pleadings, participate in mediation, and complete court formalities on the party’s behalf.\n\nStatutory Reference:\n\nNational Civil Procedure Code, 2074 — Chapter on Authorised Representatives"
                               },
                               {
                                 "number": "03",
                                 "label": "How is matrimonial property divided upon divorce under the National Civil Code?",
-                                "description": "Where divorce results from causes attributable to the husband or by mutual agreement, the court directs partition of common family property (Angsha) between the spouses prior to finalising the divorce decree, unless the wife waives her share or agrees to a lump-sum alimony or periodic maintenance arrangement under Section 99 and Section 100. If property is registered jointly or within the husbandâ€™s undivided ancestral coparcenary, the wife shares equally with the husbandâ€™s coparceners.\n\nStatutory Reference:\n\nNational Civil Code, 2074 â€” Sections 99, 100 & 205"
+                                "description": "Where divorce results from causes attributable to the husband or by mutual agreement, the court directs partition of common family property (Angsha) between the spouses prior to finalising the divorce decree, unless the wife waives her share or agrees to a lump-sum alimony or periodic maintenance arrangement under Section 99 and Section 100. If property is registered jointly or within the husband’s undivided ancestral coparcenary, the wife shares equally with the husband’s coparceners.\n\nStatutory Reference:\n\nNational Civil Code, 2074 — Sections 99, 100 & 205"
                               }
                             ],
                             "allowMultipleOpen": false,
@@ -16196,17 +16202,17 @@
                               {
                                 "number": "01",
                                 "label": "What are the requirements to enforce a personal loan document (Kamasuk / Tamsuk) in court?",
-                                "description": "Under Section 478 of the National Civil Code, 2074, any private loan transaction (Len-Den) exceeding NPR 50,000 must be authenticated (certified) by the concerned Local Level (Ward Office) to be admissible for judicial enforcement, unless the transaction itself was executed through a verifiable bank transfer or crossed cheque. Furthermore, a suit for recovery must be instituted within the statutory limitation period prescribed under the chapter on Transaction.\n\nStatutory Reference:\n\nNational Civil Code, 2074 â€” Part 4, Chapter 15 (Provisions Relating to Transactions)"
+                                "description": "Under Section 478 of the National Civil Code, 2074, any private loan transaction (Len-Den) exceeding NPR 50,000 must be authenticated (certified) by the concerned Local Level (Ward Office) to be admissible for judicial enforcement, unless the transaction itself was executed through a verifiable bank transfer or crossed cheque. Furthermore, a suit for recovery must be instituted within the statutory limitation period prescribed under the chapter on Transaction.\n\nStatutory Reference:\n\nNational Civil Code, 2074 — Part 4, Chapter 15 (Provisions Relating to Transactions)"
                               },
                               {
                                 "number": "02",
                                 "label": "Who is entitled to claim ancestral property partition (Angsha) under current Nepali law?",
-                                "description": "Under Section 205 of the National Civil Code, 2074, the husband, wife, father, mother, son, and daughter are recognised as equal coparceners (Angshiyar) for the purpose of ancestral property partition, irrespective of marital status in the case of daughters. Each coparcener is entitled to an equal share of the common family estate, along with proportional liability for verified family debts.\n\nStatutory Reference:\n\nNational Civil Code, 2074 â€” Part 3, Chapter 10 (Provisions Relating to Partition)"
+                                "description": "Under Section 205 of the National Civil Code, 2074, the husband, wife, father, mother, son, and daughter are recognised as equal coparceners (Angshiyar) for the purpose of ancestral property partition, irrespective of marital status in the case of daughters. Each coparcener is entitled to an equal share of the common family estate, along with proportional liability for verified family debts.\n\nStatutory Reference:\n\nNational Civil Code, 2074 — Part 3, Chapter 10 (Provisions Relating to Partition)"
                               },
                               {
                                 "number": "03",
                                 "label": "What legal remedies exist against false and defamatory statements published online or in print?",
-                                "description": "An aggrieved individual or institution may seek civil damages and injunctive relief under the Defamation and Libel Act, 2016 and Part 5 (Torts) of the National Civil Code, 2074. Where the defamatory publication is disseminated through digital networks or electronic media, criminal complaints may also be evaluated under the Electronic Transactions Act, 2063 depending on the nature of the conduct and statutory limitation (Hadhmyad).\n\nStatutory Reference:\n\nDefamation and Libel Act, 2016 Â· National Civil Code, 2074 (Part 5)"
+                                "description": "An aggrieved individual or institution may seek civil damages and injunctive relief under the Defamation and Libel Act, 2016 and Part 5 (Torts) of the National Civil Code, 2074. Where the defamatory publication is disseminated through digital networks or electronic media, criminal complaints may also be evaluated under the Electronic Transactions Act, 2063 depending on the nature of the conduct and statutory limitation (Hadhmyad).\n\nStatutory Reference:\n\nDefamation and Libel Act, 2016 · National Civil Code, 2074 (Part 5)"
                               }
                             ],
                             "allowMultipleOpen": false,
@@ -16335,17 +16341,17 @@
                               {
                                 "number": "01",
                                 "label": "How can a landowner living abroad sell or transfer property located in Nepal?",
-                                "description": "A Nepali citizen living abroad may execute an Authorised Power of Attorney (Adhikrit Warisnama) in the presence of the Ambassador or designated consular officer at the Nepali Embassy or Consulate General abroad. Once the original attested Warisnama is dispatched to Nepal and verified by the Ministry of Foreign Affairs (Department of Consular Services) and the relevant District Court or Land Revenue Office (Malpot), the appointed attorney in Nepal can execute the transfer deed (Rajinama) on the ownerâ€™s behalf.\n\nStatutory Reference:\n\nNational Civil Procedure Code, 2074 â€” Section 153"
+                                "description": "A Nepali citizen living abroad may execute an Authorised Power of Attorney (Adhikrit Warisnama) in the presence of the Ambassador or designated consular officer at the Nepali Embassy or Consulate General abroad. Once the original attested Warisnama is dispatched to Nepal and verified by the Ministry of Foreign Affairs (Department of Consular Services) and the relevant District Court or Land Revenue Office (Malpot), the appointed attorney in Nepal can execute the transfer deed (Rajinama) on the owner’s behalf.\n\nStatutory Reference:\n\nNational Civil Procedure Code, 2074 — Section 153"
                               },
                               {
                                 "number": "02",
                                 "label": "What documents are required at the Nepali Embassy to execute an Adhikrit Warisnama for land transfer?",
-                                "description": "Typically, the principal (person granting power) must appear in person at the Embassy with: (1) original Nepali Citizenship Certificate and valid Passport, (2) copy of the Land Ownership Certificate (Lalpurja) and latest land tax (Malpot Tiro) receipt, (3) original or verified Citizenship Certificate of the appointed attorney (Waris) in Nepal, (4) two witnesses holding valid Nepali identification, and (5) the drafted Adhikrit Warisnama prepared strictly in the statutory format.\n\nStatutory Reference:\n\nNational Civil Procedure Code, 2074 Â· Consular Services Directives"
+                                "description": "Typically, the principal (person granting power) must appear in person at the Embassy with: (1) original Nepali Citizenship Certificate and valid Passport, (2) copy of the Land Ownership Certificate (Lalpurja) and latest land tax (Malpot Tiro) receipt, (3) original or verified Citizenship Certificate of the appointed attorney (Waris) in Nepal, (4) two witnesses holding valid Nepali identification, and (5) the drafted Adhikrit Warisnama prepared strictly in the statutory format.\n\nStatutory Reference:\n\nNational Civil Procedure Code, 2074 · Consular Services Directives"
                               },
                               {
                                 "number": "03",
                                 "label": "Can a Non-Resident Nepali (NRN) holding foreign citizenship own or inherit land in Nepal?",
-                                "description": "Holders of an official Non-Resident Nepali (NRN) Citizenship or NRN Identity Card issued under the Non-Resident Nepali Act, 2064 and the Citizenship Act, 2063 (as amended) are permitted to purchase and hold limited residential land within prescribed ceiling limits in Nepal, and may inherit ancestral property subject to statutory notification and transfer procedures at the Land Revenue Office.\n\nStatutory Reference:\n\nNon-Resident Nepali Act, 2064 Â· Nepal Citizenship Act, 2063"
+                                "description": "Holders of an official Non-Resident Nepali (NRN) Citizenship or NRN Identity Card issued under the Non-Resident Nepali Act, 2064 and the Citizenship Act, 2063 (as amended) are permitted to purchase and hold limited residential land within prescribed ceiling limits in Nepal, and may inherit ancestral property subject to statutory notification and transfer procedures at the Land Revenue Office.\n\nStatutory Reference:\n\nNon-Resident Nepali Act, 2064 · Nepal Citizenship Act, 2063"
                               }
                             ],
                             "allowMultipleOpen": false,
@@ -16474,17 +16480,17 @@
                               {
                                 "number": "01",
                                 "label": "What are the legal avenues when a cheque is dishonoured due to insufficient funds?",
-                                "description": "Nepali law provides two distinct pathways depending on the circumstances and limitation period: (1) a criminal prosecution under Section 3(c) of the Banking Offence and Punishment Act, 2064 (initiated via a First Information Report before the Police and adjudicated by the High Court), or (2) a civil recovery suit under Section 107A of the Negotiable Instruments Act, 2034 before the concerned District Court. Both pathways permit recovery of the principal cheque amount and statutory interest.\n\nStatutory Reference:\n\nBanking Offence and Punishment Act, 2064 Â· Negotiable Instruments Act, 2034"
+                                "description": "Nepali law provides two distinct pathways depending on the circumstances and limitation period: (1) a criminal prosecution under Section 3(c) of the Banking Offence and Punishment Act, 2064 (initiated via a First Information Report before the Police and adjudicated by the High Court), or (2) a civil recovery suit under Section 107A of the Negotiable Instruments Act, 2034 before the concerned District Court. Both pathways permit recovery of the principal cheque amount and statutory interest.\n\nStatutory Reference:\n\nBanking Offence and Punishment Act, 2064 · Negotiable Instruments Act, 2034"
                               },
                               {
                                 "number": "02",
                                 "label": "How many times must a cheque be presented and within what time limit must action be taken?",
-                                "description": "For banking offence proceedings, the bank issues a dishonour slip (bounce memo) after confirming insufficient funds in the drawerâ€™s account following required presentation notice. It is critical to mind statutory limitation periods (Hadhmyad) under the Banking Offence and Punishment Act, 2064 (as amended) and the Negotiable Instruments Act, 2034, as delay beyond the prescribed filing window bars criminal cognizance.\n\nStatutory Reference:\n\nBanking Offence and Punishment Act, 2064 â€” Section 17"
+                                "description": "For banking offence proceedings, the bank issues a dishonour slip (bounce memo) after confirming insufficient funds in the drawer’s account following required presentation notice. It is critical to mind statutory limitation periods (Hadhmyad) under the Banking Offence and Punishment Act, 2064 (as amended) and the Negotiable Instruments Act, 2034, as delay beyond the prescribed filing window bars criminal cognizance.\n\nStatutory Reference:\n\nBanking Offence and Punishment Act, 2064 — Section 17"
                               },
                               {
                                 "number": "03",
                                 "label": "Can a cheque dishonour case be settled through mutual reconciliation (Milapatra) after filing?",
-                                "description": "Yes. Under prevailing amendments to the Criminal Procedure Code, 2074 and banking offence jurisprudence, if the drawer pays the full principal amount and agreed compensation to the payee, the parties may submit a joint application for settlement (Milapatra) through the Government Attorney or before the court, allowing resolution of the dispute even during pendency or post-judgment stages subject to statutory conditions.\n\nStatutory Reference:\n\nNational Criminal Procedure Code, 2074 â€” Section 117"
+                                "description": "Yes. Under prevailing amendments to the Criminal Procedure Code, 2074 and banking offence jurisprudence, if the drawer pays the full principal amount and agreed compensation to the payee, the parties may submit a joint application for settlement (Milapatra) through the Government Attorney or before the court, allowing resolution of the dispute even during pendency or post-judgment stages subject to statutory conditions.\n\nStatutory Reference:\n\nNational Criminal Procedure Code, 2074 — Section 117"
                               }
                             ],
                             "allowMultipleOpen": false,
@@ -16613,17 +16619,17 @@
                               {
                                 "number": "01",
                                 "label": "What is the minimum threshold for Foreign Direct Investment (FDI) in Nepal?",
-                                "description": "Pursuant to Notification issued under the Foreign Investment and Technology Transfer Act (FITTA), 2075 (2019), the Government of Nepal has set the general minimum foreign investment threshold at NPR 20 Million (twenty million Nepalese Rupees) per foreign investor, with specific exemptions or adjusted arrangements applicable to designated Information Technology (IT) industries implemented via automatic route notifications.\n\nStatutory Reference:\n\nForeign Investment and Technology Transfer Act, 2075 â€” Section 3"
+                                "description": "Pursuant to Notification issued under the Foreign Investment and Technology Transfer Act (FITTA), 2075 (2019), the Government of Nepal has set the general minimum foreign investment threshold at NPR 20 Million (twenty million Nepalese Rupees) per foreign investor, with specific exemptions or adjusted arrangements applicable to designated Information Technology (IT) industries implemented via automatic route notifications.\n\nStatutory Reference:\n\nForeign Investment and Technology Transfer Act, 2075 — Section 3"
                               },
                               {
                                 "number": "02",
                                 "label": "What are the primary regulatory stages required to establish an FDI company in Nepal?",
-                                "description": "Establishing an FDI entity typically involves five sequential stages: (1) Foreign Investment Approval from the Department of Industry (DOI) or Investment Board Nepal (IBN), (2) Incorporation of the local subsidiary or joint-venture company at the Office of the Company Registrar (OCR), (3) Tax (PAN/VAT) and Local Ward registration, (4) Industry Registration at the DOI, and (5) Foreign currency capital inflow notification and recording with Nepal Rastra Bank (NRB).\n\nStatutory Reference:\n\nFITTA, 2075 Â· Nepal Rastra Bank Foreign Investment Bylaws, 2078"
+                                "description": "Establishing an FDI entity typically involves five sequential stages: (1) Foreign Investment Approval from the Department of Industry (DOI) or Investment Board Nepal (IBN), (2) Incorporation of the local subsidiary or joint-venture company at the Office of the Company Registrar (OCR), (3) Tax (PAN/VAT) and Local Ward registration, (4) Industry Registration at the DOI, and (5) Foreign currency capital inflow notification and recording with Nepal Rastra Bank (NRB).\n\nStatutory Reference:\n\nFITTA, 2075 · Nepal Rastra Bank Foreign Investment Bylaws, 2078"
                               },
                               {
                                 "number": "03",
                                 "label": "Is a foreign investor guaranteed the right to repatriate dividends and sale proceeds?",
-                                "description": "Yes. Under Section 20 of FITTA, 2075, a foreign investor who has properly recorded their capital inflow with Nepal Rastra Bank and satisfied all domestic tax obligations (verified via an annual Tax Clearance Certificate and audited financial statements) is entitled to repatriate dividends, profits, proceeds from the sale of shares, and royalties under approved Technology Transfer Agreements in the same convertible foreign currency.\n\nStatutory Reference:\n\nForeign Investment and Technology Transfer Act, 2075 â€” Section 20"
+                                "description": "Yes. Under Section 20 of FITTA, 2075, a foreign investor who has properly recorded their capital inflow with Nepal Rastra Bank and satisfied all domestic tax obligations (verified via an annual Tax Clearance Certificate and audited financial statements) is entitled to repatriate dividends, profits, proceeds from the sale of shares, and royalties under approved Technology Transfer Agreements in the same convertible foreign currency.\n\nStatutory Reference:\n\nForeign Investment and Technology Transfer Act, 2075 — Section 20"
                               }
                             ],
                             "allowMultipleOpen": false,
@@ -16976,7 +16982,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-808",
-                                  "content": "NKP 2079 Â· Decision No. 10842",
+                                  "content": "NKP 2079 · Decision No. 10842",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17004,7 +17010,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-809",
-                                  "content": "Supreme Court of Nepal â€” Division Bench",
+                                  "content": "Supreme Court of Nepal — Division Bench",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17030,7 +17036,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-810",
-                                  "content": "Published: 2079 B.S. (2022 A.D.) Â· Civil Code & Documentary Evidence",
+                                  "content": "Published: 2079 B.S. (2022 A.D.) · Civil Code & Documentary Evidence",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17102,7 +17108,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-813",
-                                  "content": "à¤¨à¥‡.à¤•à¤¾.à¤ª. à¥¨à¥¦à¥­à¥¯, à¤¨à¤¿.à¤¨à¤‚. à¥§à¥¦à¥®à¥ªà¥¨ â€” à¤²à¥‡à¤¨à¤¦à¥‡à¤¨ à¤¤à¤¥à¤¾ à¤¹à¤¦à¤®à¥à¤¯à¤¾à¤¦ à¤¸à¤®à¥à¤¬à¤¨à¥à¤§à¥€ à¤¨à¤œà¤¿à¤°",
+                                  "content": "ने.का.प. २०७९, नि.नं. १०८४२ — लेनदेन तथा हदम्याद सम्बन्धी नजिर",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17295,7 +17301,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-820",
-                                  "content": "NKP 2078 Â· Decision No. 10691",
+                                  "content": "NKP 2078 · Decision No. 10691",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17323,7 +17329,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-821",
-                                  "content": "Supreme Court of Nepal â€” Full Bench",
+                                  "content": "Supreme Court of Nepal — Full Bench",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17349,7 +17355,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-822",
-                                  "content": "Published: 2078 B.S. (2021 A.D.) Â· Family & Property Partition Law",
+                                  "content": "Published: 2078 B.S. (2021 A.D.) · Family & Property Partition Law",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17421,7 +17427,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-825",
-                                  "content": "à¤¨à¥‡.à¤•à¤¾.à¤ª. à¥¨à¥¦à¥­à¥®, à¤¨à¤¿.à¤¨à¤‚. à¥§à¥¦à¥¬à¥¯à¥§ â€” à¤…à¤‚à¤¶ à¤¹à¤• à¤¤à¤¥à¤¾ à¤¸à¤®à¤¾à¤¨ à¤ªà¥ˆà¤¤à¥ƒà¤• à¤¸à¤®à¥à¤ªà¤¤à¥à¤¤à¤¿",
+                                  "content": "ने.का.प. २०७८, नि.नं. १०६९१ — अंश हक तथा समान पैतृक सम्पत्ति",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17614,7 +17620,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-832",
-                                  "content": "NKP 2080 Â· Decision No. 11014",
+                                  "content": "NKP 2080 · Decision No. 11014",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17642,7 +17648,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-833",
-                                  "content": "Supreme Court of Nepal â€” Division Bench",
+                                  "content": "Supreme Court of Nepal — Division Bench",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17668,7 +17674,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-834",
-                                  "content": "Published: 2080 B.S. (2023 A.D.) Â· Commercial Law & Arbitration Act, 2055",
+                                  "content": "Published: 2080 B.S. (2023 A.D.) · Commercial Law & Arbitration Act, 2055",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -17740,7 +17746,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-837",
-                                  "content": "à¤¨à¥‡.à¤•à¤¾.à¤ª. à¥¨à¥¦à¥®à¥¦, à¤¨à¤¿.à¤¨à¤‚. à¥§à¥§à¥¦à¥§à¥ª â€” à¤®à¤§à¥à¤¯à¤¸à¥à¤¥à¤¤à¤¾ à¤¨à¤¿à¤°à¥à¤£à¤¯ à¤° à¤¬à¤¦à¤° à¤¨à¤¿à¤µà¥‡à¤¦à¤¨",
+                                  "content": "ने.का.प. २०८०, नि.नं. ११०१४ — मध्यस्थता निर्णय र बदर निवेदन",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -18207,7 +18213,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-854",
-                                  "content": "à¤² à¤šà¥‡à¤®à¥à¤¬à¤°à¥à¤¸ à¤à¤£à¥à¤¡ à¤°à¤¿à¤¸à¤°à¥à¤š à¤¸à¥‡à¤¨à¥à¤Ÿà¤°",
+                                  "content": "ल चेम्बर्स एण्ड रिसर्च सेन्टर",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -18285,7 +18291,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-857",
-                                        "content": "<span style=\"font-weight:500\">Chambers House, 3rd Floor</span><br>Ramshah Path, Putalisadak<br>Kathmandu Metropolitan City â€” Ward No. 28<br>Kathmandu 44600, Nepal",
+                                        "content": "<span style=\"font-weight:500\">Chambers House, 3rd Floor</span><br>Ramshah Path, Putalisadak<br>Kathmandu Metropolitan City — Ward No. 28<br>Kathmandu 44600, Nepal",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -18596,7 +18602,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-869",
-                                        "content": "09:30 â€“ 17:30 NPT",
+                                        "content": "09:30 – 17:30 NPT",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -18722,7 +18728,7 @@
                                       "type": "LinkBlock",
                                       "props": {
                                         "id": "a-LinkBlock-874",
-                                        "content": "VIEW LOCATION ON MAP  â†—",
+                                        "content": "VIEW LOCATION ON MAP  ↗",
                                         "href": "https://maps.google.com/?q=Ramshah+Path+Kathmandu+Nepal",
                                         "target": "_blank",
                                         "anchorId": "",
@@ -19510,7 +19516,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-903",
-                            "content": "à¤² à¤šà¥‡à¤®à¥à¤¬à¤°à¥à¤¸ à¤à¤£à¥à¤¡ à¤°à¤¿à¤¸à¤°à¥à¤š à¤¸à¥‡à¤¨à¥à¤Ÿà¤°",
+                            "content": "ल चेम्बर्स एण्ड रिसर्च सेन्टर",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -19837,7 +19843,7 @@
                                 "target": "_self"
                               },
                               {
-                                "label": "Founderâ€™s Foreword",
+                                "label": "Founder’s Foreword",
                                 "href": "#foreword",
                                 "target": "_self"
                               },
@@ -20034,7 +20040,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-921",
-                            "content": "Â© 2026 Law Chambers & Legal Research (2055 B.S.). All rights reserved.",
+                            "content": "© 2026 Law Chambers & Legal Research (2055 B.S.). All rights reserved.",
                             "as": "p",
                             "align": "left",
                             "size": "base",

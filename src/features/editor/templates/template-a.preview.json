@@ -1,7 +1,7 @@
 {
   "id": "template-a",
   "name": "Template A",
-  "subtitle": "Law Chambers & Legal Research â€” Full-Service Law Firm",
+  "subtitle": "Law Chambers & Legal Research — Full-Service Law Firm",
   "description": "Editorial Nepali & English legal chambers template featuring an interactive orbital practice areas hub, chronological firm history, expandable statutory mandates, partner profiles, categorized legal FAQs, Supreme Court judgment index, and chambers directory.",
   "badge": "Editorial Legal Theme",
   "location": "Ramshah Path, Kathmandu, Nepal",
@@ -138,7 +138,8 @@
                                     "align": "center",
                                     "grow": false,
                                     "fitContent": true
-                                  }
+                                  },
+                                  "responsive": { "mobile": { "widthPercent": 22 } }
                                 }
                               },
                               {
@@ -209,7 +210,7 @@
                                       "type": "Text",
                                       "props": {
                                         "id": "a-Text-6",
-                                        "content": "à¤² à¤šà¥‡à¤®à¥à¤¬à¤°à¥à¤¸ à¤à¤£à¥à¤¡ à¤°à¤¿à¤¸à¤°à¥à¤š à¤¸à¥‡à¤¨à¥à¤Ÿà¤°",
+                                        "content": "ल चेम्बर्स एण्ड रिसर्च सेन्टर",
                                         "as": "p",
                                         "align": "left",
                                         "size": "base",
@@ -245,7 +246,8 @@
                                     "align": "center",
                                     "grow": false,
                                     "fitContent": true
-                                  }
+                                  },
+                                  "responsive": { "mobile": { "widthPercent": 72 } }
                                 }
                               }
                             ],
@@ -265,7 +267,8 @@
                               },
                               "widthPercent": 100,
                               "align": "left"
-                            }
+                            },
+                            "responsive": { "mobile": { "gap": 8 } }
                           }
                         }
                       ],
@@ -284,8 +287,8 @@
                         "fitContent": true
                       },
                       "responsive": {
-                        "tablet": { "widthPercent": 78 },
-                        "mobile": { "widthPercent": 78 }
+                        "tablet": { "widthPercent": 72 },
+                        "mobile": { "widthPercent": 72 }
                       }
                     }
                   },
@@ -351,8 +354,8 @@
                         "grow": true
                       },
                       "responsive": {
-                        "tablet": { "widthPercent": 22 },
-                        "mobile": { "widthPercent": 22 }
+                        "tablet": { "widthPercent": 20 },
+                        "mobile": { "widthPercent": 20 }
                       }
                     }
                   },
@@ -428,7 +431,10 @@
                   "widthPercent": 100,
                   "align": "left"
                 },
-                "responsive": { "tablet": { "gap": 16 } }
+                "responsive": {
+                  "tablet": { "gap": 12, "justify": "between" },
+                  "mobile": { "gap": 8, "justify": "between" }
+                }
               }
             }
           ],
@@ -480,7 +486,7 @@
                     "type": "Text",
                     "props": {
                       "id": "a-Text-16",
-                      "content": "à¤¨à¥à¤¯à¤¾à¤¯",
+                      "content": "न्याय",
                       "as": "p",
                       "align": "left",
                       "size": "base",
@@ -608,7 +614,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-21",
-                            "content": "A full-service law firm practising in Nepal since 1998 â€” in the courts, and in the drafting of the statutes those courts apply.",
+                            "content": "A full-service law firm practising in Nepal since 1998 — in the courts, and in the drafting of the statutes those courts apply.",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -906,7 +912,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-75",
-                            "content": "Law Chambers Â· Core Mandates",
+                            "content": "Law Chambers · Core Mandates",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -1157,7 +1163,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-35",
-                                                    "content": "Labour Act, 2074 (2017)Â Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "Labour Act, 2074 (2017)    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -1377,7 +1383,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-44",
-                                                    "content": "Electronic Transactions Act, 2063Â Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "Electronic Transactions Act, 2063    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -1597,7 +1603,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-53",
-                                                    "content": "Consumer Protection Act, 2075Â Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "Consumer Protection Act, 2075    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -1817,7 +1823,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-62",
-                                                    "content": "Immigration Act, 2049 Â· NRN ActÂ Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "Immigration Act, 2049 · NRN Act    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -2037,7 +2043,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-71",
-                                                    "content": "FITTA, 2075 (2019)Â Â Â Â <span style=\"color:#191919\">â†’</span>",
+                                                    "content": "FITTA, 2075 (2019)    <span style=\"color:#191919\">→</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -2204,7 +2210,7 @@
                   { "text": "Intellectual Property Law", "number": "12" },
                   { "text": "Secretarial and Compliance", "number": "13" }
                 ],
-                "separator": "Â·",
+                "separator": "·",
                 "durationSeconds": 38,
                 "textTransform": "uppercase",
                 "fontFamily": "",
@@ -2288,7 +2294,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-86",
-                                  "content": "<span style=\"font-size:48px;letter-spacing:-1.2px;color:#191919\">2055</span>Â <span style=\"font-size:18px;font-style:italic;color:#1b633e\">B.S.</span>",
+                                  "content": "<span style=\"font-size:48px;letter-spacing:-1.2px;color:#191919\">2055</span> <span style=\"font-size:18px;font-style:italic;color:#1b633e\">B.S.</span>",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -2432,7 +2438,7 @@
                                 "type": "Text",
                                 "props": {
                                   "id": "a-Text-91",
-                                  "content": "<span style=\"font-size:48px;letter-spacing:-1.2px;color:#191919\">28</span>Â <span style=\"font-size:18px;font-style:italic;color:#1b633e\">Yrs</span>",
+                                  "content": "<span style=\"font-size:48px;letter-spacing:-1.2px;color:#191919\">28</span> <span style=\"font-size:18px;font-style:italic;color:#1b633e\">Yrs</span>",
                                   "as": "p",
                                   "align": "left",
                                   "size": "base",
@@ -2982,7 +2988,7 @@
                           "type": "Text",
                           "props": {
                             "id": "a-Text-131",
-                            "content": "Rather than operating as a high-volume consultancy, the firm maintains deliberate partner involvement across every briefâ€”from initial statutory opinion and pleadings drafting to oral arguments before constitutional and division benches.",
+                            "content": "Rather than operating as a high-volume consultancy, the firm maintains deliberate partner involvement across every brief—from initial statutory opinion and pleadings drafting to oral arguments before constitutional and division benches.",
                             "as": "p",
                             "align": "left",
                             "size": "base",
@@ -3404,7 +3410,7 @@
                                 "type": "LinkBlock",
                                 "props": {
                                   "id": "a-LinkBlock-148",
-                                  "content": "MEET THE PARTNERS AND COUNSEL  â†’",
+                                  "content": "MEET THE PARTNERS AND COUNSEL  →",
                                   "href": "#partners",
                                   "target": "_self",
                                   "anchorId": "",
@@ -3571,7 +3577,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-107",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2055 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(1998 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2055 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(1998 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -3668,7 +3674,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-111",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2063 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2006 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2063 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2006 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -3765,7 +3771,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-115",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2072 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2015 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2072 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2015 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -3862,7 +3868,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-119",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2075 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2018 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2075 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2018 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
@@ -3959,7 +3965,7 @@
                                                   "type": "Text",
                                                   "props": {
                                                     "id": "a-Text-123",
-                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2080 B.S.</span>Â Â <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2023 A.D.)</span>",
+                                                    "content": "<span style=\"display:inline-block;width:8px;height:8px;background:#1b633e;margin-left:-36.5px;margin-right:28.5px;vertical-align:2px\"></span><span style=\"font-family:var(--font-serif);font-size:18px;font-weight:600;color:#1b633e\">2080 B.S.</span>  <span style=\"font-size:12px;text-transform:uppercase;letter-spacing:1.68px;color:#66645f\">(2023 A.D.)</span>",
                                                     "as": "p",
                                                     "align": "left",
                                                     "size": "base",
