@@ -9,6 +9,8 @@ import { FLOATING_CONTACT_PRESET } from '@/editor-kit/blocks/contact/floating-co
 import { BLOCK_CATEGORIES } from '@/features/editor/components/block-categories';
 import { FloatingContactBlock } from '@/features/editor/components/blocks/FloatingContactBlock';
 import {
+  isExternalFloatingHref,
+  isViberFloatingHref,
   normalizePhoneDigits,
   resolveFloatingContactHref,
   resolveFloatingContactPlacementStyle,
@@ -143,6 +145,18 @@ void describe('floating contact link builders', () => {
       }),
       'https://wa.me/custom'
     );
+  });
+
+  void it('identifies external http(s) and viber:// links without opening blank tabs for viber://', () => {
+    assert.equal(isExternalFloatingHref('https://wa.me/97714258910'), true);
+    assert.equal(isExternalFloatingHref('viber://chat?number=%2B97714258910'), false);
+    assert.equal(isViberFloatingHref('viber://chat?number=%2B97714258910'), true);
+    assert.equal(isViberFloatingHref('https://wa.me/97714258910'), false);
+    assert.match(
+      floatingBlockSource,
+      /target=\{external \? '_blank' : isViber \? '_top' : undefined\}/
+    );
+    assert.match(floatingBlockSource, /floating-contact-viber-fallback/);
   });
 });
 

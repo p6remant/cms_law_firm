@@ -1529,6 +1529,7 @@ export interface Website {
   is_deleted: boolean;
   deleted_at: string | null;
   created_at: string;
+  name?: string | null;
   content: unknown;
   status: string;
   version: number;
@@ -1539,6 +1540,7 @@ export interface Website {
 }
 
 export interface CreateWebsiteRequest {
+  name?: string;
   content?: PuckPageData;
   status?: string;
   version?: number;
@@ -1548,6 +1550,7 @@ export interface CreateWebsiteRequest {
 }
 
 export interface UpdateWebsiteRequest {
+  name?: string;
   content?: PuckPageData;
   status?: string;
   version?: number;
@@ -1557,6 +1560,7 @@ export interface UpdateWebsiteRequest {
 }
 
 export interface PublishWebsiteRequest {
+  name?: string;
   status?: WebsiteStatus;
   content?: PuckPageData | Record<string, unknown>;
   version?: number;

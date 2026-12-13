@@ -6,7 +6,7 @@ import {
   publishWebsite as publishWebsiteApi,
 } from '../api/website-api.ts';
 import type { PublishWebsiteRequest, Website } from '../types.ts';
-import { buildRenamedWebsiteContent } from '../utils/website-upsert.ts';
+import { buildRenamedWebsiteContent, getWebsiteTitle } from '../utils/website-upsert.ts';
 
 export interface UseWebsitesReturn {
   websites: Website[];
@@ -33,12 +33,17 @@ export async function fetchActiveWebsites(): Promise<Website[]> {
 }
 
 export function buildPublishWebsitePayload(website: Website): PublishWebsiteRequest {
+  const title = getWebsiteTitle(website, '');
   const payload: PublishWebsiteRequest = {
     status: 'PUBLISHED',
     template: website.template,
     is_deleted: website.is_deleted,
     deleted_at: website.deleted_at,
   };
+
+  if (title) {
+    payload.name = title;
+  }
 
   if (Number.isInteger(website.version)) {
     payload.version = website.version;
@@ -189,6 +194,7 @@ export function useWebsites(): UseWebsitesReturn {
 
       try {
         const updated = await patchWebsite(website.id, {
+          name: trimmedTitle,
           content: buildRenamedWebsiteContent(website.content, trimmedTitle),
         });
         if (isMountedRef.current) {

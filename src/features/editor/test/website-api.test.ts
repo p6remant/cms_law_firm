@@ -258,6 +258,45 @@ void describe('website-api', () => {
       assert.strictEqual(capturedMethod, 'PATCH');
       assert.strictEqual(result.id, 'abc-123');
     });
+
+    void it('syncs top-level name and content.root.props.title across POST, PUT, and PATCH', async () => {
+      const capturedBodies: Array<Record<string, unknown>> = [];
+      globalThis.fetch = (_input, init) => {
+        capturedBodies.push(JSON.parse(bodyOf(init)) as Record<string, unknown>);
+        return Promise.resolve(jsonResponse({ data: websiteFixture }, 200));
+      };
+
+      const contentWithTitle = {
+        root: { props: { title: '  Firm Alpha  ' } },
+        content: [],
+      };
+      const contentWithoutTitle = {
+        root: { props: { title: '' } },
+        content: [],
+      };
+
+      await createWebsite({ content: contentWithTitle, status: 'draft' });
+      await updateWebsite('abc-123', { name: '  Firm Beta  ', content: contentWithoutTitle });
+      await patchWebsite('abc-123', { content: contentWithTitle });
+
+      assert.strictEqual(capturedBodies[0].name, 'Firm Alpha');
+      assert.strictEqual(
+        (capturedBodies[0].content as { root?: { props?: { title?: string } } }).root?.props?.title,
+        'Firm Alpha'
+      );
+
+      assert.strictEqual(capturedBodies[1].name, 'Firm Beta');
+      assert.strictEqual(
+        (capturedBodies[1].content as { root?: { props?: { title?: string } } }).root?.props?.title,
+        'Firm Beta'
+      );
+
+      assert.strictEqual(capturedBodies[2].name, 'Firm Alpha');
+      assert.strictEqual(
+        (capturedBodies[2].content as { root?: { props?: { title?: string } } }).root?.props?.title,
+        'Firm Alpha'
+      );
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -359,7 +398,10 @@ void describe('website-api', () => {
       };
 
       const result = await publishWebsite('abc-123', payload);
-      assert.deepStrictEqual(JSON.parse(capturedBody) as unknown, payload);
+      assert.deepStrictEqual(JSON.parse(capturedBody) as unknown, {
+        ...payload,
+        name: 'Published Firm',
+      });
       assert.strictEqual(result.status, 'PUBLISHED');
       assert.strictEqual(result.version, 4);
       assert.strictEqual(result.template, 'template-a');

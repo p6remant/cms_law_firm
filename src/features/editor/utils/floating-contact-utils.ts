@@ -168,6 +168,10 @@ export function isExternalFloatingHref(href: string): boolean {
   return /^https?:\/\//i.test(href.trim());
 }
 
+export function isViberFloatingHref(href: string): boolean {
+  return /^viber:\/\//i.test(href.trim());
+}
+
 function insetCssVar(value: number | undefined, fallback: string): string {
   return typeof value === 'number' ? `${String(value)}px` : fallback;
 }
