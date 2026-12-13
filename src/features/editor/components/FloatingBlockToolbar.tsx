@@ -71,6 +71,8 @@ type FloatingBlockToolbarProps = {
    * blocks that only need visibility / delete (e.g. Floating Contact).
    */
   showReorder?: boolean;
+  /** When false, hides Duplicate even if `componentId` is set. Defaults to true. */
+  showDuplicate?: boolean;
   /**
    * Extra block actions placed between the reorder buttons and Duplicate, so a
    * block can add state toggles without forking the toolbar.
@@ -108,6 +110,7 @@ function OpenFloatingBlockToolbar({
   componentId,
   moveAxis = 'vertical',
   showReorder = true,
+  showDuplicate = true,
   extraActions,
   onDuplicate: onDuplicateProp,
   onDelete: onDeleteProp,
@@ -128,8 +131,9 @@ function OpenFloatingBlockToolbar({
     parentLabel,
     selectParent,
   } = useBlockToolbarActions(componentId ?? '');
-  const onDuplicate =
-    onDuplicateProp !== undefined
+  const onDuplicate = !showDuplicate
+    ? undefined
+    : onDuplicateProp !== undefined
       ? onDuplicateProp
       : componentId && canDuplicate
         ? duplicateBlock

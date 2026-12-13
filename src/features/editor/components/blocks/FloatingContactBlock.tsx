@@ -5,7 +5,6 @@ import { EyeOff } from 'lucide-react';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { SectionVisibilityToggle } from '@/features/editor/components/blocks/SectionVisibilityToggle';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
-import { useBlockToolbarActions } from '@/features/editor/hooks/useBlockToolbarActions';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type {
   FloatingContactItem,
@@ -173,7 +172,6 @@ function FloatingContactEditor({ id, puck: _puck, ...props }: FloatingContactCom
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
-  const { canDelete, deleteBlock } = useBlockToolbarActions(id);
   const resolved = resolveFloatingContactProps(props);
 
   // Placement (fixed + insets) lives only on BlockWidthWrapper. A second fixed
@@ -208,6 +206,7 @@ function FloatingContactEditor({ id, puck: _puck, ...props }: FloatingContactCom
         label="Floating Contact"
         componentId={id}
         showReorder={false}
+        showDuplicate={false}
         extraActions={
           <SectionVisibilityToggle
             hidden={resolved.hiddenOnSite}
@@ -217,7 +216,6 @@ function FloatingContactEditor({ id, puck: _puck, ...props }: FloatingContactCom
             }}
           />
         }
-        onDelete={canDelete ? deleteBlock : undefined}
       >
         {null}
       </FloatingBlockToolbar>

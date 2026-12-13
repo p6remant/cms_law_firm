@@ -24,6 +24,7 @@ import { editorMediaPlugin } from '@/features/media/editorMediaPlugin';
 import type { PuckPageData, Website } from '@/features/editor/types';
 import { getWebsite, patchWebsite, publishWebsite } from '@/features/editor/api/website-api';
 import { attachCanvasLinkNavigationGuard } from '@/features/editor/utils/canvas-link-guard';
+import { launchPreview } from '@/features/editor/utils/preview-launch';
 import { normalizeWebsiteContent } from '@/features/editor/utils/website-upsert';
 import {
   DEFAULT_PAGE_DATA,
@@ -459,6 +460,10 @@ function EditorHeader({ children }: { children?: React.ReactNode }) {
   return <>{children}</>;
 }
 
+const EDITOR_DND_CONFIG = {
+  behavior: 'static' as const,
+};
+
 const EDITOR_PLUGINS = [
   editorBlockPlugin,
   editorDesignPlugin,
@@ -490,6 +495,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
   const [websiteLoadError, setWebsiteLoadError] = useState<string | null>(null);
 
   const latestDataRef = useRef<PuckPageData>(initialData);
+  const saveStatusRef = useRef<SaveStatus>('saved');
   const autoSaveRef = useRef(autoSave);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const websiteStatusRef = useRef<WebsitePublishStatus>('DRAFT');
@@ -527,6 +533,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
         setWebsiteRecord(website);
         setWebsiteStatus(normalizedStatus);
         setInitialData(pageData);
+        saveStatusRef.current = 'saved';
         setSaveStatus('saved');
       })
       .catch((err: unknown) => {
@@ -557,6 +564,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
     }
+    saveStatusRef.current = 'saving';
     setSaveStatus('saving');
     const pageData = latestDataRef.current;
     savePageData(pageData);
@@ -571,9 +579,12 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
         websiteStatusRef.current = normalizedStatus;
         setWebsiteRecord(savedWebsite);
         setWebsiteStatus(normalizedStatus);
-        setSaveStatus(latestDataRef.current === pageData ? 'saved' : 'unsaved');
+        const nextSaveStatus: SaveStatus = latestDataRef.current === pageData ? 'saved' : 'unsaved';
+        saveStatusRef.current = nextSaveStatus;
+        setSaveStatus(nextSaveStatus);
         return true;
       } catch (err: unknown) {
+        saveStatusRef.current = 'unsaved';
         setSaveStatus('unsaved');
         toast.error(err instanceof Error ? err.message : 'Failed to save website');
         return false;
@@ -598,6 +609,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
   const handlePuckChange = useCallback(
     (data: unknown) => {
       latestDataRef.current = data as PuckPageData;
+      saveStatusRef.current = 'unsaved';
       setSaveStatus((current) => (current === 'unsaved' ? current : 'unsaved'));
 
       if (autoSaveRef.current) {
@@ -675,6 +687,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
       websiteStatusRef.current = nextStatus;
       setWebsiteRecord(updated);
       setWebsiteStatus(nextStatus);
+      saveStatusRef.current = 'saved';
       setSaveStatus('saved');
       setPendingStatusTarget(null);
       toast.success('Website moved to Draft.');
@@ -691,20 +704,11 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
       params: { id: websiteId },
     }).href;
 
-    const previewWindow = window.open('', '_blank');
-    if (previewWindow) {
-      previewWindow.opener = null;
-    }
-
-    if (await handleSave()) {
-      if (previewWindow) {
-        previewWindow.location.href = previewHref;
-      } else {
-        window.open(previewHref, '_blank', 'noopener,noreferrer');
-      }
-    } else {
-      previewWindow?.close();
-    }
+    await launchPreview({
+      previewHref,
+      saveStatus: saveStatusRef.current,
+      save: handleSave,
+    });
   }, [handleSave, router, websiteId]);
 
   const puckMetadata = useMemo(() => ({ websiteId, isCmsEditor: true }), [websiteId]);
@@ -787,6 +791,7 @@ export function PuckEditor({ websiteId }: { websiteId: string }) {
           data={initialData}
           metadata={puckMetadata}
           plugins={EDITOR_PLUGINS}
+          dnd={EDITOR_DND_CONFIG}
           height="100dvh"
           _experimentalFullScreenCanvas
           onChange={handlePuckChange}

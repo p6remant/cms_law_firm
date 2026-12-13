@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType, type CSSProperties } from 'react';
+import { memo, useMemo, type ComponentType, type CSSProperties } from 'react';
 import type { CustomField } from '@puckeditor/core';
 import { FieldTab, type ArrayField, type PuckContext } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
@@ -142,6 +142,34 @@ function layoutSupportsWidthPercent(fields?: Record<string, unknown> | null): bo
   return Boolean(objectFields && 'widthPercent' in objectFields);
 }
 
+function areWrappedBlockPropsEqual(
+  prev: ResizableRenderProps,
+  next: ResizableRenderProps
+): boolean {
+  if (
+    prev.puck?.isEditing !== next.puck?.isEditing ||
+    prev.puck?.dragRef !== next.puck?.dragRef ||
+    prev.puck?.metadata !== next.puck?.metadata
+  ) {
+    return false;
+  }
+
+  const prevKeys = Object.keys(prev) as (keyof ResizableRenderProps)[];
+  const nextKeys = Object.keys(next) as (keyof ResizableRenderProps)[];
+  if (prevKeys.length !== nextKeys.length) {
+    return false;
+  }
+
+  for (const key of prevKeys) {
+    if (key === 'puck') continue;
+    if (!Object.is(prev[key], next[key])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 function insetPx(value: unknown): string | undefined {
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
   return `${String(Math.round(value))}px`;
@@ -224,20 +252,6 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
         return ratioLocked ? withoutMinHeight(effectiveLayout) : effectiveLayout;
       }, [layout, fullWidth, ratioLocked]);
 
-      // Memoised sticky/fixed hoist keeps DnD wrappers stable while still
-      // docking Floating Contact to the viewport.
-      const rootStyle = useMemo(
-        () => hoistedPlacementStyle(props),
-        [
-          props.position,
-          props.insetTop,
-          props.insetRight,
-          props.insetBottom,
-          props.insetLeft,
-          props.zIndex,
-        ]
-      );
-
       if (key === 'HeroSlider' && isTemplateHeroSliderProps(props)) {
         return <OriginalRender {...props} />;
       }
@@ -270,7 +284,7 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
           dragRef={props.puck?.dragRef}
           minWidthPx={cellFloorPx}
           minHeightPx={cellFloorPx}
-          style={rootStyle}
+          style={hoistedPlacementStyle(props)}
           className={
             key === 'FloatingContact' && props.position === 'fixed'
               ? 'cms-floating-contact-root'
@@ -282,12 +296,14 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
       );
     }
 
+    const MemoWrappedBlock = memo(WrappedBlock, areWrappedBlockPropsEqual);
+
     return [
       key,
       {
         ...config,
         inline: true,
-        render: WrappedBlock,
+        render: MemoWrappedBlock,
       },
     ] as const;
   });
