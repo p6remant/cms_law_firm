@@ -26,6 +26,7 @@ import {
   BOOLEAN_RADIO_OPTIONS,
   DEFAULT_LAYOUT,
   DEFAULT_MEDIA_BLOCK_LAYOUT,
+  createResponsiveField,
   fitContentLayoutField,
   layoutField,
   paddingBoxField,
@@ -759,6 +760,7 @@ export const blockComponents: PuckConfig['components'] = {
         ],
       },
       gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      responsive: createResponsiveField({ hide: true, columns: true, gap: true }),
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -767,6 +769,9 @@ export const blockComponents: PuckConfig['components'] = {
         <StyleGroup label="Flow" id="grid-flow">
           {fields.columns}
           {fields.gap}
+        </StyleGroup>
+        <StyleGroup label="Responsive" id="grid-responsive">
+          {fields.responsive}
         </StyleGroup>
       </FieldTab>
     ),
@@ -905,6 +910,7 @@ export const blockComponents: PuckConfig['components'] = {
       borderRadius: { type: 'number', label: 'Corner radius (px)', min: 0, max: 32 },
       boxShadow: { type: 'select', label: 'Shadow', options: BOX_SHADOW_OPTIONS },
       ...backgroundLayerFields,
+      responsive: createResponsiveField({ hide: true, widthPercent: true, gap: true }),
       layout: layoutField,
     },
     resolveFields: (data, { fields }) => {
@@ -928,6 +934,9 @@ export const blockComponents: PuckConfig['components'] = {
         </StyleGroup>
         <StyleGroup label="Background image & overlay" id="box-background-layers">
           {renderBackgroundLayerFields(fields)}
+        </StyleGroup>
+        <StyleGroup label="Responsive" id="box-responsive">
+          {fields.responsive}
         </StyleGroup>
       </FieldTab>
     ),
@@ -976,6 +985,7 @@ export const blockComponents: PuckConfig['components'] = {
       },
       gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
       stackOnMobile: { type: 'radio', label: 'Stack on mobile', options: BOOLEAN_RADIO_OPTIONS },
+      responsive: createResponsiveField({ hide: true, direction: true, justify: true, gap: true }),
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -987,6 +997,9 @@ export const blockComponents: PuckConfig['components'] = {
           {fields.alignItems}
           {fields.gap}
           {fields.stackOnMobile}
+        </StyleGroup>
+        <StyleGroup label="Responsive" id="column-responsive">
+          {fields.responsive}
         </StyleGroup>
       </FieldTab>
     ),

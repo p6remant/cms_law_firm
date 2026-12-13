@@ -46,6 +46,7 @@ import {
   ALIGN_OPTIONS,
   BOOLEAN_RADIO_OPTIONS,
   CLIENT_COLUMNS_OPTIONS,
+  createResponsiveField,
   DEFAULT_LAYOUT,
   DEFAULT_MEDIA_BLOCK_LAYOUT,
   MAP_THEME_OPTIONS,
@@ -71,6 +72,7 @@ import {
   type LayoutFieldProps,
   type PuckConfig,
   type PuckPageData,
+  type ResponsiveProps,
   type TemplateArticleItem,
   type TemplateCaseStudyItem,
   type TemplateFAQCategory,
@@ -106,6 +108,7 @@ import {
   clampWidthPercent,
   isTemplateHeroSliderProps,
 } from '../utils/layout-utils';
+import { resolveBoxResponsiveProps } from '@/features/editor/utils/responsive-utils';
 
 type ResizableRenderProps = {
   id: string;
@@ -121,6 +124,7 @@ type ResizableRenderProps = {
   insetBottom?: unknown;
   insetLeft?: unknown;
   zIndex?: unknown;
+  responsive?: ResponsiveProps;
   puck?: Partial<PuckContext>;
 };
 
@@ -271,6 +275,21 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
       // reordering jumpy.
       const cellFloorPx =
         key === 'ColumnBlock' && props.puck?.isEditing === true ? EDITOR_CELL_MIN_PX : undefined;
+      const boxResponsive =
+        key === 'ColumnBlock' && props.responsive
+          ? resolveBoxResponsiveProps(props.responsive)
+          : undefined;
+      const hoisted = hoistedPlacementStyle(props);
+      const wrapperStyle = boxResponsive ? { ...hoisted, ...boxResponsive.style } : hoisted;
+      const wrapperClassName =
+        [
+          key === 'FloatingContact' && props.position === 'fixed'
+            ? 'cms-floating-contact-root'
+            : undefined,
+          boxResponsive?.className || undefined,
+        ]
+          .filter(Boolean)
+          .join(' ') || undefined;
 
       return (
         <BlockWidthWrapper
@@ -284,12 +303,8 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
           dragRef={props.puck?.dragRef}
           minWidthPx={cellFloorPx}
           minHeightPx={cellFloorPx}
-          style={hoistedPlacementStyle(props)}
-          className={
-            key === 'FloatingContact' && props.position === 'fixed'
-              ? 'cms-floating-contact-root'
-              : undefined
-          }
+          style={wrapperStyle}
+          className={wrapperClassName}
         >
           <OriginalRender {...props} />
         </BlockWidthWrapper>
@@ -900,6 +915,7 @@ const puckComponents: PuckConfig['components'] = {
         ],
       },
       gap: { type: 'number', label: 'Gap (px)', min: 0, max: 64 },
+      responsive: createResponsiveField({ hide: true, direction: true, justify: true, gap: true }),
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
@@ -908,6 +924,9 @@ const puckComponents: PuckConfig['components'] = {
         {fields.justify}
         {fields.alignItems}
         {fields.gap}
+        <StyleGroup label="Responsive" id="flex-responsive">
+          {fields.responsive}
+        </StyleGroup>
       </FieldTab>
     ),
     defaultProps: {
