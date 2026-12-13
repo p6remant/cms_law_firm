@@ -12257,7 +12257,8 @@
                               },
                               "widthPercent": 86,
                               "align": "left"
-                            }
+                            },
+                            "responsive": { "mobile": { "widthPercent": 100 } }
                           }
                         }
                       ],
@@ -13531,7 +13532,10 @@
                         "align": "center",
                         "grow": false
                       },
-                      "responsive": { "tablet": { "widthPercent": 47 } }
+                      "responsive": {
+                        "tablet": { "widthPercent": 46 },
+                        "mobile": { "widthPercent": 100 }
+                      }
                     }
                   },
                   {
@@ -14287,7 +14291,10 @@
                         "align": "center",
                         "grow": false
                       },
-                      "responsive": { "tablet": { "widthPercent": 47 } }
+                      "responsive": {
+                        "tablet": { "widthPercent": 46 },
+                        "mobile": { "widthPercent": 100 }
+                      }
                     }
                   },
                   {
@@ -15043,7 +15050,10 @@
                         "align": "center",
                         "grow": false
                       },
-                      "responsive": { "tablet": { "widthPercent": 47 } }
+                      "responsive": {
+                        "tablet": { "widthPercent": 46 },
+                        "mobile": { "widthPercent": 100 }
+                      }
                     }
                   },
                   {
@@ -15799,7 +15809,10 @@
                         "align": "center",
                         "grow": false
                       },
-                      "responsive": { "tablet": { "widthPercent": 47 } }
+                      "responsive": {
+                        "tablet": { "widthPercent": 46 },
+                        "mobile": { "widthPercent": 100 }
+                      }
                     }
                   }
                 ],
@@ -15814,7 +15827,7 @@
                   "widthPercent": 100,
                   "align": "left"
                 },
-                "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
+                "responsive": { "tablet": { "gap": 24 }, "mobile": { "gap": 24 } }
               }
             }
           ],
@@ -19135,6 +19148,10 @@
                   "paddingBox": { "mode": "sides", "top": 40, "right": 0, "bottom": 0, "left": 0 },
                   "widthPercent": 50,
                   "align": "center"
+                },
+                "responsive": {
+                  "tablet": { "widthPercent": 85 },
+                  "mobile": { "widthPercent": 100 }
                 }
               }
             }

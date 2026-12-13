@@ -217,7 +217,7 @@ void describe('editor templates (Template A & Template B)', () => {
 
   void describe('Template A responsive configuration', () => {
     const ALLOWED_RESPONSIVE_KEYS: Record<string, ReadonlySet<string>> = {
-      SectionBlock: new Set(['hidden', 'paddingBox']),
+      SectionBlock: new Set(['hidden', 'paddingBox', 'widthPercent']),
       Navbar: new Set(['hidden', 'paddingBox']),
       NavLinksBlock: new Set(['hidden', 'direction', 'gap', 'align']),
       ColumnGroupBlock: new Set(['hidden', 'direction', 'justify', 'gap']),
@@ -384,7 +384,11 @@ void describe('editor templates (Template A & Template B)', () => {
       assert.ok(partnerColRes.className.includes('cms-box-responsive'));
       assert.strictEqual(
         (partnerColRes.style as Record<string, unknown>)['--cms-width-tablet'],
-        '47%'
+        '46%'
+      );
+      assert.strictEqual(
+        (partnerColRes.style as Record<string, unknown>)['--cms-width-mobile'],
+        '100%'
       );
     });
   });
