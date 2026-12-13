@@ -212,6 +212,8 @@ export type NavLinksBlockProps = WithLayout<{
   align: 'start' | 'center' | 'end';
   wrap: boolean;
   mobileMenu?: boolean;
+  mobileCtaLabel?: string;
+  mobileCtaHref?: string;
   size: 'sm' | 'base' | 'lg';
   /** Link colour override; blank keeps the theme slate. */
   color?: string;

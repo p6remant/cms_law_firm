@@ -28,6 +28,7 @@ export function InlineTextEditor({
 }: InlineTextEditorProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const finishedRef = useRef(false);
+  const isComposingRef = useRef(false);
 
   useEffect(() => {
     const element = ref.current;
@@ -74,6 +75,9 @@ export function InlineTextEditor({
       }}
       onKeyDown={(event) => {
         event.stopPropagation();
+        if (event.nativeEvent.isComposing || isComposingRef.current) {
+          return;
+        }
         if (event.key === 'Enter') {
           event.preventDefault();
           finish(ref.current?.textContent ?? '');
@@ -81,6 +85,12 @@ export function InlineTextEditor({
           event.preventDefault();
           finish();
         }
+      }}
+      onCompositionStart={() => {
+        isComposingRef.current = true;
+      }}
+      onCompositionEnd={() => {
+        isComposingRef.current = false;
       }}
       onBlur={() => {
         finish(ref.current?.textContent ?? '');

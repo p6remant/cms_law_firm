@@ -283,7 +283,10 @@
                         "grow": false,
                         "fitContent": true
                       },
-                      "responsive": { "mobile": { "widthPercent": 78 } }
+                      "responsive": {
+                        "tablet": { "widthPercent": 78 },
+                        "mobile": { "widthPercent": 78 }
+                      }
                     }
                   },
                   {
@@ -327,7 +330,9 @@
                               "fitContent": true
                             },
                             "responsive": { "tablet": { "gap": 20 } },
-                            "mobileMenu": true
+                            "mobileMenu": true,
+                            "mobileCtaLabel": "CONTACT THE FIRM",
+                            "mobileCtaHref": "#contact"
                           }
                         }
                       ],
@@ -345,7 +350,10 @@
                         "align": "center",
                         "grow": true
                       },
-                      "responsive": { "mobile": { "widthPercent": 22 } }
+                      "responsive": {
+                        "tablet": { "widthPercent": 22 },
+                        "mobile": { "widthPercent": 22 }
+                      }
                     }
                   },
                   {
@@ -405,7 +413,7 @@
                         "grow": false,
                         "fitContent": true
                       },
-                      "responsive": { "mobile": { "hidden": true } }
+                      "responsive": { "tablet": { "hidden": true }, "mobile": { "hidden": true } }
                     }
                   }
                 ],

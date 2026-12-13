@@ -159,6 +159,8 @@ function NavLinksNav({
   hoverColor,
   sizeClass,
   mobileMenu,
+  mobileCtaLabel,
+  mobileCtaHref,
   direction,
   visibilityClass,
 }: {
@@ -169,16 +171,23 @@ function NavLinksNav({
   hoverColor: string;
   sizeClass: string;
   mobileMenu?: boolean;
+  mobileCtaLabel?: string;
+  mobileCtaHref?: string;
   direction: NavLinksBlockProps['direction'];
   visibilityClass?: string;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const useMobileMenu = mobileMenu === true && direction !== 'column';
+  const trimmedCtaLabel = typeof mobileCtaLabel === 'string' ? mobileCtaLabel.trim() : '';
+  const resolvedCtaHref =
+    typeof mobileCtaHref === 'string' && mobileCtaHref.trim().length > 0
+      ? mobileCtaHref.trim()
+      : '#contact';
 
   return (
     <nav aria-label={resolveLabel(ariaLabel)} className={cn('w-full', visibilityClass)}>
       <ul
-        className={cn(resolved.className, useMobileMenu && 'hidden md:flex')}
+        className={cn(resolved.className, useMobileMenu && 'hidden lg:flex')}
         style={resolved.style}
       >
         {items.map((item, index) => (
@@ -189,7 +198,7 @@ function NavLinksNav({
       </ul>
 
       {useMobileMenu && (
-        <div className="flex items-center justify-end md:hidden">
+        <div className="flex items-center justify-end lg:hidden">
           <button
             type="button"
             aria-expanded={menuOpen}
@@ -203,22 +212,61 @@ function NavLinksNav({
           </button>
 
           {menuOpen && (
-            <div className="fixed inset-x-0 z-50 mt-3 border-y border-slate-200 bg-white/95 px-6 py-4 shadow-lg backdrop-blur md:hidden">
-              <ul className={cn('flex flex-col items-center gap-3', sizeClass)}>
-                {items.map((item, index) => (
-                  <li key={`${item.label}-mobile-${String(index)}`}>
-                    <NavLinkAnchor
-                      item={item}
-                      style={typography}
-                      hoverColor={hoverColor}
+            <>
+              <div
+                aria-hidden="true"
+                onClick={() => {
+                  setMenuOpen(false);
+                }}
+                className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+              />
+              <div className="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col bg-white p-6 shadow-2xl lg:hidden">
+                <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
+                  <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                    Menu
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Close navigation menu"
+                    onClick={() => {
+                      setMenuOpen(false);
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                  >
+                    <MobileMenuIcon open />
+                  </button>
+                </div>
+
+                <ul className={cn('flex flex-col items-start gap-4', sizeClass)}>
+                  {items.map((item, index) => (
+                    <li key={`${item.label}-mobile-${String(index)}`} className="w-full">
+                      <NavLinkAnchor
+                        item={item}
+                        style={typography}
+                        hoverColor={hoverColor}
+                        onClick={() => {
+                          setMenuOpen(false);
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+
+                {trimmedCtaLabel && (
+                  <div className="mt-8 border-t border-slate-100 pt-6">
+                    <a
+                      href={resolvedCtaHref}
                       onClick={() => {
                         setMenuOpen(false);
                       }}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
+                      className="inline-flex w-full items-center justify-center rounded-md bg-emerald-900 px-4 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-emerald-800"
+                    >
+                      {trimmedCtaLabel}
+                    </a>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
       )}
@@ -251,6 +299,8 @@ function NavLinksPublic(props: NavLinksBlockProps) {
         hoverColor={hoverColor}
         sizeClass={SIZE_CLASS[props.size]}
         mobileMenu={props.mobileMenu}
+        mobileCtaLabel={props.mobileCtaLabel}
+        mobileCtaHref={props.mobileCtaHref}
         direction={props.direction}
         visibilityClass={visibilityClass}
       />
@@ -266,6 +316,8 @@ function NavLinksEditor({
   align,
   wrap,
   mobileMenu,
+  mobileCtaLabel,
+  mobileCtaHref,
   size,
   ariaLabel,
   color,
@@ -326,6 +378,8 @@ function NavLinksEditor({
             hoverColor={resolvedHoverColor}
             sizeClass={SIZE_CLASS[size]}
             mobileMenu={mobileMenu}
+            mobileCtaLabel={mobileCtaLabel}
+            mobileCtaHref={mobileCtaHref}
             direction={direction}
           />
         </BlockLayout>

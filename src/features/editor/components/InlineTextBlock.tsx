@@ -494,6 +494,7 @@ function InlineTextEditor({
   const savedRangeRef = useRef<Range | null>(null);
   const persistedContentRef = useRef(content);
   const lastRecordedContentRef = useRef(content);
+  const isComposingRef = useRef(false);
   const selectBlock = useSelectBlock(id);
 
   // Keep Text/Link selected on a single click instead of letting Puck's
@@ -864,6 +865,9 @@ function InlineTextEditor({
 
   const handleEditableKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     e.stopPropagation();
+    if (e.nativeEvent.isComposing || isComposingRef.current) {
+      return;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       exitInlineEditing(true);
@@ -1168,7 +1172,16 @@ function InlineTextEditor({
               saveSelection();
               syncActiveFormats();
             }}
+            onCompositionStart={() => {
+              isComposingRef.current = true;
+            }}
+            onCompositionEnd={() => {
+              isComposingRef.current = false;
+              commitCurrentHtml(false);
+              syncActiveFormats();
+            }}
             onInput={() => {
+              if (isComposingRef.current) return;
               commitCurrentHtml(false);
               syncActiveFormats();
             }}

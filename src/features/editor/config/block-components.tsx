@@ -850,6 +850,16 @@ export const blockComponents: PuckConfig['components'] = {
           { label: 'Hamburger', value: true },
         ],
       },
+      mobileCtaLabel: {
+        type: 'text',
+        label: 'Drawer CTA Label',
+        placeholder: 'e.g. CONTACT THE FIRM',
+      },
+      mobileCtaHref: {
+        type: 'text',
+        label: 'Drawer CTA Link',
+        placeholder: '#contact',
+      },
       responsive: createResponsiveField({ hide: true, direction: true, gap: true, align: true }),
       layout: layoutField,
     },
@@ -866,6 +876,8 @@ export const blockComponents: PuckConfig['components'] = {
             {fields.items}
             {fields.ariaLabel}
             {fields.mobileMenu}
+            {fields.mobileCtaLabel}
+            {fields.mobileCtaHref}
           </>
         }
         appearance={
