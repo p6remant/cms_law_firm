@@ -10,7 +10,7 @@ import {
 import { createPortal } from 'react-dom';
 import { Render, type Config as PuckCoreConfig } from '@puckeditor/core';
 import { Award, Check, Loader2, MapPin, X } from 'lucide-react';
-import type { EditorTemplate } from '@/features/editor/api/template-api';
+import { getEditorTemplate, type EditorTemplate } from '@/features/editor/api/template-api';
 import { puckConfig } from '@/features/editor/config/puck-config';
 import { useCreateWebsiteFromTemplate } from '@/features/editor/hooks/useCreateWebsiteFromTemplate';
 import { findCanvasAnchorTarget } from '@/features/editor/utils/canvas-link-guard';
@@ -346,10 +346,79 @@ function TemplatePreviewDialog({
   );
 }
 
+function TemplatePreviewLoader({
+  templateId,
+  fallback,
+  onClose,
+}: {
+  templateId: string;
+  fallback: EditorTemplate;
+  onClose: () => void;
+}) {
+  const [fullTemplate, setFullTemplate] = useState<EditorTemplate | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Parent remounts this loader with key={template.id}, so local state starts
+  // clean; only subscribe to the async full-template fetch here.
+  useEffect(() => {
+    let cancelled = false;
+    void getEditorTemplate(templateId)
+      .then((loaded) => {
+        if (!cancelled) {
+          setFullTemplate(loaded);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setLoadError(err instanceof Error ? err.message : 'Failed to load template preview.');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [templateId]);
+
+  if (loadError) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-6">
+        <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 text-sm text-red-700">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="mt-4 rounded-md bg-slate-900 px-4 py-2 text-white"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!fullTemplate) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-6 text-sm text-white">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+        Loading full template preview…
+        <span className="sr-only">{fallback.name}</span>
+      </div>
+    );
+  }
+
+  return <TemplatePreviewDialog key={fullTemplate.id} template={fullTemplate} onClose={onClose} />;
+}
+
 export function TemplatePreviewModal({ template, onClose }: TemplatePreviewModalProps) {
   if (!template) {
     return null;
   }
 
-  return <TemplatePreviewDialog key={template.id} template={template} onClose={onClose} />;
+  return (
+    <TemplatePreviewLoader
+      key={template.id}
+      templateId={template.id}
+      fallback={template}
+      onClose={onClose}
+    />
+  );
 }

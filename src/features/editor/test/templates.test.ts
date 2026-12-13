@@ -3,15 +3,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isEditorTemplate, listEditorTemplates, parseEditorTemplate } from '../api/template-api.ts';
+import {
+  getEditorTemplate,
+  isEditorTemplate,
+  listEditorTemplates,
+  parseEditorTemplate,
+} from '../api/template-api.ts';
 import { BLOCK_CATEGORIES } from '../components/block-categories.ts';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const templateAPath = resolve(currentDir, '../templates/template-a.json');
 const templateBPath = resolve(currentDir, '../templates/template-b.json');
+const templateAPreviewPath = resolve(currentDir, '../templates/template-a.preview.json');
+const templateBPreviewPath = resolve(currentDir, '../templates/template-b.preview.json');
 
 const templateARaw: unknown = JSON.parse(readFileSync(templateAPath, 'utf8'));
 const templateBRaw: unknown = JSON.parse(readFileSync(templateBPath, 'utf8'));
+const templateAPreviewRaw: unknown = JSON.parse(readFileSync(templateAPreviewPath, 'utf8'));
+const templateBPreviewRaw: unknown = JSON.parse(readFileSync(templateBPreviewPath, 'utf8'));
 
 /** Blocks inserted by a parent block rather than from the palette. */
 const NESTED_BLOCK_TYPES = new Set(['ColumnBlock', 'LogoBlock']);
@@ -82,7 +91,13 @@ void describe('editor templates (Template A & Template B)', () => {
       globalThis.fetch = (input: RequestInfo | URL): Promise<Response> => {
         const url =
           typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-        const body = url.includes('template-b') ? templateBRaw : templateARaw;
+        const body = url.includes('template-b')
+          ? url.includes('preview')
+            ? templateBPreviewRaw
+            : templateBRaw
+          : url.includes('preview')
+            ? templateAPreviewRaw
+            : templateARaw;
         return Promise.resolve(
           new Response(JSON.stringify(body), {
             status: 200,
@@ -100,6 +115,35 @@ void describe('editor templates (Template A & Template B)', () => {
             ['template-b', 'Template B'],
           ]
         );
+        const first = templates[0];
+        assert.ok(first, 'Expected Template A preview entry');
+        assert.ok(
+          first.puckData.content.length <= 6,
+          'Gallery list should load compact preview payloads'
+        );
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    });
+
+    void it('loads the full Template A body via getEditorTemplate', async () => {
+      const originalFetch = globalThis.fetch;
+      globalThis.fetch = (input: RequestInfo | URL): Promise<Response> => {
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        const body = url.includes('template-b') ? templateBRaw : templateARaw;
+        return Promise.resolve(
+          new Response(JSON.stringify(body), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          })
+        );
+      };
+
+      try {
+        const full = await getEditorTemplate('template-a');
+        assert.strictEqual(full.id, 'template-a');
+        assert.ok(full.puckData.content.length > 6);
       } finally {
         globalThis.fetch = originalFetch;
       }
