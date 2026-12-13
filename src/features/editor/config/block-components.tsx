@@ -1097,17 +1097,11 @@ export const blockComponents: PuckConfig['components'] = {
       fontWeight: fontWeightField,
       letterSpacingPx: letterSpacingField,
       lineHeight: lineHeightField,
-      responsive: createResponsiveField({ hide: true, direction: true, gap: true, align: true }),
       layout: layoutField,
     },
     renderFields: ({ fields }) => (
       <FieldTabs
         layout={fields.layout}
-        responsive={
-          <StyleGroup label="Responsive" id="navlinks-responsive">
-            {fields.responsive}
-          </StyleGroup>
-        }
         content={
           <>
             {fields.content}
