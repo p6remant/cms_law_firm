@@ -138,13 +138,26 @@ function FloatingContactStack({
 function FloatingContactPublic(props: FloatingContactProps) {
   const hostRef = useRef<HTMLSpanElement>(null);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const [suppressChrome, setSuppressChrome] = useState(false);
   const resolved = resolveFloatingContactProps(props);
 
   // Resolve the body of the document that hosts this block. Template preview
   // portals Puck into an iframe; using the parent `document.body` would dock
   // the FAB stack on the CMS chrome instead of inside the preview frame.
+  // Workspace/template *cards* also share the CMS document — never portal
+  // (or show) fixed FABs from those thumbnails.
   useLayoutEffect(() => {
-    setPortalTarget(hostRef.current?.ownerDocument.body ?? null);
+    const host = hostRef.current;
+    if (!host) {
+      return;
+    }
+    if (host.closest('[data-cms-card-preview]')) {
+      setSuppressChrome(true);
+      setPortalTarget(null);
+      return;
+    }
+    setSuppressChrome(false);
+    setPortalTarget(host.ownerDocument.body);
   }, []);
 
   if (resolved.hiddenOnSite) {
@@ -171,7 +184,7 @@ function FloatingContactPublic(props: FloatingContactProps) {
   return (
     <>
       <span ref={hostRef} hidden aria-hidden="true" data-cms-floating-contact-host="" />
-      {portalTarget ? createPortal(stack, portalTarget) : null}
+      {!suppressChrome && portalTarget ? createPortal(stack, portalTarget) : null}
     </>
   );
 }

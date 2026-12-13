@@ -18,7 +18,14 @@ export function TemplateCard({ template, onPreview }: TemplateCardProps) {
     ...(colors as CSSProperties),
     backgroundColor: paperColor,
   };
-  const previewData = { ...template.puckData, content: template.puckData.content.slice(0, 6) };
+  // Floating Contact is fixed viewport chrome — exclude it from thumbnails so
+  // its body portal cannot paint FABs over the templates gallery shell.
+  const previewData = {
+    ...template.puckData,
+    content: template.puckData.content
+      .filter((node) => node.type !== 'FloatingContact')
+      .slice(0, 6),
+  };
 
   return (
     <article
@@ -27,6 +34,7 @@ export function TemplateCard({ template, onPreview }: TemplateCardProps) {
     >
       <div
         aria-hidden="true"
+        data-cms-card-preview=""
         className="pointer-events-none absolute inset-0 select-none overflow-hidden"
         style={previewThemeStyle}
       >

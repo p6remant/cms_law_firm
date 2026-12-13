@@ -62,6 +62,23 @@ void describe('placement hoist', () => {
     assert.doesNotMatch(floatingBlockSource, /createPortal\(stack,\s*document\.body\)/);
   });
 
+  void it('suppresses public FABs inside workspace/template card thumbnails', () => {
+    assert.match(floatingBlockSource, /data-cms-card-preview/);
+    assert.match(floatingBlockSource, /setSuppressChrome\(true\)/);
+    const websiteCard = readFileSync(
+      resolve(cmsRootDir, 'src/features/editor/components/WebsiteCard.tsx'),
+      'utf8'
+    );
+    const templateCard = readFileSync(
+      resolve(cmsRootDir, 'src/features/editor/components/TemplateCard.tsx'),
+      'utf8'
+    );
+    assert.match(websiteCard, /node\.type !== 'FloatingContact'/);
+    assert.match(websiteCard, /data-cms-card-preview/);
+    assert.match(templateCard, /node\.type !== 'FloatingContact'/);
+    assert.match(templateCard, /data-cms-card-preview/);
+  });
+
   void it('resolves viewport docking styles for bottom-right fixed stacks', () => {
     const style = resolveFloatingContactPlacementStyle({
       position: 'fixed',

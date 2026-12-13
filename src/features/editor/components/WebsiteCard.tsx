@@ -158,9 +158,11 @@ export function WebsiteCard({
   };
 
   const data = normalizeWebsiteContent(website.content);
+  // Floating Contact is fixed viewport chrome — never mount it in card
+  // thumbnails or its body portal paints FABs over the workspace shell.
   const previewData: PuckPageData = migrateLegacyColumnsData({
     ...data,
-    content: data.content.slice(0, 6),
+    content: data.content.filter((node) => node.type !== 'FloatingContact').slice(0, 6),
   });
   const rootThemeVars = data.root.props?.themeVars;
   const rootThemeStyle =
@@ -172,6 +174,7 @@ export function WebsiteCard({
     <article className="group relative isolate aspect-[4/5] w-full max-w-[380px] justify-self-center overflow-hidden rounded-lg border border-slate-300 bg-slate-950 sm:max-w-none sm:justify-self-stretch">
       <div
         aria-hidden="true"
+        data-cms-card-preview=""
         style={rootThemeStyle}
         className="pointer-events-none absolute inset-0 overflow-hidden bg-white has-[[data-template-node]]:bg-paper has-[[data-template-node]]:text-ink"
       >
