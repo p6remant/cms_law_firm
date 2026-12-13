@@ -11,9 +11,10 @@ import {
   Star,
   type LucideIcon,
 } from 'lucide-react';
-import { type ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { FieldGroup, FieldTab, type ObjectField } from '@puckeditor/core';
 import type { PuckComponent } from '@puckeditor/core';
+import { shouldSkipMigrationResolve } from '@/features/editor/utils/resolve-data-gate';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { ColumnsBlock } from '@/features/editor/components/ColumnsBlock';
 import { FieldTabs } from '@/features/editor/components/FieldTabs';
@@ -181,6 +182,27 @@ const iconComponents: Record<IconBlockProps['icon'], LucideIcon> = {
   clock: Clock,
   quote: Quote,
 };
+
+const IconBlockView = memo(function IconBlockView({
+  icon,
+  label,
+  size,
+  layout,
+  ...styleProps
+}: IconBlockProps) {
+  const Icon = iconComponents[icon];
+  return (
+    <BlockLayout layout={layout}>
+      <div
+        className="flex items-center gap-2 text-slate-700"
+        style={resolveTypographyStyle(styleProps)}
+      >
+        <Icon aria-hidden="true" size={size} />
+        {label ? <span>{label}</span> : null}
+      </div>
+    </BlockLayout>
+  );
+});
 
 const COLUMN_COUNT_OPTIONS = [
   { label: '1 column', value: 1 },
@@ -692,7 +714,19 @@ export const blockComponents: PuckConfig['components'] = {
     },
     // Migrates the old fixed `col1…col5` layout and the single `items` slot
     // into explicit row bands.
-    resolveData: (data) => {
+    resolveData: (data, { trigger, changed }) => {
+      if (
+        shouldSkipMigrationResolve(trigger, changed, [
+          'columnCount',
+          'columnRatios',
+          'items',
+          'rows',
+          'stackAt',
+          ...LEGACY_COLUMN_KEYS,
+        ])
+      ) {
+        return data;
+      }
       const rawProps = data.props as unknown as Record<string, unknown>;
       const patch = normalizeColumnsData(rawProps);
       if (!patch) return data;
@@ -1195,7 +1229,23 @@ export const blockComponents: PuckConfig['components'] = {
       // Fit blocks hug their content and are not width-resizable.
       layout: { ...DEFAULT_LAYOUT, fitContent: true },
     },
-    resolveData: (data) => {
+    resolveData: (data, { trigger, changed }) => {
+      if (
+        shouldSkipMigrationResolve(trigger, changed, [
+          'variant',
+          'color',
+          'size',
+          'borderRadius',
+          'icon',
+          'iconPosition',
+          'fullWidth',
+          'action',
+          'href',
+          'target',
+        ])
+      ) {
+        return data;
+      }
       const rawProps = data.props as unknown as Record<string, unknown>;
       const patch = normalizeButtonProps(rawProps);
       if (Object.keys(patch).length === 0) return data;
@@ -1305,20 +1355,7 @@ export const blockComponents: PuckConfig['components'] = {
       />
     ),
     defaultProps: { icon: 'star', label: 'Icon label', size: 32, layout: DEFAULT_LAYOUT },
-    render: ({ icon, label, size, layout, ...styleProps }: IconBlockProps) => {
-      const Icon = iconComponents[icon];
-      return (
-        <BlockLayout layout={layout}>
-          <div
-            className="flex items-center gap-2 text-slate-700"
-            style={resolveTypographyStyle(styleProps)}
-          >
-            <Icon aria-hidden="true" size={size} />
-            {label ? <span>{label}</span> : null}
-          </div>
-        </BlockLayout>
-      );
-    },
+    render: (props: IconBlockProps) => <IconBlockView {...props} />,
   },
   FormBlock: {
     label: 'Form',
@@ -1395,7 +1432,20 @@ export const blockComponents: PuckConfig['components'] = {
       ...FORM_FIELD_STYLE_DEFAULTS,
       layout: DEFAULT_LAYOUT,
     },
-    resolveData: (data) => {
+    resolveData: (data, { trigger, changed }) => {
+      if (
+        shouldSkipMigrationResolve(trigger, changed, [
+          ...Object.keys(FORM_FIELD_STYLE_DEFAULTS),
+          'description',
+          'required',
+          'type',
+          'name',
+          'label',
+          'placeholder',
+        ])
+      ) {
+        return data;
+      }
       const rawProps = data.props as unknown as Record<string, unknown>;
       const patch = resolveFormMigrationPatch(rawProps, FORM_FIELD_STYLE_DEFAULTS, {
         description: '',
@@ -1455,7 +1505,20 @@ export const blockComponents: PuckConfig['components'] = {
       ...FORM_FIELD_STYLE_DEFAULTS,
       layout: DEFAULT_LAYOUT,
     },
-    resolveData: (data) => {
+    resolveData: (data, { trigger, changed }) => {
+      if (
+        shouldSkipMigrationResolve(trigger, changed, [
+          ...Object.keys(FORM_FIELD_STYLE_DEFAULTS),
+          'description',
+          'required',
+          'name',
+          'label',
+          'placeholder',
+          'rows',
+        ])
+      ) {
+        return data;
+      }
       const rawProps = data.props as unknown as Record<string, unknown>;
       const patch = resolveFormMigrationPatch(rawProps, FORM_FIELD_STYLE_DEFAULTS, {
         description: '',
@@ -1518,10 +1581,24 @@ export const blockComponents: PuckConfig['components'] = {
       ...FORM_FIELD_STYLE_DEFAULTS,
       layout: DEFAULT_LAYOUT,
     },
-    resolveData: (data) => {
+    resolveData: (data, { trigger, changed }) => {
+      if (
+        shouldSkipMigrationResolve(trigger, changed, [
+          ...Object.keys(FORM_FIELD_STYLE_DEFAULTS),
+          'description',
+          'required',
+          'options',
+          'name',
+          'label',
+          'placeholder',
+        ])
+      ) {
+        return data;
+      }
       const rawProps = data.props as unknown as Record<string, unknown>;
       const normalizedOptions = resolveFormSelectOptions(rawProps.options);
       const optionsPatch =
+        normalizedOptions === rawProps.options ||
         JSON.stringify(normalizedOptions) === JSON.stringify(rawProps.options)
           ? {}
           : { options: normalizedOptions };
@@ -1637,7 +1714,24 @@ export const blockComponents: PuckConfig['components'] = {
       layout: { ...DEFAULT_LAYOUT, fitContent: true },
     },
     // Dropping the old `type` dropdown turns every saved node into a real submit.
-    resolveData: (data) => {
+    resolveData: (data, { trigger, changed }) => {
+      if (
+        shouldSkipMigrationResolve(trigger, changed, [
+          'type',
+          'variant',
+          'color',
+          'size',
+          'borderRadius',
+          'icon',
+          'iconPosition',
+          'fullWidth',
+          'submitMode',
+          'actionType',
+          'redirectUrl',
+        ])
+      ) {
+        return data;
+      }
       const rawProps = data.props as unknown as Record<string, unknown>;
       const patch = normalizeSubmitButtonProps(rawProps);
       const hasLegacyType = 'type' in rawProps;
@@ -1685,7 +1779,18 @@ export const blockComponents: PuckConfig['components'] = {
       ...FORM_LABEL_STYLE_DEFAULTS,
       layout: { ...DEFAULT_LAYOUT, fitContent: true, align: 'left' },
     },
-    resolveData: (data) => {
+    resolveData: (data, { trigger, changed }) => {
+      if (
+        shouldSkipMigrationResolve(trigger, changed, [
+          ...Object.keys(FORM_LABEL_STYLE_DEFAULTS),
+          'description',
+          'required',
+          'align',
+          'text',
+        ])
+      ) {
+        return data;
+      }
       const rawProps = data.props as unknown as Record<string, unknown>;
       const patch = resolveFormMigrationPatch(
         rawProps,
