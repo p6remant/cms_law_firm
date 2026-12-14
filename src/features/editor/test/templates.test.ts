@@ -392,4 +392,83 @@ void describe('editor templates (Template A & Template B)', () => {
       );
     });
   });
+
+  void describe('Template B responsive configuration', () => {
+    const ALLOWED_RESPONSIVE_KEYS: Record<string, ReadonlySet<string>> = {
+      SectionBlock: new Set(['hidden', 'paddingBox', 'widthPercent']),
+      Navbar: new Set(['hidden', 'paddingBox']),
+      NavLinksBlock: new Set(['hidden', 'direction', 'gap', 'align']),
+      ColumnGroupBlock: new Set(['hidden', 'direction', 'justify', 'gap']),
+      Flex: new Set(['hidden', 'direction', 'justify', 'gap']),
+      ColumnBlock: new Set(['hidden', 'widthPercent', 'gap']),
+    };
+
+    function collectNodes(
+      value: unknown,
+      out: { type: string; props: Record<string, unknown> }[] = []
+    ): { type: string; props: Record<string, unknown> }[] {
+      if (Array.isArray(value)) {
+        for (const entry of value) collectNodes(entry, out);
+      } else if (isRecord(value)) {
+        if (typeof value.type === 'string' && isRecord(value.props)) {
+          out.push({ type: value.type, props: value.props });
+        }
+        for (const child of Object.values(value)) collectNodes(child, out);
+      }
+      return out;
+    }
+
+    void it('keeps template-b.preview.json synced with template-b.json.puckData.content.slice(0, 6)', () => {
+      const fullTemplate = parseEditorTemplate(templateBRaw);
+      const previewTemplate = parseEditorTemplate(templateBPreviewRaw);
+
+      assert.strictEqual(previewTemplate.puckData.content.length, 6);
+      assert.deepStrictEqual(
+        previewTemplate.puckData.content,
+        fullTemplate.puckData.content.slice(0, 6)
+      );
+    });
+
+    void it('defines valid responsive props and hamburger/contact overrides in Template B', () => {
+      const fullTemplate = parseEditorTemplate(templateBRaw);
+      const nodes = collectNodes(fullTemplate.puckData.content);
+      const byId = new Map<string, { type: string; props: Record<string, unknown> }>();
+
+      for (const node of nodes) {
+        if (typeof node.props.id === 'string') {
+          byId.set(node.props.id, node);
+        }
+      }
+
+      for (const node of nodes) {
+        if (node.props.responsive === undefined) continue;
+        assert.ok(isRecord(node.props.responsive));
+        const allowed = ALLOWED_RESPONSIVE_KEYS[node.type];
+        assert.ok(allowed, `Unexpected responsive prop on unsupported block type ${node.type}`);
+        for (const bp of ['tablet', 'mobile'] as const) {
+          const override = node.props.responsive[bp];
+          if (override === undefined) continue;
+          assert.ok(isRecord(override));
+          for (const key of Object.keys(override)) {
+            assert.ok(allowed.has(key), `Disallowed responsive key "${key}" on ${node.type}`);
+          }
+        }
+      }
+
+      const navLinks = byId.get('b-NavLinksBlock-16');
+      assert.ok(navLinks);
+      assert.strictEqual(navLinks.props.mobileMenu, true);
+      assert.strictEqual(navLinks.props.mobileCtaLabel, 'FREE CONSULTATION');
+
+      const contactSection = byId.get('b-SectionBlock-373');
+      assert.ok(contactSection);
+      const contactBox = resolveBoxResponsiveProps(
+        contactSection.props.responsive as ResponsiveProps | undefined
+      );
+      assert.strictEqual(
+        (contactBox.style as Record<string, unknown>)['--cms-width-mobile'],
+        '100%'
+      );
+    });
+  });
 });
