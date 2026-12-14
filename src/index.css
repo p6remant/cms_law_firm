@@ -510,6 +510,20 @@
     gap: var(--cms-gap-mobile, var(--cms-gap-tablet, var(--cms-gap-base))) !important;
   }
 
+  .cms-flex-responsive[style*='--cms-flex-dir-mobile: column'] > *,
+  .cms-flex-responsive[style*='--cms-flex-dir-mobile:column'] > * {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .cms-flex-responsive[style*='--cms-flex-dir-mobile: column'] > * a,
+  .cms-flex-responsive[style*='--cms-flex-dir-mobile:column'] > * a,
+  .cms-flex-responsive[style*='--cms-flex-dir-mobile: column'] > * button,
+  .cms-flex-responsive[style*='--cms-flex-dir-mobile:column'] > * button {
+    width: 100% !important;
+    justify-content: center;
+  }
+
   .cms-box-responsive.cms-box-width-mobile {
     width: var(--cms-width-mobile) !important;
     min-width: 0 !important;

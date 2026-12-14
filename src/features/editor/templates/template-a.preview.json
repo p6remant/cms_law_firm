@@ -735,7 +735,7 @@
                               "widthPercent": 100,
                               "align": "left"
                             },
-                            "responsive": { "mobile": { "gap": 12 } }
+                            "responsive": { "mobile": { "direction": "column", "gap": 12 } }
                           }
                         }
                       ],
