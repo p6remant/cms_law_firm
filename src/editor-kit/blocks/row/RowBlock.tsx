@@ -5,7 +5,12 @@ import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlock
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
+import {
+  resolveFlexResponsiveProps,
+  resolveResponsiveVisibilityClass,
+} from '@/features/editor/utils/responsive-utils';
 import type { ColumnsAlignItems, FlexProps, RowProps } from '@/features/editor/types';
+import { cn } from '@/lib/utils';
 import { RowBlockToolbar } from '@/editor-kit/blocks/row/RowBlockToolbar';
 
 type RowContentProps = Omit<FlexProps, 'items'> & {
@@ -46,16 +51,26 @@ function rowClass(
   return `flex ${directionClass} ${JUSTIFY_CLASS[justify]} ${ALIGN_CLASS[alignItems]}`;
 }
 
-function RowBlockPublic({ items, layout, direction, justify, alignItems, gap }: RowContentProps) {
+function RowBlockPublic({
+  items,
+  layout,
+  direction,
+  justify,
+  alignItems,
+  gap,
+  responsive,
+}: RowContentProps) {
   const resolvedGap = resolveGap(gap);
   const Items = items;
+  const responsiveFlex = resolveFlexResponsiveProps(direction, resolvedGap, justify, responsive);
+  const visibilityClass = resolveResponsiveVisibilityClass(responsive, false);
 
   return (
-    <BlockLayout layout={layout}>
+    <BlockLayout layout={layout} className={visibilityClass || undefined}>
       {Items ? (
         <Items
-          className={rowClass(direction, justify, alignItems)}
-          style={{ gap: `${String(resolvedGap)}px` }}
+          className={cn(rowClass(direction, justify, alignItems), responsiveFlex.className)}
+          style={{ gap: `${String(resolvedGap)}px`, ...responsiveFlex.style }}
         />
       ) : null}
     </BlockLayout>
@@ -70,11 +85,13 @@ function RowBlockEditor({
   justify,
   alignItems,
   gap,
+  responsive,
 }: Omit<RowBlockComponentProps, 'puck'> & { puck: PuckContext }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
   const resolvedGap = resolveGap(gap);
+  const responsiveFlex = resolveFlexResponsiveProps(direction, resolvedGap, justify, responsive);
 
   return (
     <>
@@ -83,8 +100,8 @@ function RowBlockEditor({
           <PuckSlot
             puck={puck}
             zone="items"
-            className={rowClass(direction, justify, alignItems)}
-            style={{ gap: `${String(resolvedGap)}px` }}
+            className={cn(rowClass(direction, justify, alignItems), responsiveFlex.className)}
+            style={{ gap: `${String(resolvedGap)}px`, ...responsiveFlex.style }}
             minEmptyHeight={40}
           />
         </BlockLayout>

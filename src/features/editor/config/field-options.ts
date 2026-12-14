@@ -6,6 +6,10 @@ import type {
   SelectField,
 } from '@puckeditor/core';
 import { PaddingField } from '../components/PaddingField.tsx';
+import {
+  createResponsiveFieldRenderer,
+  type ResponsiveFieldCapabilities,
+} from '../components/ResponsiveField.tsx';
 import type {
   FormActionType,
   FormSubmitMode,
@@ -15,6 +19,7 @@ import type {
   MapAspectRatio,
   MapLocationMode,
   PaddingBoxValue,
+  ResponsiveProps,
   // PdfDisplayMode,
   // PdfPreviewHeight,
   SocialPlatform,
@@ -267,6 +272,16 @@ export const fitContentLayoutField: ObjectField<LayoutFieldProps> = {
     align: blockAlignField,
   },
 };
+
+export function createResponsiveField(
+  capabilities: ResponsiveFieldCapabilities
+): CustomField<ResponsiveProps | undefined> {
+  return {
+    type: 'custom',
+    label: 'Breakpoint Overrides',
+    render: createResponsiveFieldRenderer(capabilities),
+  };
+}
 
 export function getTextAlignClass(align: TextAlign): string {
   if (align === 'center') return 'text-center';

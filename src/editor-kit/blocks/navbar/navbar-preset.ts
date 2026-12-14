@@ -64,6 +64,14 @@ export const NAVBAR_DEFAULT_PROPS: SectionBlockProps = {
     widthPercent: 100,
     align: 'center',
   },
+  responsive: {
+    tablet: {
+      paddingBox: { mode: 'axis', top: 12, right: 16, bottom: 12, left: 16 },
+    },
+    mobile: {
+      paddingBox: { mode: 'axis', top: 10, right: 12, bottom: 10, left: 12 },
+    },
+  },
   items: [
     {
       type: 'ColumnGroupBlock',
@@ -72,6 +80,10 @@ export const NAVBAR_DEFAULT_PROPS: SectionBlockProps = {
         justify: 'between',
         alignItems: 'center',
         gap: 16,
+        stackOnMobile: true,
+        responsive: {
+          mobile: { gap: 12 },
+        },
         layout: {
           padding: '0px',
           paddingBox: { mode: 'all', top: 0, right: 0, bottom: 0, left: 0 },
@@ -111,6 +123,9 @@ export const NAVBAR_DEFAULT_PROPS: SectionBlockProps = {
                 size: 'base',
                 ariaLabel: 'Primary',
                 color: '',
+                responsive: {
+                  mobile: { direction: 'column', gap: 12, align: 'center' },
+                },
                 layout: FIT_BOX_LAYOUT,
               },
             },

@@ -1,11 +1,16 @@
-import { type CSSProperties, useRef } from 'react';
+import { useRef } from 'react';
 import type { PuckContext, SlotComponent } from '@puckeditor/core';
 import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { FloatingBlockToolbar } from '@/features/editor/components/FloatingBlockToolbar';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdater';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
+import {
+  resolveGridResponsiveProps,
+  resolveResponsiveVisibilityClass,
+} from '@/features/editor/utils/responsive-utils';
 import type { GridBlockProps } from '@/features/editor/types';
+import { cn } from '@/lib/utils';
 
 type GridContentProps = Omit<GridBlockProps, 'items'> & {
   items?: SlotComponent;
@@ -27,31 +32,28 @@ function resolveGap(value: unknown): number {
   return Math.min(64, Math.max(0, Math.round(value)));
 }
 
-function gridStyle(columns: GridBlockProps['columns'], gap: number): CSSProperties {
-  return {
-    display: 'grid',
-    gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))`,
-    gap: `${String(gap)}px`,
-  };
-}
-
-function GridBlockPublic({ items, columns, gap, layout }: GridContentProps) {
+function GridBlockPublic({ items, columns, gap, layout, responsive }: GridContentProps) {
   const Items = items;
   const resolvedColumns = resolveColumns(columns);
   const resolvedGap = resolveGap(gap);
+  const responsiveGrid = resolveGridResponsiveProps(resolvedColumns, resolvedGap, responsive);
+  const visibilityClass = resolveResponsiveVisibilityClass(responsive, false);
   return (
-    <BlockLayout layout={layout}>
-      {Items ? <Items className="min-w-0" style={gridStyle(resolvedColumns, resolvedGap)} /> : null}
+    <BlockLayout layout={layout} className={visibilityClass || undefined}>
+      {Items ? (
+        <Items className={cn('min-w-0', responsiveGrid.className)} style={responsiveGrid.style} />
+      ) : null}
     </BlockLayout>
   );
 }
 
-function GridBlockEditor({ id, puck, layout, columns, gap }: GridBlockComponentProps) {
+function GridBlockEditor({ id, puck, layout, columns, gap, responsive }: GridBlockComponentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const updateProps = useBlockPropsUpdater(id);
   const { isToolbarOpen, closeToolbar } = useSelectedBlockToolbar(id);
   const resolvedColumns = resolveColumns(columns);
   const resolvedGap = resolveGap(gap);
+  const responsiveGrid = resolveGridResponsiveProps(resolvedColumns, resolvedGap, responsive);
 
   return (
     <>
@@ -60,8 +62,8 @@ function GridBlockEditor({ id, puck, layout, columns, gap }: GridBlockComponentP
           <PuckSlot
             puck={puck}
             zone="items"
-            className="min-w-0"
-            style={gridStyle(resolvedColumns, resolvedGap)}
+            className={cn('min-w-0', responsiveGrid.className)}
+            style={responsiveGrid.style}
             minEmptyHeight={40}
           />
         </BlockLayout>

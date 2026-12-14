@@ -1,4 +1,5 @@
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { type PuckContext, createUsePuck, useGetPuck } from '@puckeditor/core';
 
 const usePuckSelector = createUsePuck();
@@ -14,6 +15,10 @@ import { useBlockPropsUpdater } from '@/features/editor/hooks/useBlockPropsUpdat
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
 import type { NavLinkItem, NavLinksBlockProps } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
+import {
+  resolveFlexResponsiveProps,
+  resolveResponsiveVisibilityClass,
+} from '@/features/editor/utils/responsive-utils';
 import { resolveTypographyStyle } from '@/features/editor/utils/style-utils';
 
 type NavLinksBlockComponentProps = NavLinksBlockProps & {
@@ -58,17 +63,24 @@ function resolveGap(value: unknown): number {
 function linksClass(
   props: NavLinksBlockProps,
   gap: number
-): { className: string; style: { gap: string } } {
+): { className: string; style: CSSProperties } {
   const isColumn = props.direction === 'column';
+  const responsiveFlex = resolveFlexResponsiveProps(
+    props.direction,
+    gap,
+    props.align,
+    props.responsive
+  );
   return {
     className: cn(
       'flex w-full min-w-0',
       isColumn ? 'flex-col' : 'flex-row items-center',
       props.wrap && !isColumn && 'flex-wrap',
       isColumn ? COL_ALIGN_CLASS[props.align] : ROW_ALIGN_CLASS[props.align],
-      SIZE_CLASS[props.size]
+      SIZE_CLASS[props.size],
+      responsiveFlex.className
     ),
-    style: { gap: `${String(gap)}px` },
+    style: { gap: `${String(gap)}px`, ...responsiveFlex.style },
   };
 }
 
@@ -85,10 +97,12 @@ function NavLinkAnchor({
   item,
   style,
   hoverColor,
+  onClick,
 }: {
   item: NavLinkItem;
   style: CSSProperties;
   hoverColor: string;
+  onClick?: () => void;
 }) {
   const hasColor = Boolean(style.color);
   return (
@@ -96,6 +110,7 @@ function NavLinkAnchor({
       href={item.href || '#'}
       target={item.target === '_blank' ? '_blank' : undefined}
       rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+      onClick={onClick}
       style={hoverColor ? ({ ...style, '--cms-nav-hover': hoverColor } as CSSProperties) : style}
       className={cn(
         'font-medium transition-colors',
@@ -105,6 +120,232 @@ function NavLinkAnchor({
     >
       {item.label}
     </a>
+  );
+}
+
+function MobileMenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {open ? (
+        <>
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </>
+      ) : (
+        <>
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function NavLinksNav({
+  items,
+  ariaLabel,
+  resolved,
+  typography,
+  hoverColor,
+  sizeClass,
+  mobileMenu,
+  mobileCtaLabel,
+  mobileCtaHref,
+  mobileLogoUrl,
+  mobileLogoAlt,
+  mobileLogoHref,
+  mobileContacts,
+  direction,
+  visibilityClass,
+}: {
+  items: NavLinkItem[];
+  ariaLabel?: string;
+  resolved: { className: string; style: CSSProperties };
+  typography: CSSProperties;
+  hoverColor: string;
+  sizeClass: string;
+  mobileMenu?: boolean;
+  mobileCtaLabel?: string;
+  mobileCtaHref?: string;
+  mobileLogoUrl?: string;
+  mobileLogoAlt?: string;
+  mobileLogoHref?: string;
+  mobileContacts?: { label: string; value: string }[];
+  direction: NavLinksBlockProps['direction'];
+  visibilityClass?: string;
+}) {
+  const navRef = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const useMobileMenu = mobileMenu === true && direction !== 'column';
+  const trimmedCtaLabel = typeof mobileCtaLabel === 'string' ? mobileCtaLabel.trim() : '';
+  const resolvedCtaHref =
+    typeof mobileCtaHref === 'string' && mobileCtaHref.trim().length > 0
+      ? mobileCtaHref.trim()
+      : '#contact';
+  const trimmedLogoUrl = typeof mobileLogoUrl === 'string' ? mobileLogoUrl.trim() : '';
+  const resolvedLogoAlt =
+    typeof mobileLogoAlt === 'string' && mobileLogoAlt.trim().length > 0
+      ? mobileLogoAlt.trim()
+      : 'Logo';
+  const resolvedLogoHref =
+    typeof mobileLogoHref === 'string' && mobileLogoHref.trim().length > 0
+      ? mobileLogoHref.trim()
+      : '#home';
+  const resolvedContacts = Array.isArray(mobileContacts)
+    ? mobileContacts.filter((c) => c.value.trim().length > 0)
+    : [];
+
+  useEffect(() => {
+    const doc =
+      navRef.current?.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
+    if (doc?.body) {
+      setPortalTarget(doc.body);
+    }
+  }, []);
+
+  const drawerContent = useMobileMenu ? (
+    <>
+      <div
+        aria-hidden="true"
+        onClick={() => {
+          setMenuOpen(false);
+        }}
+        className={cn(
+          'fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 ease-out lg:hidden',
+          menuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+        )}
+      />
+
+      <div
+        aria-hidden={!menuOpen}
+        style={{
+          transform: menuOpen ? 'translateX(0)' : 'translateX(-100%)',
+          transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), visibility 300ms ease-out',
+        }}
+        className={cn(
+          'fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-white p-6 shadow-2xl lg:hidden',
+          menuOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+        )}
+      >
+        <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
+          <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            Menu
+          </span>
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => {
+              setMenuOpen(false);
+            }}
+            className="inline-flex h-10 w-10 shrink-0 aspect-square items-center justify-center rounded-md border border-slate-200 p-0 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <MobileMenuIcon open />
+          </button>
+        </div>
+
+        <ul className={cn('flex flex-col items-start gap-4', sizeClass)}>
+          {items.map((item, index) => (
+            <li key={`${item.label}-mobile-${String(index)}`} className="w-full">
+              <NavLinkAnchor
+                item={item}
+                style={typography}
+                hoverColor={hoverColor}
+                onClick={() => {
+                  setMenuOpen(false);
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+
+        {resolvedContacts.length > 0 && (
+          <div className="mt-6 space-y-3 border-t border-slate-100 pt-5">
+            {resolvedContacts.map((contact, idx) => (
+              <div key={`${contact.label}-${String(idx)}`} className="text-sm">
+                <div className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                  {contact.label}
+                </div>
+                <div className="mt-0.5 text-slate-800">{contact.value}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {trimmedCtaLabel && (
+          <div className="mt-8 border-t border-slate-100 pt-6">
+            <a
+              href={resolvedCtaHref}
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={() => {
+                setMenuOpen(false);
+              }}
+              className="inline-flex w-full items-center justify-center rounded-md bg-emerald-900 px-4 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-emerald-800"
+            >
+              {trimmedCtaLabel}
+            </a>
+          </div>
+        )}
+      </div>
+    </>
+  ) : null;
+
+  return (
+    <nav
+      ref={navRef}
+      aria-label={resolveLabel(ariaLabel)}
+      className={cn('w-full', visibilityClass)}
+    >
+      <ul
+        className={cn(resolved.className, useMobileMenu && 'hidden lg:flex')}
+        style={resolved.style}
+      >
+        {items.map((item, index) => (
+          <li key={`${item.label}-${String(index)}`}>
+            <NavLinkAnchor item={item} style={typography} hoverColor={hoverColor} />
+          </li>
+        ))}
+      </ul>
+
+      {useMobileMenu && (
+        <div className="flex w-full items-center justify-between gap-3 lg:hidden">
+          {trimmedLogoUrl ? (
+            <a href={resolvedLogoHref} className="inline-flex shrink-0 items-center">
+              <img
+                src={trimmedLogoUrl}
+                alt={resolvedLogoAlt}
+                className="h-10 w-auto max-w-[160px] object-contain"
+              />
+            </a>
+          ) : null}
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => {
+              setMenuOpen((prev) => !prev);
+            }}
+            className="ml-auto inline-flex h-10 w-10 shrink-0 aspect-square items-center justify-center rounded-md border border-slate-200 bg-white/90 p-0 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <MobileMenuIcon open={menuOpen} />
+          </button>
+
+          {portalTarget ? createPortal(drawerContent, portalTarget) : drawerContent}
+        </div>
+      )}
+    </nav>
   );
 }
 
@@ -121,18 +362,27 @@ function NavLinksPublic(props: NavLinksBlockProps) {
     lineHeight: props.lineHeight,
   });
   const hoverColor = resolveLinkColor(props.hoverColor);
+  const visibilityClass = resolveResponsiveVisibilityClass(props.responsive, false);
 
   return (
     <BlockLayout layout={props.layout}>
-      <nav aria-label={resolveLabel(props.ariaLabel)} className="w-full">
-        <ul className={resolved.className} style={resolved.style}>
-          {items.map((item, index) => (
-            <li key={`${item.label}-${String(index)}`}>
-              <NavLinkAnchor item={item} style={typography} hoverColor={hoverColor} />
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <NavLinksNav
+        items={items}
+        ariaLabel={props.ariaLabel}
+        resolved={resolved}
+        typography={typography}
+        hoverColor={hoverColor}
+        sizeClass={SIZE_CLASS[props.size]}
+        mobileMenu={props.mobileMenu}
+        mobileCtaLabel={props.mobileCtaLabel}
+        mobileCtaHref={props.mobileCtaHref}
+        mobileLogoUrl={props.mobileLogoUrl}
+        mobileLogoAlt={props.mobileLogoAlt}
+        mobileLogoHref={props.mobileLogoHref}
+        mobileContacts={props.mobileContacts}
+        direction={props.direction}
+        visibilityClass={visibilityClass}
+      />
     </BlockLayout>
   );
 }
@@ -144,6 +394,13 @@ function NavLinksEditor({
   gap,
   align,
   wrap,
+  mobileMenu,
+  mobileCtaLabel,
+  mobileCtaHref,
+  mobileLogoUrl,
+  mobileLogoAlt,
+  mobileLogoHref,
+  mobileContacts,
   size,
   ariaLabel,
   color,
@@ -154,6 +411,7 @@ function NavLinksEditor({
   letterSpacingPx,
   lineHeight,
   layout,
+  responsive,
 }: NavLinksBlockComponentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const getPuck = useGetPuck();
@@ -176,7 +434,7 @@ function NavLinksEditor({
     lineHeight,
   });
   const resolved = linksClass(
-    { items, direction, gap, align, wrap, size, color, layout },
+    { items, direction, gap, align, wrap, size, color, layout, responsive },
     resolvedGap
   );
 
@@ -195,15 +453,22 @@ function NavLinksEditor({
     <>
       <div ref={rootRef}>
         <BlockLayout layout={layout}>
-          <nav aria-label={resolveLabel(ariaLabel)} className="w-full">
-            <ul className={resolved.className} style={resolved.style}>
-              {resolvedItems.map((item, index) => (
-                <li key={`${item.label}-${String(index)}`}>
-                  <NavLinkAnchor item={item} style={typography} hoverColor={resolvedHoverColor} />
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <NavLinksNav
+            items={resolvedItems}
+            ariaLabel={ariaLabel}
+            resolved={resolved}
+            typography={typography}
+            hoverColor={resolvedHoverColor}
+            sizeClass={SIZE_CLASS[size]}
+            mobileMenu={mobileMenu}
+            mobileCtaLabel={mobileCtaLabel}
+            mobileCtaHref={mobileCtaHref}
+            mobileLogoUrl={mobileLogoUrl}
+            mobileLogoAlt={mobileLogoAlt}
+            mobileLogoHref={mobileLogoHref}
+            mobileContacts={mobileContacts}
+            direction={direction}
+          />
         </BlockLayout>
       </div>
 

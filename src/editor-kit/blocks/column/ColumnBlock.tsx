@@ -5,6 +5,10 @@ import { BlockLayout } from '@/features/editor/components/BlockLayout';
 import { PuckSlot } from '@/features/editor/components/PuckSlot';
 import { useBlockClickSelection } from '@/features/editor/hooks/useBlockClickSelection';
 import { useSelectedBlockToolbar } from '@/features/editor/hooks/useSelectedBlockToolbar';
+import {
+  resolveBoxResponsiveProps,
+  resolveResponsiveVisibilityClass,
+} from '@/features/editor/utils/responsive-utils';
 import type { ColumnBlockProps, ColumnsAlignItems } from '@/features/editor/types';
 import { cn } from '@/lib/utils';
 import { ColumnBoxControls } from '@/editor-kit/blocks/column/ColumnBoxControls';
@@ -92,27 +96,40 @@ function ColumnContent({
   return Items ? <Items className={className} style={style} /> : null;
 }
 
+function boxSlotGapClass(responsiveClassName: string): string {
+  const gapClasses = responsiveClassName.split(' ').filter((cls) => cls.startsWith('cms-box-gap-'));
+  return gapClasses.length > 0 ? ['cms-box-responsive', ...gapClasses].join(' ') : '';
+}
+
 function ColumnBlockPublic(props: ColumnBlockContentProps) {
   const resolvedGap = resolveGap(props.gap);
   const horizontalAlign = resolveAlign(props.horizontalAlign);
   const verticalAlign = resolveAlign(props.verticalAlign);
+  const responsiveBox = resolveBoxResponsiveProps(props.responsive);
+  const visibilityClass = resolveResponsiveVisibilityClass(props.responsive, false);
   const className = cn(
     'cms-cell-content flex w-full min-w-0 flex-col',
     ITEMS_CLASS[horizontalAlign],
-    JUSTIFY_CLASS[verticalAlign]
+    JUSTIFY_CLASS[verticalAlign],
+    boxSlotGapClass(responsiveBox.className)
   );
 
   return (
     <div
-      className={cn('relative h-full w-full min-w-0', SHADOW_CLASS[props.boxShadow ?? 'none'])}
-      style={cardStyle(props as ColumnBlockComponentProps)}
+      className={cn(
+        'relative h-full w-full min-w-0',
+        SHADOW_CLASS[props.boxShadow ?? 'none'],
+        responsiveBox.className,
+        visibilityClass
+      )}
+      style={{ ...cardStyle(props as ColumnBlockComponentProps), ...responsiveBox.style }}
     >
       <BackgroundLayers {...props} />
       <BlockLayout layout={props.layout} className={CELL_FRAME_CLASS}>
         <ColumnContent
           {...props}
           className={className}
-          style={{ gap: `${String(resolvedGap)}px` }}
+          style={{ gap: `${String(resolvedGap)}px`, ...responsiveBox.style }}
         />
       </BlockLayout>
     </div>
@@ -135,12 +152,14 @@ function ColumnBlockEditor(props: ColumnBlockComponentProps) {
   const resolvedGap = resolveGap(props.gap);
   const horizontalAlign = resolveAlign(props.horizontalAlign);
   const verticalAlign = resolveAlign(props.verticalAlign);
+  const responsiveBox = resolveBoxResponsiveProps(props.responsive);
   const className = cn(
     // `cms-cell-content` lets the cell own where its blocks sit: fit-width
     // children carry auto margins that would otherwise ignore the alignment.
     'cms-cell-content flex w-full min-w-0 flex-col',
     ITEMS_CLASS[horizontalAlign],
-    JUSTIFY_CLASS[verticalAlign]
+    JUSTIFY_CLASS[verticalAlign],
+    boxSlotGapClass(responsiveBox.className)
   );
 
   return (
@@ -148,9 +167,10 @@ function ColumnBlockEditor(props: ColumnBlockComponentProps) {
       ref={rootRef}
       className={cn(
         'group/box relative h-full w-full min-w-0',
-        SHADOW_CLASS[props.boxShadow ?? 'none']
+        SHADOW_CLASS[props.boxShadow ?? 'none'],
+        responsiveBox.className
       )}
-      style={cardStyle(props)}
+      style={{ ...cardStyle(props), ...responsiveBox.style }}
     >
       <BackgroundLayers {...props} />
       <ColumnBoxControls
@@ -175,6 +195,7 @@ function ColumnBlockEditor(props: ColumnBlockComponentProps) {
           // alignment options free space to distribute.
           style={{
             gap: `${String(resolvedGap)}px`,
+            ...responsiveBox.style,
             paddingTop: `${String(EDITOR_CELL_CONTROLS_STRIP_PX)}px`,
             minHeight: `${String(EDITOR_CELL_MIN_PX)}px`,
           }}

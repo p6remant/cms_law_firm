@@ -13,6 +13,24 @@ export type PaddingBoxValue = {
   left: number;
 };
 
+export type ResponsiveBreakpoint = 'tablet' | 'mobile';
+
+export type ResponsiveBreakpointOverride = {
+  hidden?: boolean;
+  direction?: 'row' | 'column';
+  columns?: 1 | 2 | 3 | 4 | 5;
+  gap?: number;
+  align?: TextAlign | 'start' | 'center' | 'end';
+  justify?: 'start' | 'center' | 'end' | 'between';
+  paddingBox?: PaddingBoxValue;
+  widthPercent?: number;
+};
+
+export type ResponsiveProps = {
+  tablet?: ResponsiveBreakpointOverride;
+  mobile?: ResponsiveBreakpointOverride;
+};
+
 export type LayoutFieldProps = {
   padding?: SpacingValue;
   paddingBox?: PaddingBoxValue;
@@ -138,6 +156,7 @@ export type ColumnBlockProps = WithLayout<
     borderColor?: string;
     borderRadius?: number;
     boxShadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+    responsive?: ResponsiveProps;
   } & BackgroundLayerProps
 >;
 
@@ -153,12 +172,14 @@ export type RowProps = WithLayout<{
   distribution?: RowDistribution;
   /** Legacy: the Row toolbar no longer exposes sticky. */
   sticky?: boolean;
+  responsive?: ResponsiveProps;
 }>;
 
 export type GridBlockProps = WithLayout<{
   items: Slot;
   columns: 1 | 2 | 3 | 4 | 5;
   gap: number;
+  responsive?: ResponsiveProps;
 }>;
 
 /**
@@ -173,6 +194,7 @@ export type ColumnGroupBlockProps = WithLayout<{
   gap: number;
   /** Row boxes take the full width below the `lg` breakpoint. */
   stackOnMobile?: boolean;
+  responsive?: ResponsiveProps;
 }>;
 
 export type ColumnGroupWidthMode = 'equal' | 'custom';
@@ -189,6 +211,13 @@ export type NavLinksBlockProps = WithLayout<{
   gap: number;
   align: 'start' | 'center' | 'end';
   wrap: boolean;
+  mobileMenu?: boolean;
+  mobileCtaLabel?: string;
+  mobileCtaHref?: string;
+  mobileLogoUrl?: string;
+  mobileLogoAlt?: string;
+  mobileLogoHref?: string;
+  mobileContacts?: { label: string; value: string }[];
   size: 'sm' | 'base' | 'lg';
   /** Link colour override; blank keeps the theme slate. */
   color?: string;
@@ -201,6 +230,7 @@ export type NavLinksBlockProps = WithLayout<{
   lineHeight?: number;
   /** Accessible name for the surrounding nav landmark. */
   ariaLabel?: string;
+  responsive?: ResponsiveProps;
 }>;
 
 export type LogoBlockProps = WithLayout<{
@@ -339,6 +369,7 @@ type SectionBlockBaseProps = {
    * (so it stays editable) but is dropped from preview and the published page.
    */
   hiddenOnSite?: boolean;
+  responsive?: ResponsiveProps;
   items: Slot;
 };
 

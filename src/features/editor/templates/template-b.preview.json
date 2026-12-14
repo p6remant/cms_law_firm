@@ -1,1 +1,1968 @@
-{"id":"template-b","name":"Template B","subtitle":"Cognia Attorneys at Law — Corporate, Commercial & Litigation","description":"Neoclassical dark-and-gold law firm single-page template featuring a multi-slide hero carousel, overlapping executive story card, video spotlight, 3-pillar core principles, counter statistics, 6-card practice areas grid, dark library consultation form, attorney profiles with skill progress bars, case studies carousel, client testimonials, FAQ accordion, and Kathmandu chambers directory.","badge":"Classical Corporate Theme","location":"Babarmahal, Ramshah Path, Kathmandu, Nepal","established":"20+ Years of Excellence","highlights":["Neoclassical Full-Bleed Hero Slider & Floating Executive Card","6 Practice Areas Grid & Dark Library Consultation Form","6-Attorney Team Grid, Skill Progress Bars & Case Studies Carousel","Client Testimonials Slider, Dark FAQ Accordion & Interactive Map"],"themeStyles":{"vars":{"--color-paper":"#ffffff","--color-paper-alt":"#f8f9fa","--color-surface":"#ffffff","--color-dark":"#1a1a1a","--color-dark-alt":"#161616","--color-ink":"#1a1a1a","--color-muted":"#7c7c7c","--color-accent":"#b5966d","--color-accent-dark":"#a3845b","--color-line":"#e7e7e7","--color-line-dark":"#383838","--cms-button-primary":"#b5966d","--cms-button-primary-hover":"#a3845b"}},"puckData":{"root":{"props":{"title":"Cognia Attorneys at Law – Advocates & Legal Consultants, Kathmandu, Nepal","description":"Premier corporate, commercial, and litigation law firm in Kathmandu, Nepal. Specialized counsel in foreign direct investment (FDI), banking regulation, land law, and Supreme Court appellate advocacy."}},"zones":{},"content":[{"type":"SectionBlock","props":{"id":"b-SectionBlock-15","anchorId":"home","background":"custom","backgroundColor":"#ffffff","contentWidth":"page","borderWidth":1,"borderSides":"bottom","borderColor":"#f3f4f6","items":[{"type":"ColumnGroupBlock","props":{"id":"b-ColumnGroupBlock-14","items":[{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-2","items":[{"type":"LogoBlock","props":{"id":"b-LogoBlock-1","text":"","imageUrl":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","alt":"Cognia","href":"#home","target":"_self","heightPx":56,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left","fitContent":true}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":false,"fitContent":true}}},{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-13","items":[{"type":"ColumnGroupBlock","props":{"id":"b-ColumnGroupBlock-12","items":[{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-5","items":[{"type":"Text","props":{"id":"b-Text-4","content":"Phone","as":"p","align":"left","size":"base","fontSizePx":12,"color":"#1a1a1a","fontFamily":"","fontWeight":700,"lineHeight":1.2,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"LinkBlock","props":{"id":"b-LinkBlock-3","content":"+977 1-4256789","href":"tel:+977 1-4256789","target":"_self","anchorId":"","align":"left","size":"base","color":"#7c7c7c","fontFamily":"","fontSizePx":12,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":4,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left","fitContent":true}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":false,"fitContent":true}}},{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-8","items":[{"type":"Text","props":{"id":"b-Text-7","content":"Contact Email","as":"p","align":"left","size":"base","fontSizePx":12,"color":"#1a1a1a","fontFamily":"","fontWeight":700,"lineHeight":1.2,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"LinkBlock","props":{"id":"b-LinkBlock-6","content":"contact@cognialaw.com.np","href":"mailto:contact@cognialaw.com.np","target":"_self","anchorId":"","align":"left","size":"base","color":"#7c7c7c","fontFamily":"","fontSizePx":12,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":4,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left","fitContent":true}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":false,"fitContent":true}}},{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-11","items":[{"type":"Text","props":{"id":"b-Text-10","content":"Working Hours","as":"p","align":"left","size":"base","fontSizePx":12,"color":"#1a1a1a","fontFamily":"","fontWeight":700,"lineHeight":1.2,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-9","content":"Sun - Fri : 10:00 - 17:00 (Sat: Closed)","as":"p","align":"left","size":"base","fontSizePx":12,"color":"#7c7c7c","fontFamily":"","layout":{"padding":"0px","paddingBox":{"mode":"sides","top":4,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":false,"fitContent":true}}}],"direction":"row","justify":"start","alignItems":"center","gap":32,"stackOnMobile":false,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":false,"fitContent":true}}}],"direction":"row","justify":"between","alignItems":"center","gap":24,"stackOnMobile":true,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":24,"right":0,"bottom":24,"left":0},"widthPercent":100,"align":"center"}}},{"type":"Navbar","props":{"id":"b-SectionBlock-21","background":"custom","backgroundColor":"#f7f7f7","contentWidth":"page","borderWidth":1,"borderSides":"bottom","borderColor":"#e7e7e7","position":"sticky","insetTop":0,"zIndex":40,"items":[{"type":"ColumnGroupBlock","props":{"id":"b-ColumnGroupBlock-20","items":[{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-17","items":[{"type":"NavLinksBlock","props":{"id":"b-NavLinksBlock-16","items":[{"label":"Home","href":"#home","target":"_self"},{"label":"About Us","href":"#about-us","target":"_self"},{"label":"Practice Areas","href":"#practices","target":"_self"},{"label":"Our Team","href":"#our-team","target":"_self"},{"label":"Case Studies","href":"#cases","target":"_self"},{"label":"Contact","href":"#contact","target":"_self"}],"ariaLabel":"Primary","direction":"row","gap":28,"align":"start","wrap":true,"size":"base","fontFamily":"","fontSizePx":15,"fontWeight":500,"color":"#8e8e8e","hoverColor":"#b5966d","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left","fitContent":true}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":false,"fitContent":true}}},{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-19","items":[{"type":"Button","props":{"id":"b-Button-18","label":"FREE CONSULTATION","icon":"","iconPosition":"end","action":"link","href":"#consultation","target":"_self","anchorId":"","variant":"solid","color":"primary","size":"md","borderRadius":"sm","fullWidth":false,"align":"left","fontSizePx":12,"fontWeight":700,"letterSpacingPx":0.6,"textColor":"#ffffff","backgroundColor":"#b5966d","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left","fitContent":true}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":false,"fitContent":true}}}],"direction":"row","justify":"between","alignItems":"center","gap":24,"stackOnMobile":false,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":17,"right":0,"bottom":17,"left":0},"widthPercent":100,"align":"center"}}},{"type":"SectionBlock","props":{"id":"b-SectionBlock-35","anchorId":"home-section","background":"custom","backgroundColor":"#eae6e1","overflow":"hidden","items":[{"type":"CarouselBlock","props":{"id":"b-CarouselBlock-34","items":[{"type":"SectionBlock","props":{"id":"b-SectionBlock-27","backgroundImage":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","overlayColor":"#ffffff","overlayOpacity":25,"heightMode":"custom","contentWidth":"page","items":[{"type":"SectionBlock","props":{"id":"b-SectionBlock-26","items":[{"type":"Text","props":{"id":"b-Text-22","content":"<span style=\"display:block;width:48px;height:3px;background:#1a1a1a;border-radius:0\"></span>","as":"p","align":"left","size":"base","fontSizePx":1,"color":"","fontFamily":"","lineHeight":1,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-23","content":"Cognia Law Associates","as":"h1","align":"left","size":"base","fontSizePx":62,"color":"#1a1a1a","fontFamily":"","fontWeight":700,"letterSpacingPx":-0.8,"lineHeight":1.15,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":24,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-24","content":"Premier Corporate &amp; Litigation Law Firm in Kathmandu, Nepal.<br>With more than 20 years of courtroom and transactional excellence.","as":"p","align":"left","size":"base","fontSizePx":16,"color":"rgba(26,26,26,0.8)","fontFamily":"","lineHeight":1.65,"maxWidthPx":576,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":24,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Button","props":{"id":"b-Button-25","label":"CONTACT NOW","icon":"arrow-right","iconPosition":"end","action":"link","href":"#contact","target":"_self","anchorId":"","variant":"solid","color":"primary","size":"lg","borderRadius":"sm","fullWidth":false,"align":"left","fontSizePx":12,"fontWeight":700,"letterSpacingPx":2.4,"textColor":"#ffffff","backgroundColor":"#b5966d","layout":{"padding":"0px","paddingBox":{"mode":"sides","top":32,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left","fitContent":true}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":120,"right":0,"bottom":200,"left":0},"widthPercent":100,"align":"center","minHeightPx":680}}},{"type":"SectionBlock","props":{"id":"b-SectionBlock-33","backgroundImage":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","overlayColor":"#ffffff","overlayOpacity":25,"heightMode":"custom","contentWidth":"page","items":[{"type":"SectionBlock","props":{"id":"b-SectionBlock-32","items":[{"type":"Text","props":{"id":"b-Text-28","content":"<span style=\"display:block;width:48px;height:3px;background:#1a1a1a;border-radius:0\"></span>","as":"p","align":"left","size":"base","fontSizePx":1,"color":"","fontFamily":"","lineHeight":1,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-29","content":"High-Impact Legal Advisory in Nepal","as":"h1","align":"left","size":"base","fontSizePx":62,"color":"#1a1a1a","fontFamily":"","fontWeight":700,"letterSpacingPx":-0.8,"lineHeight":1.15,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":24,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-30","content":"Strategic appellate advocacy before the Supreme Court and specialized<br>counsel for commercial enterprises, foreign investors, and financial institutions.","as":"p","align":"left","size":"base","fontSizePx":16,"color":"rgba(26,26,26,0.8)","fontFamily":"","lineHeight":1.65,"maxWidthPx":576,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":24,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Button","props":{"id":"b-Button-31","label":"OUR PRACTICES","icon":"arrow-right","iconPosition":"end","action":"link","href":"#practices","target":"_self","anchorId":"","variant":"solid","color":"primary","size":"lg","borderRadius":"sm","fullWidth":false,"align":"left","fontSizePx":12,"fontWeight":700,"letterSpacingPx":2.4,"textColor":"#ffffff","backgroundColor":"#b5966d","layout":{"padding":"0px","paddingBox":{"mode":"sides","top":32,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left","fitContent":true}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":120,"right":0,"bottom":200,"left":0},"widthPercent":100,"align":"center","minHeightPx":680}}}],"perView":1,"gap":0,"autoplayMs":6500,"showArrows":false,"showDots":false,"controlsColor":"#b5966d","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center"}}},{"type":"SectionBlock","props":{"id":"b-SectionBlock-45","contentWidth":"page","position":"relative","insetTop":-128,"zIndex":20,"items":[{"type":"SectionBlock","props":{"id":"b-SectionBlock-44","background":"custom","backgroundColor":"#ffffff","backgroundImage":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","backgroundPosition":"right","heightMode":"custom","borderWidth":1,"borderColor":"rgba(243,244,246,0.8)","borderRadius":3,"boxShadow":"xl","overflow":"hidden","items":[{"type":"ColumnGroupBlock","props":{"id":"b-ColumnGroupBlock-43","items":[{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-41","items":[{"type":"Text","props":{"id":"b-Text-36","content":"Story About Cognia","as":"h2","align":"left","size":"base","fontSizePx":32,"color":"#222222","fontFamily":"","fontWeight":700,"letterSpacingPx":-0.4,"lineHeight":1.35,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-37","content":"We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.","as":"p","align":"left","size":"base","fontSizePx":13,"color":"#666666","fontFamily":"","lineHeight":1.65,"maxWidthPx":512,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":16,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-38","content":"Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean. A small river named Duden flows.","as":"p","align":"left","size":"base","fontSizePx":13,"color":"#666666","fontFamily":"","lineHeight":1.65,"maxWidthPx":512,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":16,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"LogoBlock","props":{"id":"b-LogoBlock-39","text":"","imageUrl":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","alt":"","href":"","target":"_self","heightPx":40,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":24,"right":0,"bottom":6,"left":0},"widthPercent":100,"align":"left","fitContent":true}}},{"type":"Text","props":{"id":"b-Text-40","content":"CEO, COGNIA LAW FIRM","as":"p","align":"left","size":"base","fontSizePx":11,"color":"#b5966d","fontFamily":"","fontWeight":700,"letterSpacingPx":2.2,"textTransform":"uppercase","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":64,"right":64,"bottom":64,"left":64},"widthPercent":58,"align":"center","grow":false}}},{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-42","items":[],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":true}}}],"direction":"row","justify":"start","alignItems":"center","gap":16,"stackOnMobile":true,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","minHeightPx":480}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center"}}},{"type":"SectionBlock","props":{"id":"b-SectionBlock-57","anchorId":"about-us","background":"custom","backgroundColor":"#ffffff","contentWidth":"page","overflow":"hidden","items":[{"type":"ColumnGroupBlock","props":{"id":"b-ColumnGroupBlock-56","items":[{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-47","items":[{"type":"VideoUpload","props":{"id":"b-VideoUpload-46","videoUrl":"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ","posterUrl":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","autoplay":"off","loop":false,"muted":false,"showControls":true,"aspectRatio":"4/3","surfaceColor":"#111111","surfaceBorderWidth":0,"surfaceBorderStyle":"solid","surfaceBorderColor":"transparent","surfaceRadius":4,"surfaceShadow":"xl","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":true}}},{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-55","items":[{"type":"Text","props":{"id":"b-Text-48","content":"<span style=\"display:block;width:36px;height:6px;background:#b1976b;border-radius:9999px\"></span>","as":"p","align":"left","size":"base","fontSizePx":1,"color":"","fontFamily":"","lineHeight":1,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-49","content":"About Cognia","as":"p","align":"left","size":"base","fontSizePx":14,"color":"#a3a3a3","fontFamily":"","fontWeight":700,"letterSpacingPx":3,"textTransform":"uppercase","layout":{"padding":"0px","paddingBox":{"mode":"sides","top":24,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-50","content":"Our Gorgeous History","as":"h2","align":"left","size":"base","fontSizePx":38,"color":"#202020","fontFamily":"","fontWeight":700,"lineHeight":1.25,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":8,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-51","content":"Established with a vision for uncompromising legal excellence, Cognia Attorneys at Law has grown into one of Nepal’s premier commercial and appellate law firms. Over the years, our advocates have represented multinational corporations, financial institutions, and pioneering enterprises before the Supreme Court and high regulatory bodies in Kathmandu.","as":"p","align":"left","size":"base","fontSizePx":16,"color":"#6d6d6d","fontFamily":"","lineHeight":1.65,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":24,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-52","content":"Our practice bridges complex cross-border foreign direct investment (FDI), banking compliance, infrastructure project finance, and high-stakes dispute resolution. Guided by precision, integrity, and proactive legal strategy, we ensure our clients navigate regulatory landscapes with absolute clarity and confidence.","as":"p","align":"left","size":"base","fontSizePx":16,"color":"#6d6d6d","fontFamily":"","lineHeight":1.65,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":16,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"LogoBlock","props":{"id":"b-LogoBlock-53","text":"","imageUrl":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","alt":"","href":"","target":"_self","heightPx":47,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":32,"right":0,"bottom":12,"left":0},"widthPercent":100,"align":"left","fitContent":true}}},{"type":"Text","props":{"id":"b-Text-54","content":"CEO & Founder of Cognia","as":"p","align":"left","size":"base","fontSizePx":11,"color":"#6d6d6d","fontFamily":"","fontWeight":500,"letterSpacingPx":3,"textTransform":"uppercase","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":0,"right":0,"bottom":0,"left":16},"widthPercent":100,"align":"center","grow":true}}}],"direction":"row","justify":"start","alignItems":"center","gap":64,"stackOnMobile":true,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":0,"right":0,"bottom":112,"left":0},"widthPercent":100,"align":"center"}}},{"type":"SectionBlock","props":{"id":"b-SectionBlock-72","backgroundImage":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","overlayColor":"#161616","overlayOpacity":55,"contentWidth":"page","overflow":"hidden","items":[{"type":"SectionBlock","props":{"id":"b-SectionBlock-71","borderWidth":1,"borderColor":"rgba(87,87,87,0.6)","borderRadius":2,"items":[{"type":"ColumnGroupBlock","props":{"id":"b-ColumnGroupBlock-70","items":[{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-61","items":[{"type":"LogoBlock","props":{"id":"b-LogoBlock-58","text":"","imageUrl":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","alt":"","href":"","target":"_self","heightPx":60,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":0,"right":0,"bottom":24,"left":0},"widthPercent":100,"align":"center","fitContent":true}}},{"type":"Text","props":{"id":"b-Text-59","content":"OUR PHILOSOPHY","as":"h3","align":"center","size":"base","fontSizePx":15,"color":"#ffffff","fontFamily":"","fontWeight":600,"letterSpacingPx":3,"textTransform":"uppercase","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-60","content":"A wonderful serenity has taken possession of our entire soul, like these sweet mornings of spring which we enjoy with our whole heart. We prioritize unwavering client devotion and ethical advocacy.","as":"p","align":"center","size":"base","fontSizePx":14,"color":"#b0b0b0","fontFamily":"","lineHeight":1.65,"maxWidthPx":384,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":16,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"horizontalAlign":"center","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":true}}},{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-65","items":[{"type":"LogoBlock","props":{"id":"b-LogoBlock-62","text":"","imageUrl":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","alt":"","href":"","target":"_self","heightPx":60,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":0,"right":0,"bottom":24,"left":0},"widthPercent":100,"align":"center","fitContent":true}}},{"type":"Text","props":{"id":"b-Text-63","content":"OUR PRINCIPLE","as":"h3","align":"center","size":"base","fontSizePx":15,"color":"#ffffff","fontFamily":"","fontWeight":600,"letterSpacingPx":3,"textTransform":"uppercase","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-64","content":"We stand firmly on constitutional integrity, transparent counsel, and exhaustive legal research. Every brief and argument is crafted with rigorous standards to protect our clients’ commercial interests.","as":"p","align":"center","size":"base","fontSizePx":14,"color":"#b0b0b0","fontFamily":"","lineHeight":1.65,"maxWidthPx":384,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":16,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"horizontalAlign":"center","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":true}}},{"type":"ColumnBlock","props":{"id":"b-ColumnBlock-69","items":[{"type":"LogoBlock","props":{"id":"b-LogoBlock-66","text":"","imageUrl":"https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg","alt":"","href":"","target":"_self","heightPx":60,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":0,"right":0,"bottom":24,"left":0},"widthPercent":100,"align":"center","fitContent":true}}},{"type":"Text","props":{"id":"b-Text-67","content":"KEY OF SUCCESS","as":"h3","align":"center","size":"base","fontSizePx":15,"color":"#ffffff","fontFamily":"","fontWeight":600,"letterSpacingPx":3,"textTransform":"uppercase","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}},{"type":"Text","props":{"id":"b-Text-68","content":"Decades of courtroom appellate mastery paired with strategic commercial foresight allow us to anticipate regulatory risks and secure definitive outcomes for regional and global enterprises.","as":"p","align":"center","size":"base","fontSizePx":14,"color":"#b0b0b0","fontFamily":"","lineHeight":1.65,"maxWidthPx":384,"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":16,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"horizontalAlign":"center","layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"center","grow":true}}}],"direction":"row","justify":"start","alignItems":"stretch","gap":56,"stackOnMobile":true,"layout":{"padding":"0px","paddingBox":{"mode":"all","top":0,"right":0,"bottom":0,"left":0},"widthPercent":100,"align":"left"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"all","top":64,"right":64,"bottom":64,"left":64},"widthPercent":100,"align":"center"}}}],"layout":{"padding":"0px","paddingBox":{"mode":"sides","top":128,"right":0,"bottom":128,"left":0},"widthPercent":100,"align":"center"}}}]}}
+{
+  "id": "template-b",
+  "name": "Template B",
+  "subtitle": "Cognia Attorneys at Law — Corporate, Commercial & Litigation",
+  "description": "Neoclassical dark-and-gold law firm single-page template featuring a multi-slide hero carousel, overlapping executive story card, video spotlight, 3-pillar core principles, counter statistics, 6-card practice areas grid, dark library consultation form, attorney profiles with skill progress bars, case studies carousel, client testimonials, FAQ accordion, and Kathmandu chambers directory.",
+  "badge": "Classical Corporate Theme",
+  "location": "Babarmahal, Ramshah Path, Kathmandu, Nepal",
+  "established": "20+ Years of Excellence",
+  "highlights": [
+    "Neoclassical Full-Bleed Hero Slider & Floating Executive Card",
+    "6 Practice Areas Grid & Dark Library Consultation Form",
+    "6-Attorney Team Grid, Skill Progress Bars & Case Studies Carousel",
+    "Client Testimonials Slider, Dark FAQ Accordion & Interactive Map"
+  ],
+  "themeStyles": {
+    "vars": {
+      "--color-paper": "#ffffff",
+      "--color-paper-alt": "#f8f9fa",
+      "--color-surface": "#ffffff",
+      "--color-dark": "#1a1a1a",
+      "--color-dark-alt": "#161616",
+      "--color-ink": "#1a1a1a",
+      "--color-muted": "#7c7c7c",
+      "--color-accent": "#b5966d",
+      "--color-accent-dark": "#a3845b",
+      "--color-line": "#e7e7e7",
+      "--color-line-dark": "#383838",
+      "--cms-button-primary": "#b5966d",
+      "--cms-button-primary-hover": "#a3845b"
+    }
+  },
+  "puckData": {
+    "root": {
+      "props": {
+        "title": "Cognia Attorneys at Law – Advocates & Legal Consultants, Kathmandu, Nepal",
+        "description": "Premier corporate, commercial, and litigation law firm in Kathmandu, Nepal. Specialized counsel in foreign direct investment (FDI), banking regulation, land law, and Supreme Court appellate advocacy."
+      }
+    },
+    "zones": {},
+    "content": [
+      {
+        "type": "SectionBlock",
+        "props": {
+          "id": "b-SectionBlock-15",
+          "anchorId": "home",
+          "background": "custom",
+          "backgroundColor": "#ffffff",
+          "contentWidth": "page",
+          "borderWidth": 1,
+          "borderSides": "bottom",
+          "borderColor": "#f3f4f6",
+          "items": [
+            {
+              "type": "ColumnGroupBlock",
+              "props": {
+                "id": "b-ColumnGroupBlock-14",
+                "items": [
+                  {
+                    "type": "ColumnBlock",
+                    "props": {
+                      "id": "b-ColumnBlock-2",
+                      "items": [
+                        {
+                          "type": "LogoBlock",
+                          "props": {
+                            "id": "b-LogoBlock-1",
+                            "text": "",
+                            "imageUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "Cognia",
+                            "href": "#home",
+                            "target": "_self",
+                            "heightPx": 56,
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left",
+                              "fitContent": true
+                            }
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "all",
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "center",
+                        "grow": false,
+                        "fitContent": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "ColumnBlock",
+                    "props": {
+                      "id": "b-ColumnBlock-13",
+                      "items": [
+                        {
+                          "type": "ColumnGroupBlock",
+                          "props": {
+                            "id": "b-ColumnGroupBlock-12",
+                            "items": [
+                              {
+                                "type": "ColumnBlock",
+                                "props": {
+                                  "id": "b-ColumnBlock-5",
+                                  "items": [
+                                    {
+                                      "type": "Text",
+                                      "props": {
+                                        "id": "b-Text-4",
+                                        "content": "Phone",
+                                        "as": "p",
+                                        "align": "left",
+                                        "size": "base",
+                                        "fontSizePx": 12,
+                                        "color": "#1a1a1a",
+                                        "fontFamily": "",
+                                        "fontWeight": 700,
+                                        "lineHeight": 1.2,
+                                        "layout": {
+                                          "padding": "0px",
+                                          "paddingBox": {
+                                            "mode": "all",
+                                            "top": 0,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                          },
+                                          "widthPercent": 100,
+                                          "align": "left"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "LinkBlock",
+                                      "props": {
+                                        "id": "b-LinkBlock-3",
+                                        "content": "+977 1-4256789",
+                                        "href": "tel:+977 1-4256789",
+                                        "target": "_self",
+                                        "anchorId": "",
+                                        "align": "left",
+                                        "size": "base",
+                                        "color": "#7c7c7c",
+                                        "fontFamily": "",
+                                        "fontSizePx": 12,
+                                        "layout": {
+                                          "padding": "0px",
+                                          "paddingBox": {
+                                            "mode": "sides",
+                                            "top": 4,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                          },
+                                          "widthPercent": 100,
+                                          "align": "left",
+                                          "fitContent": true
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "center",
+                                    "grow": false,
+                                    "fitContent": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "ColumnBlock",
+                                "props": {
+                                  "id": "b-ColumnBlock-8",
+                                  "items": [
+                                    {
+                                      "type": "Text",
+                                      "props": {
+                                        "id": "b-Text-7",
+                                        "content": "Contact Email",
+                                        "as": "p",
+                                        "align": "left",
+                                        "size": "base",
+                                        "fontSizePx": 12,
+                                        "color": "#1a1a1a",
+                                        "fontFamily": "",
+                                        "fontWeight": 700,
+                                        "lineHeight": 1.2,
+                                        "layout": {
+                                          "padding": "0px",
+                                          "paddingBox": {
+                                            "mode": "all",
+                                            "top": 0,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                          },
+                                          "widthPercent": 100,
+                                          "align": "left"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "LinkBlock",
+                                      "props": {
+                                        "id": "b-LinkBlock-6",
+                                        "content": "contact@cognialaw.com.np",
+                                        "href": "mailto:contact@cognialaw.com.np",
+                                        "target": "_self",
+                                        "anchorId": "",
+                                        "align": "left",
+                                        "size": "base",
+                                        "color": "#7c7c7c",
+                                        "fontFamily": "",
+                                        "fontSizePx": 12,
+                                        "layout": {
+                                          "padding": "0px",
+                                          "paddingBox": {
+                                            "mode": "sides",
+                                            "top": 4,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                          },
+                                          "widthPercent": 100,
+                                          "align": "left",
+                                          "fitContent": true
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "center",
+                                    "grow": false,
+                                    "fitContent": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "ColumnBlock",
+                                "props": {
+                                  "id": "b-ColumnBlock-11",
+                                  "items": [
+                                    {
+                                      "type": "Text",
+                                      "props": {
+                                        "id": "b-Text-10",
+                                        "content": "Working Hours",
+                                        "as": "p",
+                                        "align": "left",
+                                        "size": "base",
+                                        "fontSizePx": 12,
+                                        "color": "#1a1a1a",
+                                        "fontFamily": "",
+                                        "fontWeight": 700,
+                                        "lineHeight": 1.2,
+                                        "layout": {
+                                          "padding": "0px",
+                                          "paddingBox": {
+                                            "mode": "all",
+                                            "top": 0,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                          },
+                                          "widthPercent": 100,
+                                          "align": "left"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "Text",
+                                      "props": {
+                                        "id": "b-Text-9",
+                                        "content": "Sun - Fri : 10:00 - 17:00 (Sat: Closed)",
+                                        "as": "p",
+                                        "align": "left",
+                                        "size": "base",
+                                        "fontSizePx": 12,
+                                        "color": "#7c7c7c",
+                                        "fontFamily": "",
+                                        "layout": {
+                                          "padding": "0px",
+                                          "paddingBox": {
+                                            "mode": "sides",
+                                            "top": 4,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                          },
+                                          "widthPercent": 100,
+                                          "align": "left"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "center",
+                                    "grow": false,
+                                    "fitContent": true
+                                  }
+                                }
+                              }
+                            ],
+                            "direction": "row",
+                            "justify": "start",
+                            "alignItems": "center",
+                            "gap": 32,
+                            "stackOnMobile": false,
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left"
+                            },
+                            "responsive": {
+                              "tablet": { "gap": 16 },
+                              "mobile": { "direction": "column", "gap": 8 }
+                            }
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "all",
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "center",
+                        "grow": false,
+                        "fitContent": true
+                      }
+                    }
+                  }
+                ],
+                "direction": "row",
+                "justify": "between",
+                "alignItems": "center",
+                "gap": 24,
+                "stackOnMobile": true,
+                "layout": {
+                  "padding": "0px",
+                  "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
+                  "widthPercent": 100,
+                  "align": "left"
+                }
+              }
+            }
+          ],
+          "layout": {
+            "padding": "0px",
+            "paddingBox": { "mode": "sides", "top": 24, "right": 0, "bottom": 24, "left": 0 },
+            "widthPercent": 100,
+            "align": "center"
+          },
+          "responsive": {
+            "tablet": {
+              "paddingBox": { "mode": "sides", "top": 16, "right": 0, "bottom": 16, "left": 0 },
+              "hidden": true
+            },
+            "mobile": {
+              "paddingBox": { "mode": "sides", "top": 12, "right": 0, "bottom": 12, "left": 0 },
+              "hidden": true
+            }
+          }
+        }
+      },
+      {
+        "type": "Navbar",
+        "props": {
+          "id": "b-SectionBlock-21",
+          "background": "custom",
+          "backgroundColor": "#f7f7f7",
+          "contentWidth": "page",
+          "borderWidth": 1,
+          "borderSides": "bottom",
+          "borderColor": "#e7e7e7",
+          "position": "sticky",
+          "insetTop": 0,
+          "zIndex": 40,
+          "items": [
+            {
+              "type": "ColumnGroupBlock",
+              "props": {
+                "id": "b-ColumnGroupBlock-20",
+                "items": [
+                  {
+                    "type": "ColumnBlock",
+                    "props": {
+                      "id": "b-ColumnBlock-17",
+                      "items": [
+                        {
+                          "type": "NavLinksBlock",
+                          "props": {
+                            "id": "b-NavLinksBlock-16",
+                            "items": [
+                              { "label": "Home", "href": "#home", "target": "_self" },
+                              { "label": "About Us", "href": "#about-us", "target": "_self" },
+                              {
+                                "label": "Practice Areas",
+                                "href": "#practices",
+                                "target": "_self"
+                              },
+                              { "label": "Our Team", "href": "#our-team", "target": "_self" },
+                              { "label": "Case Studies", "href": "#cases", "target": "_self" },
+                              { "label": "Contact", "href": "#contact", "target": "_self" }
+                            ],
+                            "ariaLabel": "Primary",
+                            "direction": "row",
+                            "gap": 28,
+                            "align": "start",
+                            "wrap": true,
+                            "size": "base",
+                            "fontFamily": "",
+                            "fontSizePx": 15,
+                            "fontWeight": 500,
+                            "color": "#8e8e8e",
+                            "hoverColor": "#b5966d",
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "right",
+                              "fitContent": false
+                            },
+                            "mobileMenu": true,
+                            "mobileCtaLabel": "FREE CONSULTATION",
+                            "mobileCtaHref": "#consultation",
+                            "responsive": { "tablet": { "gap": 20 } },
+                            "mobileLogoUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "mobileLogoAlt": "Cognia",
+                            "mobileLogoHref": "#home",
+                            "mobileContacts": [
+                              { "label": "Phone", "value": "+977 1-4256789" },
+                              { "label": "Contact Email", "value": "contact@cognialaw.com.np" },
+                              {
+                                "label": "Working Hours",
+                                "value": "Sun - Fri : 10:00 - 17:00 (Sat: Closed)"
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "all",
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "center",
+                        "grow": false,
+                        "fitContent": true
+                      },
+                      "responsive": {
+                        "tablet": { "widthPercent": 100 },
+                        "mobile": { "widthPercent": 100 }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ColumnBlock",
+                    "props": {
+                      "id": "b-ColumnBlock-19",
+                      "items": [
+                        {
+                          "type": "Button",
+                          "props": {
+                            "id": "b-Button-18",
+                            "label": "FREE CONSULTATION",
+                            "icon": "",
+                            "iconPosition": "end",
+                            "action": "link",
+                            "href": "#consultation",
+                            "target": "_self",
+                            "anchorId": "",
+                            "variant": "solid",
+                            "color": "primary",
+                            "size": "md",
+                            "borderRadius": "sm",
+                            "fullWidth": false,
+                            "align": "left",
+                            "fontSizePx": 12,
+                            "fontWeight": 700,
+                            "letterSpacingPx": 0.6,
+                            "textColor": "#ffffff",
+                            "backgroundColor": "#b5966d",
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left",
+                              "fitContent": true
+                            }
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "all",
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "center",
+                        "grow": false,
+                        "fitContent": true
+                      },
+                      "responsive": { "tablet": { "hidden": true }, "mobile": { "hidden": true } }
+                    }
+                  }
+                ],
+                "direction": "row",
+                "justify": "between",
+                "alignItems": "center",
+                "gap": 24,
+                "stackOnMobile": false,
+                "layout": {
+                  "padding": "0px",
+                  "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
+                  "widthPercent": 100,
+                  "align": "left"
+                },
+                "responsive": {
+                  "tablet": { "gap": 12, "justify": "between" },
+                  "mobile": { "gap": 8, "justify": "between" }
+                }
+              }
+            }
+          ],
+          "layout": {
+            "padding": "0px",
+            "paddingBox": { "mode": "sides", "top": 17, "right": 0, "bottom": 17, "left": 0 },
+            "widthPercent": 100,
+            "align": "center"
+          },
+          "responsive": {
+            "tablet": {
+              "paddingBox": { "mode": "sides", "top": 14, "right": 0, "bottom": 14, "left": 0 }
+            },
+            "mobile": {
+              "paddingBox": { "mode": "sides", "top": 12, "right": 0, "bottom": 12, "left": 0 }
+            }
+          }
+        }
+      },
+      {
+        "type": "SectionBlock",
+        "props": {
+          "id": "b-SectionBlock-35",
+          "anchorId": "home-section",
+          "background": "custom",
+          "backgroundColor": "#eae6e1",
+          "overflow": "hidden",
+          "items": [
+            {
+              "type": "CarouselBlock",
+              "props": {
+                "id": "b-CarouselBlock-34",
+                "items": [
+                  {
+                    "type": "SectionBlock",
+                    "props": {
+                      "id": "b-SectionBlock-27",
+                      "backgroundImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                      "overlayColor": "#ffffff",
+                      "overlayOpacity": 25,
+                      "heightMode": "custom",
+                      "contentWidth": "page",
+                      "items": [
+                        {
+                          "type": "SectionBlock",
+                          "props": {
+                            "id": "b-SectionBlock-26",
+                            "items": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-22",
+                                  "content": "<span style=\"display:block;width:48px;height:3px;background:#1a1a1a;border-radius:0\"></span>",
+                                  "as": "p",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 1,
+                                  "color": "",
+                                  "fontFamily": "",
+                                  "lineHeight": 1,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-23",
+                                  "content": "Cognia Law Associates",
+                                  "as": "h1",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 62,
+                                  "color": "#1a1a1a",
+                                  "fontFamily": "",
+                                  "fontWeight": 700,
+                                  "letterSpacingPx": -0.8,
+                                  "lineHeight": 1.15,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 24,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-24",
+                                  "content": "Premier Corporate &amp; Litigation Law Firm in Kathmandu, Nepal.<br>With more than 20 years of courtroom and transactional excellence.",
+                                  "as": "p",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 16,
+                                  "color": "rgba(26,26,26,0.8)",
+                                  "fontFamily": "",
+                                  "lineHeight": 1.65,
+                                  "maxWidthPx": 576,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 24,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Button",
+                                "props": {
+                                  "id": "b-Button-25",
+                                  "label": "CONTACT NOW",
+                                  "icon": "arrow-right",
+                                  "iconPosition": "end",
+                                  "action": "link",
+                                  "href": "#contact",
+                                  "target": "_self",
+                                  "anchorId": "",
+                                  "variant": "solid",
+                                  "color": "primary",
+                                  "size": "lg",
+                                  "borderRadius": "sm",
+                                  "fullWidth": false,
+                                  "align": "left",
+                                  "fontSizePx": 12,
+                                  "fontWeight": 700,
+                                  "letterSpacingPx": 2.4,
+                                  "textColor": "#ffffff",
+                                  "backgroundColor": "#b5966d",
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 32,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left",
+                                    "fitContent": true
+                                  }
+                                }
+                              }
+                            ],
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "center"
+                            }
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "sides",
+                          "top": 120,
+                          "right": 0,
+                          "bottom": 200,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "center",
+                        "minHeightPx": 680
+                      },
+                      "responsive": {
+                        "tablet": {
+                          "paddingBox": {
+                            "mode": "sides",
+                            "top": 72,
+                            "right": 0,
+                            "bottom": 72,
+                            "left": 0
+                          }
+                        },
+                        "mobile": {
+                          "paddingBox": {
+                            "mode": "sides",
+                            "top": 48,
+                            "right": 0,
+                            "bottom": 48,
+                            "left": 0
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "SectionBlock",
+                    "props": {
+                      "id": "b-SectionBlock-33",
+                      "backgroundImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                      "overlayColor": "#ffffff",
+                      "overlayOpacity": 25,
+                      "heightMode": "custom",
+                      "contentWidth": "page",
+                      "items": [
+                        {
+                          "type": "SectionBlock",
+                          "props": {
+                            "id": "b-SectionBlock-32",
+                            "items": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-28",
+                                  "content": "<span style=\"display:block;width:48px;height:3px;background:#1a1a1a;border-radius:0\"></span>",
+                                  "as": "p",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 1,
+                                  "color": "",
+                                  "fontFamily": "",
+                                  "lineHeight": 1,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-29",
+                                  "content": "High-Impact Legal Advisory in Nepal",
+                                  "as": "h1",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 62,
+                                  "color": "#1a1a1a",
+                                  "fontFamily": "",
+                                  "fontWeight": 700,
+                                  "letterSpacingPx": -0.8,
+                                  "lineHeight": 1.15,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 24,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-30",
+                                  "content": "Strategic appellate advocacy before the Supreme Court and specialized<br>counsel for commercial enterprises, foreign investors, and financial institutions.",
+                                  "as": "p",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 16,
+                                  "color": "rgba(26,26,26,0.8)",
+                                  "fontFamily": "",
+                                  "lineHeight": 1.65,
+                                  "maxWidthPx": 576,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 24,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Button",
+                                "props": {
+                                  "id": "b-Button-31",
+                                  "label": "OUR PRACTICES",
+                                  "icon": "arrow-right",
+                                  "iconPosition": "end",
+                                  "action": "link",
+                                  "href": "#practices",
+                                  "target": "_self",
+                                  "anchorId": "",
+                                  "variant": "solid",
+                                  "color": "primary",
+                                  "size": "lg",
+                                  "borderRadius": "sm",
+                                  "fullWidth": false,
+                                  "align": "left",
+                                  "fontSizePx": 12,
+                                  "fontWeight": 700,
+                                  "letterSpacingPx": 2.4,
+                                  "textColor": "#ffffff",
+                                  "backgroundColor": "#b5966d",
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 32,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left",
+                                    "fitContent": true
+                                  }
+                                }
+                              }
+                            ],
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "center"
+                            }
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "sides",
+                          "top": 120,
+                          "right": 0,
+                          "bottom": 200,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "center",
+                        "minHeightPx": 680
+                      },
+                      "responsive": {
+                        "tablet": {
+                          "paddingBox": {
+                            "mode": "sides",
+                            "top": 72,
+                            "right": 0,
+                            "bottom": 72,
+                            "left": 0
+                          }
+                        },
+                        "mobile": {
+                          "paddingBox": {
+                            "mode": "sides",
+                            "top": 48,
+                            "right": 0,
+                            "bottom": 48,
+                            "left": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "perView": 1,
+                "gap": 0,
+                "autoplayMs": 6500,
+                "showArrows": false,
+                "showDots": false,
+                "controlsColor": "#b5966d",
+                "layout": {
+                  "padding": "0px",
+                  "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
+                  "widthPercent": 100,
+                  "align": "left"
+                }
+              }
+            }
+          ],
+          "layout": {
+            "padding": "0px",
+            "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
+            "widthPercent": 100,
+            "align": "center"
+          }
+        }
+      },
+      {
+        "type": "SectionBlock",
+        "props": {
+          "id": "b-SectionBlock-45",
+          "contentWidth": "page",
+          "position": "relative",
+          "insetTop": -128,
+          "zIndex": 20,
+          "items": [
+            {
+              "type": "SectionBlock",
+              "props": {
+                "id": "b-SectionBlock-44",
+                "background": "custom",
+                "backgroundColor": "#ffffff",
+                "backgroundImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                "backgroundPosition": "right",
+                "heightMode": "custom",
+                "borderWidth": 1,
+                "borderColor": "rgba(243,244,246,0.8)",
+                "borderRadius": 3,
+                "boxShadow": "xl",
+                "overflow": "hidden",
+                "items": [
+                  {
+                    "type": "ColumnGroupBlock",
+                    "props": {
+                      "id": "b-ColumnGroupBlock-43",
+                      "items": [
+                        {
+                          "type": "ColumnBlock",
+                          "props": {
+                            "id": "b-ColumnBlock-41",
+                            "items": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-36",
+                                  "content": "Story About Cognia",
+                                  "as": "h2",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 32,
+                                  "color": "#222222",
+                                  "fontFamily": "",
+                                  "fontWeight": 700,
+                                  "letterSpacingPx": -0.4,
+                                  "lineHeight": 1.35,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-37",
+                                  "content": "We can provide corporate governance, helping clients manage the responsibilities of running a corporation in financial field.",
+                                  "as": "p",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 13,
+                                  "color": "#666666",
+                                  "fontFamily": "",
+                                  "lineHeight": 1.65,
+                                  "maxWidthPx": 512,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 16,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-38",
+                                  "content": "Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean. A small river named Duden flows.",
+                                  "as": "p",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 13,
+                                  "color": "#666666",
+                                  "fontFamily": "",
+                                  "lineHeight": 1.65,
+                                  "maxWidthPx": 512,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 16,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "LogoBlock",
+                                "props": {
+                                  "id": "b-LogoBlock-39",
+                                  "text": "",
+                                  "imageUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "",
+                                  "href": "",
+                                  "target": "_self",
+                                  "heightPx": 40,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 24,
+                                      "right": 0,
+                                      "bottom": 6,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left",
+                                    "fitContent": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-40",
+                                  "content": "CEO, COGNIA LAW FIRM",
+                                  "as": "p",
+                                  "align": "left",
+                                  "size": "base",
+                                  "fontSizePx": 11,
+                                  "color": "#b5966d",
+                                  "fontFamily": "",
+                                  "fontWeight": 700,
+                                  "letterSpacingPx": 2.2,
+                                  "textTransform": "uppercase",
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              }
+                            ],
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 64,
+                                "right": 64,
+                                "bottom": 64,
+                                "left": 64
+                              },
+                              "widthPercent": 58,
+                              "align": "center",
+                              "grow": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "ColumnBlock",
+                          "props": {
+                            "id": "b-ColumnBlock-42",
+                            "items": [],
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "center",
+                              "grow": true
+                            }
+                          }
+                        }
+                      ],
+                      "direction": "row",
+                      "justify": "start",
+                      "alignItems": "center",
+                      "gap": 16,
+                      "stackOnMobile": true,
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "all",
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "left"
+                      }
+                    }
+                  }
+                ],
+                "layout": {
+                  "padding": "0px",
+                  "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
+                  "widthPercent": 100,
+                  "align": "center",
+                  "minHeightPx": 480
+                }
+              }
+            }
+          ],
+          "layout": {
+            "padding": "0px",
+            "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
+            "widthPercent": 100,
+            "align": "center"
+          }
+        }
+      },
+      {
+        "type": "SectionBlock",
+        "props": {
+          "id": "b-SectionBlock-57",
+          "anchorId": "about-us",
+          "background": "custom",
+          "backgroundColor": "#ffffff",
+          "contentWidth": "page",
+          "overflow": "hidden",
+          "items": [
+            {
+              "type": "ColumnGroupBlock",
+              "props": {
+                "id": "b-ColumnGroupBlock-56",
+                "items": [
+                  {
+                    "type": "ColumnBlock",
+                    "props": {
+                      "id": "b-ColumnBlock-47",
+                      "items": [
+                        {
+                          "type": "VideoUpload",
+                          "props": {
+                            "id": "b-VideoUpload-46",
+                            "videoUrl": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+                            "posterUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "autoplay": "off",
+                            "loop": false,
+                            "muted": false,
+                            "showControls": true,
+                            "aspectRatio": "4/3",
+                            "surfaceColor": "#111111",
+                            "surfaceBorderWidth": 0,
+                            "surfaceBorderStyle": "solid",
+                            "surfaceBorderColor": "transparent",
+                            "surfaceRadius": 4,
+                            "surfaceShadow": "xl",
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left"
+                            }
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "all",
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "center",
+                        "grow": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "ColumnBlock",
+                    "props": {
+                      "id": "b-ColumnBlock-55",
+                      "items": [
+                        {
+                          "type": "Text",
+                          "props": {
+                            "id": "b-Text-48",
+                            "content": "<span style=\"display:block;width:36px;height:6px;background:#b1976b;border-radius:9999px\"></span>",
+                            "as": "p",
+                            "align": "left",
+                            "size": "base",
+                            "fontSizePx": 1,
+                            "color": "",
+                            "fontFamily": "",
+                            "lineHeight": 1,
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left"
+                            }
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "id": "b-Text-49",
+                            "content": "About Cognia",
+                            "as": "p",
+                            "align": "left",
+                            "size": "base",
+                            "fontSizePx": 14,
+                            "color": "#a3a3a3",
+                            "fontFamily": "",
+                            "fontWeight": 700,
+                            "letterSpacingPx": 3,
+                            "textTransform": "uppercase",
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "sides",
+                                "top": 24,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left"
+                            }
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "id": "b-Text-50",
+                            "content": "Our Gorgeous History",
+                            "as": "h2",
+                            "align": "left",
+                            "size": "base",
+                            "fontSizePx": 38,
+                            "color": "#202020",
+                            "fontFamily": "",
+                            "fontWeight": 700,
+                            "lineHeight": 1.25,
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "sides",
+                                "top": 8,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left"
+                            }
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "id": "b-Text-51",
+                            "content": "Established with a vision for uncompromising legal excellence, Cognia Attorneys at Law has grown into one of Nepal’s premier commercial and appellate law firms. Over the years, our advocates have represented multinational corporations, financial institutions, and pioneering enterprises before the Supreme Court and high regulatory bodies in Kathmandu.",
+                            "as": "p",
+                            "align": "left",
+                            "size": "base",
+                            "fontSizePx": 16,
+                            "color": "#6d6d6d",
+                            "fontFamily": "",
+                            "lineHeight": 1.65,
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "sides",
+                                "top": 24,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left"
+                            }
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "id": "b-Text-52",
+                            "content": "Our practice bridges complex cross-border foreign direct investment (FDI), banking compliance, infrastructure project finance, and high-stakes dispute resolution. Guided by precision, integrity, and proactive legal strategy, we ensure our clients navigate regulatory landscapes with absolute clarity and confidence.",
+                            "as": "p",
+                            "align": "left",
+                            "size": "base",
+                            "fontSizePx": 16,
+                            "color": "#6d6d6d",
+                            "fontFamily": "",
+                            "lineHeight": 1.65,
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "sides",
+                                "top": 16,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left"
+                            }
+                          }
+                        },
+                        {
+                          "type": "LogoBlock",
+                          "props": {
+                            "id": "b-LogoBlock-53",
+                            "text": "",
+                            "imageUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "alt": "",
+                            "href": "",
+                            "target": "_self",
+                            "heightPx": 47,
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "sides",
+                                "top": 32,
+                                "right": 0,
+                                "bottom": 12,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left",
+                              "fitContent": true
+                            }
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "id": "b-Text-54",
+                            "content": "CEO & Founder of Cognia",
+                            "as": "p",
+                            "align": "left",
+                            "size": "base",
+                            "fontSizePx": 11,
+                            "color": "#6d6d6d",
+                            "fontFamily": "",
+                            "fontWeight": 500,
+                            "letterSpacingPx": 3,
+                            "textTransform": "uppercase",
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "left"
+                            }
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "sides",
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 16
+                        },
+                        "widthPercent": 100,
+                        "align": "center",
+                        "grow": true
+                      }
+                    }
+                  }
+                ],
+                "direction": "row",
+                "justify": "start",
+                "alignItems": "center",
+                "gap": 64,
+                "stackOnMobile": true,
+                "layout": {
+                  "padding": "0px",
+                  "paddingBox": { "mode": "all", "top": 0, "right": 0, "bottom": 0, "left": 0 },
+                  "widthPercent": 100,
+                  "align": "left"
+                },
+                "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
+              }
+            }
+          ],
+          "layout": {
+            "padding": "0px",
+            "paddingBox": { "mode": "sides", "top": 0, "right": 0, "bottom": 112, "left": 0 },
+            "widthPercent": 100,
+            "align": "center"
+          },
+          "responsive": {
+            "tablet": {
+              "paddingBox": { "mode": "sides", "top": 0, "right": 0, "bottom": 72, "left": 0 }
+            },
+            "mobile": {
+              "paddingBox": { "mode": "sides", "top": 0, "right": 0, "bottom": 48, "left": 0 }
+            }
+          }
+        }
+      },
+      {
+        "type": "SectionBlock",
+        "props": {
+          "id": "b-SectionBlock-72",
+          "backgroundImage": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+          "overlayColor": "#161616",
+          "overlayOpacity": 55,
+          "contentWidth": "page",
+          "overflow": "hidden",
+          "items": [
+            {
+              "type": "SectionBlock",
+              "props": {
+                "id": "b-SectionBlock-71",
+                "borderWidth": 1,
+                "borderColor": "rgba(87,87,87,0.6)",
+                "borderRadius": 2,
+                "items": [
+                  {
+                    "type": "ColumnGroupBlock",
+                    "props": {
+                      "id": "b-ColumnGroupBlock-70",
+                      "items": [
+                        {
+                          "type": "ColumnBlock",
+                          "props": {
+                            "id": "b-ColumnBlock-61",
+                            "items": [
+                              {
+                                "type": "LogoBlock",
+                                "props": {
+                                  "id": "b-LogoBlock-58",
+                                  "text": "",
+                                  "imageUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "",
+                                  "href": "",
+                                  "target": "_self",
+                                  "heightPx": 60,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 24,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "center",
+                                    "fitContent": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-59",
+                                  "content": "OUR PHILOSOPHY",
+                                  "as": "h3",
+                                  "align": "center",
+                                  "size": "base",
+                                  "fontSizePx": 15,
+                                  "color": "#ffffff",
+                                  "fontFamily": "",
+                                  "fontWeight": 600,
+                                  "letterSpacingPx": 3,
+                                  "textTransform": "uppercase",
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-60",
+                                  "content": "A wonderful serenity has taken possession of our entire soul, like these sweet mornings of spring which we enjoy with our whole heart. We prioritize unwavering client devotion and ethical advocacy.",
+                                  "as": "p",
+                                  "align": "center",
+                                  "size": "base",
+                                  "fontSizePx": 14,
+                                  "color": "#b0b0b0",
+                                  "fontFamily": "",
+                                  "lineHeight": 1.65,
+                                  "maxWidthPx": 384,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 16,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              }
+                            ],
+                            "horizontalAlign": "center",
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "center",
+                              "grow": true
+                            }
+                          }
+                        },
+                        {
+                          "type": "ColumnBlock",
+                          "props": {
+                            "id": "b-ColumnBlock-65",
+                            "items": [
+                              {
+                                "type": "LogoBlock",
+                                "props": {
+                                  "id": "b-LogoBlock-62",
+                                  "text": "",
+                                  "imageUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "",
+                                  "href": "",
+                                  "target": "_self",
+                                  "heightPx": 60,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 24,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "center",
+                                    "fitContent": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-63",
+                                  "content": "OUR PRINCIPLE",
+                                  "as": "h3",
+                                  "align": "center",
+                                  "size": "base",
+                                  "fontSizePx": 15,
+                                  "color": "#ffffff",
+                                  "fontFamily": "",
+                                  "fontWeight": 600,
+                                  "letterSpacingPx": 3,
+                                  "textTransform": "uppercase",
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-64",
+                                  "content": "We stand firmly on constitutional integrity, transparent counsel, and exhaustive legal research. Every brief and argument is crafted with rigorous standards to protect our clients’ commercial interests.",
+                                  "as": "p",
+                                  "align": "center",
+                                  "size": "base",
+                                  "fontSizePx": 14,
+                                  "color": "#b0b0b0",
+                                  "fontFamily": "",
+                                  "lineHeight": 1.65,
+                                  "maxWidthPx": 384,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 16,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              }
+                            ],
+                            "horizontalAlign": "center",
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "center",
+                              "grow": true
+                            }
+                          }
+                        },
+                        {
+                          "type": "ColumnBlock",
+                          "props": {
+                            "id": "b-ColumnBlock-69",
+                            "items": [
+                              {
+                                "type": "LogoBlock",
+                                "props": {
+                                  "id": "b-LogoBlock-66",
+                                  "text": "",
+                                  "imageUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                                  "alt": "",
+                                  "href": "",
+                                  "target": "_self",
+                                  "heightPx": 60,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 24,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "center",
+                                    "fitContent": true
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-67",
+                                  "content": "KEY OF SUCCESS",
+                                  "as": "h3",
+                                  "align": "center",
+                                  "size": "base",
+                                  "fontSizePx": 15,
+                                  "color": "#ffffff",
+                                  "fontFamily": "",
+                                  "fontWeight": 600,
+                                  "letterSpacingPx": 3,
+                                  "textTransform": "uppercase",
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "all",
+                                      "top": 0,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "id": "b-Text-68",
+                                  "content": "Decades of courtroom appellate mastery paired with strategic commercial foresight allow us to anticipate regulatory risks and secure definitive outcomes for regional and global enterprises.",
+                                  "as": "p",
+                                  "align": "center",
+                                  "size": "base",
+                                  "fontSizePx": 14,
+                                  "color": "#b0b0b0",
+                                  "fontFamily": "",
+                                  "lineHeight": 1.65,
+                                  "maxWidthPx": 384,
+                                  "layout": {
+                                    "padding": "0px",
+                                    "paddingBox": {
+                                      "mode": "sides",
+                                      "top": 16,
+                                      "right": 0,
+                                      "bottom": 0,
+                                      "left": 0
+                                    },
+                                    "widthPercent": 100,
+                                    "align": "left"
+                                  }
+                                }
+                              }
+                            ],
+                            "horizontalAlign": "center",
+                            "layout": {
+                              "padding": "0px",
+                              "paddingBox": {
+                                "mode": "all",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                              },
+                              "widthPercent": 100,
+                              "align": "center",
+                              "grow": true
+                            }
+                          }
+                        }
+                      ],
+                      "direction": "row",
+                      "justify": "start",
+                      "alignItems": "stretch",
+                      "gap": 56,
+                      "stackOnMobile": true,
+                      "layout": {
+                        "padding": "0px",
+                        "paddingBox": {
+                          "mode": "all",
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 0
+                        },
+                        "widthPercent": 100,
+                        "align": "left"
+                      },
+                      "responsive": { "tablet": { "gap": 32 }, "mobile": { "gap": 24 } }
+                    }
+                  }
+                ],
+                "layout": {
+                  "padding": "0px",
+                  "paddingBox": { "mode": "all", "top": 64, "right": 64, "bottom": 64, "left": 64 },
+                  "widthPercent": 100,
+                  "align": "center"
+                },
+                "responsive": {
+                  "tablet": {
+                    "paddingBox": {
+                      "mode": "all",
+                      "top": 32,
+                      "right": 32,
+                      "bottom": 32,
+                      "left": 32
+                    }
+                  },
+                  "mobile": {
+                    "paddingBox": {
+                      "mode": "all",
+                      "top": 20,
+                      "right": 20,
+                      "bottom": 20,
+                      "left": 20
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "layout": {
+            "padding": "0px",
+            "paddingBox": { "mode": "sides", "top": 128, "right": 0, "bottom": 128, "left": 0 },
+            "widthPercent": 100,
+            "align": "center"
+          },
+          "responsive": {
+            "tablet": {
+              "paddingBox": { "mode": "sides", "top": 72, "right": 0, "bottom": 72, "left": 0 }
+            },
+            "mobile": {
+              "paddingBox": { "mode": "sides", "top": 48, "right": 0, "bottom": 48, "left": 0 }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
