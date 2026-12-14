@@ -11,12 +11,12 @@ import {
 
 void describe('responsive-utils', () => {
   void describe('resolveResponsiveVisibilityClass', () => {
-    void it('returns empty string in editing mode even when hidden is true', () => {
+    void it('returns cms-hide-tablet and cms-hide-mobile in editing mode as well (WYSIWYG)', () => {
       const cls = resolveResponsiveVisibilityClass(
         { tablet: { hidden: true }, mobile: { hidden: true } },
         true
       );
-      assert.strictEqual(cls, '');
+      assert.strictEqual(cls, 'cms-hide-tablet cms-hide-mobile');
     });
 
     void it('returns cms-hide-tablet and cms-hide-mobile in public mode when hidden is true', () => {

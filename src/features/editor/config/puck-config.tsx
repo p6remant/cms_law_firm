@@ -108,7 +108,10 @@ import {
   clampWidthPercent,
   isTemplateHeroSliderProps,
 } from '../utils/layout-utils';
-import { resolveBoxResponsiveProps } from '@/features/editor/utils/responsive-utils';
+import {
+  resolveBoxResponsiveProps,
+  resolveResponsiveVisibilityClass,
+} from '@/features/editor/utils/responsive-utils';
 
 type ResizableRenderProps = {
   id: string;
@@ -294,12 +297,16 @@ function wrapPuckComponents(components: PuckConfig['components']): PuckConfig['c
         (key === 'ColumnBlock' || key === 'SectionBlock') && props.responsive
           ? resolveBoxResponsiveProps(props.responsive)
           : undefined;
+      const visibilityClass = props.responsive
+        ? resolveResponsiveVisibilityClass(props.responsive)
+        : undefined;
       const wrapperClassName =
         [
           key === 'FloatingContact' && props.position === 'fixed'
             ? 'cms-floating-contact-root'
             : undefined,
           boxResponsive?.className || undefined,
+          visibilityClass || undefined,
         ]
           .filter(Boolean)
           .join(' ') || undefined;

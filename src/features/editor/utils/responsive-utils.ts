@@ -110,9 +110,9 @@ export function hasResponsiveOverrides(responsive?: ResponsiveProps): boolean {
  */
 export function resolveResponsiveVisibilityClass(
   responsive?: ResponsiveProps,
-  isEditing = false
+  _isEditing = false
 ): string {
-  if (isEditing || !responsive) return '';
+  if (!responsive) return '';
   const classes: string[] = [];
   if (responsive.tablet?.hidden === true) classes.push('cms-hide-tablet');
   if (responsive.mobile?.hidden === true) classes.push('cms-hide-mobile');

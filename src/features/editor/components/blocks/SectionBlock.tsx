@@ -217,6 +217,7 @@ function SectionBlockEditor({
   const resolvedAnchorId = sanitizeAnchorId(resolved.anchorId);
   const contentWidthClass = sectionContentWidthClass(resolved.contentWidth);
   const responsiveSection = resolveSectionResponsiveProps(props.responsive);
+  const responsiveVisibilityClass = resolveResponsiveVisibilityClass(props.responsive);
 
   return (
     <>
@@ -228,6 +229,7 @@ function SectionBlockEditor({
           resolved.widthMode === 'fit' ? 'w-fit' : 'w-full',
           resolveSectionSurfaceClass(resolved.background),
           responsiveSection.className,
+          responsiveVisibilityClass,
           // Hidden sections stay on the canvas so they can be switched back on;
           // the dashed amber frame is the only difference from a live section.
           resolved.hiddenOnSite &&

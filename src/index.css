@@ -471,6 +471,7 @@
 
   .cms-box-responsive.cms-box-width-tablet {
     width: var(--cms-width-tablet) !important;
+    min-width: 0 !important;
     flex-basis: var(--cms-width-tablet) !important;
     max-width: 100% !important;
   }
@@ -511,6 +512,7 @@
 
   .cms-box-responsive.cms-box-width-mobile {
     width: var(--cms-width-mobile) !important;
+    min-width: 0 !important;
     flex-basis: var(--cms-width-mobile) !important;
     max-width: 100% !important;
   }

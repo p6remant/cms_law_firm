@@ -56,15 +56,11 @@ void describe('responsive navbar and section blocks', () => {
     assert.match(markup, /--cms-justify-mobile:center/);
   });
 
-  void it('NavLinksBlock in editor mode omits cms-hide-mobile', () => {
-    assert.equal(resolveResponsiveVisibilityClass({ mobile: { hidden: true } }, true), '');
-
-    const navLinksSource = readCms('src/editor-kit/blocks/nav-links/NavLinksBlock.tsx');
-    const editorStart = navLinksSource.indexOf('function NavLinksEditor');
-    assert.notEqual(editorStart, -1);
-    const editorBody = navLinksSource.slice(editorStart);
-    assert.doesNotMatch(editorBody, /resolveResponsiveVisibilityClass/);
-    assert.doesNotMatch(editorBody, /cms-hide-mobile/);
+  void it('NavLinksBlock visibility matches between editor and public modes (WYSIWYG)', () => {
+    assert.equal(
+      resolveResponsiveVisibilityClass({ mobile: { hidden: true } }, true),
+      'cms-hide-mobile'
+    );
   });
 
   void it('SectionBlock emits responsive padding classes, CSS vars, and visibility class in public mode', () => {
@@ -87,13 +83,12 @@ void describe('responsive navbar and section blocks', () => {
     assert.match(markup, /--cms-pad-top-tablet:16px/);
   });
 
-  void it('SectionBlock in editor mode omits cms-hide-mobile', () => {
+  void it('SectionBlock in editor mode applies resolveResponsiveVisibilityClass for WYSIWYG parity', () => {
     const sectionSource = readCms('src/features/editor/components/blocks/SectionBlock.tsx');
     const editorStart = sectionSource.indexOf('function SectionBlockEditor');
     assert.notEqual(editorStart, -1);
     const editorBody = sectionSource.slice(editorStart);
-    assert.doesNotMatch(editorBody, /resolveResponsiveVisibilityClass/);
-    assert.doesNotMatch(editorBody, /cms-hide-mobile/);
+    assert.match(editorBody, /resolveResponsiveVisibilityClass/);
   });
 
   void it('NAVBAR_DEFAULT_PROPS configures outer responsive padding, stackOnMobile, and mobile NavLinksBlock overrides', () => {

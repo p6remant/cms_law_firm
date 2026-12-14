@@ -53,18 +53,11 @@ void describe('responsive layout blocks', () => {
     assert.match(markup, /--cms-grid-cols-mobile:repeat\(1, minmax\(0, 1fr\)\)/);
   });
 
-  void it('GridBlock in editor mode (isEditing: true) does not emit cms-hide-mobile', () => {
+  void it('resolveResponsiveVisibilityClass returns cms-hide-mobile in editor mode for WYSIWYG preview parity', () => {
     assert.equal(
       resolveResponsiveVisibilityClass({ mobile: { columns: 1, hidden: true } }, true),
-      ''
+      'cms-hide-mobile'
     );
-
-    const gridSource = readCms('src/editor-kit/blocks/grid/GridBlock.tsx');
-    const editorStart = gridSource.indexOf('function GridBlockEditor');
-    assert.notEqual(editorStart, -1);
-    const editorBody = gridSource.slice(editorStart);
-    assert.doesNotMatch(editorBody, /resolveResponsiveVisibilityClass/);
-    assert.doesNotMatch(editorBody, /cms-hide-mobile/);
   });
 
   void it('RowBlock emits responsive flex classes and CSS custom properties', () => {
