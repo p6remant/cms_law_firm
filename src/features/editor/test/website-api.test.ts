@@ -260,9 +260,13 @@ void describe('website-api', () => {
     });
 
     void it('syncs top-level name and content.root.props.title across POST, PUT, and PATCH', async () => {
-      const capturedBodies: Array<Record<string, unknown>> = [];
+      interface CapturedBody {
+        name?: string;
+        content?: { root?: { props?: { title?: string } } };
+      }
+      const capturedBodies: CapturedBody[] = [];
       globalThis.fetch = (_input, init) => {
-        capturedBodies.push(JSON.parse(bodyOf(init)) as Record<string, unknown>);
+        capturedBodies.push(JSON.parse(bodyOf(init)) as CapturedBody);
         return Promise.resolve(jsonResponse({ data: websiteFixture }, 200));
       };
 
@@ -279,23 +283,14 @@ void describe('website-api', () => {
       await updateWebsite('abc-123', { name: '  Firm Beta  ', content: contentWithoutTitle });
       await patchWebsite('abc-123', { content: contentWithTitle });
 
-      assert.strictEqual(capturedBodies[0].name, 'Firm Alpha');
-      assert.strictEqual(
-        (capturedBodies[0].content as { root?: { props?: { title?: string } } }).root?.props?.title,
-        'Firm Alpha'
-      );
+      assert.strictEqual(capturedBodies[0]?.name, 'Firm Alpha');
+      assert.strictEqual(capturedBodies[0].content?.root?.props?.title, 'Firm Alpha');
 
-      assert.strictEqual(capturedBodies[1].name, 'Firm Beta');
-      assert.strictEqual(
-        (capturedBodies[1].content as { root?: { props?: { title?: string } } }).root?.props?.title,
-        'Firm Beta'
-      );
+      assert.strictEqual(capturedBodies[1]?.name, 'Firm Beta');
+      assert.strictEqual(capturedBodies[1].content?.root?.props?.title, 'Firm Beta');
 
-      assert.strictEqual(capturedBodies[2].name, 'Firm Alpha');
-      assert.strictEqual(
-        (capturedBodies[2].content as { root?: { props?: { title?: string } } }).root?.props?.title,
-        'Firm Alpha'
-      );
+      assert.strictEqual(capturedBodies[2]?.name, 'Firm Alpha');
+      assert.strictEqual(capturedBodies[2].content?.root?.props?.title, 'Firm Alpha');
     });
   });
 
