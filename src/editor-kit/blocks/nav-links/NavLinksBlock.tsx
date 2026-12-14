@@ -210,11 +210,13 @@ function NavLinksNav({
 
       <div
         aria-hidden={!menuOpen}
+        style={{
+          transform: menuOpen ? 'translateX(0)' : 'translateX(-100%)',
+          transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), visibility 300ms ease-out',
+        }}
         className={cn(
-          'fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-white p-6 shadow-2xl transition-[transform,visibility] duration-300 ease-out lg:hidden',
-          menuOpen
-            ? 'visible translate-x-0 pointer-events-auto'
-            : 'invisible -translate-x-full pointer-events-none'
+          'fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-white p-6 shadow-2xl lg:hidden',
+          menuOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
         )}
       >
         <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
