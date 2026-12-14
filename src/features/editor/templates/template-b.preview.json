@@ -473,8 +473,8 @@
                                 "left": 0
                               },
                               "widthPercent": 100,
-                              "align": "left",
-                              "fitContent": true
+                              "align": "right",
+                              "fitContent": false
                             },
                             "mobileMenu": true,
                             "mobileCtaLabel": "FREE CONSULTATION",

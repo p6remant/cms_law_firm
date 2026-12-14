@@ -329,8 +329,8 @@
                                 "left": 0
                               },
                               "widthPercent": 100,
-                              "align": "center",
-                              "fitContent": true
+                              "align": "right",
+                              "fitContent": false
                             },
                             "responsive": { "tablet": { "gap": 20 } },
                             "mobileMenu": true,
