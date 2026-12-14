@@ -138,10 +138,6 @@
                                     "align": "center",
                                     "grow": false,
                                     "fitContent": true
-                                  },
-                                  "responsive": {
-                                    "tablet": { "widthPercent": 10 },
-                                    "mobile": { "widthPercent": 20 }
                                   }
                                 }
                               },
@@ -251,8 +247,8 @@
                                     "fitContent": true
                                   },
                                   "responsive": {
-                                    "tablet": { "widthPercent": 85 },
-                                    "mobile": { "widthPercent": 76 }
+                                    "tablet": { "hidden": true },
+                                    "mobile": { "hidden": true }
                                   }
                                 }
                               }
