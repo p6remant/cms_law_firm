@@ -139,7 +139,10 @@
                                     "grow": false,
                                     "fitContent": true
                                   },
-                                  "responsive": { "mobile": { "widthPercent": 22 } }
+                                  "responsive": {
+                                    "tablet": { "widthPercent": 10 },
+                                    "mobile": { "widthPercent": 20 }
+                                  }
                                 }
                               },
                               {
@@ -247,7 +250,10 @@
                                     "grow": false,
                                     "fitContent": true
                                   },
-                                  "responsive": { "mobile": { "widthPercent": 72 } }
+                                  "responsive": {
+                                    "tablet": { "widthPercent": 85 },
+                                    "mobile": { "widthPercent": 76 }
+                                  }
                                 }
                               }
                             ],
@@ -268,7 +274,7 @@
                               "widthPercent": 100,
                               "align": "left"
                             },
-                            "responsive": { "mobile": { "gap": 8 } }
+                            "responsive": { "tablet": { "gap": 10 }, "mobile": { "gap": 8 } }
                           }
                         }
                       ],
