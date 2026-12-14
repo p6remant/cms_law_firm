@@ -162,6 +162,10 @@ function NavLinksNav({
   mobileMenu,
   mobileCtaLabel,
   mobileCtaHref,
+  mobileLogoUrl,
+  mobileLogoAlt,
+  mobileLogoHref,
+  mobileContacts,
   direction,
   visibilityClass,
 }: {
@@ -174,6 +178,10 @@ function NavLinksNav({
   mobileMenu?: boolean;
   mobileCtaLabel?: string;
   mobileCtaHref?: string;
+  mobileLogoUrl?: string;
+  mobileLogoAlt?: string;
+  mobileLogoHref?: string;
+  mobileContacts?: { label: string; value: string }[];
   direction: NavLinksBlockProps['direction'];
   visibilityClass?: string;
 }) {
@@ -186,6 +194,18 @@ function NavLinksNav({
     typeof mobileCtaHref === 'string' && mobileCtaHref.trim().length > 0
       ? mobileCtaHref.trim()
       : '#contact';
+  const trimmedLogoUrl = typeof mobileLogoUrl === 'string' ? mobileLogoUrl.trim() : '';
+  const resolvedLogoAlt =
+    typeof mobileLogoAlt === 'string' && mobileLogoAlt.trim().length > 0
+      ? mobileLogoAlt.trim()
+      : 'Logo';
+  const resolvedLogoHref =
+    typeof mobileLogoHref === 'string' && mobileLogoHref.trim().length > 0
+      ? mobileLogoHref.trim()
+      : '#home';
+  const resolvedContacts = Array.isArray(mobileContacts)
+    ? mobileContacts.filter((c) => c.value.trim().length > 0)
+    : [];
 
   useEffect(() => {
     const doc =
@@ -251,6 +271,19 @@ function NavLinksNav({
           ))}
         </ul>
 
+        {resolvedContacts.length > 0 && (
+          <div className="mt-6 space-y-3 border-t border-slate-100 pt-5">
+            {resolvedContacts.map((contact, idx) => (
+              <div key={`${contact.label}-${String(idx)}`} className="text-sm">
+                <div className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                  {contact.label}
+                </div>
+                <div className="mt-0.5 text-slate-800">{contact.value}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
         {trimmedCtaLabel && (
           <div className="mt-8 border-t border-slate-100 pt-6">
             <a
@@ -287,7 +320,16 @@ function NavLinksNav({
       </ul>
 
       {useMobileMenu && (
-        <div className="flex w-full items-center justify-end lg:hidden">
+        <div className="flex w-full items-center justify-between gap-3 lg:hidden">
+          {trimmedLogoUrl ? (
+            <a href={resolvedLogoHref} className="inline-flex shrink-0 items-center">
+              <img
+                src={trimmedLogoUrl}
+                alt={resolvedLogoAlt}
+                className="h-10 w-auto max-w-[160px] object-contain"
+              />
+            </a>
+          ) : null}
           <button
             type="button"
             aria-expanded={menuOpen}
@@ -334,6 +376,10 @@ function NavLinksPublic(props: NavLinksBlockProps) {
         mobileMenu={props.mobileMenu}
         mobileCtaLabel={props.mobileCtaLabel}
         mobileCtaHref={props.mobileCtaHref}
+        mobileLogoUrl={props.mobileLogoUrl}
+        mobileLogoAlt={props.mobileLogoAlt}
+        mobileLogoHref={props.mobileLogoHref}
+        mobileContacts={props.mobileContacts}
         direction={props.direction}
         visibilityClass={visibilityClass}
       />
@@ -351,6 +397,10 @@ function NavLinksEditor({
   mobileMenu,
   mobileCtaLabel,
   mobileCtaHref,
+  mobileLogoUrl,
+  mobileLogoAlt,
+  mobileLogoHref,
+  mobileContacts,
   size,
   ariaLabel,
   color,
@@ -413,6 +463,10 @@ function NavLinksEditor({
             mobileMenu={mobileMenu}
             mobileCtaLabel={mobileCtaLabel}
             mobileCtaHref={mobileCtaHref}
+            mobileLogoUrl={mobileLogoUrl}
+            mobileLogoAlt={mobileLogoAlt}
+            mobileLogoHref={mobileLogoHref}
+            mobileContacts={mobileContacts}
             direction={direction}
           />
         </BlockLayout>

@@ -404,10 +404,12 @@
           },
           "responsive": {
             "tablet": {
-              "paddingBox": { "mode": "sides", "top": 16, "right": 0, "bottom": 16, "left": 0 }
+              "paddingBox": { "mode": "sides", "top": 16, "right": 0, "bottom": 16, "left": 0 },
+              "hidden": true
             },
             "mobile": {
-              "paddingBox": { "mode": "sides", "top": 12, "right": 0, "bottom": 12, "left": 0 }
+              "paddingBox": { "mode": "sides", "top": 12, "right": 0, "bottom": 12, "left": 0 },
+              "hidden": true
             }
           }
         }
@@ -479,7 +481,18 @@
                             "mobileMenu": true,
                             "mobileCtaLabel": "FREE CONSULTATION",
                             "mobileCtaHref": "#consultation",
-                            "responsive": { "tablet": { "gap": 20 } }
+                            "responsive": { "tablet": { "gap": 20 } },
+                            "mobileLogoUrl": "https://images.pexels.com/photos/401107/pexels-photo-401107.jpeg",
+                            "mobileLogoAlt": "Cognia",
+                            "mobileLogoHref": "#home",
+                            "mobileContacts": [
+                              { "label": "Phone", "value": "+977 1-4256789" },
+                              { "label": "Contact Email", "value": "contact@cognialaw.com.np" },
+                              {
+                                "label": "Working Hours",
+                                "value": "Sun - Fri : 10:00 - 17:00 (Sat: Closed)"
+                              }
+                            ]
                           }
                         }
                       ],
